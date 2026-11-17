@@ -1,0 +1,97 @@
+<section class="topic" id="u3-codec">
+<h3>3.9 Structures of LPC encoders and decoders</h3>
+<p class="hook">An LPC coder is two machines: the encoder analyses a frame and sends a few numbers, the decoder rebuilds the sound from those numbers. <span class="hg">(encoder = analysis karke numbers bhejta hai, decoder = numbers se awaaz wapas banata hai)</span></p>
+<div class="def"><b>Definition:</b> An <mark>LPC encoder</mark> converts each speech frame into a small set of parameters (quantized LPC coefficients, gain, pitch, voicing flag). An <mark>LPC decoder</mark> rebuilds the speech by passing an excitation, chosen from those parameters, through the all-pole synthesis filter $1/A(z)$.</div>
+
+<h4>Encoder: the steps in order</h4>
+<ol>
+<li><mark>Pre-emphasis</mark>: $y[n] = x[n] - \alpha\,x[n-1]$, a high-pass filter $1 - \alpha z^{-1}$ that boosts the weaker high frequencies. Use $\alpha$ between 0.9 and 0.97.</li>
+<li><mark>Framing and windowing</mark>: cut the signal into 20-30 ms frames (160-240 samples at 8 kHz) and multiply each by a Hamming window to reduce edge effects.</li>
+<li><mark>Autocorrelation</mark>: compute $R(i)$ for $i = 0, \dots, p$ on the windowed frame.</li>
+<li><mark>Levinson-Durbin</mark>: solve the normal equations to get $a_1, \dots, a_p$ (and the reflection coefficients $k_m$).</li>
+<li><mark>Convert the coefficients</mark> to a safer form for transmission (reflection coefficients, log area ratios or LSFs).</li>
+<li><mark>Pitch and voicing</mark>: decide voiced or unvoiced; for voiced frames estimate the pitch period $T$.</li>
+<li><mark>Gain</mark>: compute the residual $e[n] = x[n] - \sum_{k=1}^{p} a_k x[n-k]$ and take its RMS value as $G$.</li>
+<li><mark>Quantize and pack</mark>: quantize every parameter and pack the bits of one frame into a bitstream.</li>
+</ol>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Speech $x[n]$</div>
+<div class="n">Pre-emphasis $1 - \alpha z^{-1}$</div>
+<div class="n">Framing and Hamming window<small>20-30 ms</small></div>
+<div class="n">Autocorrelation $R(i)$</div>
+<div class="n hi">Levinson-Durbin: $a_k$, $k_m$</div>
+<div class="n">Convert: $k_m$, LAR or LSF</div>
+<div class="n">Pitch $T$ and voicing flag</div>
+<div class="n">Gain $G$ from residual RMS</div>
+<div class="n">Quantize and pack bits</div>
+<div class="n t">Bitstream for one frame</div>
+</div></div>
+<figcaption><b>Fig 3.42</b> · LPC encoder block flow, from raw speech to one frame of bits</figcaption>
+<p class="draw">✍ Draw it: 10 boxes top to bottom with arrows: speech, pre-emphasis, framing/window, autocorrelation, Levinson-Durbin, convert (k_m, LAR or LSF), pitch and voicing, gain, quantize and pack, bitstream.</p></figure>
+
+<h4>Decoder: the steps in order</h4>
+<ol>
+<li><mark>Unpack and dequantize</mark>: read the frame's bits and recover approximate $a_k$ (or $k_m$ / LSFs), $G$, $T$ and the voicing flag.</li>
+<li><mark>Excitation</mark>: voiced frame gives a pulse train with period $T$; unvoiced frame gives white noise.</li>
+<li><mark>Gain</mark>: multiply the excitation by $G$.</li>
+<li><mark>Synthesis filter</mark>: pass it through $H(z) = G/A(z)$, the all-pole filter built from the same $a_k$.</li>
+<li><mark>De-emphasis</mark>: undo the pre-emphasis (the inverse filter of $1 - \alpha z^{-1}$).</li>
+<li><mark>Smoothing</mark> (optional): interpolate the parameters between frames so that the sound does not jump.</li>
+</ol>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Bitstream in</div>
+<div class="n">Unpack and dequantize<small>$a_k$, $G$, $T$, V/UV</small></div>
+<div class="n hi">Excitation: pulses or noise</div>
+<div class="n">Multiply by gain $G$</div>
+<div class="n hi">Synthesis filter $1/A(z)$</div>
+<div class="n">De-emphasis</div>
+<div class="n t">Speech out</div>
+</div></div>
+<figcaption><b>Fig 3.43</b> · LPC decoder block flow, from bits back to speech</figcaption>
+<p class="draw">✍ Draw it: 7 boxes top to bottom: bitstream in, unpack, excitation (pulses or noise), gain, 1/A(z), de-emphasis, speech out.</p></figure>
+
+<div class="tw"><table>
+<tr><th>Point</th><th>Encoder (analysis)</th><th>Decoder (synthesis)</th></tr>
+<tr><td><b>Input</b></td><td>Raw speech samples</td><td>Bits for each frame</td></tr>
+<tr><td><b>Output</b></td><td>Bits for each frame</td><td>Speech samples</td></tr>
+<tr><td><b>Main job</b></td><td>Find the filter and the excitation parameters</td><td>Rebuild the sound from them</td></tr>
+<tr><td><b>Filter used</b></td><td>$A(z)$ (inverse filtering gives the residual)</td><td>$1/A(z)$ (all-pole synthesis)</td></tr>
+<tr><td><b>Cost</b></td><td>High: autocorrelation, Levinson-Durbin, pitch search</td><td>Low: one filter and one excitation generator</td></tr>
+</table></div>
+
+<div class="ex"><b>Worked Example: Bit rate of a fixed-size frame (GSM full rate)</b>
+<div class="step">Frame length: 20 ms at 8 kHz = $0.020 \times 8000 = 160$ samples.</div>
+<div class="step">Bits per frame: 260.</div>
+<div class="step">Bit rate $= \dfrac{260 \text{ bits}}{0.020 \text{ s}} = 13000$ bit/s $= 13$ kbps.</div>
+<span class="ans">13 kbps, against 64 kbps for 8-bit PCM at 8 kHz</span>
+</div>
+
+<div class="ex"><b>Worked Example: LPC-10 bit rate (US Federal Standard 1015)</b>
+<div class="step">Frame: 180 samples at 8 kHz, so duration $= 180/8000 = 0.0225$ s $= 22.5$ ms.</div>
+<div class="step">Bits per frame: 54. Bit rate $= \dfrac{54}{0.0225} = 2400$ bit/s.</div>
+<div class="step">Check against the 8 kHz PCM reference: $8000 \times 8 = 64000$ bit/s, so LPC-10 uses $2400/64000 = 3.75\%$ of the PCM rate.</div>
+<span class="ans">2.4 kbps (54 bits per 22.5 ms frame)</span>
+</div>
+
+<ul>
+<li><mark>Advantages of LPC-based systems</mark> (notes):
+  <ol>
+  <li><b>High compression</b>: about 13 kbps in GSM, 2.4 kbps in LPC-10.</li>
+  <li><b>Intelligibility</b>: the essential speech features survive.</li>
+  <li><b>Low complexity</b>: fit for real-time work on small devices.</li>
+  <li><b>Flexible</b>: works across speakers and languages once tuned.</li>
+  </ol>
+</li>
+<li><mark>Limitations</mark> (notes): synthetic, robotic quality at low rates; poor performance in noise; quantization can cause instability or distortion. Unit III §3.11 lists them in full.</li>
+</ul>
+
+<div class="note"><b>Sign convention:</b> the class notes write the decoder filter as $S(z) = \dfrac{G}{1 + \sum a_k z^{-k}}$, i.e. $A(z) = 1 + \sum a_k z^{-k}$, so their $a_k$ equal minus ours. Both forms give the same filter. In the exam use one convention consistently; these notes use $H(z) = G/A(z)$ with $A(z) = 1 - \sum a_k z^{-k}$, as in Units I-II.</div>
+
+<p>Pre-emphasis: $\alpha$ is typically 0.9-0.97. At $\alpha = 1$ the filter $1 - z^{-1}$ would remove DC (zero gain at 0 Hz) completely.</p>
+
+<div class="mn"><b>Mnemonic</b> encoder steps <b>P F A L C P G P</b>: <b>P</b>re-emphasis, <b>F</b>raming, <b>A</b>utocorrelation, <b>L</b>evinson, <b>C</b>onvert, <b>P</b>itch and voicing, <b>G</b>ain, <b>P</b>ack the bits. Decoder runs them back: unpack, excite, gain, synthesise, de-emphasise.</div>
+
+<div class="recall"><b>Quick recall</b> Encoder: frame, window, $R(i)$, Levinson-Durbin, pitch and voicing, gain, quantize. Decoder: dequantize, excitation (pulses or noise), $\times G$, $G/A(z)$, de-emphasis. GSM: $260/0.020 = 13$ kbps; LPC-10: $54/0.0225 = 2.4$ kbps.</div>
+<a class="top" href="#top">↑ top</a></section>

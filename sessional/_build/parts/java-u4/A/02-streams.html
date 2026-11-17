@@ -1,0 +1,107 @@
+<section class="topic" id="u4-streams">
+<h3>4.2 Types of streams and stream classes</h3>
+<p class="hook">Java has two families of streams: one for raw bytes and one for text characters. Pick the family by the kind of data, then pick the class by the job. <span class="hg">(binary = byte streams, text = character streams)</span></p>
+<div class="def"><b>Definition:</b> A <mark>byte stream</mark> handles data as 8-bit bytes and is used for binary data. A <mark>character stream</mark> handles data as 16-bit Unicode characters and is used for text. Byte streams are based on <mark>InputStream</mark> and <mark>OutputStream</mark>. Character streams are based on <mark>Reader</mark> and <mark>Writer</mark>.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Java I/O streams</span><ul>
+<li><span>Byte streams<br>8-bit, binary data</span><ul><li><span>InputStream</span></li><li><span>OutputStream</span></li></ul></li>
+<li><span>Character streams<br>16-bit, text data</span><ul><li><span>Reader</span></li><li><span>Writer</span></li></ul></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 4.4</b> · Two families of streams, each with an input base class and an output base class</figcaption>
+<p class="draw">✍ Draw it: one box on top, two boxes below (Byte streams, Character streams), two leaf boxes under each.</p></figure>
+<div class="tw"><table>
+<tr><th>Basis</th><th>Byte streams</th><th>Character streams</th></tr>
+<tr><td>Data unit</td><td>Byte (8 bits)</td><td>Character (16-bit Unicode)</td></tr>
+<tr><td>Base classes</td><td>InputStream, OutputStream</td><td>Reader, Writer</td></tr>
+<tr><td>Typical use</td><td>Images, audio, video, PDF, executables</td><td>Text documents</td></tr>
+<tr><td>Encoding</td><td>No character decoding at the stream level</td><td>Character encoding and decoding</td></tr>
+<tr><td>Examples</td><td>FileInputStream, FileOutputStream</td><td>FileReader, FileWriter</td></tr>
+<tr><td>Buffered versions</td><td>BufferedInputStream, BufferedOutputStream</td><td>BufferedReader, BufferedWriter</td></tr>
+</table></div>
+<p>The four abstract base classes and their main methods. Each concrete class you use extends one of these.</p>
+<div class="tw"><table>
+<tr><th>Method</th><th>InputStream (bytes)</th><th>OutputStream (bytes)</th><th>Reader (chars)</th><th>Writer (chars)</th></tr>
+<tr><td>read()</td><td>one byte, int, -1 at end</td><td>n/a</td><td>one char, int, -1 at end</td><td>n/a</td></tr>
+<tr><td>read(byte[]) / read(char[])</td><td>fills a byte array</td><td>n/a</td><td>fills a char array</td><td>n/a</td></tr>
+<tr><td>write(int)</td><td>n/a</td><td>writes one byte</td><td>n/a</td><td>writes one char</td></tr>
+<tr><td>write(byte[]) / write(char[]) / write(String)</td><td>n/a</td><td>writes a byte array</td><td>n/a</td><td>writes a char array or a String</td></tr>
+<tr><td>skip(long n)</td><td>skips n bytes</td><td>n/a</td><td>skips n chars</td><td>n/a</td></tr>
+<tr><td>available()</td><td>estimates readable bytes without blocking</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
+<tr><td>ready()</td><td>n/a</td><td>n/a</td><td>checks whether reading can go on</td><td>n/a</td></tr>
+<tr><td>append()</td><td>n/a</td><td>n/a</td><td>n/a</td><td>appends characters</td></tr>
+<tr><td>flush()</td><td>n/a</td><td>sends buffered bytes out</td><td>n/a</td><td>sends buffered chars out</td></tr>
+<tr><td>close()</td><td>closes</td><td>closes</td><td>closes</td><td>closes</td></tr>
+</table></div>
+<p>Class hierarchy, byte side. Fig 4.5 is the input side and Fig 4.6 the output side.</p>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">InputStream</span><ul>
+<li><span>FileInputStream</span></li>
+<li><span>FilterInputStream<br>base of the filter classes</span><ul><li><span>BufferedInputStream</span></li><li><span>DataInputStream</span></li></ul></li>
+<li><span>ByteArrayInputStream</span></li><li><span>ObjectInputStream</span></li><li><span>PipedInputStream</span></li><li><span>SequenceInputStream</span></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 4.5</b> · InputStream hierarchy</figcaption>
+<p class="draw">✍ Draw it: InputStream on top. Six children in one row. Under FilterInputStream (the second child) draw two boxes.</p></figure>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">OutputStream</span><ul>
+<li><span>FileOutputStream</span></li>
+<li><span>FilterOutputStream<br>base of the filter classes</span><ul><li><span>BufferedOutputStream</span></li><li><span>DataOutputStream</span></li><li><span>PrintStream</span></li></ul></li>
+<li><span>ByteArrayOutputStream</span></li><li><span>ObjectOutputStream</span></li><li><span>PipedOutputStream</span></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 4.6</b> · OutputStream hierarchy</figcaption>
+<p class="draw">✍ Draw it: OutputStream on top, five children, and three boxes under FilterOutputStream.</p></figure>
+<p>Class hierarchy, character side:</p>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Reader</span><ul>
+<li><span>BufferedReader<br>readLine()</span></li>
+<li><span>InputStreamReader<br>bytes to characters</span><ul><li><span>FileReader</span></li></ul></li>
+<li><span>CharArrayReader</span></li><li><span>StringReader</span></li><li><span>PipedReader</span></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 4.7</b> · Reader hierarchy</figcaption>
+<p class="draw">✍ Draw it: Reader on top, five children in a row, FileReader under InputStreamReader.</p></figure>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Writer</span><ul>
+<li><span>BufferedWriter</span></li>
+<li><span>OutputStreamWriter<br>characters to bytes</span><ul><li><span>FileWriter</span></li></ul></li>
+<li><span>CharArrayWriter</span></li><li><span>StringWriter</span></li><li><span>PrintWriter</span></li><li><span>PipedWriter</span></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 4.8</b> · Writer hierarchy</figcaption>
+<p class="draw">✍ Draw it: Writer on top, six children in a row, FileWriter under OutputStreamWriter.</p></figure>
+<p>Important concrete classes, one line each:</p>
+<ul>
+<li><mark>FileInputStream / FileOutputStream</mark>: read or write bytes of a file.</li>
+<li><mark>BufferedInputStream / BufferedOutputStream</mark>: the same bytes through an internal buffer, which is faster.</li>
+<li><mark>DataInputStream / DataOutputStream</mark>: read and write Java primitive types (int, float, double, boolean, char, long) in binary form.</li>
+<li><mark>ObjectInputStream / ObjectOutputStream</mark>: read and write whole objects (serialization, topic 4.8).</li>
+<li><mark>InputStreamReader</mark>: the bridge from bytes to characters. <mark>FileReader</mark> is a shortcut for reading a text file.</li>
+<li><mark>BufferedReader</mark>: reads text quickly and returns a whole line with readLine().</li>
+<li><mark>FileWriter</mark>: writes characters to a text file. <mark>BufferedWriter</mark> buffers it, and newLine() writes a line break.</li>
+<li><mark>PrintWriter</mark>: writes formatted text with print, println and printf.</li>
+<li><mark>StringReader / StringWriter</mark> and the ByteArray classes work in memory, with no file.</li>
+<li><mark>PrintStream</mark>: the type of System.out and System.err.</li>
+</ul>
+<p>Program: byte stream and character stream, both in memory, so no file is needed.</p>
+<pre class="code" data-file="ByteCharDemo.java"><code><span class="k">import</span> java.io.*;
+
+<span class="k">public</span> <span class="k">class</span> ByteCharDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) <span class="k">throws</span> IOException {
+        <span class="c">// Byte stream: reads 8-bit bytes</span>
+        ByteArrayInputStream bin = <span class="k">new</span> ByteArrayInputStream("Java".getBytes());
+        <span class="k">int</span> b;
+        System.out.print("Bytes: ");
+        <span class="k">while</span> ((b = bin.read()) != -1) {
+            System.out.print(b + " ");
+        }
+        System.out.println();
+        <span class="c">// Character stream: reads 16-bit chars</span>
+        StringReader sr = <span class="k">new</span> StringReader("Hi");
+        <span class="k">int</span> c;
+        System.out.print("Chars: ");
+        <span class="k">while</span> ((c = sr.read()) != -1) {
+            System.out.print((<span class="k">char</span>) c + " ");
+        }
+        System.out.println();
+    }
+}</code></pre>
+<pre class="out">Bytes: 74 97 118 97
+Chars: H i</pre>
+<div class="ex"><b>Example</b><div class="step">"Java".getBytes() gives the bytes 74, 97, 118, 97 (the ASCII codes of J, a, v, a).</div><div class="step">read() returns each byte as an int. The loop stops when it gets -1 (end of data).</div><span class="ans">Byte stream output: 74 97 118 97. Character stream output: H i.</span></div>
+<div class="mn"><b>Mnemonic</b> Names that end in <code>Stream</code> handle bytes. Names that end in <code>Reader</code> or <code>Writer</code> handle characters.</div>
+<div class="note"><b>Common mistake:</b> The class notes draw DataInputStream under BufferedInputStream, and DataOutputStream under BufferedOutputStream. That is wrong. The Data and Buffered classes are sibling subclasses of FilterInputStream and FilterOutputStream (Fig 4.5 and Fig 4.6).</div>
+<div class="note"><b>Common mistake:</b> read() returns an int, not a char. Cast it with (char) before printing it as a letter. Printing it without the cast shows the code, for example 65 for A.</div>
+<div class="recall"><b>Quick recall</b> Byte streams (InputStream, OutputStream) move 8-bit binary data. Character streams (Reader, Writer) move 16-bit text. Buffered classes add a buffer, Data classes handle primitive types, and InputStreamReader bridges bytes to characters.</div>
+<a class="top" href="#top">↑ top</a></section>

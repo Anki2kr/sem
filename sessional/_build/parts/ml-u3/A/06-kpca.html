@@ -1,0 +1,74 @@
+<section class="topic" id="u3-kpca">
+<h3>3.6 Kernel PCA</h3>
+<p class="hook">Agar data ek curve ya ring ki shakal mein hai, toh koi bhi seedhi axis use achhi tarah summarise nahi karegi. Kernel PCA PCA ko feature space mein chalata hai, jahan wahi curve seedha ho sakta hai. <span class="hg">(curve ko seedha karke PCA)</span></p>
+<div class="def"><b>Definition:</b> <mark>Kernel PCA</mark> is PCA carried out in a feature space $\phi(x)$, reached through a kernel $K(x,z) = \phi(x) \cdot \phi(z)$, so that it can extract <mark>non-linear</mark> principal components. It uses only the $n \times n$ kernel matrix (Schölkopf, Smola and Müller, 1998).</div>
+
+<h4>Why PCA is not enough</h4>
+<ul>
+<li>PCA finds straight axes. If the data lies on a curve or ring, the variance is spread along a bent path, and no straight axis captures it well.</li>
+<li>Kernel PCA uses the kernel trick (topic 3.3): the feature map $\phi$ is never computed, only kernel values.</li>
+</ul>
+
+<h4>Kernels (from Unit II)</h4>
+<ul>
+<li>Linear: $K(x,z) = x \cdot z$ (gives back ordinary PCA).</li>
+<li>Polynomial: $K(x,z) = (x \cdot z + c)^d$.</li>
+<li>Gaussian (RBF): $K(x,z) = e^{-\gamma \lVert x - z \rVert^2}$; $\gamma$ controls the width.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Kernel choice</span><ul>
+<li><span>Linear<br>gives ordinary PCA</span></li>
+<li><span>Polynomial<br>(x·z + c)^d</span></li>
+<li><span>RBF / Gaussian<br>e^(−γ‖x−z‖²)</span></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.14</b> · The three kernels of Unit II and what each gives Kernel PCA</figcaption><p class="draw">✍ Draw it: one root box, three leaves; write the formula under each leaf name.</p></figure>
+
+<h4>Steps</h4>
+<ol>
+<li><mark>Kernel matrix</mark>: compute $K_{ij} = K(x_i, x_j)$ for all pairs (an $n \times n$ matrix).</li>
+<li><mark>Centre</mark> the kernel matrix (centres the features in feature space): $$\tilde{K} = K - 1_n K - K 1_n + 1_n K 1_n$$ where $1_n$ is the $n \times n$ matrix with every entry $1/n$.</li>
+<li><mark>Eigen</mark>: solve $\tilde{K} \alpha = \lambda \alpha$; sort the eigenvalues from largest to smallest.</li>
+<li><mark>Normalise</mark>: scale each eigenvector so that $\lambda_k (\alpha_k \cdot \alpha_k) = 1$, i.e. $\alpha_k \leftarrow \alpha_k / \sqrt{\lambda_k}$ (unit length of the feature-space axis).</li>
+<li><mark>Project</mark>: the k-th component of a point $x$ is $$y_k(x) = \sum_{i=1}^{n} \alpha_{ki}\, \tilde{K}(x_i, x)$$ where $\tilde{K}(x_i, x)$ is the centred kernel between a training point and the new point.</li>
+</ol>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Data points and a kernel K</div>
+<div class="n">Kernel matrix K (n by n)</div>
+<div class="n">Centre it: K-tilde</div>
+<div class="n">Eigen-decompose K-tilde; sort eigenvalues</div>
+<div class="n">Normalise each alpha by 1 over square root of its eigenvalue</div>
+<div class="n hi">Project: y_k(x) = sum of alpha times centred kernel</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.15</b> · Kernel PCA steps as a flowchart</figcaption><p class="draw">✍ Draw it: oval, parallelogram, five process boxes (the highlighted one last), oval.</p></figure>
+
+<h4>Worked example: three points, RBF kernel</h4>
+<p>Points $x = 0, 1, 2$ (one feature), RBF kernel with $\gamma = 0.5$, so $K(a,b) = e^{-0.5(a-b)^2}$. Values rounded to 4 decimals.</p>
+<div class="ex"><b>Example</b>
+<div class="step"><b>Step 1, kernel matrix:</b>
+$$K = \begin{bmatrix} 1 & 0.6065 & 0.1353 \\ 0.6065 & 1 & 0.6065 \\ 0.1353 & 0.6065 & 1 \end{bmatrix}$$</div>
+<div class="step"><b>Step 2, centred matrix</b> (every row and column sums to 0):
+$$\tilde{K} = \begin{bmatrix} 0.4717 & -0.0788 & -0.3929 \\ -0.0788 & 0.1576 & -0.0788 \\ -0.3929 & -0.0788 & 0.4717 \end{bmatrix}$$</div>
+<div class="step"><b>Step 3, eigenvalues:</b> $\lambda_1 = 0.8647$, $\lambda_2 = 0.2364$, $\lambda_3 = 0$. The third is 0 because centring removes one direction, so at most $n - 1 = 2$ components are non-zero. Check: the sum of eigenvalues $1.1011$ equals the trace of $\tilde{K}$.</div>
+<div class="step"><b>Step 3-4, first component:</b> unit eigenvector $u_1 = (0.7071, 0, -0.7071)$; $\alpha_1 = u_1 / \sqrt{0.8647} = (0.7604, 0, -0.7604)$.</div>
+<div class="step"><b>Step 5, training scores</b> $\tilde{K}\alpha_1 = \sqrt{\lambda_1}\, u_1 = (0.6575,\ 0,\ -0.6575)$: the first kernel component puts $x = 0$ and $x = 2$ at opposite ends and $x = 1$ at zero.</div>
+<div class="step"><b>Second component:</b> $u_2 = (-0.4082, 0.8165, -0.4082)$; $\alpha_2 = (-0.8396, 1.6793, -0.8396)$; training scores $(-0.1985, 0.3970, -0.1985)$.</div>
+<span class="ans">Share of the two non-zero eigenvalues: first component $78.53\,\%$, second $21.47\,\%$.</span></div>
+
+<h4>PCA vs kernel PCA</h4>
+<div class="tw"><table><tr><th>Point</th><th>PCA</th><th>Kernel PCA</th></tr>
+<tr><td>Works on</td><td>$d \times d$ covariance matrix</td><td>$n \times n$ centred kernel matrix</td></tr>
+<tr><td>Shape found</td><td>Straight axes only</td><td>Curved structure, depending on the kernel</td></tr>
+<tr><td>Components</td><td>Explicit weight vectors $e$ on the features</td><td>Implicit: weights $\alpha$ on the training points</td></tr>
+<tr><td>Cost</td><td>Eigen-decomposition of $d \times d$; cheap when d is small</td><td>Eigen-decomposition of $n \times n$; expensive when n is large</td></tr>
+<tr><td>New point</td><td>One dot product with $e$</td><td>Kernel values against all n training points</td></tr>
+<tr><td>Interpretation</td><td>Each PC is a weighted sum of original features</td><td>Hard to read off which feature matters</td></tr></table></div>
+
+<ul>
+<li><mark>Kernel and $\gamma$ must be chosen</mark>: a very large RBF width $\gamma$ makes $K$ close to the identity (every point looks unlike every other), so the components become noise.</li>
+<li><mark>Reconstruction</mark> (going back from components to the original space) is hard in general (the pre-image problem).</li>
+</ul>
+
+<div class="mn"><b>Mnemonic</b> KCENP for the steps: <b>K</b>ernel matrix, <b>C</b>entre, <b>E</b>igen, <b>N</b>ormalise, <b>P</b>roject.</div>
+<div class="note"><b>Common mistake:</b> skipping the centring step. Eigen-decomposing the raw K gives different components, because the features in feature space have not been given zero mean. Also, the eigenvectors $\alpha$ must be divided by $\sqrt{\lambda}$ before projecting, not used as they come from the eigen-solver.</div>
+<div class="recall"><b>Quick recall</b> Kernel PCA = centre the kernel matrix, eigen-decompose, normalise by the square root of the eigenvalue, project; it finds curved structure that linear PCA cannot.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

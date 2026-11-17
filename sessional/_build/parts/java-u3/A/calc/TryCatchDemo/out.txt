@@ -1,0 +1,2 @@
+Caught: / by zero
+Program continues

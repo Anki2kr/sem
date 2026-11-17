@@ -1,0 +1,65 @@
+<section class="topic" id="u4-g728">
+<h3>4.13 ITU-T G.728 (LD-CELP at 16 kbps)</h3>
+<p class="hook">G.728 is LD-CELP packed into 16 kbps: every 5-sample vector costs 10 bits, and the filters and gains are rebuilt at the decoder from past decoded speech, so nothing else is sent. <span class="hg">(5 sample ka vector, 10 bits, bas yahi bheja jaata hai)</span></p>
+<div class="def"><b>Definition:</b> <mark>ITU-T G.728</mark> (1992) is a <mark>low-delay CELP</mark> coder at 16 kbps (§4.10). It codes 5 samples at a time with a 10-bit index from a shape codebook and a gain codebook. The LPC synthesis filter, the gain and the postfilter are all adapted <mark>backward</mark> from decoded speech.</div>
+
+<div class="tw"><table>
+<tr><th>Parameter</th><th>G.728 value</th></tr>
+<tr><td><b>Standard and type</b></td><td>ITU-T, 1992; LD-CELP</td></tr>
+<tr><td><b>Bit rate</b></td><td>16 kbps</td></tr>
+<tr><td><b>Vector (block) size</b></td><td>5 samples = 0.625 ms</td></tr>
+<tr><td><b>Bits per vector</b></td><td>10 = 7 (shape) + 3 (gain)</td></tr>
+<tr><td><b>Shape codebook</b></td><td>128 vectors (7 bits)</td></tr>
+<tr><td><b>Gain</b></td><td>3 bits: 1 sign + 2 magnitude; adapted backward (10th-order predictor on the log gain)</td></tr>
+<tr><td><b>Synthesis filter</b></td><td>50th order, adapted backward from decoded speech, updated every 4 vectors (2.5 ms)</td></tr>
+<tr><td><b>Perceptual weighting filter</b></td><td>Computed in the encoder by LPC analysis of past input speech (backward in time); never transmitted</td></tr>
+<tr><td><b>Postfilter</b></td><td>Adaptive, at the decoder</td></tr>
+<tr><td><b>Delay</b></td><td>Algorithmic 0.625 ms; one-way coding delay under 2 ms</td></tr>
+<tr><td><b>Sent to the decoder</b></td><td>Only the 10-bit index per vector (no LPC, no pitch)</td></tr>
+</table></div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 240" width="720">
+<rect x="20" y="40" width="130" height="40" rx="6"/><text x="85" y="65">Input speech</text>
+<path class="arr" d="M150 60 H190"/>
+<rect class="hi" x="190" y="40" width="190" height="40" rx="6"/><text x="285" y="65">Search: shape + gain</text>
+<path class="arr" d="M380 60 H420"/>
+<rect x="420" y="40" width="200" height="40" rx="6"/><text x="520" y="65">Index out (10 bits)</text>
+<rect x="40" y="100" width="180" height="40" rx="6"/><text x="130" y="125">Gain predictor</text>
+<rect class="hi" x="330" y="100" width="200" height="40" rx="6"/><text x="430" y="125">Backward LPC analysis</text>
+<rect x="20" y="170" width="120" height="40" rx="6"/><text x="80" y="195">Index in</text>
+<path class="arr" d="M140 190 H180"/>
+<rect x="180" y="170" width="160" height="40" rx="6"/><text x="260" y="195">Codebook and gain</text>
+<path class="arr" d="M340 190 H360"/>
+<rect class="hi" x="360" y="170" width="150" height="40" rx="6"/><text x="435" y="195">Synthesis filter</text>
+<path class="arr" d="M510 190 H540"/>
+<rect x="540" y="170" width="120" height="40" rx="6"/><text x="600" y="195">Postfilter</text>
+<path class="arr" d="M200 140 V168"/>
+<path class="arr" d="M400 140 V168"/>
+<path class="arr" d="M480 168 V142"/>
+<text class="s l" x="490" y="158">decoded speech</text>
+</svg></div>
+<figcaption><b>Fig 4.50</b> · G.728 structure: the synthesis filter and gain are adapted backward from decoded speech, so only the 10-bit index crosses the channel</figcaption>
+<p class="draw">✍ Draw it: top row of three boxes for the encoder search and index; bottom row of decoder boxes (index in, codebook and gain, synthesis filter, postfilter) left to right; two boxes above (gain predictor and backward LPC) with arrows down into the decoder and one arrow up from the synthesis filter output to backward LPC.</p></figure>
+
+<ul>
+<li><mark>Encoder</mark>: the coder is analysis-by-synthesis (§4.2): it tries the shape and gain codevectors, runs each through the synthesis filter, and keeps the index with the smallest weighted error. The search uses the perceptual weighting filter, which the encoder computes from past input speech; nothing is sent.</li>
+<li><mark>Index</mark>: 7 bits pick one of 128 shape vectors; 3 bits pick the gain (1 sign bit and 2 magnitude bits, so 8 gain levels). Together 10 bits per 5 samples.</li>
+<li><mark>Backward LPC</mark>: the 50th-order synthesis filter is recomputed from the decoded speech itself, every 4 vectors (2.5 ms). Both encoder and decoder do the same calculation, so no coefficients are sent.</li>
+<li><mark>Backward gain</mark>: a 10th-order predictor forecasts the log of the gain from past gains. The predictor runs at both ends and is never sent; only the 3 gain bits inside the 10-bit index are transmitted.</li>
+<li><mark>Postfilter</mark>: an adaptive postfilter at the decoder reshapes the output to make the coding noise less audible. It is part of the decoder only.</li>
+<li><mark>Why it is "low delay"</mark>: 5-sample vectors and backward adaptation mean no frame buffering and no look-ahead (§4.10). The algorithmic delay is 0.625 ms.</li>
+</ul>
+
+<div class="ex"><b>Worked Example: The 16 kbps figure</b>
+<div class="step">Vectors per second $= 8000 / 5 = 1600$.</div>
+<div class="step">Bits per vector $= 7 + 3 = 10$, so bit rate $= 10 \times 1600 = 16000$ bit/s.</div>
+<div class="step">Check: one vector lasts $5 / 8000 = 0.625$ ms, and $10 / 0.000625 = 16000$ bit/s.</div>
+<span class="ans">Bit rate $= 16$ kbps (= 2 bits per sample $\times$ 8000 samples/s).</span>
+</div>
+
+<div class="mn"><b>Mnemonic</b> "Five samples, ten bits, sixteen kbps": 5 samples per vector, 10 bits per vector, 1600 vectors per second.</div>
+
+<div class="note"><b>Common mistake:</b> G.728 does not send LPC coefficients, pitch or the weighting filter each frame. Only the 10-bit index is sent. Writing "LSP and pitch are sent" describes G.729 (§4.14), not G.728.</div>
+
+<div class="recall"><b>Quick recall</b> G.728 = LD-CELP, 16 kbps, 5-sample vectors (0.625 ms), 10-bit index (7 shape + 3 gain), 128 shape vectors, backward 50th-order synthesis filter updated every 2.5 ms, backward gain, postfilter at the decoder, algorithmic delay 0.625 ms.</div>
+<a class="top" href="#top">↑ top</a></section>

@@ -1,0 +1,63 @@
+<section class="topic" id="u4-nb">
+<h3>4.7 Naive Bayes classifier (Bayesian view)</h3>
+<p class="hook">Naive Bayes asks, for each class, "how common is this class, and how typical is each feature of the new item for it?", then multiplies. <span class="hg">(class kitni common hai + har feature kitna milta hai = multiply karo)</span></p>
+<div class="def"><b>Definition:</b> The <mark>Naive Bayes classifier</mark> assigns the most probable class $v_{NB}$ for attribute values $a_1, \dots, a_n$, assuming the attributes are <b>conditionally independent given the class</b>: $$v_{NB} = \arg\max_{v_j \in V} P(v_j) \prod_i P(a_i \mid v_j)$$</div>
+<h4>Where the formula comes from (three lines)</h4>
+<ol>
+<li>Bayes: $v_{MAP} = \arg\max_{v_j} P(v_j \mid a_1, \dots, a_n) = \arg\max_{v_j} P(a_1, \dots, a_n \mid v_j)\,P(v_j)$ (the evidence is the same for every class, so it is dropped).</li>
+<li>Naive assumption: $P(a_1, \dots, a_n \mid v_j) = \prod_i P(a_i \mid v_j)$.</li>
+<li>Substitute: $v_{NB} = \arg\max_{v_j} P(v_j)\prod_i P(a_i \mid v_j)$.</li>
+</ol>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Training table (14 days) and new day x</div>
+<div class="n">Count rows: P(v_j) = class count / 14</div>
+<div class="n">Count rows of each class for each attribute value: P(a_i | v_j)</div>
+<div class="n">Multiply prior × all conditional probabilities, per class</div>
+<div class="n hi">Pick the class with the larger product (normalise to see the probability)</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.44</b> · Naive Bayes procedure for the PlayTennis table: count, multiply, decide</figcaption><p class="draw">✍ Draw it: oval, parallelogram, three process boxes, highlighted decision box, oval.</p></figure>
+<div class="mn"><b>Mnemonic</b> <b>C-P-M-D</b>: <b>C</b>ount the rows, <b>P</b>rior first, <b>M</b>ultiply the likelihoods, <b>D</b>ecide by the larger product.</div>
+<h4>The PlayTennis example (Mitchell, 14 days)</h4>
+<p>Table: Outlook, Temperature, Humidity, Wind and PlayTennis for days D1 to D14 (9 Yes, 5 No). New day: <b>Outlook = Sunny, Temperature = Cool, Humidity = High, Wind = Strong</b>. Predict PlayTennis.</p>
+<div class="tw"><table><tr><th>Attribute value</th><th>Count in Yes (of 9)</th><th>Count in No (of 5)</th><th>P(value | Yes)</th><th>P(value | No)</th></tr>
+<tr><td>Outlook = Sunny</td><td>2</td><td>3</td><td>$2/9$</td><td>$3/5$</td></tr>
+<tr><td>Temperature = Cool</td><td>3</td><td>1</td><td>$3/9$</td><td>$1/5$</td></tr>
+<tr><td>Humidity = High</td><td>3</td><td>4</td><td>$3/9$</td><td>$4/5$</td></tr>
+<tr><td>Wind = Strong</td><td>3</td><td>3</td><td>$3/9$</td><td>$3/5$</td></tr>
+<tr><td>Prior</td><td colspan="2">$P(\text{Yes}) = 9/14$, $P(\text{No}) = 5/14$</td><td></td><td></td></tr></table></div>
+<div class="ex"><b>Worked example</b> (computed in Python; the class notes give the same products, 4 decimals) · PlayTennis for Sunny, Cool, High, Strong
+<div class="step">Yes: $P(\text{Yes}) \prod_i P(a_i \mid \text{Yes}) = \dfrac{9}{14} \times \dfrac{2}{9} \times \dfrac{3}{9} \times \dfrac{3}{9} \times \dfrac{3}{9} = 0.0053$</div>
+<div class="step">No: $P(\text{No}) \prod_i P(a_i \mid \text{No}) = \dfrac{5}{14} \times \dfrac{3}{5} \times \dfrac{1}{5} \times \dfrac{4}{5} \times \dfrac{3}{5} = 0.0206$</div>
+<div class="step">Decision: $0.0206 \gt 0.0053$, so $v_{NB} = \text{No}$</div>
+<div class="step">Normalised (divide by the sum $0.0206 + 0.0053 = 0.0259$): $P(\text{No} \mid x) = 0.0206 / 0.0259 = 0.795$; $P(\text{Yes} \mid x) = 0.205$</div>
+<span class="ans">PlayTennis = <b>No</b>, with probability about 0.795</span></div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 560 160" width="560">
+<text class="r" x="90" y="40">Yes</text>
+<rect class="acc" x="100" y="22" width="77" height="26" rx="3"/>
+<text class="l" x="186" y="40">0.0053 → 0.205</text>
+<text class="r" x="90" y="92">No</text>
+<rect class="hi" x="100" y="74" width="300" height="26" rx="3"/>
+<text class="l" x="412" y="92">0.0206 → 0.795</text>
+<line class="arr" x1="100" y1="112" x2="400" y2="112"/>
+<text class="s" x="280" y="138">bar = unnormalised product (No bar = 300 px)</text>
+</svg></div><figcaption><b>Fig 4.45</b> · The two unnormalised scores as bars: No wins by about four to one</figcaption><p class="draw">✍ Draw it: two horizontal bars, the No bar about four times longer; label each with its score.</p></figure>
+<div class="note"><b>Common mistake:</b> counting $P(\text{Sunny} \mid \text{Yes})$ over all 14 rows. It is counted inside the Yes rows only: 2 of 9, not 2 of 14. Divide by the count of that class.</div>
+<h4>Zero counts and the m-estimate</h4>
+<p>If a value never occurs in a class, its count is 0. One zero makes the whole product 0, so that class can never win. The <mark>m-estimate</mark> fixes this: $$P(a_i \mid v_j) = \frac{n_c + m\,p}{n + m}$$ where $n$ = rows in the class, $n_c$ = rows with that value, $p$ = prior estimate $1/k$ ($k$ = number of values of that attribute), and $m$ = equivalent sample size (here $m = 2$).</p>
+<div class="ex"><b>Worked example</b> (computed in Python, 4 decimals) · New day: Outlook = Overcast, Temperature = Cool, Humidity = High, Wind = Strong. $k$ = 3 for Outlook and Temperature, 2 for Humidity and Wind; $m = 2$.
+<div class="step">Plain counts, class No: $P(\text{Overcast} \mid \text{No}) = 0/5 = 0$, so the whole No product is $0$.</div>
+<div class="step">m-estimate, No: $P(\text{Overcast} \mid \text{No}) = \dfrac{0 + 2 \times (1/3)}{5 + 2} = 0.0952$; Cool $= (1 + 2/3)/7 = 0.2381$; High $= (4 + 1)/7 = 0.7143$; Strong $= (3 + 1)/7 = 0.5714$</div>
+<div class="step">Product No $= \dfrac{5}{14} \times 0.0952 \times 0.2381 \times 0.7143 \times 0.5714 = 0.0033$</div>
+<div class="step">Product Yes (same smoothing): $\dfrac{9}{14} \times 0.4242 \times 0.3333 \times 0.3636 \times 0.3636 = 0.0120$</div>
+<span class="ans">Normalised: Yes $= 0.7843$, No $= 0.2157$ → PlayTennis = <b>Yes</b></span></div>
+<div class="note"><b>Common mistake:</b> the plain rule says "No" is impossible for this day (score 0), which is a false certainty caused by one missing count. Smoothing gives every value a small non-zero chance. Apply the same smoothing to <b>both</b> classes, or the comparison is unfair.</div>
+<h4>Why "naive" still works</h4>
+<ul>
+<li>The independence assumption is usually false, but the classifier only needs the <mark>largest</mark> class score to be right, not the exact probabilities.</li>
+<li>Each feature's probability is estimated from its own counts, so training is one pass over the table.</li>
+<li>Naive Bayes only needs the right RANKING of the class scores, not exact probabilities, so the winning class is often still correct even when the independence assumption is false.</li>
+</ul>
+<div class="recall"><b>Quick recall</b> $v_{NB} = \arg\max P(v_j)\prod P(a_i \mid v_j)$; count within each class; a zero count kills the product, so use the m-estimate $(n_c + mp)/(n + m)$ with $p = 1/k$, $m$ = equivalent sample size.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

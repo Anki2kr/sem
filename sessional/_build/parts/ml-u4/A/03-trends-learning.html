@@ -1,0 +1,56 @@
+<section class="topic" id="u4-trends-learning">
+<h3>4.3 Recent trends in learning techniques</h3>
+<p class="hook">One large model can be trained once and then reused for many tasks, and some models can even create new data. <span class="hg">(pehle se seekha hua model, phir naya kaam)</span></p>
+<div class="def"><b>Definition:</b> <mark>Recent trends in learning</mark> are techniques that are central to ML: deep networks, reuse of pre-trained models, learning from unlabelled data, generative models, explaining predictions, learning on devices and learning from streams.</div>
+<p>The landmarks here run to 2020; newer models keep building on the same ideas.</p>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 410" width="720">
+<line x1="120" y1="50" x2="120" y2="390"/>
+<circle class="dot" cx="120" cy="70" r="5"/><text class="r" x="100" y="74">2012</text><text class="l" x="140" y="74">AlexNet: deep convolutional network for images</text>
+<circle class="dot" cx="120" cy="120" r="5"/><text class="r" x="100" y="124">2014</text><text class="l" x="140" y="124">GANs: generator and discriminator (Goodfellow et al.)</text>
+<circle class="dot" cx="120" cy="170" r="5"/><text class="r" x="100" y="174">2015</text><text class="l" x="140" y="174">ResNet: very deep networks with skip connections</text>
+<circle class="dot" cx="120" cy="220" r="5"/><text class="r" x="100" y="224">2016</text><text class="l" x="140" y="224">LIME: explains one prediction; XGBoost: boosted trees</text>
+<circle class="dot" cx="120" cy="270" r="5"/><text class="r" x="100" y="274">2017</text><text class="l" x="140" y="274">Transformer; federated learning (Google); SHAP</text>
+<circle class="dot" cx="120" cy="320" r="5"/><text class="r" x="100" y="324">2018</text><text class="l" x="140" y="324">BERT: pre-trained transformer for text</text>
+<circle class="dot" cx="120" cy="370" r="5"/><text class="r" x="100" y="374">2020</text><text class="l" x="140" y="374">GPT-3: large language model; DDPM: diffusion models</text>
+</svg></div><figcaption><b>Fig 4.9</b> · Timeline of landmark models and methods (2012-2020)</figcaption><p class="draw">✍ Draw it: a vertical line, seven dots at equal gaps, year on the left of each dot, one short label on the right.</p></figure>
+
+<ul>
+<li><mark>Deep learning</mark>: neural networks with many layers learn their own features from raw data.
+<ul>
+<li><b>CNN</b> (convolutional network): for grid data such as images; small filters scan the picture. Example: tagging faces in photos.</li>
+<li><b>RNN and LSTM</b>: for sequences such as text, speech and time series. An LSTM keeps information over longer gaps. Example: next-word suggestion.</li>
+<li><b>Transformer</b>: attention lets each position look at all other positions, and training runs in parallel. Basis of BERT and the GPT models. Example: machine translation.</li>
+</ul></li>
+<li><mark>Transfer learning and fine-tuning</mark>: reuse a model trained on a large dataset, keep its early layers and retrain the last layers on your small dataset. Why: far less labelled data and compute are needed. Example: a pre-trained image model adapted to classify 500 of your own photos.</li>
+<li><mark>Self-supervised learning</mark>: the labels are made from the data itself. Hide a word and predict it; predict the next word. BERT (2018) is trained with masked-word prediction. Why: unlabelled data is plentiful and cheap.</li>
+<li><mark>Generative models</mark>: they learn to produce new data. Three families:
+<ul>
+<li><b>GANs</b> (2014): a generator makes fake samples and a discriminator judges them; they train against each other.</li>
+<li><b>Diffusion models</b> (DDPM, Ho et al., 2020): learn to remove noise step by step; a new sample starts from pure noise.</li>
+<li><b>Large language models</b> (GPT-3, 2020): predict the next token of text; trained on very large text collections.</li>
+</ul></li>
+<li><mark>Deep reinforcement learning</mark>: an agent learns actions that give the most reward through trial and error; a deep network represents the policy or value. Example: a game-playing agent or a robot arm. Why it matters: it learns from reward without labelled examples, and it suits problems where the right action is known only after a sequence of steps.</li>
+<li><mark>Federated learning</mark> (McMahan et al., Google, 2017): the model is trained on devices and raw data never leaves the device. Only model updates are sent and averaged on a server. Why: privacy and bandwidth. Example: next-word suggestion on a phone keyboard.</li>
+<li><mark>AutoML</mark>: automates model choice, feature engineering and hyperparameter search. Example: a tool tries many models with cross-validation and returns the best. Why: saves expert time; it still needs compute.</li>
+<li><mark>Explainable AI</mark>: explains why a model predicted what it did. <b>LIME</b> (2016) fits a simple model near one prediction. <b>SHAP</b> (Lundberg and Lee, 2017) gives each feature a contribution using Shapley values from game theory. Example: a loan rejection, showing that income and past defaults pushed the score down.</li>
+<li><mark>Continual / online learning</mark>: learn from a stream of data without forgetting old knowledge (forgetting is the risk). Example: a spam filter that keeps learning new spam styles.</li>
+<li><mark>Edge ML</mark>: the model runs on the device (phone, camera, sensor) instead of a distant server. Less delay, less data sent, and it can work offline. Example: wake-word detection on a smart speaker.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Pre-trained model<small>trained on large data</small></div><div class="ar">keep early layers</div><div class="n">Retrain last layers<small>fine-tuning</small></div><div class="ar">small data</div><div class="n hi">New task<small>your own classes</small></div>
+</div></div><figcaption><b>Fig 4.10</b> · Transfer learning and fine-tuning as a pipeline</figcaption><p class="draw">✍ Draw it: three boxes left to right, labelled arrows "keep early layers" and "small data"; shade the last box.</p></figure>
+
+<h4>Why it matters: a classic check</h4>
+<ul>
+<li>Deep networks need a lot of data. On small tables of rows and columns, tree ensembles from Unit III are often competitive. <span class="hg">(har naya tool har kaam ka nahi)</span></li>
+<li>A trend is a tool. Compare it on your data with a simple baseline before you choose it.</li>
+</ul>
+
+<div class="mn"><b>Mnemonic</b> <b>G-D-L</b>: the three generative models: <b>G</b>ANs, <b>D</b>iffusion models, <b>L</b>arge language models.</div>
+
+<div class="note"><b>Common mistake:</b> "self-supervised" does not mean "unsupervised with no training signal". The training target comes from the data (a hidden word, the next word), so the model is still trained with a loss function.</div>
+
+<div class="recall"><b>Quick recall</b> Deep learning (CNN, RNN/LSTM, Transformer); transfer learning reuses a model; self-supervised learning makes labels from data; GANs, diffusion and LLMs generate; federated learning keeps data on devices; LIME and SHAP explain.</div>
+<a class="top" href="#top">↑ top</a></section>

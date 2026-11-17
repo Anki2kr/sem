@@ -1,0 +1,80 @@
+<section class="topic" id="u4-abs">
+<h3>4.2 Analysis-by-synthesis (AbS)</h3>
+<p class="hook">The encoder keeps a copy of the decoder inside itself, tries many excitations, listens to each one (in the mind) and sends the one that sounds closest to the original. <span class="hg">(encoder andar decoder ki copy rakhta hai)</span></p>
+<div class="def"><b>Definition:</b> <mark>Analysis-by-synthesis</mark> (AbS) is a <mark>closed-loop</mark> search. For each candidate excitation the encoder <mark>synthesises</mark> the speech the decoder would output, compares it with the original speech after <mark>perceptual weighting</mark>, and keeps the candidate with the minimum weighted error.</div>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n io">Speech x[n]</div>
+<div class="n">LPC analysis</div>
+<div class="n">Residual e[n]</div>
+<div class="n">Quantise e[n]</div>
+<div class="n hi">Send bits</div>
+</div></div>
+<figcaption><b>Fig 4.3</b> · Open-loop coding (LPC vocoder style): the error is measured on the residual only, and the decoded speech is never checked</figcaption>
+<p class="draw">✍ Draw it: five boxes in a row with arrows: Speech, LPC analysis, Residual, Quantise, Send. No arrow comes back.</p></figure>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 740 270" width="740">
+<rect x="20" y="40" width="140" height="50" rx="6"/><text x="90" y="65">Candidate u_k</text>
+<path class="arr" d="M160 65 H200"/>
+<rect class="hi" x="200" y="40" width="120" height="50" rx="6"/><text x="260" y="65">1 / A(z)</text>
+<path class="arr" d="M320 65 H360"/>
+<circle cx="380" cy="65" r="15"/><text x="380" y="65">−</text>
+<path class="arr" d="M395 65 H430"/>
+<rect x="430" y="40" width="120" height="50" rx="6"/><text x="490" y="65">W(z)</text>
+<path class="arr" d="M550 65 H590"/>
+<rect class="hi" x="590" y="40" width="120" height="50" rx="6"/><text x="650" y="65">Min error</text>
+<rect x="320" y="150" width="120" height="40" rx="6"/><text x="380" y="175">Speech x[n]</text>
+<path class="arr" d="M380 150 V81"/>
+<path class="arr" d="M650 90 V225 H90 V90"/>
+<text class="s" x="370" y="250">repeat for every candidate k; keep the k with the least error</text>
+</svg></div>
+<figcaption><b>Fig 4.4</b> · Closed-loop AbS: each candidate is synthesised, subtracted from the speech, weighted, and scored; the least-error candidate is kept</figcaption>
+<p class="draw">✍ Draw it: candidate box, then 1/A(z) box, then a minus circle (with speech entering from below), then W(z), then Min error; a long feedback arrow from Min error back to the candidate box labelled "next k".</p></figure>
+
+<ul>
+<li><mark>Open loop</mark> (Unit III LPC vocoder): the analysis looks only at the speech. The error is measured in the excitation domain, so a small residual error does not promise good decoded speech.</li>
+<li><mark>Closed loop</mark> (AbS): the error is measured on the speech the decoder will output. Hence the search can pick an excitation that is best for the listener, not just small on paper.</li>
+<li><mark>Steps of one AbS search</mark>:
+  <ol>
+  <li>Take the next candidate excitation $u_k$ from the codebook.</li>
+  <li>Pass it through the synthesis filter $\frac{1}{A(z)}$ to get the candidate speech $\hat{x}_k[n]$.</li>
+  <li>Subtract it from the original speech $x[n]$ and pass the difference through the weighting filter $W(z)$.</li>
+  <li>Compute the weighted error $E_k$; keep the $k$ with the smallest $E_k$.</li>
+  <li>Send only the winning index $k$ and gain(s) to the decoder.</li>
+  </ol>
+</li>
+<li><mark>Weighted error</mark>:
+  $$E_k = \sum_n \big(e_{w,k}[n]\big)^2, \qquad e_{w,k} = W(z)\,\big(x[n] - \hat{x}_k[n]\big)$$
+  Here $e_{w,k}$ is the weighted difference signal. <span class="hg">(weighted difference ka square ka sum)</span></li>
+<li><mark>Perceptual weighting</mark>: the ear tolerates more noise under loud formant peaks and less in the quiet valleys. So the error is shaped to follow the speech spectrum, and the noise hides under the formants.</li>
+<li><mark>Weighting filter</mark> (classic form):
+  $$W(z) = \frac{A(z)}{A(z/\gamma)}, \qquad A(z/\gamma) = 1 - \sum_{k=1}^{p} a_k \gamma^k z^{-k}$$
+  $\gamma$ between 0 and 1. With $\gamma = 1$, $W(z) = 1$ (no weighting). Smaller $\gamma$ gives stronger shaping. Typical classic value: about 0.8-0.9.</li>
+<li><mark>General form</mark>: $W(z) = \frac{A(z/\gamma_1)}{A(z/\gamma_2)}$ with two separate factors. The classic form is the special case $\gamma_1 = 1$ (so $A(z/1) = A(z)$) and $\gamma_2 = \gamma$.</li>
+<li><mark>Why AbS beats open loop</mark>: the search minimises the same kind of error the listener hears (after weighting), so for the same excitation bits the decoded speech is closer to the original.</li>
+</ul>
+
+<div class="ex"><b>Worked Example: Weighting coefficients for $a_1 = 0.75$, $a_2 = -0.25$, $\gamma = 0.8$</b>
+<div class="step">$A(z) = 1 - 0.75z^{-1} + 0.25z^{-2}$, so $a_1 = 0.75$ and $a_2 = -0.25$.</div>
+<div class="step">Scale each coefficient by $\gamma^k$: $a_1\gamma = 0.75 \times 0.8 = 0.6$; $a_2\gamma^2 = (-0.25)(0.64) = -0.16$.</div>
+<div class="step">$A(z/\gamma) = 1 - 0.6z^{-1} - (-0.16)z^{-2} = 1 - 0.6z^{-1} + 0.16z^{-2}$.</div>
+<div class="step">Impulse response of $W(z) = \dfrac{A(z)}{A(z/\gamma)}$ (computed in Python; exact to the 4 decimals shown): $h_W[0..3] = 1,\; -0.15,\; 0,\; 0.024$, then a small decaying tail. So the weighting spreads over several samples, not just one.</div>
+<span class="ans">$A(z/\gamma) = 1 - 0.6z^{-1} + 0.16z^{-2}$; $W(z)$ starts $1,\; -0.15,\; 0,\; 0.024$.</span>
+</div>
+
+<div class="tw"><table>
+<tr><th>Feature</th><th>Open loop (LPC vocoder)</th><th>Closed loop (AbS / CELP)</th></tr>
+<tr><td><b>Where error is measured</b></td><td>Residual / excitation domain</td><td>Speech domain, after weighting</td></tr>
+<tr><td><b>Decoder inside encoder</b></td><td>No</td><td>Yes (synthesis filter in the loop)</td></tr>
+<tr><td><b>Search over candidates</b></td><td>None; one analysis</td><td>Yes; every codebook entry is tried</td></tr>
+<tr><td><b>Perceptual weighting</b></td><td>Not used in the error</td><td>Built into the error, via $W(z)$</td></tr>
+<tr><td><b>Typical quality</b></td><td>Lower</td><td>Higher</td></tr>
+<tr><td><b>Encoder cost</b></td><td>Low</td><td>High (the search)</td></tr>
+</table></div>
+
+<div class="mn"><b>Mnemonic</b> "AbS = Try, Synth, Weigh, Pick": try a candidate, synthesise (hear it), weigh the error, pick the least.</div>
+
+<div class="note"><b>Common mistake:</b> thinking $W(z)$ is the same as the LPC filter $A(z)$. $W(z)$ is a separate filter used only in the error measure; the decoder never uses it. The decoder uses $\frac{1}{A(z)}$ only.</div>
+
+<div class="recall"><b>Quick recall</b> AbS = closed-loop search: for each $u_k$, synthesise $\hat{x}_k$, weight $W(z) = \frac{A(z)}{A(z/\gamma)}$, keep the least weighted error $E_k$; send $k$ and the gain; classic $\gamma \approx 0.8$-$0.9$.</div>
+<a class="top" href="#top">↑ top</a></section>

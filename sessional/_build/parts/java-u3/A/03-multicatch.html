@@ -1,0 +1,96 @@
+<section class="topic" id="u3-multicatch">
+<h3>3.3 Multiple catch blocks and nested try</h3>
+<p class="hook">A college office has separate counters for fees, ID cards and hostel. Each complaint goes to the counter that handles that kind of complaint. <span class="hg">(har problem ka alag counter)</span></p>
+<div class="def"><b>Definition:</b> A try block can be followed by <mark>several catch blocks</mark>, one for each exception type; the first catch whose type matches the thrown exception runs. A <mark>nested try</mark> is a try statement placed inside another try block.</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Exception thrown inside the try block</div>
+<div class="n d">Type matches?</div>
+<div class="n hi">That catch block runs</div>
+<div class="n">Remaining catch blocks are skipped</div>
+<div class="n t">Program continues after the try statement</div>
+</div></div>
+<figcaption><b>Fig 3.5</b> · How Java picks one catch block; if the type does not match, the next catch is checked, and an exception with no match moves up to the caller</figcaption><p class="draw">✍ Draw it: vertical flowchart, oval at the top, a diamond for the type test, highlight the box where the catch runs, oval at the bottom.</p></figure>
+<ul>
+<li>Syntax: <code>try { ... } catch (A e) { ... } catch (B e) { ... }</code>. Java checks the catch blocks from top to bottom.</li>
+<li><mark>Multiple throw statements</mark>: one method can throw different types in different branches, for example <code>throw new ArithmeticException(...)</code> in one if and <code>throw new IllegalArgumentException(...)</code> in another. A single try with several catch blocks then handles each type separately.</li>
+<li><mark>Order rule</mark>: a subclass must be caught before its superclass. ArithmeticException and ArrayIndexOutOfBoundsException are both subclasses of RuntimeException, so <code>catch (Exception e)</code> goes last.</li>
+<li>Wrong order is a compile-time error. javac reports: <code>exception ArithmeticException has already been caught</code>.</li>
+<li><mark>Multi-catch</mark> (Java 7 onward): <code>catch (NumberFormatException | ArithmeticException e)</code> uses one block for two types. The alternatives cannot be related by subclassing, and the parameter e is implicitly final, so it cannot be reassigned.</li>
+<li><mark>Nested try</mark>: the inner try is checked first. If no inner catch matches, the exception moves to the catch blocks of the outer try (Fig 3.6).</li>
+<li>An exception thrown inside a catch block is not handled by the catch blocks of the same try. It goes to the outer try, if there is one.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="stack">
+<div class="l hi"><b>Outer try block</b><small>catch (ArrayIndexOutOfBoundsException e)</small></div>
+<div class="l"><b>Inner try block</b><small>catch (ArithmeticException e)</small></div>
+<div class="l"><b>Statement that fails</b><small>data[0] / 0 is caught by the inner block; data[5] goes to the outer one</small></div>
+</div></div>
+<figcaption><b>Fig 3.6</b> · Nested try: the innermost matching catch gets the exception first</figcaption><p class="draw">✍ Draw it: three stacked rows, the outer try as the top row, the inner try inside it, the failing statement at the bottom.</p></figure>
+<p>Program: one loop, three catch blocks in the correct order.</p>
+<pre class="code" data-file="MultiCatchDemo.java"><code><span class="k">public</span> <span class="k">class</span> MultiCatchDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        <span class="k">int</span>[] marks = {40, 0, 25};
+        <span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; 4; i++) {
+            <span class="k">try</span> {
+                System.out.println("100 / marks[" + i + "] = " + (100 / marks[i]));
+            } <span class="k">catch</span> (ArithmeticException e) {                  <span class="c">// subclass first</span>
+                System.out.println("Division by zero at index " + i);
+            } <span class="k">catch</span> (ArrayIndexOutOfBoundsException e) {
+                System.out.println("No element at index " + i);
+            } <span class="k">catch</span> (Exception e) {                          <span class="c">// superclass last</span>
+                System.out.println("Some other error");
+            }
+        }
+    }
+}</code></pre>
+<pre class="out">100 / marks[0] = 2
+Division by zero at index 1
+100 / marks[2] = 4
+No element at index 3</pre>
+<p>Program: multi-catch with one block for two types. Input strings are converted, then divided.</p>
+<pre class="code" data-file="MultiCatchPipeDemo.java"><code><span class="k">public</span> <span class="k">class</span> MultiCatchPipeDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        String[] inputs = {"25", "abc", "7"};
+        <span class="k">int</span>[] divisors = {5, 1, 0};
+        <span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; inputs.length; i++) {
+            <span class="k">try</span> {
+                <span class="k">int</span> n = Integer.parseInt(inputs[i]);
+                System.out.println(n + " / " + divisors[i] + " = " + (n / divisors[i]));
+            } <span class="k">catch</span> (NumberFormatException | ArithmeticException e) {   <span class="c">// one block, two types</span>
+                System.out.println("Bad step " + i + ": " + e.getMessage());
+            }
+        }
+    }
+}</code></pre>
+<pre class="out">25 / 5 = 5
+Bad step 1: For input string: "abc"
+Bad step 2: / by zero</pre>
+<p>Program: nested try. The inner catch handles the division; the array error passes to the outer catch.</p>
+<pre class="code" data-file="NestedTryDemo.java"><code><span class="k">public</span> <span class="k">class</span> NestedTryDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        <span class="k">int</span>[] data = {10, 20};
+        <span class="k">try</span> {                                       <span class="c">// outer try</span>
+            <span class="k">try</span> {                                   <span class="c">// inner try</span>
+                System.out.println("Inner: " + (data[0] / 0));
+            } <span class="k">catch</span> (ArithmeticException e) {
+                System.out.println("Inner catch: " + e.getMessage());
+            }
+            System.out.println("Inner: " + data[5]);          <span class="c">// no inner catch matches</span>
+        } <span class="k">catch</span> (ArrayIndexOutOfBoundsException e) {
+            System.out.println("Outer catch: " + e.getMessage());
+        }
+        System.out.println("After both try blocks");
+    }
+}</code></pre>
+<pre class="out">Inner catch: / by zero
+Outer catch: Index 5 out of bounds for length 2
+After both try blocks</pre>
+<div class="tw"><table>
+<tr><th></th><th>Multiple catch</th><th>Multi-catch</th><th>Nested try</th></tr>
+<tr><td>Syntax</td><td>Several catch blocks after one try</td><td>One catch with <code>A | B e</code></td><td>A try statement inside a try block</td></tr>
+<tr><td>Use</td><td>Different handling for each type</td><td>Same handling for several types</td><td>Separate error zones with their own handlers</td></tr>
+<tr><td>Rule</td><td>Subclass before superclass</td><td>Types not related by subclassing</td><td>Inner catch gets the exception first</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> <b>Narrow first, Exception last</b>: put the most specific type at the top of the catch list and Exception at the bottom.</div>
+<div class="note"><b>Common mistake:</b> putting <code>catch (Exception e)</code> first. Every later catch becomes unreachable, and javac stops with "has already been caught".</div>
+<div class="recall"><b>Quick recall</b> Several catch blocks: first match wins, subclass before superclass. Multi-catch: <code>A | B e</code>, unrelated types only. Nested try: inner catch first, unmatched exception goes to the outer try.</div>
+<a class="top" href="#top">↑ top</a></section>

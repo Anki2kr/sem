@@ -1,0 +1,61 @@
+<section class="topic" id="u3-lpcquant">
+<h3>3.1 Quantization of LPC parameters: why and what</h3>
+<p class="hook">Every 20 ms the coder must send the LPC parameters as bits, so each real-valued coefficient has to be rounded to a finite set of levels. <span class="hg">(LPC numbers ko bits me bhejne ke liye round karna padta hai)</span></p>
+<div class="def"><b>Definition:</b> <mark>Quantization of LPC parameters</mark> is the mapping of the real-valued predictor coefficients (or an equivalent representation) to a finite set of levels, so that each frame can be sent as a fixed number of bits. The index of the chosen level is transmitted; the decoder looks up the same level from a codebook.</div>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">LPC parameters per frame</span><ul>
+<li><span>Direct aₖ</span><ul><li><span>Unbounded</span></li><li><span>Stability not guaranteed</span></li></ul></li>
+<li><span>Reflection coeff. kₘ</span><ul><li><span>Bounded (-1, +1)</span></li><li><span>Stable if all |kₘ| &lt; 1</span></li><li><span>Arcsine RC arcsin kₘ, bounded</span></li></ul></li>
+<li><span>Log area ratio gₘ</span><ul><li><span>Unbounded, clip to [-2, +2]</span></li></ul></li>
+<li><span>Line spectral freq.</span><ul><li><span>Inside (0, π)</span></li><li><span>Ordered, stable</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.1</b> · Representations of the LPC parameters, from the direct predictor coefficients to the representations used in codecs</figcaption><p class="draw">✍ Draw it: root box, then four child boxes (direct, RC, LAR, LSF), each with two short notes underneath.</p></figure>
+
+<ul>
+<li><mark>Parameters per frame</mark>: an order-$p$ LPC model needs $p$ numbers (for LPC-10, $p = 10$), plus gain, pitch and voicing. Only the LPC part is discussed here.</li>
+<li><mark>Why quantize</mark>: the coefficients are real numbers, and storage or transmission needs bits. A 20 ms frame means 50 frames every second, so the bits per frame multiply fast.</li>
+<li><mark>Why direct $a_k$ quantize badly</mark>:
+ <ol>
+ <li><b>Unbounded</b>: no fixed range, so the step size is hard to choose.</li>
+ <li><b>Stability not guaranteed</b>: after rounding, the poles of $1/A(z)$ can move outside the unit circle, and the synthesis filter can blow up.</li>
+ <li><b>Sensitive</b>: a small error in one $a_k$ can change the spectrum a lot.</li>
+ </ol></li>
+<li><mark>Better representations</mark>: reflection coefficients $k_m$ (from Levinson-Durbin, bounded), log area ratios $g_m$ (from $k_m$), and line spectral frequencies (from $A(z)$ through roots). Topics 3.3 and 3.5 cover them.</li>
+<li><mark>Scalar quantization</mark> (class notes): each coefficient is rounded on its own to the nearest level in its codebook. Simple and cheap, but it ignores the link between coefficients.</li>
+<li><mark>Vector quantization</mark> (class notes): a group of coefficients is treated as one vector and matched to the nearest codebook vector. It captures the correlation between coefficients and gives lower distortion at the same rate, but the codebook is larger and the search costs more.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">a₁ = 0.7321<small>real number</small></div><div class="n">Round to step 0.1<small>nearest level</small></div><div class="n hi">Index 7<small>this is sent</small></div><div class="n">Decoder<small>level 7 × 0.1 = 0.7</small></div>
+</div></div><figcaption><b>Fig 3.2</b> · Scalar quantization of one LPC coefficient, from the class-notes example</figcaption><p class="draw">✍ Draw it: four boxes in a row, with arrows: real value, rounding, index, decoder output.</p></figure>
+
+<div class="ex"><b>Worked Example: Scalar quantization of one coefficient (notes example)</b>
+<div class="step">Given $a_1 = 0.7321$ and step size $\Delta = 0.1$.</div>
+<div class="step">Index $= \dfrac{0.7321}{0.1} = 7.321$, rounded to the nearest whole number $= 7$</div>
+<div class="step">Quantized value $\hat{a}_1 = 7 \times 0.1 = 0.7$</div>
+<div class="step">Quantization error $= 0.7321 - 0.7 = 0.0321$</div>
+<span class="ans">Send index 7. Decoder uses $\hat{a}_1 = 0.7$. (The notes do not state the codebook size, so the number of bits per index is not given here.)</span>
+</div>
+
+<div class="ex"><b>Worked Example: Bit rate</b>
+<div class="step">Rate = bits per frame / frame length in seconds.</div>
+<div class="step"><b>GSM full-rate LAR part:</b> 8 LARs with 6, 6, 5, 5, 4, 4, 3, 3 bits = 36 bits per frame. Frame = 20 ms = 0.020 s.</div>
+<div class="step">Rate $= \dfrac{36}{0.020} = 1800$ bit/s $= 1.8$ kbps</div>
+<div class="step"><b>LPC-10 (US FS-1015):</b> 54 bits per frame. Frame = 22.5 ms = 180 samples at 8 kHz, so $180 / 8000 = 0.0225$ s.</div>
+<div class="step">Rate $= \dfrac{54}{0.0225} = 2400$ bit/s $= 2.4$ kbps</div>
+<span class="ans">GSM LAR part: 1.8 kbps (of the 13 kbps full-rate codec). LPC-10 total: 2.4 kbps.</span>
+</div>
+
+<div class="tw"><table>
+<tr><th>Representation</th><th>Range</th><th>Stable after quantization?</th><th>Quantization complexity</th></tr>
+<tr><td>Direct $a_k$</td><td>Unbounded</td><td>Not guaranteed</td><td>Higher (notes)</td></tr>
+<tr><td>Reflection coefficients $k_m$</td><td>Bounded (-1, +1)</td><td>Guaranteed if $|k_m| \lt 1$</td><td>Low (notes)</td></tr>
+<tr><td>Log area ratios $g_m$</td><td>Unbounded, clipped to about [-2, +2]</td><td>Guaranteed (via $k_m$)</td><td>Moderate (notes)</td></tr>
+<tr><td>Line spectral frequencies</td><td>Inside (0, $\pi$), ordered</td><td>Guaranteed if ordered</td><td>Lower than LPC (notes)</td></tr>
+</table></div>
+
+<div class="mn"><b>Mnemonic</b> "Unbounded, Unstable, Sensitive": why direct $a_k$ quantize badly (no bound, no stability guarantee, sensitive to small errors). Fix: move to $k$, $g$ or LSF.</div>
+
+<div class="note"><b>Common mistake:</b> bit rate is bits per <i>second</i>. Dividing bits per frame by the number of frames per frame length is what gives the answer; "54 bits" alone is not the rate. Also 22.5 ms is 180 samples at 8 kHz, not 180 ms.</div>
+
+<div class="recall"><b>Quick recall</b> LPC numbers are real, so they are rounded to levels and the index is sent; direct $a_k$ are unbounded and can go unstable; so codecs quantize $k_m$, $g_m$ or LSFs. Rate $=$ bits per frame $/$ frame length: GSM LAR 36/0.020 = 1.8 kbps, LPC-10 54/0.0225 = 2.4 kbps.</div>
+<a class="top" href="#top">↑ top</a></section>

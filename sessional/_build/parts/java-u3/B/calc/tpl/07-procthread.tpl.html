@@ -1,0 +1,56 @@
+<section class="topic" id="u3-procthread">
+<h3>3.7 Process, thread and multithreading</h3>
+<p class="hook">A process is a whole program that is running. A thread is one path of work inside that program. <span class="hg">(process = poora program chalta hua, thread = us program ke andar ek kaam ka raasta)</span></p>
+<div class="def"><b>Definition:</b> A <mark>process</mark> is a program in execution, with its own memory and resources. A <mark>thread</mark> is a light-weight unit of execution inside a process. <mark>Multithreading</mark> is running two or more threads of one program so that they make progress at the same time, sharing the memory of that process.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 640 290" width="640">
+<rect x="20" y="20" width="600" height="260" rx="10"/>
+<text class="b" x="320" y="48">Process (one running program)</text>
+<rect class="hi" x="50" y="70" width="170" height="110" rx="6"/>
+<text class="b" x="135" y="100">Thread 1</text>
+<text class="s" x="135" y="122">own stack</text>
+<text class="s" x="135" y="142">own program counter</text>
+<rect class="hi" x="235" y="70" width="170" height="110" rx="6"/>
+<text class="b" x="320" y="100">Thread 2</text>
+<text class="s" x="320" y="122">own stack</text>
+<text class="s" x="320" y="142">own program counter</text>
+<rect class="hi" x="420" y="70" width="170" height="110" rx="6"/>
+<text class="b" x="505" y="100">Thread 3</text>
+<text class="s" x="505" y="122">own stack</text>
+<text class="s" x="505" y="142">own program counter</text>
+<rect x="50" y="200" width="540" height="60" rx="6"/>
+<text class="b" x="320" y="225">Shared by all threads</text>
+<text class="s" x="320" y="248">code, data, heap, open files</text>
+</svg></div><figcaption><b>Fig 3.40</b> · A process holds several threads; each thread has its own stack, all threads share the process memory</figcaption><p class="draw">✍ Draw it: one large box for the process, three small boxes inside it for the threads, one wide box at the bottom for the shared part.</p></figure>
+<ul>
+<li>A <mark>process</mark> has its own address space. Two processes cannot read each other's variables directly.</li>
+<li>Threads of the <mark>same process</mark> share code, data, heap and open files, so they can use the same variables.</li>
+<li>Each thread has its own <mark>stack</mark>, its own <mark>program counter</mark> (the next instruction to run) and its own registers.</li>
+<li><mark>Multitasking</mark> means the operating system runs several tasks by switching the CPU between them.</li>
+<li>Java programs use <mark>thread-based</mark> multitasking inside one program, through the <code>Thread</code> class and the <code>Runnable</code> interface in <code>java.lang</code>.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Multitasking</span><ul>
+<li><span>Process-based<br>two different programs run together, for example a browser and a music player</span></li>
+<li><span>Thread-based<br>one program does several jobs, for example typing and spell check in a word processor</span></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 3.41</b> · The two kinds of multitasking: the unit being switched is a whole program or a thread</figcaption><p class="draw">✍ Draw it: one root box Multitasking, two child boxes Process-based and Thread-based, one example line under each child.</p></figure>
+<div class="tw"><table>
+<tr><th>Basis</th><th>Process</th><th>Thread</th></tr>
+<tr><td>What it is</td><td>A program in execution</td><td>A path of execution inside a process</td></tr>
+<tr><td>Memory</td><td>Its own memory space</td><td>Shares the memory of its process</td></tr>
+<tr><td>Cost to create and switch</td><td>High</td><td>Low</td></tr>
+<tr><td>Communication</td><td>Needs inter-process mechanisms (pipes, sockets, files)</td><td>Direct, through shared variables</td></tr>
+<tr><td>Risk</td><td>Processes are separated from each other</td><td>Threads can corrupt shared data unless synchronized</td></tr>
+</table></div>
+<p><b>Why multithreading</b> is used:</p>
+<ul>
+<li><mark>Responsive programs</mark>: one thread can wait for a download while another keeps the screen responding.</li>
+<li><mark>Economy</mark>: a thread is cheaper to create and switch than a process.</li>
+<li><mark>Shared memory</mark>: threads exchange data through common variables.</li>
+<li><mark>CPU use</mark>: on a multi-core CPU, threads can run in parallel on different cores.</li>
+</ul>
+<p>Your program's code starts running in one thread, the <code>main</code> thread. The JVM creates it, and it runs the <code>main()</code> method. The JVM also runs a few background system threads, for example for garbage collection. <code>Thread.currentThread()</code> returns the thread that is running the code now.</p>
+<p>Program: the main thread, its name, its priority and whether it is still alive.</p>
+{{JAVA MainThreadDemo}}
+<div class="note"><b>Common mistake:</b> Threads run concurrently, not always in parallel. On a single core, the operating system switches between threads very quickly, so only one thread runs at any instant. Real parallel running needs more than one core.</div>
+<div class="recall"><b>Quick recall</b> Process = own memory, one program running. Thread = path of work inside a process, shares its memory. Multithreading = several threads of one program. Program code starts in the main thread; the JVM also runs background system threads.</div>
+<a class="top" href="#top">↑ top</a></section>

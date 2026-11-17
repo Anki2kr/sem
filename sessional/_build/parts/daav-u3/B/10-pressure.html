@@ -1,0 +1,75 @@
+<section class="topic" id="u3-pressure">
+<h3>3.10 Designing a pressure measurement system using DAS</h3>
+<p class="hook">A pressure reading is a chain: diaphragm strain, then millivolts from a bridge, then gain, then an ADC code, then bar on the screen. <span class="hg">(strain se mV, mV se gain, gain se code, code se bar)</span></p>
+<div class="def"><b>Definition:</b> A <mark>pressure measurement DAS</mark> uses a pressure sensor to turn pressure into a small voltage, conditions that voltage (bridge, instrumentation amplifier, filter), digitises it (sample-and-hold and ADC), and lets a processor convert the code to pressure, then display and log it.</div>
+<h4>Step 1: choose the sensor</h4>
+<ul>
+<li><mark>Strain-gauge diaphragm (metal foil)</mark>: gauges bonded to a diaphragm. Pressure bends the diaphragm, the gauges strain, and their resistance changes. Gauge factor about 2 for metal foil.</li>
+<li><mark>Piezoresistive (semiconductor) gauges</mark>: diffused into a silicon diaphragm. Much larger gauge factor than metal foil (the exact value depends on the device), but more temperature-sensitive, so it needs compensation.</li>
+<li>Choose by pressure range, accuracy, temperature range, size and cost.</li>
+</ul>
+<h4>Step 2: the bridge</h4>
+<ul>
+<li>A full bridge uses four active gauges, one in each arm. Gauges on one diagonal stretch together; gauges on the other diagonal compress together.</li>
+<li>Output: $V_o = V_{ex} \cdot GF \cdot \varepsilon$ for a full bridge, which is four times the quarter-bridge output $\frac{V_{ex}}{4} GF \varepsilon$.</li>
+</ul>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 560 280" width="560">
+<line x1="300" y1="40" x2="362.6" y2="75.2"/>
+<line x1="397.4" y1="94.8" x2="460" y2="130"/>
+<polygon points="366.0,69.1 400.9,88.7 394.0,100.9 359.1,81.3"/>
+<text x="398" y="58">G1</text>
+<line x1="460" y1="130" x2="397.4" y2="165.2"/>
+<line x1="362.6" y1="184.8" x2="300" y2="220"/>
+<polygon points="400.9,171.3 366.0,190.9 359.1,178.7 394.0,159.1"/>
+<text x="398" y="200">G2</text>
+<line x1="300" y1="220" x2="237.4" y2="184.8"/>
+<line x1="202.6" y1="165.2" x2="140" y2="130"/>
+<polygon points="234.0,190.9 199.1,171.3 206.0,159.1 240.9,178.7"/>
+<text x="202" y="200">G3</text>
+<line x1="140" y1="130" x2="202.6" y2="94.8"/>
+<line x1="237.4" y1="75.2" x2="300" y2="40"/>
+<polygon points="199.1,88.7 234.0,69.1 240.9,81.3 206.0,100.9"/>
+<text x="202" y="58">G4</text>
+<line x1="460" y1="130" x2="500" y2="130"/>
+<text class="l" x="506" y="134">Vo+</text>
+<line x1="140" y1="130" x2="100" y2="130"/>
+<text class="r" x="94" y="134">Vo-</text>
+<text class="r" x="282" y="34">+Vex</text>
+<text x="300" y="254">0 V</text>
+</svg></div><figcaption><b>Fig 3.52</b> · Full bridge: G1 and G3 on one diagonal, G2 and G4 on the other; Vo = Vex × GF × strain</figcaption><p class="draw">✍ Draw it: a diamond with corners top (+Vex), right (Vo+), bottom (0 V), left (Vo-); put one resistor box on each side; label G1 top-right, G2 bottom-right, G3 bottom-left, G4 top-left.</p></figure>
+<h4>Step 3: the complete chain</h4>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Pressure</div>
+<div class="n">Diaphragm with strain gauges (strain, change in R)</div>
+<div class="n">Full bridge: mV output, Vex = 5 V</div>
+<div class="n">Instrumentation amplifier: gain 250</div>
+<div class="n">Low-pass filter (anti-alias)</div>
+<div class="n">Sample-and-hold and 12-bit ADC</div>
+<div class="n hi">Processor: code to bar, display, log</div>
+</div></div><figcaption><b>Fig 3.51</b> · Pressure DAS: sensor, conditioning, digitising, processing</figcaption><p class="draw">✍ Draw it: pressure input oval, seven boxes top to bottom with arrows; shade the processor box.</p></figure>
+<h4>Step 4: design numbers</h4>
+<ul>
+<li><mark>Assumed specification</mark> (for this exercise only): range 0 to 10 bar, full-scale strain 2000 µε, gauge factor 2, excitation Vex = 5 V.</li>
+<li><mark>Bridge output at full scale</mark>: 5 × 2 × 0.002 = 0.020 V = 20 mV.</li>
+<li><mark>Gain needed</mark>: 5 V / 20 mV = 250.</li>
+<li><mark>Amplifier resistors</mark>: Rg = 1 kΩ, R1 = 12 kΩ, R2 = 10 kΩ, R3 = 100 kΩ. Gain = (1 + 2 × 12 / 1) × (100 / 10) = 25 × 10 = 250.</li>
+<li><mark>Sampling</mark>: pressure assumed to change up to 20 Hz, so fs ≥ 40 Hz. Choose 200 Hz. The anti-alias filter cut-off sits above 20 Hz and well below fs/2 = 100 Hz.</li>
+</ul>
+<div class="ex"><b>Example: 12-bit ADC, 0 to 5 V, 10 bar full scale</b>
+<div class="step">LSB = 5 V / 4096 = 1.2207 mV.</div>
+<div class="step">Pressure per LSB = 10 bar / 4096 = 0.00244 bar = 2.44 mbar.</div>
+<div class="step">Bridge output = 2 mV per bar × pressure. Output after gain = 250 × bridge output. Code = round(output / LSB).</div>
+<div class="tw"><table>
+<tr><th>Pressure</th><th>Bridge output</th><th>Amplifier output</th><th>ADC code</th><th>Code back to bar (code × 10 / 4096)</th></tr>
+<tr><td>3 bar</td><td>6 mV</td><td>1.500 V</td><td>1229</td><td>3.000 bar</td></tr>
+<tr><td>5 bar</td><td>10 mV</td><td>2.500 V</td><td>2048</td><td>5.000 bar</td></tr>
+<tr><td>8 bar</td><td>16 mV</td><td>4.000 V</td><td>3277</td><td>8.000 bar</td></tr>
+</table></div>
+<span class="ans">Processor rule: pressure (bar) = code × 10 / 4096.</span></div>
+<div class="note"><b>Common mistake:</b> a 12-bit ADC has codes 0 to 4095, so 10 bar (code 4096) is outside the converter. Treat the top of the range as code 4095, or scale the range to 9.99 bar.</div>
+<ul>
+<li><mark>Calibration</mark>: the processor applies an offset and a gain correction (from a known-pressure test) before showing bar.</li>
+<li><mark>Logging</mark>: each code is stored with a time stamp, so the record can be checked later.</li>
+</ul>
+<div class="recall"><b>Quick recall</b> Strain gauges on a diaphragm, full bridge (20 mV at full scale), instrumentation amplifier (gain 250, 5 V), low-pass filter, S/H and 12-bit ADC, processor: bar = code × 10 / 4096.</div>
+<a class="top" href="#top">↑ top</a></section>

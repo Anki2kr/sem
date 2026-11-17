@@ -1,0 +1,72 @@
+<section class="topic" id="u4-bbn">
+<h3>4.8 Bayesian belief networks</h3>
+<p class="hook">A belief network draws only the "who directly affects whom" arrows, and then the whole joint probability follows from a few small tables. <span class="hg">(kaun kisse seedha depend karta hai, bas woh arrows; baaki sab multiply se)</span></p>
+<div class="def"><b>Definition:</b> A <mark>Bayesian belief network (BBN)</mark> is a directed acyclic graph (DAG) in which each node is a variable, each arc says "conditionally independent of non-descendants given the parents", and each node has a <mark>conditional probability table (CPT)</mark> $P(\text{node} \mid \text{Parents})$.</div>
+<h4>Conditional independence (the idea behind the arcs)</h4>
+<ul>
+<li>$X$ is conditionally independent of $Y$ given $Z$ when $P(X \mid Y, Z) = P(X \mid Z)$ for all values; written short as $P(X \mid Y, Z) = P(X \mid Z)$.</li>
+<li>Once the parents are known, the non-descendants add nothing: in the network below, once Storm and BusTourGroup are known, Lightning and Thunder give no extra information about Campfire.</li>
+<li>Naive Bayes is the special case where every attribute's only parent is the class.</li>
+</ul>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 480 270" width="480">
+<line class="arr" x1="160" y1="55" x2="105" y2="115"/>
+<line class="arr" x1="200" y1="55" x2="300" y2="116"/>
+<line class="arr" x1="190" y1="58" x2="270" y2="212"/>
+<line class="arr" x1="370" y1="58" x2="345" y2="116"/>
+<line class="arr" x1="320" y1="150" x2="305" y2="212"/>
+<line class="arr" x1="90" y1="150" x2="90" y2="212"/>
+<line class="arr" x1="120" y1="145" x2="240" y2="222"/>
+<ellipse class="hi" cx="180" cy="40" rx="60" ry="20"/><text x="180" y="45">Storm</text>
+<ellipse class="hi" cx="380" cy="40" rx="60" ry="20"/><text x="380" y="45">BusTourGroup</text>
+<ellipse cx="90" cy="130" rx="60" ry="20"/><text x="90" y="135">Lightning</text>
+<ellipse class="acc" cx="330" cy="130" rx="60" ry="20"/><text x="330" y="135">Campfire</text>
+<ellipse cx="90" cy="230" rx="60" ry="20"/><text x="90" y="235">Thunder</text>
+<ellipse cx="300" cy="230" rx="60" ry="20"/><text x="300" y="235">ForestFire</text>
+<text class="s" x="240" y="262">arcs as drawn in the class-note figure (6 of the 6 nodes shown)</text>
+</svg></div><figcaption><b>Fig 4.46</b> · Bayesian network (Mitchell's storm example): Campfire's parents are Storm and BusTourGroup</figcaption><p class="draw">✍ Draw it: six ovals (two on top, two in the middle, two at the bottom), arrows from parents to children.</p></figure>
+<h4>Campfire's CPT (from the class-note table)</h4>
+<div class="tw"><table><tr><th>Storm (S)</th><th>BusTourGroup (B)</th><th>P(Campfire = True)</th><th>P(Campfire = False)</th></tr>
+<tr><td>True</td><td>True</td><td>0.4</td><td>0.6</td></tr>
+<tr><td>True</td><td>False</td><td>0.1</td><td>0.9</td></tr>
+<tr><td>False</td><td>True</td><td>0.8</td><td>0.2</td></tr>
+<tr><td>False</td><td>False</td><td>0.2</td><td>0.8</td></tr></table></div>
+<div class="note"><b>Common mistake:</b> reading a CPT row-wise. The two entries for each parent combination (0.4 and 0.6) add to 1 because they are the two outcomes of Campfire under <b>one</b> parent setting, not one row of the table.</div>
+<h4>Joint probability: the chain rule for networks</h4>
+<ul>
+<li>The joint probability of any full assignment is the product of each node's CPT entry given its parents: $$P(y_1, \dots, y_n) = \prod_{i=1}^{n} P(y_i \mid Parents(Y_i))$$</li>
+<li>With 6 Boolean variables there are $2^6 = 64$ joint values; the network needs far fewer numbers, one small table per node.</li>
+</ul>
+<div class="ex"><b>Worked example</b> (computed in Python, 4 decimals) · Priors are <b>not</b> given in the class notes, so assume $P(S = T) = 0.2$ and $P(B = T) = 0.5$ for this example only. Find $P(S, B, C)$ and $P(C = T)$.
+<div class="step">$P(S = T, B = T, C = T) = P(S = T)\,P(B = T)\,P(C = T \mid S = T, B = T) = 0.2 \times 0.5 \times 0.4 = 0.0400$</div>
+<div class="step">Sum over the four $(S, B)$ cases with $C = T$: $0.04 + 0.01 + 0.32 + 0.08$, where the terms are $(T,T)$: $0.2 \times 0.5 \times 0.4$; $(T,F)$: $0.2 \times 0.5 \times 0.1$; $(F,T)$: $0.8 \times 0.5 \times 0.8$; $(F,F)$: $0.8 \times 0.5 \times 0.2$</div>
+<span class="ans">$P(C = T) = 0.4500$ (given the assumed priors)</span></div>
+<div class="note"><b>Common mistake:</b> treating the 0.2 and 0.5 as facts from the notes. They are assumed for this one example only; the notes give only the CPT of Campfire.</div>
+<h4>Inference: asking the network a question</h4>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Query variable (e.g. Campfire) and any observed evidence</div>
+<div class="n">List the hidden variables (not in the query, not observed)</div>
+<div class="n">Sum over every combination of the hidden variables: multiply the CPT entries</div>
+<div class="n hi">Normalise over the query values</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.47</b> · Exact inference by summing out hidden variables</figcaption><p class="draw">✍ Draw it: oval, parallelogram, three process boxes, highlighted box, oval.</p></figure>
+<ul>
+<li><mark>Exact inference</mark>: sum out the hidden variables (as in the example). The class notes state that inference in an arbitrary network is NP-hard, so it becomes slow for large networks.</li>
+<li><mark>Approximate inference</mark>: estimate the probability by repeated random sampling from the network (Monte Carlo); the answer is approximate but scales better.</li>
+<li>If every other variable is known exactly, inference is straightforward: read off one CPT.</li>
+</ul>
+<h4>Learning a belief network (class-note cases)</h4>
+<div class="tw"><table><tr><th>Structure</th><th>Variables observed?</th><th>What to learn</th><th>Method (notes)</th></tr>
+<tr><td>Given</td><td>All observed</td><td>CPT entries</td><td>Estimate each CPT entry from counts (straightforward)</td></tr>
+<tr><td>Given</td><td>Some hidden</td><td>CPT entries</td><td>Gradient ascent on $\ln P(D \mid h)$ with respect to the CPT entries $w_{ijk}$</td></tr>
+<tr><td>Unknown</td><td>Any</td><td>Arcs and CPTs</td><td>Structure must be inferred from the training data (the notes name this case; no method given)</td></tr></table></div>
+<div class="mn"><b>Mnemonic</b> <b>C-G-I</b>: structure given and all <b>C</b>ounted (observed) → count; some hidden → <b>G</b>radient ascent; structure unknown → <b>I</b>nfer it first.</div>
+<div class="ex"><b>Gradient ascent step</b> (class notes, form only) · $w_{ijk} \leftarrow w_{ijk} + \eta \sum_{d \in D} \dfrac{P_h(y_{ij}, u_{ik} \mid d)}{w_{ijk}}$, then renormalise so each CPT still sums to 1. $\eta$ is a small learning rate. The process converges to a <b>locally</b> maximum-likelihood hypothesis.</div>
+<div class="tw"><table><tr><th>Point</th><th>Naive Bayes</th><th>Bayesian belief network</th></tr>
+<tr><td>Independence assumed</td><td>All attributes independent given the class</td><td>Only the stated arcs; partial independence</td></tr>
+<tr><td>Structure</td><td>Fixed: class → every attribute</td><td>Any DAG</td></tr>
+<tr><td>Learning</td><td>Counts only</td><td>Counts (observed case) or gradient ascent (hidden case)</td></tr>
+<tr><td>Inference</td><td>One product</td><td>Sum over hidden variables (can be NP-hard)</td></tr></table></div>
+<div class="recall"><b>Quick recall</b> BBN = DAG + one CPT per node; joint = product of $P(y_i \mid Parents)$; CPT columns sum to 1 per parent setting; hidden variables need gradient ascent.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

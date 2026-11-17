@@ -1,0 +1,126 @@
+<section class="topic" id="u3-mf">
+<h3>3.7 Matrix factorization</h3>
+<p class="hook">A big rating table is mostly empty. Matrix factorization squeezes it into two small tables of hidden "taste" numbers, and the empty cells are filled by multiplying them back. <span class="hg">(bhari table ko do chhoti tables mein todna)</span></p>
+<div class="def"><b>Definition:</b> <mark>Matrix factorization</mark> writes a matrix $R$ of size $m \times n$ as the product of two smaller matrices, $R \approx UV^T$, where $U$ is $m \times k$, $V$ is $n \times k$, and $k$ (the number of <mark>latent factors</mark>) is much smaller than $m$ and $n$.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 230" width="680">
+<text x="110" y="24">U: users x factors</text>
+<text class="s" x="90" y="60">action</text>
+<text class="s" x="150" y="60">comedy</text>
+<text class="l" x="30" y="95">A</text>
+<text x="90" y="95">2.00</text>
+<text x="150" y="95">0.50</text>
+<text class="l" x="30" y="125">B</text>
+<text x="90" y="125">0.50</text>
+<text x="150" y="125">2.00</text>
+<text class="l" x="30" y="155">C</text>
+<text x="90" y="155">1.50</text>
+<text x="150" y="155">1.50</text>
+<text x="205" y="125">×</text>
+<text x="340" y="24">Vᵀ: factors x movies</text>
+<text class="s" x="310" y="60">M1</text>
+<text class="s" x="360" y="60">M2</text>
+<text class="s" x="410" y="60">M3</text>
+<text class="l" x="225" y="95">action</text>
+<text x="310" y="95">2.00</text>
+<text x="360" y="95">0.50</text>
+<text x="410" y="95">1.50</text>
+<text class="l" x="225" y="125">comedy</text>
+<text x="310" y="125">0.50</text>
+<text x="360" y="125">2.00</text>
+<text x="410" y="125">1.50</text>
+<text x="445" y="125">=</text>
+<text x="555" y="24">R&#770;: predicted</text>
+<text class="s" x="530" y="60">M1</text>
+<text class="s" x="585" y="60">M2</text>
+<text class="s" x="640" y="60">M3</text>
+<text class="l" x="470" y="95">A</text>
+<text x="530" y="95">4.25</text>
+<text x="585" y="95">2.00</text>
+<text x="640" y="95">3.75</text>
+<text class="l" x="470" y="125">B</text>
+<text x="530" y="125">2.00</text>
+<text x="585" y="125">4.25</text>
+<text x="640" y="125">3.75</text>
+<text class="l" x="470" y="155">C</text>
+<text x="530" y="155">3.75</text>
+<text x="585" y="155">3.75</text>
+<text x="640" y="155">4.50</text>
+<text class="l" x="20" y="200">A x M1 = 2.00 x 2.00 + 0.50 x 0.50 = 4.25</text>
+<text class="l" x="20" y="220">C likes both factors, so M3 gets the top prediction for C: 4.50</text>
+</svg></div><figcaption><b>Fig 3.40</b> · Latent factors on a 3-user, 3-movie example: two hidden factors (action, comedy) give U and Vᵀ; their product R&#770; holds a predicted rating for every user-movie cell</figcaption><p class="draw">✍ Draw it: three grids in a row, U (3 rows, 2 columns), Vᵀ (2 rows, 3 columns), R&#770; (3 by 3), with × and = between them; label the factor rows and the movie columns.</p></figure>
+<ul>
+<li><mark>Row of U</mark> = how strongly one user relates to each of the k hidden features; <mark>row of V</mark> = how strongly one item has each feature.</li>
+<li><mark>Prediction</mark> for user u and item i is the dot product: $\hat{r}_{ui} = p_u \cdot q_i = \sum_{f=1}^{k} p_{uf}\, q_{if}$ (here $p_u$ is row u of U and $q_i$ is row i of V).</li>
+<li><mark>Why it helps</mark>: $R$ has $m \cdot n$ cells, but the factors need only $m k + n k$ numbers. For 5 users and 10 items with $k = 2$: 50 cells against 30 numbers. For 1000 users and 1000 items with $k = 20$: 1,000,000 cells against 40,000 numbers.</li>
+<li><mark>Exact or approximate</mark>: if $R = UV^T$ exactly, the factorization is exact; in recommenders it is only approximate, and the goal is good predictions on the unseen cells, not a perfect copy of the observed ones.</li>
+<li><mark>Uses</mark>: dimensionality reduction, latent feature extraction, recommendations, data compression, noise reduction, filling missing values.</li>
+</ul>
+<h4>Types of matrix factorization</h4>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Matrix factorization</span><ul>
+<li><span>SVD<br>(exact, U Σ Vᵀ)</span><ul><li><span>needs a full matrix</span></li></ul></li>
+<li><span>NMF<br>(R ≈ WH)</span><ul><li><span>all entries ≥ 0</span></li></ul></li>
+<li><span>Gradient descent<br>(learn P, Q from observed ratings)</span><ul><li><span>used for ratings</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.41</b> · Types of matrix factorization: SVD, NMF, and gradient descent on observed ratings</figcaption><p class="draw">✍ Draw it: root box, three children (SVD, NMF, Gradient descent), one short note under each.</p></figure>
+<ul>
+<li><mark>SVD</mark> (Singular Value Decomposition): $R = U \Sigma V^T$, where $\Sigma$ is diagonal and holds the <mark>singular values</mark>; used for compression, noise reduction and low-rank approximation. It needs a matrix with no blanks.</li>
+<li><mark>NMF</mark> (Non-negative Matrix Factorization): $R \approx WH$ with every entry of W and H $\ge 0$; useful when negative factor values have no meaning (documents, images).</li>
+<li><mark>Truncated SVD</mark> (keep only the k largest singular values) and <mark>ALS</mark> (alternate least squares) are further standard methods.</li>
+</ul>
+<h4>Learning the factors: error, MSE, gradient descent</h4>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Observed ratings, k, learning rate η</div>
+<div class="n">Start P and Q with small random values</div>
+<div class="n">For each observed pair (u, i): predict, find error e = r − r̂</div>
+<div class="n">Move p_u and q_i a small step against the error</div>
+<div class="n d">Error small enough, or epochs done?</div>
+<div class="n io">Output P and Q; predict any missing cell</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.42</b> · Gradient-descent training loop for matrix factorization (repeat over all observed pairs until the error stops falling)</figcaption><p class="draw">✍ Draw it: oval, parallelogram, four process boxes, diamond "error small?" with a loop arrow back up, parallelogram, oval.</p></figure>
+<ul>
+<li><mark>Error</mark> for one pair: $e_{ui} = r_{ui} - \hat{r}_{ui}$; <mark>squared error</mark> $e_{ui}^2$ (squared, so positive and negative errors do not cancel).</li>
+<li><mark>MSE</mark> over n observed pairs: $MSE = \frac{1}{n}\sum e^2$. Smaller is better, measured on the same data.</li>
+<li><mark>Train on observed cells only</mark>: the loss adds $e_{ui}^2$ only for pairs that have a rating; the blanks are left alone and predicted later.</li>
+<li><mark>Regularised loss</mark>: $\sum_{\text{observed}} (r_{ui} - p_u \cdot q_i)^2 + \lambda(\lVert P \rVert^2 + \lVert Q \rVert^2)$; the $\lambda$ term penalises large factor values and reduces overfitting.</li>
+<li><mark>Gradient</mark>: $\partial e^2 / \partial p_{uf} = -2 e\, q_{if}$ and $\partial e^2 / \partial q_{if} = -2 e\, p_{uf}$.</li>
+</ul>
+<div class="ex"><b>Update rule (form of Numerical 7)</b>
+<div class="step">$p_u \leftarrow p_u + \eta\, e_{ui}\, q_i$ and $q_i \leftarrow q_i + \eta\, e_{ui}\, p_u$ (regularised: add $-\eta \lambda p_u$ and $-\eta \lambda q_i$)</div>
+<div class="step">Both updates use the old values of p and q (simultaneous update).</div>
+<span class="ans">Each factor moves in the direction of the other factor, scaled by the error.</span></div>
+<div class="mn"><b>Mnemonic</b> <b>"Error × doosra factor"</b>: p moves by error times q, q moves by error times p. Each one is pushed by the other.</div>
+<div class="note"><b>Common mistake:</b> the notes' derivation line $p' = p + \alpha\,\partial e^2/\partial p$ has the wrong sign. Gradient descent subtracts the gradient, so $p' = p - \alpha\,\partial e^2/\partial p$. With $\partial e^2/\partial p = -2eq$ this gives $p + 2\alpha e q$, which is the correct final update. Numerical 7 uses $\eta e q$ (the factor 2 absorbed into the step size). Both are the same idea with a different step size: with $\eta = 0.1$ and the factor 2, the same one-step update gives 5.72 instead of 3.68. Use the form the question states.</div>
+<h4>Worked numericals (Numericals 1 to 7, recomputed in Python)</h4>
+<div class="ex"><b>Numerical 1</b> · factorize $R = \begin{bmatrix} 4 & 8 \\ 6 & 12 \end{bmatrix}$
+<div class="step">Column 2 = 2 × column 1, so the rank is 1. Choose $U = \begin{bmatrix} 4 \\ 6 \end{bmatrix}$, $V = \begin{bmatrix} 1 \\ 2 \end{bmatrix}$, so $V^T = [1 \;\; 2]$.</div>
+<div class="step">$UV^T = \begin{bmatrix} 4 \cdot 1 & 4 \cdot 2 \\ 6 \cdot 1 & 6 \cdot 2 \end{bmatrix} = \begin{bmatrix} 4 & 8 \\ 6 & 12 \end{bmatrix}$ (checked: equal to R)</div>
+<span class="ans">Exact factorization with k = 1.</span></div>
+<div class="ex"><b>Numerical 2</b> · $U = \begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$, $V = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$; find $\hat{R} = UV^T$
+<div class="step">$V^T = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$ (V is symmetric here)</div>
+<div class="step">$\hat{R}_{11} = 1 \cdot 2 + 2 \cdot 1 = 4$, $\hat{R}_{12} = 1 \cdot 1 + 2 \cdot 1 = 3$, $\hat{R}_{21} = 2 \cdot 2 + 1 \cdot 1 = 5$, $\hat{R}_{22} = 2 \cdot 1 + 1 \cdot 1 = 3$</div>
+<span class="ans">$\hat{R} = \begin{bmatrix} 4 & 3 \\ 5 & 3 \end{bmatrix}$</span></div>
+<div class="ex"><b>Numericals 3 and 4</b> · user $u_A = [2, 1]$; items $v_X = [1, 3]$ and $v_Y = [2, 1]$
+<div class="step">$\hat{r}_{AX} = (2 \cdot 1) + (1 \cdot 3) = 5$</div>
+<div class="step">$\hat{r}_{AY} = (2 \cdot 2) + (1 \cdot 1) = 5$</div>
+<span class="ans">Both predicted ratings are 5.</span></div>
+<div class="ex"><b>Numericals 5 and 6</b> · actual 4, predicted 3.5; then three movies: actual 4, 5, 2; predicted 3, 4, 3
+<div class="step">$e = 4 - 3.5 = 0.5$, squared error $= 0.5^2 = 0.25$</div>
+<div class="step">Squared errors: $(4-3)^2 = 1$, $(5-4)^2 = 1$, $(2-3)^2 = 1$; $MSE = \frac{1 + 1 + 1}{3} = 1$</div>
+<span class="ans">Error 0.5, squared error 0.25; MSE = 1.</span></div>
+<div class="ex"><b>Numerical 7</b> · one gradient step: $r = 5$, $p = 2$, $q = 1$, $\eta = 0.1$, no regularization
+<div class="step">Prediction $\hat{r} = p q = 2$; error $e = 5 - 2 = 3$</div>
+<div class="step">$p' = p + \eta e q = 2 + 0.1 \cdot 3 \cdot 1 = 2.3$</div>
+<div class="step">$q' = q + \eta e p = 1 + 0.1 \cdot 3 \cdot 2 = 1.6$ (uses the OLD p = 2)</div>
+<div class="step">$\hat{r}' = p' q' = 2.3 \times 1.6 = 3.68$ (moved from 2 towards 5)</div>
+<span class="ans">New prediction 3.68.</span></div>
+<div class="note"><b>Common mistake:</b> in $q'$ use the old $p = 2$, not the new $p' = 2.3$. Using the new value gives $q' = 1.69$ and a prediction of 3.887, which is a different (wrong for this rule) answer.</div>
+<div class="tw"><table><tr><th>Idea</th><th>Symbol in notes</th><th>Meaning</th></tr>
+<tr><td>Latent factors</td><td>$k$</td><td>Hidden features, k ≪ m, n</td></tr>
+<tr><td>User factor</td><td>$p_u$ or row of U</td><td>How much user u likes each feature</td></tr>
+<tr><td>Item factor</td><td>$q_i$ or row of V</td><td>How much item i has each feature</td></tr>
+<tr><td>Error</td><td>$e_{ui} = r_{ui} - \hat{r}_{ui}$</td><td>Actual minus predicted</td></tr>
+<tr><td>Step size</td><td>$\eta$</td><td>Notes quote a small value, 0.0002</td></tr></table></div>
+<p><b>Applications:</b> recommenders (movies, products), compression of large tables, noise reduction, filling missing values, latent-feature discovery. Matrix completion (next topic) uses the same factors to fill blanks.</p>
+<div class="recall"><b>Quick recall</b> R ≈ UVᵀ with k latent factors. Predict r̂ = p · q. Error e = r − r̂. Train on observed cells only: p += η e q, q += η e p. MSE = (1/n) Σ e².</div>
+<a class="top" href="#top">↑ top</a>
+</section>

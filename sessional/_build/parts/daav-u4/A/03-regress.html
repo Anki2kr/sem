@@ -1,0 +1,90 @@
+<section class="topic" id="u4-regress">
+<h3>4.3 Regression</h3>
+<p class="hook">Regression predicts a number. It draws the straight line through the points that makes the total squared error as small as possible. <span class="hg">(number predict karna, sabse kam galti wali line)</span></p>
+<div class="def"><b>Definition:</b> <mark>Regression</mark> is a supervised learning task whose output is a continuous numerical value. <mark>Linear regression</mark> models the output as a straight-line function of the input: $\hat{y} = \beta_0 + \beta_1 x$, where $\beta_0$ is the intercept and $\beta_1$ the coefficient (slope) of the predictor $x$.</div>
+<p>The notes write the same model as $y = b_0 + b x + e$, where $e$ is the residual error. This unit uses $\beta$ for the coefficients, as in the ML notes.</p>
+<ul>
+<li><mark>Residual</mark>: $e_i = y_i - \hat{y}_i$, the observed value minus the predicted value.</li>
+<li><mark>Ordinary least squares (OLS)</mark>: the coefficients are chosen to minimise the sum of squared residuals, $SSE = \sum e_i^2$.</li>
+<li>Coefficients of the least squares line:</li>
+</ul>
+<p>$$\beta_1 = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2} \qquad \beta_0 = \bar{y} - \beta_1 \bar{x}$$</p>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 520 340" width="520">
+<path class="arr" d="M60 260 H500"/>
+<path class="arr" d="M60 260 V30"/>
+<line class="acc" x1="60" y1="179.3" x2="480" y2="47.3"/>
+<circle class="dot" cx="130" cy="186.7" r="5"/>
+<circle class="dot" cx="200" cy="113.3" r="5"/>
+<circle class="dot" cx="270" cy="76.7" r="5"/>
+<circle class="dot" cx="340" cy="113.3" r="5"/>
+<circle class="dot" cx="410" cy="76.7" r="5"/>
+<text class="s" x="130" y="280">1</text>
+<text class="s" x="200" y="280">2</text>
+<text class="s" x="270" y="280">3</text>
+<text class="s" x="340" y="280">4</text>
+<text class="s" x="410" y="280">5</text>
+<text class="s r" x="50" y="190">2</text>
+<text class="s r" x="50" y="117">4</text>
+<text class="s r" x="50" y="44">6</text>
+<text class="s" x="270" y="305">hours studied (x)</text>
+<text class="s l" x="66" y="22">test score (y)</text>
+<text class="b" x="330" y="42">fitted: y = 2.2 + 0.6x</text>
+</svg></div><figcaption><b>Fig 4.5</b> · Five points and the least squares line (computed in the worked example below)</figcaption><p class="draw">✍ Draw it: two axes with arrows, five dots, one straight line that passes near all of them. Mark the line with its equation.</p></figure>
+<div class="ex"><b>Worked example: hours studied (x) and test score (y), 5 students</b>
+<div class="tw"><table>
+<tr><th>$x$</th><th>$y$</th><th>$x-\bar{x}$</th><th>$y-\bar{y}$</th><th>$(x-\bar{x})(y-\bar{y})$</th><th>$(x-\bar{x})^2$</th><th>$\hat{y} = 2.2 + 0.6x$</th><th>$e = y-\hat{y}$</th><th>$e^2$</th></tr>
+<tr><td>1</td><td>2</td><td>-2</td><td>-2</td><td>4</td><td>4</td><td>2.8</td><td>-0.8</td><td>0.64</td></tr>
+<tr><td>2</td><td>4</td><td>-1</td><td>0</td><td>0</td><td>1</td><td>3.4</td><td>0.6</td><td>0.36</td></tr>
+<tr><td>3</td><td>5</td><td>0</td><td>1</td><td>0</td><td>0</td><td>4.0</td><td>1.0</td><td>1.00</td></tr>
+<tr><td>4</td><td>4</td><td>1</td><td>0</td><td>0</td><td>1</td><td>4.6</td><td>-0.6</td><td>0.36</td></tr>
+<tr><td>5</td><td>5</td><td>2</td><td>1</td><td>2</td><td>4</td><td>5.2</td><td>-0.2</td><td>0.04</td></tr>
+<tr><td>Sum</td><td></td><td></td><td></td><td>6</td><td>10</td><td></td><td></td><td>2.40</td></tr>
+</table></div>
+<div class="step">Means: $\bar{x} = 3$, $\bar{y} = 4$.</div>
+<div class="step">$\beta_1 = \frac{6}{10} = 0.6$ and $\beta_0 = 4 - 0.6 \times 3 = 2.2$. Line: $\hat{y} = 2.2 + 0.6x$.</div>
+<div class="step">Sum of squared errors $SSE = 2.40$. Total sum of squares $SST = \sum (y_i - \bar{y})^2 = 6$.</div>
+<div class="step">$R^2 = 1 - \frac{SSE}{SST} = 1 - \frac{2.40}{6} = 0.60$</div>
+<div class="step">$RMSE = \sqrt{\frac{1}{n}\sum e_i^2} = \sqrt{\frac{2.40}{5}} = 0.69$</div>
+<div class="step">Adjusted $R^2 = 1 - (1 - R^2)\frac{n-1}{n-p-1} = 1 - 0.40 \times \frac{4}{3} = 0.47$ (n = 5 records, p = 1 predictor)</div>
+<div class="step">Prediction for x = 6: $\hat{y} = 2.2 + 0.6 \times 6 = 5.8$</div>
+<span class="ans">Line: $\hat{y} = 2.2 + 0.6x$. R² = 0.60, RMSE = 0.69, adjusted R² = 0.47. Prediction for 6 hours: 5.8.</span></div>
+<p><mark>Reading the metrics</mark>: RMSE is in the same unit as y, so 0.69 means the typical error is about 0.7 marks. A lower RMSE is better. Adjusted R² is the share of the variation explained, corrected for the number of predictors; a higher value is better. The notes say both must be computed on new test data, not on the data used to fit the line.</p>
+<h4>Types of regression</h4>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Regression</span><ul>
+<li><span>Simple linear <small>one predictor x</small></span></li>
+<li><span>Multiple linear <small>x1, x2, ... predictors</small></span></li>
+<li><span>Non-linear <small>polynomial, spline</small></span></li>
+<li><span>Penalised <small>ridge, lasso</small></span></li>
+<li><span>Logistic <small>output is a class, not a number</small></span></li>
+</ul></li></ul></div></div><figcaption><b>Fig 4.6</b> · Types of regression named in the class notes</figcaption><p class="draw">✍ Draw it: a root box "Regression" with five child boxes in a row. Put the small grey text under each child.</p></figure>
+<ul>
+<li><mark>Simple linear</mark>: one predictor. The worked example above is this type.</li>
+<li><mark>Multiple linear</mark>: $\hat{y} = \beta_0 + \beta_1 x_1 + \beta_2 x_2$. An <mark>interaction effect</mark> means the effect of $x_1$ depends on the value of $x_2$; the notes give the example of one predictor making another more effective.</li>
+<li><mark>Non-linear</mark> (polynomial, spline): used when the points follow a curve. Check the fit before using a straight line (diagnostics).</li>
+<li><mark>Model selection</mark>: compare models with different predictor sets, using best subsets or stepwise selection, and keep the one with the lowest prediction error.</li>
+<li><mark>Penalised regression</mark>: ridge and lasso add a penalty for large coefficients, which keeps the model simple when there are many predictors.</li>
+<li><mark>Component-based</mark>: principal component regression and partial least squares first summarise correlated predictors into a few new variables, then fit the line on those.</li>
+<li><mark>Logistic regression</mark>: the score $z = \beta_0 + \beta_1 x$ is passed through the sigmoid $\sigma(z) = \frac{1}{1+e^{-z}}$, which gives a value between 0 and 1. Read the value as a probability and assign a class with a cut-off, usually 0.5.</li>
+</ul>
+<h4>Linear and logistic regression</h4>
+<div class="tw"><table>
+<tr><th>Point</th><th>Linear regression</th><th>Logistic regression</th></tr>
+<tr><td>Output</td><td>Continuous number (any real value)</td><td>Probability of a class (between 0 and 1), then a class label</td></tr>
+<tr><td>Function</td><td>Straight line: $\beta_0 + \beta_1 x$</td><td>Sigmoid of a straight-line score: $\sigma(\beta_0 + \beta_1 x)$</td></tr>
+<tr><td>Task type</td><td>Regression</td><td>Classification (despite the name)</td></tr>
+<tr><td>Example</td><td>Predict marks from hours studied</td><td>Predict pass or fail from hours studied</td></tr>
+<tr><td>Fitting method</td><td>Ordinary least squares</td><td>Maximum likelihood (in the usual texts)</td></tr>
+<tr><td>Error measure</td><td>RMSE, adjusted R²</td><td>Accuracy, confusion matrix, log loss</td></tr>
+</table></div>
+<div class="tw"><table>
+<tr><th>Point</th><th>Regression</th><th>Classification</th></tr>
+<tr><td>Output</td><td>Numerical</td><td>Categorical</td></tr>
+<tr><td>Question</td><td>How much? How many?</td><td>Which class?</td></tr>
+<tr><td>Examples</td><td>House price, marks, rainfall</td><td>Spam or not, pass or fail, fraud or not</td></tr>
+<tr><td>Models</td><td>Linear, polynomial, ridge, lasso</td><td>Decision tree, naive Bayes, logistic, k-NN</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> <b>Line for a number, S-curve for a class</b>: linear regression fits a straight line; logistic regression squeezes the line through a sigmoid.</div>
+<div class="note"><b>Common mistake:</b> treating logistic regression as a regression method because of its name. Its output is a class, so it belongs to classification.</div>
+<div class="note"><b>Common mistake:</b> judging the fitted line by R² on the training data alone. Compute RMSE and adjusted R² on new test data, or use k-fold cross-validation (see 4.2).</div>
+<div class="recall"><b>Quick recall</b> $\hat{y} = \beta_0 + \beta_1 x$, $\beta_0 = \bar{y} - \beta_1\bar{x}$, $RMSE = \sqrt{SSE/n}$; logistic = sigmoid of a linear score.</div>
+<a class="top" href="#top">↑ top</a></section>

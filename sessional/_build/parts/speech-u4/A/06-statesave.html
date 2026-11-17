@@ -1,0 +1,55 @@
+<section class="topic" id="u4-statesave">
+<h3>4.6 State-save method</h3>
+<p class="hook">Every candidate must start the filter from the same memory, so the method saves that memory, restores it for each candidate, and updates it only for the winner. <span class="hg">(memory save karo, har candidate ke liye wapas restore karo)</span></p>
+<div class="def"><b>Definition:</b> The <mark>state-save method</mark> is a way to run the codebook search efficiently. The <mark>filter state</mark> (the memory of the synthesis filter: its past output values) is saved once at the start of the subframe. Each candidate is run from that saved state, and the state is advanced only once, using the winning candidate.</div>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Save filter state s0</div>
+<div class="n">For candidate k: restore s0, filter c_k, compute error E_k</div>
+<div class="n d">All candidates tried? (no: next k)</div>
+<div class="n">Pick the k with least E_k</div>
+<div class="n">Filter the winner from s0 with gain g</div>
+<div class="n hi">Store its last output as new state</div>
+<div class="n t">Ready for next subframe</div>
+</div></div>
+<figcaption><b>Fig 4.11</b> · State-save flow: save once, restore for each candidate, pick the best, then advance the state with the winner only</figcaption>
+<p class="draw">✍ Draw it: oval (save), box (restore and filter), diamond (all candidates tried? with a note: no, next k), box (pick least error), box (filter the winner), highlighted box (new state), oval (ready).</p></figure>
+
+<ul>
+<li><mark>What the state is</mark>: for $\frac{1}{A(z)}$ with order $p$, the state is the last $p$ output samples $\hat{x}[n-1], \dots, \hat{x}[n-p]$. It is the only information from the past the filter needs.</li>
+<li><mark>Steps</mark>:
+  <ol>
+  <li>Save the state $s_0$ (memory after the previous subframe).</li>
+  <li>For each candidate $k$: restore $s_0$, run the filter on $g\,c_k$, and compute the error $E_k$ (as in §4.5).</li>
+  <li>Keep the candidate with the least error.</li>
+  <li>Advance the state: filter the winner from $s_0$ once more and store its last output as the new state.</li>
+  </ol>
+</li>
+<li><mark>Why restore</mark>: without restoring, the second candidate would start from the end of the first candidate's output, and the search would compare unequal starting points.</li>
+<li><mark>Cost</mark>: per candidate, one filtering of the subframe (length $N$) with the saved state, plus a copy of $p$ state values. The history is never re-run.</li>
+<li><mark>Decoder match</mark>: the decoder advances its state with the winner only, so the encoder's state and the decoder's state stay identical.</li>
+</ul>
+
+<div class="ex"><b>Worked Example: Three candidates from saved state $s_0 = 2$</b>
+<div class="step">Filter $y[n] = u[n] + 0.5\,y[n-1]$ (i.e. $\frac{1}{1-0.5z^{-1}}$), saved memory $s_0 = y[-1] = 2$. Target $x = [1.8,\; 1.4,\; 0.6]$ (toy). Each candidate is restored to $s_0 = 2$.</div>
+<div class="step">$c_1 = [1,0,0]$: $y_1 = [2,\; 1,\; 0.5]$; $x^Ty_1 = 5.3000$, $y_1^Ty_1 = 5.2500$, $g = 1.0095$, $E_1 = 0.2095$.</div>
+<div class="step">$c_2 = [0,1,0]$: $y_2 = [1,\; 1.5,\; 0.75]$; $x^Ty_2 = 4.3500$, $y_2^Ty_2 = 3.8125$, $g = 1.1410$, $E_2 = 0.5967$.</div>
+<div class="step">$c_3 = [0,0,1]$: $y_3 = [1,\; 0.5,\; 1.25]$; $x^Ty_3 = 3.2500$, $y_3^Ty_3 = 2.8125$, $g = 1.1556$, $E_3 = 1.8044$.</div>
+<div class="step">Winner $c_1$ (least error $0.2095$). Advance the state once: run the filter on $g\,c_1$ from $s_0 = 2$. The output is $y_{ZIR} + g\,Hc_1 = [1,\; 0.5,\; 0.25] + [1.0095,\; 0.5048,\; 0.2524] = [2.0095,\; 1.0048,\; 0.5024]$ (4 decimals). Its last value, $0.5024$, is the new state.</div>
+<span class="ans">Winner $c_1$, gain $1.0095$, error $0.2095$; new filter state $0.5024$. All values rounded to 4 decimals.</span>
+</div>
+
+<div class="tw"><table>
+<tr><th>Feature</th><th>State-save</th><th>Naive (re-run from the start)</th></tr>
+<tr><td><b>Past history</b></td><td>Saved once as $p$ state values</td><td>Re-run for every candidate</td></tr>
+<tr><td><b>Per candidate</b></td><td>One filter pass over $N$ samples</td><td>Filter the whole history again</td></tr>
+<tr><td><b>State update</b></td><td>Winner only</td><td>Not needed as a separate step</td></tr>
+<tr><td><b>Work</b></td><td>Low</td><td>High</td></tr>
+</table></div>
+
+<div class="mn"><b>Mnemonic</b> "Save, Restore, Compare, Advance": save $s_0$; restore it for each candidate; compare the errors; advance the state with the winner only.</div>
+
+<div class="note"><b>Common mistake:</b> updating the filter memory after every candidate instead of restoring $s_0$ each time. Then later candidates start from the wrong memory and the errors are not comparable. Only the winner advances the state.</div>
+
+<div class="recall"><b>Quick recall</b> Save $s_0$ once; for each candidate restore $s_0$, filter, measure $E_k$; keep the least; advance the state using the winner only. Cost: one $N$-sample filter pass per candidate plus $p$ state values.</div>
+<a class="top" href="#top">↑ top</a></section>

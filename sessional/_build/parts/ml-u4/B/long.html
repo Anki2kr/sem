@@ -1,0 +1,84 @@
+<h4>Explain Bayes' theorem in Bayesian learning and solve a rare-disease test problem.</h4>
+<ol>
+<li>Definition: Bayesian learning gives each hypothesis a probability and updates it with data.</li>
+<li>Write $P(h \mid D) = \dfrac{P(D \mid h)\,P(h)}{P(D)}$ and name prior, likelihood, evidence and posterior.</li>
+<li>Explain evidence by total probability: $P(D) = \sum_h P(D \mid h)\,P(h)$.</li>
+<li>Draw Fig 4.41 (probability tree: Cancer 0.008, Test + 0.98, Test + 0.03 for no cancer).</li>
+<li>Given $P(\text{cancer}) = 0.008$, $P(+ \mid \text{cancer}) = 0.98$, $P(+ \mid \lnot\text{cancer}) = 0.03$.</li>
+<li>Product rule: $0.98 \times 0.008 = 0.00784$; $0.03 \times 0.992 = 0.02976$.</li>
+<li>Sum rule: $P(+) = 0.00784 + 0.02976 = 0.0376$.</li>
+<li>Bayes: $P(\text{cancer} \mid +) = 0.00784 / 0.0376 = 0.2085 \approx 0.21$.</li>
+<li>Conclusion: a positive test raises the chance from 0.8% to about 21%, not to 98%.</li>
+<li>Common mistake to avoid: confusing the likelihood 0.98 with the posterior.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (theorem and terms), (b) = points 5-9 (the numerical and conclusion).</li>
+</ol>
+<h4>What is the difference between h_MAP, h_ML and the Bayes optimal classifier? Illustrate with posteriors 0.4, 0.3 and 0.3.</h4>
+<ol>
+<li>MAP: the hypothesis with the highest posterior, $h_{MAP} = \arg\max P(D \mid h)P(h)$.</li>
+<li>ML: the hypothesis with the highest likelihood, $h_{ML} = \arg\max P(D \mid h)$; the prior is ignored.</li>
+<li>When all priors are equal, $h_{MAP} = h_{ML}$ (the prior is a constant).</li>
+<li>Brute-force MAP: score every hypothesis, normalise, output the largest.</li>
+<li>Draw Fig 4.42 (flow: score each h, output the highest).</li>
+<li>Bayes optimal classifier: $v_{OB} = \arg\max_{v_j} \sum_{h_i} P(v_j \mid h_i)\,P(h_i \mid D)$, a weighted vote of all hypotheses.</li>
+<li>Example: $h_1$ (0.4) predicts +; $h_2$ (0.3) and $h_3$ (0.3) predict −.</li>
+<li>Vote for +: $0.4$; vote for −: $0.3 + 0.3 = 0.6$, so the answer is −.</li>
+<li>Draw Fig 4.43 (three cards with posteriors and votes, then the two sums).</li>
+<li>Conclusion: the single best hypothesis says +, but the Bayes optimal answer is −; the weighted vote is what minimises expected error.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (MAP, ML, equal priors, brute force), (b) = points 5-10 (Bayes optimal and the example).</li>
+</ol>
+<h4>Explain naive Bayes and classify the day Sunny, Cool, High, Strong using the 14-day PlayTennis table.</h4>
+<ol>
+<li>Definition: naive Bayes picks $v_{NB} = \arg\max_{v_j} P(v_j)\prod_i P(a_i \mid v_j)$.</li>
+<li>Derivation: Bayes' theorem gives $P(a_1,\dots,a_n \mid v_j)P(v_j)$; the conditional independence assumption turns the joint into a product.</li>
+<li>Draw Fig 4.44 (count, prior, multiply, decide).</li>
+<li>Priors from the table: $P(\text{Yes}) = 9/14$, $P(\text{No}) = 5/14$.</li>
+<li>Conditional probabilities counted inside each class: Sunny 2/9 and 3/5; Cool 3/9 and 1/5; High 3/9 and 4/5; Strong 3/9 and 3/5.</li>
+<li>Yes product: $\frac{9}{14} \times \frac{2}{9} \times \frac{3}{9} \times \frac{3}{9} \times \frac{3}{9} = 0.0053$.</li>
+<li>No product: $\frac{5}{14} \times \frac{3}{5} \times \frac{1}{5} \times \frac{4}{5} \times \frac{3}{5} = 0.0206$.</li>
+<li>Decision: No; normalised $P(\text{No} \mid x) = 0.0206 / 0.0259 = 0.795$.</li>
+<li>Zero counts: explain the m-estimate $(n_c + mp)/(n+m)$ and its effect on a zero count.</li>
+<li>Draw Fig 4.45 (two bars: No about four times the Yes bar).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-2 and 3-4 (formula and table), (b) = points 5-10 (numericals and the m-estimate).</li>
+</ol>
+<h4>Explain Bayesian belief networks: representation, joint probability and learning.</h4>
+<ol>
+<li>Definition: a DAG of variables plus one conditional probability table per node.</li>
+<li>Conditional independence: a node is independent of its non-descendants given its parents.</li>
+<li>Draw Fig 4.46 (six nodes: Storm, BusTourGroup, Lightning, Campfire, Thunder, ForestFire).</li>
+<li>Show the CPT of Campfire: $P(C \mid S, B) = 0.4, 0.1, 0.8, 0.2$ for (T,T), (T,F), (F,T), (F,F).</li>
+<li>Joint probability: $P(y_1,\dots,y_n) = \prod_i P(y_i \mid Parents(Y_i))$.</li>
+<li>Assumed priors $P(S) = 0.2$, $P(B) = 0.5$: $P(S,B,C) = 0.2 \times 0.5 \times 0.4 = 0.04$; $P(C) = 0.45$.</li>
+<li>Inference: exact by summing out hidden variables (NP-hard in general); approximate by sampling.</li>
+<li>Draw Fig 4.47 (flow: query, hidden variables, sum, normalise).</li>
+<li>Learning: structure and all variables known, count; hidden variables, gradient ascent on $\ln P(D \mid h)$; structure unknown, infer it.</li>
+<li>Conclusion: a BBN is more flexible than naive Bayes because it keeps only the dependencies that exist.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (structure and CPT), (b) = points 5-10 (joint, inference, learning).</li>
+</ol>
+<h4>Explain the EM algorithm with a two-Normal example (σ = 2, start means 4 and 6, data 1, 2, 3, 8, 9, 10).</h4>
+<ol>
+<li>Definition: EM finds a maximum-likelihood hypothesis when some variables are hidden.</li>
+<li>Setup: mixture of k Normals with equal known variance; $z_{ij}$ hidden.</li>
+<li>Draw Fig 4.48 (E-step, M-step, converged? decision).</li>
+<li>E-step: $E[z_{ij}] = e^{-(x_i-\mu_j)^2/2\sigma^2} / \sum_n e^{-(x_i-\mu_n)^2/2\sigma^2}$; here $2\sigma^2 = 8$.</li>
+<li>Point $x = 1$: $e^{-9/8} = 0.3247$, $e^{-25/8} = 0.0439$, so $E[z_{11}] = 0.8808$.</li>
+<li>Sums of the E-values: $\sum E[z_{i1}] = 2.8069$, $\sum E[z_{i2}] = 3.1931$.</li>
+<li>M-step: $\mu_1 = 8.00 / 2.8069 = 2.8501$; $\mu_2 = 25.00 / 3.1931 = 7.8294$.</li>
+<li>Iteration 2 gives $\mu_1 = 2.0876$, $\mu_2 = 8.8608$; draw Fig 4.49 (number line with the means).</li>
+<li>Convergence: a local maximum, so start values matter.</li>
+<li>Table: k-means (hard assignment) versus EM (soft probabilities).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (definition, setup, flow), (b) = points 5-11 (numericals, figure, convergence).</li>
+</ol>
+<h4>Explain Bayesian inference for a coin with a Beta prior: the posterior, MAP and MLE.</h4>
+<ol>
+<li>Definition: $P(\theta \mid D) \propto P(D \mid \theta)\,P(\theta)$; a distribution over the unknown $\theta$ is updated.</li>
+<li>Draw Fig 4.50 (sequential updating chain: prior, posterior, new prior).</li>
+<li>Beta rule: Beta($\alpha$, $\beta$) with h heads and t tails gives Beta($\alpha + h$, $\beta + t$).</li>
+<li>Prior Beta(2, 2): prior mean 0.5; data 7 heads, 3 tails; posterior Beta(9, 5).</li>
+<li>Posterior mean $9/14 = 0.643$; MAP (mode) $8/12 = 0.667$; MLE $7/10 = 0.700$.</li>
+<li>Draw Fig 4.51 (prior and posterior curves; posterior peak near 0.67).</li>
+<li>Table: MLE uses only likelihood; MAP uses the mode; full Bayesian keeps the posterior and predicts with its mean (9/14 for the next toss).</li>
+<li>Bayesian versus frequentist: a random parameter with a distribution versus a fixed unknown number.</li>
+<li>Applications: spam filtering, medical diagnosis, A/B testing.</li>
+<li>Conclusion: the prior pulls the estimate towards 0.5; more data lessens this pull.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (rule and numericals), (b) = points 6-10 (figure, comparison, applications).</li>
+</ol>

@@ -1,0 +1,101 @@
+<section class="topic" id="u3-dimred">
+<h3>3.4 Dimensionality reduction</h3>
+<p class="hook">Ek table mein 100 columns hain, par model ko shayad 10 hi kaafi hain. Ya toh 10 achhe columns chuno, ya 100 ko mila kar 10 naye columns bana do. <span class="hg">(kam columns, utna hi kaam)</span></p>
+<div class="def"><b>Definition:</b> <mark>Dimensionality reduction</mark> is the process of reducing the number of variables under consideration by obtaining a smaller set of principal variables. It is done either by <mark>feature selection</mark> (keep k of the n original features) or by <mark>feature extraction</mark> (build k new features from the n original ones).</div>
+
+<h4>The curse of dimensionality</h4>
+<ul>
+<li>As the number of dimensions grows, data becomes sparse and the distances between random points become almost equal. The class notes show this with 200 random points: the ratio of the standard deviation to the mean of the pairwise distances falls as the dimension rises.</li>
+<li>Distance-based methods (K-means, KNN) then cannot tell near points from far points well. This is the <mark>curse of dimensionality</mark>.</li>
+</ul>
+<div class="ex"><b>Example</b> · fraction of the cube $[-1,1]^d$ that lies inside the unit ball. $V_d = \dfrac{\pi^{d/2}}{\Gamma(d/2+1)}$ and the fraction is $V_d / 2^d$.
+<div class="step">$d = 2$: $\pi / 4 = 0.7854$ (78.54 %)</div>
+<div class="step">$d = 3$: $4.1888 / 8 = 0.5236$ (52.36 %)</div>
+<div class="step">$d = 4$: $4.9348 / 16 = 0.3084$ (30.84 %)</div>
+<div class="step">$d = 10$: $2.5502 / 1024 = 0.00249$ (0.25 %)</div>
+<span class="ans">In 10 dimensions almost all of the cube's volume lies in its corners, far from the centre. Points in high dimensions are mostly "far" from each other.</span></div>
+
+<h4>Why reduce the dimension (class notes)</h4>
+<ul>
+<li><mark>Complexity</mark>: the time and space needed by most learners depend on the number of inputs d, and so does the inference time at test time.</li>
+<li><mark>Cost</mark>: an input that is not needed is still expensive to measure and store.</li>
+<li><mark>Robustness</mark>: simpler models have less variance and vary less with noise, outliers or the particular sample, so they work better on small data sets.</li>
+<li><mark>Fewer examples and less overfitting</mark>: fewer features improve generalisation and need fewer training examples.</li>
+<li><mark>Speed</mark>: shorter training times and less memory.</li>
+<li><mark>Understanding</mark>: when data is explained by fewer features, the process behind it is easier to see.</li>
+<li><mark>Visualisation</mark>: data that fits in 2 or 3 dimensions can be plotted to spot structure and outliers.</li>
+</ul>
+
+<h4>Measures of error (class notes)</h4>
+<ul>
+<li>Regression: $\mathrm{MSE} = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2$ (RMSE is its square root).</li>
+<li>Classification: $\text{misclassification rate} = \dfrac{\text{no. of misclassified examples}}{\text{total no. of examples}}$.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Dimensionality reduction</span><ul>
+<li><span>Feature selection<br>keep k of n original features</span><ul><li><span>Forward selection</span></li><li><span>Backward selection</span></li><li><span>Filter / wrapper / embedded</span></li></ul></li>
+<li><span>Feature extraction<br>k new features from n</span><ul><li><span>PCA (unsupervised, linear)</span></li><li><span>LDA (supervised, linear)</span></li><li><span>Kernel PCA, autoencoders (non-linear)</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.8</b> · Two ways to reduce dimensions; the notes name forward, backward, PCA and LDA</figcaption><p class="draw">✍ Draw it: root box, two children (selection, extraction), three leaves under selection, three under extraction.</p></figure>
+
+<h4>Feature selection: subset selection</h4>
+<ul>
+<li>Premise: the data has features that are <mark>redundant</mark> or <mark>irrelevant</mark>, and they can be removed without losing much information.</li>
+<li>Four reasons to do it (notes): simpler models that are easier to interpret, shorter training times, avoiding the curse of dimensionality, and better generalisation by reducing overfitting.</li>
+<li><mark>Forward selection</mark> (greedy): start with no features and add the feature that lowers the validation error most, one at a time.</li>
+</ul>
+
+<ol>
+<li>Start with $F_0 = \varnothing$ and $E(F_0) = \infty$.</li>
+<li>For $i = 0, 1, \ldots$, repeat until $E(F_{i+1}) \ge E(F_i)$:
+<ol type="a"><li>for every unused input $x_j$, train with inputs $F_i \cup \{x_j\}$ and measure the error $E$ on a validation set;</li>
+<li>choose $m = \arg\min_j E(F_i \cup \{x_j\})$;</li>
+<li>set $F_{i+1} = F_i \cup \{x_m\}$.</li></ol></li>
+<li>Output $F_i$ as the best subset.</li>
+</ol>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">F = empty set, E = infinity</div>
+<div class="n">Try each unused feature: train on F plus that feature, measure validation error</div>
+<div class="n hi">Add the feature with the least error to F</div>
+<div class="n d">Does the error still fall?</div>
+<div class="n io">Output F (yes: go back to the try box)</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.9</b> · Forward selection flowchart (notes' procedure)</figcaption><p class="draw">✍ Draw it: oval, process box, process box, highlighted box, diamond with a loop back, parallelogram output, oval.</p></figure>
+<ul>
+<li>The procedure may stop earlier if the drop in error is smaller than a threshold set by the application.</li>
+<li><mark>Cost</mark> (notes): going from n features to k needs $n + (n-1) + \cdots + (n-k)$ trainings, which is $O(n^2)$. For n = 4 and k = 2 this is $4 + 3 + 2 = 9$ trainings.</li>
+<li><mark>Backward selection</mark>: start with all n features and at each step remove the feature whose removal causes the least error, $m = \arg\min_j E(F_i - \{x_j\})$, stopping when the error stops falling.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">F = all n features</div>
+<div class="n">Try removing each feature: train on F minus that feature, measure validation error</div>
+<div class="n hi">Remove the feature whose removal causes the least error</div>
+<div class="n d">Does the error still fall?</div>
+<div class="n io">Output F (yes: go back to the try box)</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.10</b> · Backward selection flowchart (notes' procedure)</figcaption><p class="draw">✍ Draw it: the same shape as Fig 3.9 but the first box says "all n features" and the middle box says "remove".</p></figure>
+<ul>
+<li><mark>Filter, wrapper, embedded</mark>: a filter scores each feature without training the model; a wrapper trains the model on candidate subsets (forward and backward are wrappers); an embedded method selects features while the model is trained (for example L1-regularised regression).</li>
+</ul>
+
+<h4>Feature extraction</h4>
+<ul>
+<li>New features are combinations of the original ones, so information is kept in fewer axes but the axes lose their original meaning.</li>
+<li><mark>PCA</mark>: linear, unsupervised; new axes of maximum variance (topic 3.5).</li>
+<li><mark>LDA</mark> (Linear Discriminant Analysis): linear, supervised; uses the labels to separate the classes. The notes say PCA and LDA are "unsupervised and supervised respectively".</li>
+<li><mark>Kernel PCA</mark> (topic 3.6) and <mark>autoencoders</mark> (neural networks): non-linear extraction.</li>
+</ul>
+
+<div class="tw"><table><tr><th>Point</th><th>Feature selection</th><th>Feature extraction</th></tr>
+<tr><td>Output</td><td>A subset of the original features</td><td>New features, each a combination of the originals</td></tr>
+<tr><td>Meaning of a feature</td><td>Kept exactly, easy to explain</td><td>A new axis mixing several inputs, harder to explain</td></tr>
+<tr><td>What is lost</td><td>Whole dropped features</td><td>Directions with small variance (PCA) or the non-kept part</td></tr>
+<tr><td>Uses labels?</td><td>Wrappers do (through the error); filters may not</td><td>PCA no; LDA yes</td></tr>
+<tr><td>Examples</td><td>Forward, backward</td><td>PCA, LDA, kernel PCA</td></tr></table></div>
+
+<div class="mn"><b>Mnemonic</b> SSCO for why reduce in feature selection: <b>S</b>impler models, <b>S</b>horter training, <b>C</b>urse of dimensionality avoided, <b>O</b>verfitting reduced.</div>
+<div class="note"><b>Common mistake:</b> PCA is <i>unsupervised</i>; it never looks at the labels y. Forward selection is greedy: it can miss the best subset because a feature that looks weak alone may be strong with another one. The notes' cost formula has a typo: "n + (n - l)" should read n + (n - 1).</div>
+<div class="recall"><b>Quick recall</b> Dimensionality reduction = fewer variables: select (keep original features, forward or backward) or extract (new combinations, PCA or LDA); the curse of dimensionality is why it helps.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

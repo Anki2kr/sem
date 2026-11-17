@@ -1,0 +1,71 @@
+<section class="topic" id="u4-em">
+<h3>4.9 The EM algorithm</h3>
+<p class="hook">When some values are hidden, guess them, fit the model, re-guess, and repeat until the estimates stop moving. <span class="hg">(pehle andaaza lagao, phir fit karo, phir andaaza sudhaaro, jab tak sthir na ho)</span></p>
+<div class="def"><b>Definition:</b> The <mark>EM (Expectation-Maximisation) algorithm</mark> finds a maximum-likelihood hypothesis when the data has <b>hidden variables</b>. It alternates an <b>E-step</b> (compute the expected value of each hidden variable under the current hypothesis) and an <b>M-step</b> (re-estimate the hypothesis as if those expected values were observed).</div>
+<h4>When is EM needed?</h4>
+<ul>
+<li>Some variables are never observed directly, but the general form of their distribution is known.</li>
+<li>Typical case (class notes): data drawn from a <mark>mixture of k Normal distributions</mark>; we see the points x, not which Normal produced each point.</li>
+<li>The hidden variable is $z_{ij} = 1$ if instance $x_i$ came from the $j$-th Normal, else 0. We only observe $x_i$.</li>
+</ul>
+<div class="ex"><b>Setup</b> (class-note special case) · $k$ Normal distributions with the same known variance $\sigma^2$, chosen with equal probability; hypothesis $h = (\mu_1, \dots, \mu_k)$ holds the means. Without hidden variables, the ML mean is simply the sample mean; with hidden variables, use EM.</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Initial means h = (μ1, μ2) and known σ</div>
+<div class="n">E-step: compute E[z_ij] for every point and every Normal</div>
+<div class="n">M-step: μ_j = Σ E[z_ij] x_i / Σ E[z_ij]</div>
+<div class="n hi">Converged? (means stop changing)</div>
+<div class="n t">Stop: output h = (μ1, μ2)</div>
+</div></div><figcaption><b>Fig 4.48</b> · EM loop: E-step, M-step, repeat until the means stop changing</figcaption><p class="draw">✍ Draw it: oval, parallelogram, two process boxes, decision box, oval; draw an arrow from "No" back up to the E-step.</p></figure>
+<h4>The two formulas</h4>
+<ol>
+<li><b>E-step</b>: $$E[z_{ij}] = \frac{e^{-\frac{(x_i - \mu_j)^2}{2\sigma^2}}}{\sum_{n=1}^{k} e^{-\frac{(x_i - \mu_n)^2}{2\sigma^2}}}$$ This is the probability that $x_i$ came from the $j$-th Normal under the current means.</li>
+<li><b>M-step</b>: $$\mu_j = \frac{\sum_{i=1}^{m} E[z_{ij}]\,x_i}{\sum_{i=1}^{m} E[z_{ij}]}$$ A weighted mean: each point pulls the mean in proportion to its membership probability.</li>
+</ol>
+<div class="note"><b>Common mistake:</b> in the exponent use $2\sigma^2$, not $2\sigma$. With σ = 2, the exponent denominator is $2 \times 2^2 = 8$, not $2 \times 2 = 4$.</div>
+<h4>Computed example: two Normals, σ = 2</h4>
+<p>Data $x$ = 1, 2, 3, 8, 9, 10; known $\sigma = 2$; start $\mu_1 = 4$, $\mu_2 = 6$ (values chosen by us, not from the notes). Computed in Python, 4 decimals.</p>
+<div class="ex"><b>Iteration 1, E-step</b> (worked for $x = 1$) · $(1-4)^2 = 9$, $e^{-9/8} = 0.3247$; $(1-6)^2 = 25$, $e^{-25/8} = 0.0439$
+<div class="step">$E[z_{11}] = \dfrac{0.3247}{0.3247 + 0.0439} = 0.8808$, so $E[z_{12}] = 1 - 0.8808 = 0.1192$</div>
+<div class="step">The same calculation for all six points gives the table below (each row sums to 1).</div>
+<div class="tw"><table><tr><th>$x_i$</th><th>$E[z_{i1}]$</th><th>$E[z_{i2}]$</th></tr>
+<tr><td>1</td><td>0.8808</td><td>0.1192</td></tr>
+<tr><td>2</td><td>0.8176</td><td>0.1824</td></tr>
+<tr><td>3</td><td>0.7311</td><td>0.2689</td></tr>
+<tr><td>8</td><td>0.1824</td><td>0.8176</td></tr>
+<tr><td>9</td><td>0.1192</td><td>0.8808</td></tr>
+<tr><td>10</td><td>0.0759</td><td>0.9241</td></tr>
+<tr><td>Sum</td><td>2.8069</td><td>3.1931</td></tr></table></div>
+<div class="step">M-step, $\mu_1$: $\sum E[z_{i1}]\,x_i \approx 8.00$, so $\mu_1 = 8.00 / 2.8069 = 2.8501$</div>
+<div class="step">M-step, $\mu_2$: $\sum E[z_{i2}]\,x_i \approx 25.00$, so $\mu_2 = 25.00 / 3.1931 = 7.8294$</div>
+<span class="ans">After iteration 1: $\mu_1 \approx 2.8501$, $\mu_2 \approx 7.8294$ (moved towards the two groups {1, 2, 3} and {8, 9, 10})</span></div>
+<div class="ex"><b>Iteration 2</b> (brief) · With $\mu = (2.8501, 7.8294)$ the E-step gives $E[z_{i1}]$ = 0.9955, 0.9846, 0.9485 for x = 1, 2, 3 and 0.0352, 0.0104, 0.0030 for x = 8, 9, 10. The M-step gives
+<span class="ans">$\mu_1 \approx 2.0876$, $\mu_2 \approx 8.8608$</span></div>
+<div class="ex"><b>Iterations 3 to 5</b> (computed in Python, 4 decimals) · iteration 3: $\mu_1 = 2.0298$, $\mu_2 = 8.9667$; iteration 4: $\mu_1 = 2.0280$, $\mu_2 = 8.9717$; iteration 5: $\mu_1 = 2.0280$, $\mu_2 = 8.9720$.
+<span class="ans">The means settle at about 2.03 and 8.97 (close to, but not exactly, the group centres 2 and 9, because every point keeps a small share in the other cluster).</span></div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 480 170" width="480">
+<line class="arr" x1="30" y1="100" x2="470" y2="100"/>
+<text class="s" x="40" y="120">0</text>
+<text class="s" x="462" y="120">12</text>
+<circle class="dot" cx="76" cy="100" r="5"/><circle class="dot" cx="112" cy="100" r="5"/><circle class="dot" cx="148" cy="100" r="5"/>
+<circle class="dot" cx="328" cy="100" r="5"/><circle class="dot" cx="364" cy="100" r="5"/><circle class="dot" cx="400" cy="100" r="5"/>
+<line class="dash" x1="115" y1="60" x2="115" y2="100"/>
+<line class="dash" x1="358" y1="60" x2="358" y2="100"/>
+<text class="l" x="40" y="30">Iteration 2: μ1 = 2.0876, μ2 = 8.8608</text>
+<text class="s" x="240" y="150">dots = data; dashed = iteration-2 means (x = 0 at 40 px)</text>
+</svg></div><figcaption><b>Fig 4.49</b> · Data on a line with the means after iteration 2: each mean sits in the middle of its group</figcaption><p class="draw">✍ Draw it: a number line from 0 to 12, six dots at 1, 2, 3, 8, 9, 10, two dashed marks near 2 and 9.</p></figure>
+<h4>Convergence and limits</h4>
+<ul>
+<li>Standard EM result: each iteration does not decrease the likelihood $P(D \mid h)$; the loop stops when the means stop changing (a fixed point).</li>
+<li>It converges to a <mark>local</mark> maximum, so the start values matter (here 4 and 6 gave the groups near 2 and 9).</li>
+<li>Use several random starts, or a good initial guess, to avoid a poor local answer.</li>
+</ul>
+<div class="tw"><table><tr><th>Point</th><th>k-means</th><th>EM (k Gaussians)</th></tr>
+<tr><td>Assignment</td><td>Hard: each point belongs to one cluster (0 or 1)</td><td>Soft: each point has a probability for each Normal ($E[z_{ij}]$)</td></tr>
+<tr><td>Model</td><td>Distance to centroid only</td><td>Normal distributions with variance $\sigma^2$</td></tr>
+<tr><td>Update</td><td>Mean of assigned points</td><td>Mean of all points, weighted by $E[z_{ij}]$</td></tr>
+<tr><td>Result</td><td>Local optimum</td><td>Local maximum of likelihood</td></tr></table></div>
+<div class="mn"><b>Mnemonic</b> <b>E-M</b>: <b>E</b>xpect the hidden values, then <b>M</b>aximise (re-estimate) with them; repeat.</div>
+<div class="recall"><b>Quick recall</b> E-step: membership probability with $2\sigma^2$ in the exponent; M-step: weighted mean $\sum E x / \sum E$; repeat until the means stop changing; local maximum only.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

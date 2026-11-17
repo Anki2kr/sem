@@ -1,0 +1,66 @@
+<section class="topic" id="u3-unsup">
+<h3>3.1 Unsupervised learning and clustering</h3>
+<p class="hook">Teacher ne answer key nahi di, sirf data ka dher diya hai. Algorithm khud dekhta hai ki kaun se points ek jaise hain aur unhe groups mein rakhta hai. <span class="hg">(bina answer key ke groups banana)</span></p>
+<div class="def"><b>Definition:</b> <mark>Clustering</mark> (cluster analysis) is an unsupervised learning task that groups unlabelled data points so that points in the same group (a <mark>cluster</mark>) are more similar to each other than to points in other groups. Each cluster is given a <mark>cluster-ID</mark>.</div>
+
+<div class="tw"><table><tr><th>Point</th><th>Supervised learning</th><th>Unsupervised learning</th></tr>
+<tr><td>Data</td><td>Input x and known output y (labelled)</td><td>Only input x (unlabelled)</td></tr>
+<tr><td>Goal</td><td>Learn the mapping from x to y, predict y for new x</td><td>Find hidden structure or groups in x</td></tr>
+<tr><td>Teacher</td><td>Yes, the labels supervise learning</td><td>No, the algorithm finds the pattern itself</td></tr>
+<tr><td>Examples (class notes)</td><td>Linear regression, logistic regression</td><td>K-means clustering, PCA</td></tr></table></div>
+
+<ul>
+<li><mark>Unsupervised learning</mark> cannot directly solve regression or classification, because there is no correct output to compare with.</li>
+<li>Its two main problem types in the notes are <mark>clustering</mark> and <mark>association</mark> (association is outside this unit).</li>
+<li>Clustering is the same kind of grouping a shop does: t-shirts in one section, trousers in another, without anyone labelling the racks in advance. <span class="hg">(mall ka example)</span></li>
+<li>Clustering is useful for <mark>data exploration</mark> (understand the structure) and as a <mark>preprocessing step</mark> before a supervised learner, because unlabelled data is cheap and labels are costly.</li>
+</ul>
+
+<h4>Hard and soft clustering</h4>
+<ul>
+<li><mark>Hard clustering</mark>: each point belongs to exactly one cluster.</li>
+<li><mark>Soft clustering</mark>: the output is a probability of the point belonging to each cluster (for example 0.7 to cluster A and 0.3 to cluster B). <span class="hg">(fuzzy clustering bhi isi mein aata hai)</span></li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Clustering methods</span><ul>
+<li><span>Hard clustering<br>(one cluster per point)</span><ul><li><span>Partitioning<br>K-means, PAM, CLARA</span></li><li><span>Hierarchical</span></li><li><span>Density-based</span></li><li><span>Distribution / model-based</span></li><li><span>Grid-based</span></li></ul></li>
+<li><span>Soft clustering<br>(probability per cluster)</span><ul><li><span>Fuzzy clustering</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.1</b> · Types of clustering methods (hard vs soft, then the method families)</figcaption><p class="draw">✍ Draw it: root box at the top, two children (Hard, Soft), five leaves under Hard and one under Soft.</p></figure>
+
+<h4>Distance measures (used to decide "similar")</h4>
+<ul>
+<li><mark>Euclidean</mark> (straight line): $d = \sqrt{\sum_i (x_i - y_i)^2}$</li>
+<li><mark>Manhattan</mark> (city block): $d = \sum_i |x_i - y_i|$</li>
+<li><mark>Minkowski</mark>: $d = \left(\sum_i |x_i - y_i|^p\right)^{1/p}$; $p = 1$ gives Manhattan, $p = 2$ gives Euclidean.</li>
+<li><mark>Hamming</mark> (for categorical data): count of positions where the two values differ.</li>
+</ul>
+<div class="ex"><b>Example</b> · $P = (1, 2, 3)$, $Q = (4, 2, 7)$; differences $(-3, 0, -4)$
+<div class="step">Euclidean: $\sqrt{9 + 0 + 16} = \sqrt{25}$</div>
+<div class="step">Manhattan: $3 + 0 + 4$</div>
+<div class="step">Minkowski with $p = 3$: $(27 + 0 + 64)^{1/3} = 91^{1/3}$</div>
+<div class="step">Hamming: the values differ in 2 positions (1st and 3rd)</div>
+<span class="ans">Euclidean $= 5$, Manhattan $= 7$, Minkowski ($p=3$) $\approx 4.498$, Hamming $= 2$</span></div>
+
+<h4>Two approaches to a cluster</h4>
+<ul>
+<li><mark>Compactness</mark>: points lie close to the cluster centre. K-means uses this idea.</li>
+<li><mark>Connectivity</mark>: points are linked through neighbours, even if the two ends of a chain are far apart.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Unlabelled data<small>points only</small></div><div class="ar">cluster</div><div class="n hi">Groups<small>each with a cluster-ID</small></div><div class="ar">use</div><div class="n">Segments, labels, or input for a supervised model</div>
+</div></div><figcaption><b>Fig 3.2</b> · What clustering does with unlabelled data</figcaption><p class="draw">✍ Draw it: three boxes left to right, arrows labelled "cluster" and "use".</p></figure>
+
+<h4>Applications (from the class notes)</h4>
+<ul>
+<li><mark>Customer or market segmentation</mark>: group customers by demographics and purchases, then design a strategy per group (customer relationship management).</li>
+<li><mark>Image segmentation</mark> and <mark>colour quantization</mark>: a 24-bit image has $2^{24} = 16,777,216$ possible colours (the notes say "16 million"). A screen that shows only 256 colours ($2^{8}$) needs a palette of 256 cluster centres that looks close to the original.</li>
+<li><mark>Document grouping</mark> by topic, <mark>social network analysis</mark>, and <mark>anomaly detection</mark> (points that fall in no large group).</li>
+<li>Recommendation: the notes mention Amazon and Netflix suggestions based on past behaviour.</li>
+</ul>
+
+<div class="mn"><b>Mnemonic</b> PHDMG for the family names: <b>P</b>artitioning, <b>H</b>ierarchical, <b>D</b>ensity, <b>M</b>odel-based, <b>G</b>rid.</div>
+<div class="note"><b>Common mistake:</b> cluster-IDs are not class labels. Cluster 1 and cluster 2 are arbitrary names; nothing says cluster 1 means "good customers" until an expert checks the group.</div>
+<div class="recall"><b>Quick recall</b> Clustering = grouping unlabelled data by similarity; hard = one cluster per point, soft = probability per cluster; compactness (K-means) vs connectivity (linked neighbours).</div>
+<a class="top" href="#top">↑ top</a>
+</section>

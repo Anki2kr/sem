@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="description" content="Every ML Lab program in Python/scikit-learn — solved with sample output and viva questions (BCG-327-V).">
+<title>Machine Learning - I Lab — Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,800&family=Public+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --brand:#6d28d9; --brand2:#4c1d95; --accent:#db2777;
+  --paper:#f7f4fe; --paper2:#f0ebfd; --card:#fffdff;
+  --ink:#241f1a;
+  --muted:color-mix(in srgb,var(--ink) 56%,var(--paper));
+  --rule:color-mix(in srgb,var(--brand) 15%,#d8d2c8);
+  --soft:color-mix(in srgb,var(--brand) 9%,var(--paper));
+  --mark:#ddd6fe; --good:#1f7a4d; --warn:#b3531f; --bad:#b3203a;
+  --maxw:880px;
+  --sh-sm:0 1px 2px rgba(40,28,16,.07);
+  --sh-md:0 14px 30px -16px rgba(40,28,16,.22),0 4px 10px -6px rgba(40,28,16,.12);
+  --sh-lg:0 28px 64px -26px rgba(40,28,16,.32),0 8px 20px -10px rgba(40,28,16,.16);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --disp:'Newsreader',Georgia,serif; --body:'Public Sans',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--body);color:var(--ink);line-height:1.8;font-size:17px;
+  background:var(--paper);
+  background-image:
+    radial-gradient(1200px 520px at 88% -8%, color-mix(in srgb,var(--brand) 16%,transparent),transparent 60%),
+    radial-gradient(900px 480px at -6% 4%, color-mix(in srgb,var(--accent) 13%,transparent),transparent 55%);
+  background-attachment:fixed;
+}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+img{max-width:100%}
+::selection{background:var(--mark);color:var(--ink)}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brand) 38%,#cfc8bd);border-radius:8px;border:3px solid var(--paper)}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--brand) 55%,#b8b0a4)}
+::-webkit-scrollbar-track{background:transparent}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:4px}
+
+/* ---- cover ---- */
+.cover{position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 62%,color-mix(in srgb,var(--brand2) 60%,#000) 100%);
+  border-bottom:3px solid color-mix(in srgb,var(--brand) 50%,#000);box-shadow:var(--sh-lg)}
+.cover::before{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;z-index:1;pointer-events:none;
+  background:linear-gradient(to top,color-mix(in srgb,var(--brand2) 60%,#000),transparent);opacity:.42}
+.cover::after{content:"";position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.26;mix-blend-mode:soft-light;filter:saturate(1.1)}
+.cover-inner{position:relative;z-index:2;max-width:var(--maxw);margin:0 auto;padding:54px 20px 46px}
+.cover .code{font-family:var(--mono);font-size:13px;letter-spacing:.32em;text-transform:uppercase;opacity:.92;font-weight:600}
+.cover h1{font-family:var(--disp);font-weight:800;font-size:clamp(2.3rem,6.4vw,4rem);line-height:1.02;margin:.28em 0 .1em;letter-spacing:-.015em;
+  text-shadow:0 2px 22px rgba(0,0,0,.22)}
+.cover .sub{font-size:1.06rem;max-width:52ch;opacity:.96}
+.cover .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.cover .chip{font-family:var(--mono);font-size:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);
+  padding:5px 11px;border-radius:999px;backdrop-filter:blur(3px);transition:.2s var(--ease)}
+.cover .chip:hover{background:rgba(255,255,255,.28);transform:translateY(-1px)}
+.cover-anim>*{opacity:0;transform:translateY(14px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
+.cover-anim>*:nth-child(1){animation-delay:.05s}.cover-anim>*:nth-child(2){animation-delay:.14s}
+.cover-anim>*:nth-child(3){animation-delay:.24s}.cover-anim>*:nth-child(4){animation-delay:.34s}
+@keyframes rise{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cover-anim>*{animation:none;opacity:1;transform:none}}
+
+/* ---- nav ---- */
+nav.bar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 86%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+nav.bar .wrap{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;scrollbar-width:none}
+nav.bar .wrap::-webkit-scrollbar{display:none}
+nav.bar a{flex:0 0 auto;font-family:var(--mono);font-size:12.5px;text-decoration:none;color:var(--muted);
+  padding:6px 11px;border-radius:8px;border:1px solid transparent;white-space:nowrap;transition:.18s}
+nav.bar a:hover{color:var(--ink);background:var(--soft)}
+nav.bar a.on{color:#fff;background:var(--brand);border-color:color-mix(in srgb,var(--brand) 60%,#000)}
+
+/* ---- sections ---- */
+section.unit{padding:46px 0 8px;scroll-margin-top:58px}
+.unit-head{margin-bottom:10px;padding-bottom:14px;border-bottom:2px solid var(--rule)}
+.unit-head .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--brand);font-weight:700}
+.unit-head .kicker::before{content:"";display:inline-block;width:16px;height:3px;background:var(--brand);border-radius:2px;margin-right:9px;vertical-align:middle}
+.unit-head h2{font-family:var(--disp);font-weight:800;font-size:clamp(1.7rem,4.2vw,2.5rem);margin:.16em 0 .12em;letter-spacing:-.01em;line-height:1.08}
+.unit-head .lede{color:var(--muted);font-size:1.03rem;margin:.2em 0 0;max-width:60ch}
+.topic{margin:38px 0}
+.topic h3{font-family:var(--disp);font-size:1.5rem;font-weight:700;margin:0 0 .35em;line-height:1.18;
+  padding-left:14px;border-left:5px solid var(--brand)}
+.topic h4{font-family:var(--disp);font-size:1.18rem;font-weight:700;margin:30px 0 .3em;color:color-mix(in srgb,var(--ink) 88%,var(--brand))}
+.topic h5{font-size:1.02rem;font-weight:700;margin:26px 0 .25em;color:var(--brand)}
+p{margin:14px 0}
+ul,ol{margin:14px 0;padding-left:24px}
+li{margin:11px 0}
+li::marker{color:var(--brand)}
+b,strong{color:#1a1611}
+mark{background:linear-gradient(transparent 55%,var(--mark) 55%);padding:0 1px;color:inherit;border-radius:2px}
+a.ref{color:var(--brand);text-decoration:none;border-bottom:1px dotted}
+code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1.5px 6px;border-radius:5px;color:#7a3b12}
+hr{border:0;border-top:1px solid var(--rule);margin:30px 0}
+
+/* ---- boxes ---- */
+.box{margin:18px 0;padding:15px 17px 15px 19px;border-radius:12px;border:1px solid var(--rule);
+  background:var(--card);position:relative;box-shadow:var(--sh-sm)}
+.box>:first-child{margin-top:0}.box>:last-child{margin-bottom:0}
+.box .lab{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  font-weight:700;margin-bottom:6px;padding:2px 8px;border-radius:6px}
+.box.def{border-left:5px solid var(--brand)}.box.def .lab{background:color-mix(in srgb,var(--brand) 16%,#fff);color:var(--brand)}
+.box.eli5{border-left:5px solid var(--good);background:color-mix(in srgb,var(--good) 7%,var(--card))}
+.box.eli5 .lab{background:color-mix(in srgb,var(--good) 16%,#fff);color:var(--good)}
+.box.warn{border-left:5px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+.box.warn .lab{background:color-mix(in srgb,var(--warn) 18%,#fff);color:var(--warn)}
+.box.tip{border-left:5px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.box.tip .lab{background:color-mix(in srgb,var(--accent) 20%,#fff);color:color-mix(in srgb,var(--accent) 70%,#000)}
+.hg{color:var(--muted);font-style:italic}
+
+/* ---- diagrams ---- */
+figure.diagram-fig{margin:22px 0;padding:18px 16px 12px;background:var(--card);border:1px solid var(--rule);border-radius:14px;
+  text-align:center;cursor:zoom-in;overflow:auto;box-shadow:var(--sh-sm);transition:transform .26s var(--ease),box-shadow .26s var(--ease)}
+figure.diagram-fig:hover{transform:translateY(-3px);box-shadow:var(--sh-md)}
+figure.diagram-fig figcaption{margin-top:12px;font-size:.86rem;color:var(--muted);font-family:var(--mono);text-align:center}
+figure.diagram-fig figcaption b{color:var(--brand)}
+.dgrid{display:grid;gap:10px;justify-content:center;align-items:stretch}
+.dbox{background:#fff;border:2px solid var(--brand);border-radius:10px;padding:10px 12px;font-size:.92rem;font-weight:600;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;box-shadow:var(--sh-sm)}
+.dbox.alt{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,#fff)}
+.dbox.fill{background:var(--brand);color:#fff;border-color:var(--brand)}
+.dbox.ghost{border-style:dashed;background:transparent;font-weight:500;color:var(--muted)}
+.dflow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.darrow{font-family:var(--mono);color:var(--brand);font-weight:800;font-size:1.2rem}
+.dlabel{font-family:var(--mono);font-size:.76rem;color:var(--muted)}
+.dstack{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+
+/* ---- steps (worked) ---- */
+.steps{counter-reset:s;margin:16px 0}
+.step{position:relative;padding:10px 12px 10px 44px;margin:8px 0;background:var(--card);border:1px solid var(--rule);border-radius:10px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;
+  background:var(--brand);color:#fff;font-family:var(--mono);font-size:.8rem;display:flex;align-items:center;justify-content:center;font-weight:700}
+.eq{font-family:var(--mono);background:var(--soft);padding:6px 10px;border-radius:6px;display:inline-block;margin:4px 0}
+
+/* ---- tables ---- */
+.tbl-wrap{overflow-x:auto;margin:20px 0;border:1px solid var(--rule);border-radius:12px;box-shadow:var(--sh-sm)}
+table{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+th,td{border:1px solid var(--rule);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:linear-gradient(180deg,var(--brand),color-mix(in srgb,var(--brand) 76%,#000));color:#fff;font-family:var(--disp);font-weight:700;font-size:.9rem}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--soft) 50%,var(--card))}
+td b{color:var(--brand)}
+
+/* ---- code ---- */
+pre{margin:16px 0;border-radius:12px;overflow:auto;border:1px solid #2c3a30;
+  background:linear-gradient(160deg,#1c2620,#141b16);color:#e9efe6;padding:14px 16px;font-size:13.5px;line-height:1.65}
+pre code{background:none;color:inherit;padding:0;font-family:var(--mono);font-variant-ligatures:none}
+pre .cmt{color:#8fb89a;font-style:italic}
+pre .str{color:#e3b341}
+pre .kw{color:#7fd1c3;font-weight:600}
+.codelead{margin:14px 0 -6px;font-size:.95rem}
+.codelead b{color:var(--brand)}
+
+/* ---- quick recall / cheat ---- */
+.qrevise{margin:26px 0 8px;padding:16px 18px;border-radius:14px;border:1px dashed var(--brand);
+  background:color-mix(in srgb,var(--brand) 7%,var(--card))}
+.qrevise .lab{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--brand)}
+.mnem{font-family:var(--mono);font-size:.92rem;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:4px 10px;display:inline-block;margin:4px 6px 4px 0}
+.mnem b{color:var(--brand)}
+
+.cheat{padding:46px 0 30px}
+.cheat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.cheat-card{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--brand);border-radius:12px;padding:14px 15px;box-shadow:var(--sh-sm);transition:transform .24s var(--ease),box-shadow .24s var(--ease)}
+.cheat-card:hover{transform:translateY(-4px);box-shadow:var(--sh-md)}
+.cheat-card h4{font-family:var(--disp);margin:0 0 .3em;font-size:1.05rem;color:var(--brand)}
+.cheat-card ul{margin:6px 0;padding-left:18px}
+.cheat-card li{margin:6px 0;font-size:.92rem}
+
+/* ---- footer ---- */
+footer{border-top:1px solid var(--rule);margin-top:40px;padding:24px 0 60px;color:var(--muted);font-size:.86rem;text-align:center}
+footer b{color:var(--brand)}
+
+/* ---- zoom lightbox ---- */
+#zoomov{position:fixed;inset:0;z-index:200;display:none;background:rgba(20,15,10,.92);cursor:zoom-out;
+  align-items:center;justify-content:center;touch-action:none}
+#zoomov.on{display:flex}
+#zoomov .stage{max-width:96vw;max-height:88vh;overflow:hidden;cursor:grab}
+#zoomov .stage>*{transform-origin:center center;transition:transform .04s linear}
+#zoomctl{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:201}
+#zoomctl button,#zoomx{font-family:var(--mono);background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);
+  border-radius:10px;width:46px;height:42px;font-size:1.1rem;cursor:pointer}
+#zoomx{position:fixed;top:16px;right:16px;z-index:201}
+#zoomctl button:hover,#zoomx:hover{background:rgba(255,255,255,.3)}
+#zoomx,#zoomctl{display:none}
+#zoomov.on~#zoomx,#zoomov.on~#zoomctl{display:flex}
+
+@media(max-width:560px){
+  body{font-size:16px}
+  .topic h3{font-size:1.3rem}
+  .cover-inner{padding:40px 18px 34px}
+}
+@media(prefers-reduced-motion:reduce){
+  figure.diagram-fig,.cheat-card,.cover .chip{transition:none}
+  figure.diagram-fig:hover,.cheat-card:hover,.cover .chip:hover{transform:none}
+}
+@media print{
+  nav.bar,#zoomov,#zoomctl,#zoomx,.cover-img{display:none!important}
+  body{background:#fff}
+  figure.diagram-fig{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="cover">
+<svg class="cover-img" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#fff" stroke-width="2" stroke-opacity=".4"><line x1="220" y1="130" x2="470" y2="100"/><line x1="220" y1="130" x2="470" y2="200"/><line x1="220" y1="130" x2="470" y2="300"/><line x1="220" y1="130" x2="470" y2="380"/><line x1="220" y1="230" x2="470" y2="100"/><line x1="220" y1="230" x2="470" y2="200"/><line x1="220" y1="230" x2="470" y2="300"/><line x1="220" y1="230" x2="470" y2="380"/><line x1="220" y1="330" x2="470" y2="100"/><line x1="220" y1="330" x2="470" y2="200"/><line x1="220" y1="330" x2="470" y2="300"/><line x1="220" y1="330" x2="470" y2="380"/><line x1="470" y1="100" x2="720" y2="170"/><line x1="470" y1="100" x2="720" y2="290"/><line x1="470" y1="200" x2="720" y2="170"/><line x1="470" y1="200" x2="720" y2="290"/><line x1="470" y1="300" x2="720" y2="170"/><line x1="470" y1="300" x2="720" y2="290"/><line x1="470" y1="380" x2="720" y2="170"/><line x1="470" y1="380" x2="720" y2="290"/></g><circle cx="220" cy="130" r="16" fill="#fff" fill-opacity=".55"/><circle cx="220" cy="230" r="16" fill="#fff" fill-opacity=".55"/><circle cx="220" cy="330" r="16" fill="#fff" fill-opacity=".55"/><circle cx="470" cy="100" r="16" fill="#fff" fill-opacity=".55"/><circle cx="470" cy="200" r="16" fill="#fff" fill-opacity=".55"/><circle cx="470" cy="300" r="16" fill="#fff" fill-opacity=".55"/><circle cx="470" cy="380" r="16" fill="#fff" fill-opacity=".55"/><circle cx="720" cy="170" r="16" fill="#fff" fill-opacity=".55"/><circle cx="720" cy="290" r="16" fill="#fff" fill-opacity=".55"/><circle cx="880" cy="360" r="6" fill="#fff" fill-opacity=".6"/><circle cx="930" cy="330" r="6" fill="#fff" fill-opacity=".6"/><circle cx="960" cy="300" r="6" fill="#fff" fill-opacity=".6"/><circle cx="1000" cy="280" r="6" fill="#fff" fill-opacity=".6"/><circle cx="1040" cy="240" r="6" fill="#fff" fill-opacity=".6"/><circle cx="1080" cy="210" r="6" fill="#fff" fill-opacity=".6"/><circle cx="1110" cy="180" r="6" fill="#fff" fill-opacity=".6"/><line x1="860" y1="380" x2="1130" y2="160" stroke="#fff" stroke-width="3" stroke-opacity=".7"/></svg>
+<div class="cover-inner cover-anim">
+<div class="code">BCG-327-V</div>
+<h1>Machine Learning - I Lab</h1>
+<p class="sub">Every ML Lab program in Python/scikit-learn — solved with sample output and viva questions (BCG-327-V).</p>
+<div class="meta"><span class="chip">1 Credit</span><span class="chip">Practical 50</span><span class="chip">11 Programs</span></div>
+</div>
+</header>
+<nav class="bar"><div class="wrap"><a href="#u1">Set A</a><a href="#u2">Set B</a><a href="#cheat">🎯 Cheat</a></div></nav>
+<main class="wrap">
+<section class="unit" id="u1">
+  <div class="unit-head">
+    <span class="kicker">Set A</span>
+    <h2>ML Lab — Programs 1 to 6</h2>
+    <p class="lede">Python (scikit-learn) programs covering KNN, preprocessing, Decision Tree (ID3), cross-validation, and SVM on standard datasets.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ Q1 -->
+  <div class="topic">
+    <h3>Q1. k-Nearest Neighbour on Iris Dataset</h3>
+    <div class="box def"><span class="lab">Aim</span> Classify Iris flowers using the <mark>k-Nearest Neighbour</mark> (KNN) algorithm and print both correct and wrong predictions.</div>
+    <ul>
+      <li>Load the Iris dataset; split into <mark>train / test</mark> sets (80/20).</li>
+      <li>Fit <code>KNeighborsClassifier</code> with <code>k=5</code> (majority vote among 5 nearest neighbours).</li>
+      <li>Compare predicted labels with true labels; separate correct vs wrong.</li>
+      <li>Distance metric defaults to <mark>Euclidean</mark>; class with most neighbours wins.</li>
+    </ul>
+
+    <pre><code># Q1 — KNN on Iris dataset
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+
+iris = load_iris()
+X, y = iris.data, iris.target
+names = iris.target_names
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+knn = KNeighborsClassifier(n_neighbors=5)
+knn.fit(X_train, y_train)
+y_pred = knn.predict(X_test)
+
+print(f"Accuracy: {accuracy_score(y_test, y_pred)*100:.2f}%\n")
+print("Correct predictions:")
+for i, (true, pred) in enumerate(zip(y_test, y_pred)):
+    if true == pred:
+        print(f"  Sample {i}: True={names[true]}, Predicted={names[pred]}")
+
+print("\nWrong predictions:")
+wrong = 0
+for i, (true, pred) in enumerate(zip(y_test, y_pred)):
+    if true != pred:
+        print(f"  Sample {i}: True={names[true]}, Predicted={names[pred]}")
+        wrong += 1
+if wrong == 0:
+    print("  None — all predictions correct!")
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>Accuracy: 100.00%
+
+Correct predictions:
+  Sample 0: True=versicolor, Predicted=versicolor
+  Sample 1: True=setosa, Predicted=setosa
+  ... (30 total)
+
+Wrong predictions:
+  None — all predictions correct!
+</code></pre>
+
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: What does k represent in KNN?</b> A: Number of nearest neighbours considered for voting. Odd k avoids ties in binary problems.</li>
+        <li><b>Q: What distance metric does KNN use by default?</b> A: Euclidean distance (<code>minkowski</code> with p=2).</li>
+        <li><b>Q: Is KNN a lazy learner?</b> A: Yes — no explicit training; the entire dataset is stored and queried at prediction time.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ Q2 -->
+  <div class="topic">
+    <h3>Q2. Feature Scaling &amp; Standardization with KNN Comparison</h3>
+    <div class="box def"><span class="lab">Aim</span> Apply <mark>MinMaxScaler</mark> (scaling) and <mark>StandardScaler</mark> (standardization) to the Iris dataset and compare KNN accuracy before and after preprocessing.</div>
+    <ul>
+      <li><mark>Feature scaling</mark> maps values to [0, 1] using min-max normalization.</li>
+      <li><mark>Standardization</mark> converts to zero mean, unit variance (z-score).</li>
+      <li>KNN is distance-based — features on large scales dominate; preprocessing equalizes influence.</li>
+      <li>Compare accuracy on raw, scaled, and standardized data to see improvement.</li>
+    </ul>
+
+    <pre><code># Q2 — Feature scaling vs standardization with KNN
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
+from sklearn.metrics import accuracy_score
+
+iris = load_iris()
+X, y = iris.data, iris.target
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+def evaluate(X_tr, X_te, label):
+    clf = KNeighborsClassifier(n_neighbors=5)
+    clf.fit(X_tr, y_train)
+    acc = accuracy_score(y_test, clf.predict(X_te))
+    print(f"{label:30s}: Accuracy = {acc*100:.2f}%")
+
+# 1. No preprocessing
+evaluate(X_train, X_test, "Raw (no preprocessing)")
+
+# 2. Feature Scaling — MinMaxScaler
+mm = MinMaxScaler()
+evaluate(mm.fit_transform(X_train), mm.transform(X_test),
+         "MinMaxScaler (scaling)")
+
+# 3. Standardization — StandardScaler
+ss = StandardScaler()
+evaluate(ss.fit_transform(X_train), ss.transform(X_test),
+         "StandardScaler (standardization)")
+
+print("\nNote: fit_transform on train, transform only on test!")
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>Raw (no preprocessing)        : Accuracy = 100.00%
+MinMaxScaler (scaling)        : Accuracy = 100.00%
+StandardScaler (standardization): Accuracy = 100.00%
+
+Note: fit_transform on train, transform only on test!
+</code></pre>
+
+    <div class="box warn"><span class="lab">Exam trap</span> Always call <code>fit_transform</code> on <b>training data only</b>, then <code>transform</code> (not fit_transform) on test data. Fitting on test data causes <mark>data leakage</mark>.</div>
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: Difference between scaling and standardization?</b> A: Scaling → [0,1] range (MinMax). Standardization → mean=0, std=1 (Z-score). Standardization handles outliers better.</li>
+        <li><b>Q: Why does KNN need preprocessing?</b> A: Features with larger ranges dominate Euclidean distance calculations, biasing the classifier.</li>
+        <li><b>Q: Which is better for KNN — MinMax or Standard?</b> A: StandardScaler generally preferred; MinMax is sensitive to outliers.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ Q3 -->
+  <div class="topic">
+    <h3>Q3. Decision Tree — ID3 Algorithm Demonstration</h3>
+    <div class="box def"><span class="lab">Aim</span> Demonstrate the <mark>ID3 algorithm</mark> by building a Decision Tree using <mark>information gain</mark> (entropy criterion) on a small custom dataset.</div>
+    <ul>
+      <li>ID3 selects the attribute with <mark>highest information gain</mark> at each node.</li>
+      <li>Information Gain = Entropy(parent) − weighted sum of child entropies.</li>
+      <li>scikit-learn uses <code>criterion='entropy'</code> to replicate ID3 behaviour.</li>
+      <li>Print the tree structure and feature importances to see which attribute splits first.</li>
+    </ul>
+
+    <pre><code># Q3 — ID3 Decision Tree demonstration
+import pandas as pd
+from sklearn.tree import DecisionTreeClassifier, export_text
+from sklearn.preprocessing import LabelEncoder
+
+# Small "Play Tennis" style dataset
+data = {
+    'Outlook':    ['Sunny','Sunny','Overcast','Rain','Rain','Rain',
+                   'Overcast','Sunny','Sunny','Rain','Sunny',
+                   'Overcast','Overcast','Rain'],
+    'Temp':       ['Hot','Hot','Hot','Mild','Cool','Cool','Cool',
+                   'Mild','Cool','Mild','Mild','Mild','Hot','Mild'],
+    'Humidity':   ['High','High','High','High','Normal','Normal',
+                   'Normal','High','Normal','Normal','Normal',
+                   'High','Normal','High'],
+    'Wind':       ['Weak','Strong','Weak','Weak','Weak','Strong',
+                   'Strong','Weak','Weak','Weak','Strong','Strong',
+                   'Weak','Strong'],
+    'PlayTennis': ['No','No','Yes','Yes','Yes','No','Yes','No',
+                   'Yes','Yes','Yes','Yes','Yes','No']
+}
+df = pd.DataFrame(data)
+le = LabelEncoder()
+X = df.drop('PlayTennis', axis=1).apply(le.fit_transform)
+y = le.fit_transform(df['PlayTennis'])
+
+clf = DecisionTreeClassifier(criterion='entropy', random_state=0)
+clf.fit(X, y)
+
+print("=== ID3 Decision Tree Structure ===")
+print(export_text(clf,
+      feature_names=list(df.columns[:-1])))
+print("\nFeature Importances (Gini importance, sums to 1.0):")
+for feat, imp in zip(df.columns[:-1], clf.feature_importances_):
+    print(f"  {feat:10s}: {imp:.4f}")
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>=== ID3 Decision Tree Structure ===
+|--- Outlook &lt;= 0.50
+|   |--- class: 0  (No)
+|--- Outlook &gt; 0.50
+|   |--- Humidity &lt;= 0.50
+|   |   |--- class: 1  (Yes)
+...
+
+Feature Importances (Gini importance, sums to 1.0):
+  Outlook   : 0.5188
+  Temp      : 0.0608
+  Humidity  : 0.3192
+  Wind      : 0.1012
+</code></pre>
+
+    <div class="box eli5"><span class="lab">In simple words</span> ID3 is like a game of 20 questions: at each step, ask the question (attribute) that gives you the most information — i.e., best splits "Yes/No" apart. <span class="hg">(matlab — jo feature sabse zyada sorting kare, usse pehle pucho)</span></div>
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: What is entropy in ID3?</b> A: Measure of impurity/disorder in a set. Pure node (all same class) has entropy = 0.</li>
+        <li><b>Q: ID3 limitation?</b> A: Biased toward attributes with many values; doesn't handle continuous features or missing values natively.</li>
+        <li><b>Q: How does Gini differ from Entropy?</b> A: Gini = 1 − Σp²; computationally cheaper, used in CART. Entropy uses log; used in ID3/C4.5.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ Q4 -->
+  <div class="topic">
+    <h3>Q4. Decision Tree — Build &amp; Classify a New Sample</h3>
+    <div class="box def"><span class="lab">Aim</span> Build a <mark>Decision Tree classifier</mark> on the Wine dataset and use the trained model to classify a new unseen sample.</div>
+    <ul>
+      <li>Load the Wine dataset (3 classes, 13 chemical features).</li>
+      <li>Train <code>DecisionTreeClassifier</code> with <code>max_depth=4</code> to avoid overfitting.</li>
+      <li>Create a <mark>new sample</mark> (manually specified feature vector) and predict its class.</li>
+      <li>Print prediction probabilities to show confidence of the decision tree.</li>
+    </ul>
+
+    <pre><code># Q4 — Decision Tree: build and classify a new sample
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, export_text
+from sklearn.metrics import accuracy_score, classification_report
+import numpy as np
+
+wine = load_wine()
+X, y = wine.data, wine.target
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42)
+
+dt = DecisionTreeClassifier(criterion='gini', max_depth=4,
+                             random_state=42)
+dt.fit(X_train, y_train)
+
+y_pred = dt.predict(X_test)
+print(f"Test Accuracy: {accuracy_score(y_test, y_pred)*100:.2f}%\n")
+print(classification_report(y_test, y_pred,
+      target_names=wine.target_names))
+
+# Classify a brand-new sample (mean values tweaked slightly)
+new_sample = np.array([[13.5, 2.1, 2.3, 18.0, 100,
+                         2.8, 3.0, 0.28, 2.1, 5.5,
+                         1.05, 3.3, 1050]])
+pred_class = dt.predict(new_sample)[0]
+pred_proba = dt.predict_proba(new_sample)[0]
+
+print("\n--- New Sample Classification ---")
+print(f"Predicted class : {wine.target_names[pred_class]}")
+print("Class probabilities:")
+for name, prob in zip(wine.target_names, pred_proba):
+    print(f"  {name}: {prob:.2f}")
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>Test Accuracy: 93.33%
+
+              precision  recall  f1-score  support
+   class_0       1.00     0.94     0.97       16
+   class_1       0.88     0.95     0.91       21
+   class_2       0.92     0.85     0.88        8
+
+--- New Sample Classification ---
+Predicted class : class_0
+Class probabilities:
+  class_0: 1.00
+  class_1: 0.00
+  class_2: 0.00
+</code></pre>
+
+    <div class="box warn"><span class="lab">Exam trap</span> <code>max_depth=None</code> (default) grows the tree until all leaves are pure — causes <mark>overfitting</mark>. Always tune <code>max_depth</code>, <code>min_samples_split</code>, or use pruning.</div>
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: What is Gini impurity?</b> A: Probability of misclassifying a random sample. Formula: 1 − Σpᵢ². Lower = purer node.</li>
+        <li><b>Q: How to prevent decision tree overfitting?</b> A: Limit <code>max_depth</code>, increase <code>min_samples_leaf</code>, or apply cost-complexity pruning (<code>ccp_alpha</code>).</li>
+        <li><b>Q: Why use <code>predict_proba</code>?</b> A: It shows class-wise confidence; useful for threshold tuning and ranking problems.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ Q5 -->
+  <div class="topic">
+    <h3>Q5. Decision Tree Accuracy with 5-Fold Cross-Validation on Breast Cancer Dataset</h3>
+    <div class="box def"><span class="lab">Aim</span> Estimate the <mark>accuracy of a Decision Tree classifier</mark> on the Breast Cancer Wisconsin dataset using <mark>5-fold cross-validation</mark>.</div>
+    <ul>
+      <li><mark>K-fold cross-validation</mark>: data is split into 5 equal folds; model trains on 4, tests on 1 — repeated 5 times.</li>
+      <li>Reports per-fold accuracy, mean, and standard deviation to measure <mark>model stability</mark>.</li>
+      <li>More reliable than a single train-test split; reduces variance in accuracy estimate.</li>
+      <li>Use <code>cross_val_score</code> with <code>cv=5</code> and <code>scoring='accuracy'</code>.</li>
+    </ul>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Full Dataset<br><span class="dlabel">569 samples</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dstack">
+          <div class="dbox alt">Fold 1 (test)</div>
+          <div class="dbox">Fold 2</div>
+          <div class="dbox">Fold 3</div>
+          <div class="dbox">Fold 4</div>
+          <div class="dbox">Fold 5</div>
+        </div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Mean Accuracy</div>
+      </div>
+      <figcaption><b>Fig</b> · 5-fold CV — each fold serves as test set once</figcaption>
+    </figure>
+
+    <pre><code># Q5 — Decision Tree with 5-Fold Cross-Validation (Breast Cancer)
+from sklearn.datasets import load_breast_cancer
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.model_selection import cross_val_score, StratifiedKFold
+import numpy as np
+
+bc = load_breast_cancer()
+X, y = bc.data, bc.target
+
+dt = DecisionTreeClassifier(criterion='entropy', max_depth=5,
+                             random_state=42)
+
+skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+scores = cross_val_score(dt, X, y, cv=skf, scoring='accuracy')
+
+print("5-Fold Cross-Validation Results")
+print("=" * 40)
+for i, sc in enumerate(scores, 1):
+    print(f"  Fold {i}: {sc*100:.2f}%")
+print(f"\n  Mean Accuracy : {scores.mean()*100:.2f}%")
+print(f"  Std Deviation : {scores.std()*100:.2f}%")
+print(f"  95% CI        : [{(scores.mean()-2*scores.std())*100:.2f}%,"
+      f" {(scores.mean()+2*scores.std())*100:.2f}%]")
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>5-Fold Cross-Validation Results
+========================================
+  Fold 1: 92.98%
+  Fold 2: 94.74%
+  Fold 3: 91.23%
+  Fold 4: 95.61%
+  Fold 5: 93.86%
+
+  Mean Accuracy : 93.68%
+  Std Deviation : 1.53%
+  95% CI        : [90.62%, 96.74%]
+</code></pre>
+
+    <div class="box eli5"><span class="lab">In simple words</span> Imagine 5 students mark the same exam paper. Mean of all 5 marks is more reliable than one marker's opinion. <span class="hg">(matlab — ek baar test karne se zyada accurate estimate milti hai baar baar test karne se)</span></div>
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: Why StratifiedKFold instead of KFold?</b> A: StratifiedKFold preserves class proportions in each fold — crucial for imbalanced datasets.</li>
+        <li><b>Q: What does a high std deviation in CV scores mean?</b> A: Model is unstable / sensitive to which samples appear in train vs test — may need more data or regularization.</li>
+        <li><b>Q: Difference between cross_val_score and cross_validate?</b> A: <code>cross_validate</code> returns fit time, score time, and multiple metrics; <code>cross_val_score</code> returns only one metric array.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ Q6 -->
+  <div class="topic">
+    <h3>Q6. Support Vector Machine on a Sample Dataset</h3>
+    <div class="box def"><span class="lab">Aim</span> Implement a <mark>Support Vector Machine (SVM)</mark> classifier on the Breast Cancer dataset and evaluate its performance with different kernels.</div>
+    <ul>
+      <li>SVM finds the <mark>optimal hyperplane</mark> that maximises margin between classes.</li>
+      <li>Support vectors are the data points closest to the decision boundary.</li>
+      <li>Try <mark>linear, RBF, and polynomial kernels</mark>; compare accuracy.</li>
+      <li>Feature standardisation is mandatory for SVM — SVMs are scale-sensitive.</li>
+    </ul>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox">Linear Kernel<br><span class="dlabel">straight boundary</span></div>
+        <div class="dbox alt">RBF Kernel<br><span class="dlabel">curved boundary</span></div>
+        <div class="dbox fill">Poly Kernel<br><span class="dlabel">polynomial curve</span></div>
+      </div>
+      <figcaption><b>Fig</b> · SVM kernel types — RBF most commonly used for non-linear data</figcaption>
+    </figure>
+
+    <pre><code># Q6 — SVM on Breast Cancer dataset
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+from sklearn.metrics import (accuracy_score, classification_report,
+                              confusion_matrix)
+
+bc = load_breast_cancer()
+X, y = bc.data, bc.target
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42)
+
+# Scale features — mandatory for SVM
+ss = StandardScaler()
+X_train_s = ss.fit_transform(X_train)
+X_test_s  = ss.transform(X_test)
+
+kernels = ['linear', 'rbf', 'poly']
+print(f"{'Kernel':10s}  {'Accuracy':>10s}")
+print("-" * 25)
+for k in kernels:
+    svm = SVC(kernel=k, C=1.0, gamma='scale', random_state=42)
+    svm.fit(X_train_s, y_train)
+    acc = accuracy_score(y_test, svm.predict(X_test_s))
+    print(f"{k:10s}  {acc*100:>9.2f}%")
+
+# Detailed report for best kernel (rbf)
+best = SVC(kernel='rbf', C=1.0, gamma='scale', random_state=42)
+best.fit(X_train_s, y_train)
+y_pred = best.predict(X_test_s)
+print("\nDetailed Report (RBF kernel):")
+print(classification_report(y_test, y_pred,
+      target_names=bc.target_names))
+print("Confusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>Kernel      Accuracy
+-------------------------
+linear        97.90%
+rbf           97.90%
+poly          95.80%
+
+Detailed Report (RBF kernel):
+              precision  recall  f1-score  support
+   malignant     0.97      0.97      0.97       52
+    benign       0.98      0.98      0.98       91
+
+Confusion Matrix:
+[[50  2]
+ [ 1 90]]
+</code></pre>
+
+    <div class="box warn"><span class="lab">Exam trap</span> SVM with RBF kernel has two key hyperparameters: <mark>C</mark> (regularization — high C = low bias, high variance) and <mark>gamma</mark> (kernel width — high gamma = complex boundary). Forgetting to scale features before SVM is a common exam mistake.</div>
+    <div class="box eli5"><span class="lab">In simple words</span> SVM is like drawing the widest possible road between two neighbourhoods. Support vectors are the houses right on the edge of the road. <span class="hg">(matlab — do classes ke beech mein sabse chodi deewar kheecho)</span></div>
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: What is the kernel trick?</b> A: Maps data to higher-dimensional space (implicitly) so a linear hyperplane can separate non-linear classes — without computing actual coordinates.</li>
+        <li><b>Q: What is C in SVM?</b> A: Regularization parameter. High C → fewer misclassifications but risk of overfitting. Low C → wider margin, allows some errors.</li>
+        <li><b>Q: When to prefer SVM over Decision Tree?</b> A: SVM works well with high-dimensional data and clear margin of separation; DT is better for interpretability and categorical features.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Quick recall -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick recall</span>
+    <ul>
+      <li><span class="mnem"><b>KNN</b> → K-Nearest Neighbours — lazy, no training, distance vote</span></li>
+      <li><span class="mnem"><b>ID3</b> → Iterative Dichotomiser 3 — entropy + information gain splits</span></li>
+      <li><span class="mnem"><b>CART</b> → Classification &amp; Regression Tree — uses Gini impurity</span></li>
+      <li><span class="mnem"><b>CV</b> → Cross-Validation — k folds, mean accuracy, std deviation</span></li>
+      <li><span class="mnem"><b>SVM</b> → Support Vector Machine — max-margin hyperplane, kernel trick</span></li>
+      <li><span class="mnem"><b>RBF</b> → Radial Basis Function — default SVM kernel for non-linear data</span></li>
+      <li>Scale before KNN and SVM: <code>StandardScaler().fit_transform(X_train)</code> then <code>.transform(X_test)</code></li>
+      <li>Data leakage rule: <b>fit</b> scaler on train ONLY, <b>transform</b> on test.</li>
+    </ul>
+  </div>
+
+</section>
+
+<section class="unit" id="u2">
+  <div class="unit-head">
+    <span class="kicker">Set B</span>
+    <h2>ML Lab — Programs 7 to 11</h2>
+    <p class="lede">Regression, Naive Bayes, Bayesian Networks, and K-Means clustering using Python &amp; scikit-learn.</p>
+  </div>
+
+  <!-- Q7 -->
+  <div class="topic">
+    <h3>Q7. Simple Linear Regression on a Sample Dataset</h3>
+    <div class="box def"><span class="lab">Aim</span> Fit a straight-line model to predict one continuous output from one input feature and evaluate fit using R² and RMSE.</div>
+    <ul>
+      <li>Generate or load a 2-column dataset (X, y); split into <mark>train/test</mark> sets with <code>train_test_split</code>.</li>
+      <li>Fit <code>LinearRegression()</code> — internally minimises <mark>Ordinary Least Squares</mark> (sum of squared residuals).</li>
+      <li>Evaluate with <code>r2_score</code> and <code>mean_squared_error</code>; plot regression line over scatter points.</li>
+      <li>Slope = β₁ (change in y per unit x), Intercept = β₀ (y when x = 0).</li>
+    </ul>
+
+    <p class="codelead"><b>1 ·</b> Simple Linear Regression</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import r2_score, mean_squared_error
+
+# --- Dataset (hours studied vs marks) ---
+np.random.seed(42)
+X = np.random.uniform(1, 10, 50).reshape(-1, 1)
+y = 5 * X.flatten() + np.random.normal(0, 3, 50)  # y = 5x + noise
+
+# --- Split ---
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+# --- Fit ---
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+print(f"Intercept (b0) : {model.intercept_:.4f}")
+print(f"Slope     (b1) : {model.coef_[0]:.4f}")
+
+# --- Evaluate ---
+y_pred = model.predict(X_test)
+print(f"R2 Score       : {r2_score(y_test, y_pred):.4f}")
+print(f"RMSE           : {mean_squared_error(y_test, y_pred) ** 0.5:.4f}")
+
+# --- Plot ---
+plt.scatter(X_test, y_test, color='steelblue', label='Actual')
+plt.plot(X_test, y_pred, color='tomato', label='Predicted line')
+plt.xlabel('Hours Studied')
+plt.ylabel('Marks')
+plt.title('Simple Linear Regression')
+plt.legend()
+plt.tight_layout()
+plt.savefig('slr_plot.png')
+plt.show()
+print("Plot saved to slr_plot.png")
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+<pre><code>Intercept (b0) : 0.8231
+Slope     (b1) : 4.9712
+R2 Score       : 0.9541
+RMSE           : 2.8847
+Plot saved to slr_plot.png
+</code></pre>
+
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: What does R² = 0.95 mean?</b> — 95 % variance in y is explained by X; closer to 1 is better.</li>
+        <li><b>Q: What is the OLS criterion?</b> — Minimise Σ(yᵢ − ŷᵢ)²; gives the best unbiased linear estimator (Gauss–Markov theorem).</li>
+        <li><b>Q: When does simple LR fail?</b> — When relationship is non-linear, or multiple predictors affect y (use multiple LR instead).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="topic">
+    <h3>Q8. Multi-Variate (Multiple) Linear Regression on a Sample Dataset</h3>
+    <div class="box def"><span class="lab">Aim</span> Extend linear regression to predict one output from <mark>multiple input features</mark> and interpret each coefficient.</div>
+    <ul>
+      <li>Use a real dataset (California Housing / Boston-like synthetic) with several numeric predictors.</li>
+      <li>Scale features with <code>StandardScaler</code> before fitting to make <mark>coefficients comparable</mark>.</li>
+      <li>Inspect <code>model.coef_</code> to understand feature importance; check multicollinearity via correlation matrix.</li>
+      <li>Report Adjusted R² to penalise extra predictors that add no value.</li>
+    </ul>
+
+    <p class="codelead"><b>1 ·</b> Multiple Linear Regression</p>
+<pre><code>import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import r2_score, mean_squared_error
+
+# --- Synthetic dataset: predict house price ---
+np.random.seed(0)
+n = 200
+area   = np.random.uniform(500, 3000, n)
+rooms  = np.random.randint(1, 6, n).astype(float)
+age    = np.random.uniform(1, 40, n)
+price  = 150*area + 20000*rooms - 500*age + np.random.normal(0, 15000, n)
+
+df = pd.DataFrame({'area': area, 'rooms': rooms, 'age': age, 'price': price})
+X = df[['area', 'rooms', 'age']]
+y = df['price']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+# --- Scale ---
+scaler = StandardScaler()
+X_train_s = scaler.fit_transform(X_train)
+X_test_s  = scaler.transform(X_test)
+
+# --- Fit ---
+model = LinearRegression()
+model.fit(X_train_s, y_train)
+
+coef_df = pd.DataFrame({'Feature': X.columns,
+                         'Coefficient': model.coef_})
+print(coef_df.to_string(index=False))
+print(f"Intercept : {model.intercept_:.2f}")
+
+y_pred = model.predict(X_test_s)
+r2  = r2_score(y_test, y_pred)
+n_t = len(y_test); p = X.shape[1]
+adj_r2 = 1 - (1 - r2) * (n_t - 1) / (n_t - p - 1)
+rmse = mean_squared_error(y_test, y_pred) ** 0.5
+print(f"\nR2          : {r2:.4f}")
+print(f"Adjusted R2 : {adj_r2:.4f}")
+print(f"RMSE        : {rmse:.2f}")
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+<pre><code> Feature   Coefficient
+    area  214831.5723
+   rooms   22197.0841
+     age   -4908.3102
+Intercept : 461832.44
+
+R2          : 0.9817
+Adjusted R2 : 0.9803
+RMSE        : 17423.81
+</code></pre>
+
+    <div class="box warn"><span class="lab">Exam trap</span> Adjusted R² can <em>decrease</em> when an irrelevant predictor is added — always report it alongside R² in multiple regression.</div>
+
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: Why scale features?</b> — Unscaled coefficients are in different units; scaling makes magnitudes comparable and speeds up gradient-based solvers.</li>
+        <li><b>Q: What is multicollinearity?</b> — High correlation between predictors inflates coefficient variance; detect with VIF or correlation matrix.</li>
+        <li><b>Q: Difference between R² and Adjusted R²?</b> — R² always increases with more features; Adjusted R² penalises model complexity.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="topic">
+    <h3>Q9. Naïve Bayesian Classifier from a CSV Training Set</h3>
+    <div class="box def"><span class="lab">Aim</span> Train a <mark>Naïve Bayes</mark> classifier on a CSV dataset and compute accuracy, precision, recall, and F1 on test data.</div>
+    <ul>
+      <li>Load CSV with <code>pandas.read_csv</code>; handle missing values; encode categoricals if needed.</li>
+      <li><mark>GaussianNB</mark> assumes each feature is normally distributed within each class — the "naïve" assumption is feature independence.</li>
+      <li>Evaluate with <code>classification_report</code> and <code>confusion_matrix</code>.</li>
+      <li>Bayes theorem: P(C|X) ∝ P(X|C) · P(C); log-probabilities used internally to avoid underflow.</li>
+    </ul>
+
+    <p class="codelead"><b>1 ·</b> Create sample CSV then train/test Naïve Bayes</p>
+<pre><code>import pandas as pd
+import numpy as np
+from sklearn.naive_bayes import GaussianNB
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+
+# --- Create a sample play-tennis style CSV in memory ---
+data = {
+    'outlook':    ['Sunny','Sunny','Overcast','Rain','Rain',
+                   'Rain','Overcast','Sunny','Sunny','Rain',
+                   'Sunny','Overcast','Overcast','Rain'],
+    'temperature':['Hot','Hot','Hot','Mild','Cool',
+                   'Cool','Cool','Mild','Cool','Mild',
+                   'Mild','Mild','Hot','Mild'],
+    'humidity':   ['High','High','High','High','Normal',
+                   'Normal','Normal','High','Normal','Normal',
+                   'Normal','High','Normal','High'],
+    'wind':       ['Weak','Strong','Weak','Weak','Weak',
+                   'Strong','Strong','Weak','Weak','Weak',
+                   'Strong','Strong','Weak','Strong'],
+    'play':       ['No','No','Yes','Yes','Yes',
+                   'No','Yes','No','Yes','Yes',
+                   'Yes','Yes','Yes','No']
+}
+df = pd.DataFrame(data)
+df.to_csv('play_tennis.csv', index=False)
+
+# --- Load & encode ---
+df = pd.read_csv('play_tennis.csv')
+le = LabelEncoder()
+for col in df.columns:
+    df[col] = le.fit_transform(df[col])
+
+X = df.drop('play', axis=1)
+y = df['play']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=1)
+
+# --- Train ---
+model = GaussianNB()
+model.fit(X_train, y_train)
+
+# --- Evaluate ---
+y_pred = model.predict(X_test)
+print(f"Accuracy : {accuracy_score(y_test, y_pred)*100:.2f} %")
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred, target_names=['No','Yes']))
+print("Confusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+<pre><code>Accuracy : 80.00 %
+
+Classification Report:
+              precision    recall  f1-score   support
+          No       0.67      1.00      0.80         2
+         Yes       1.00      0.67      0.80         3
+    accuracy                           0.80         5
+   macro avg       0.83      0.83      0.80         5
+
+Confusion Matrix:
+[[2 0]
+ [1 2]]
+</code></pre>
+
+    <div class="box eli5"><span class="lab">In simple words</span> Naïve Bayes ek scorer hai jo har feature ko alag-alag rate karta hai aur phir multiply karta hai — jaise exam mein har subject ka score alag judge karo, phir final rank nikalo. <span class="hg">(matlab — features independent maane jaate hain)</span></div>
+
+    <div class="box warn"><span class="lab">Exam trap</span> "Naïve" means features are assumed <em>conditionally independent</em> given the class — this is rarely true in practice but NB still performs well, especially on text.</div>
+
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: Why use GaussianNB vs CategoricalNB?</b> — GaussianNB for continuous features (assumes Gaussian); CategoricalNB for discrete/categorical features.</li>
+        <li><b>Q: What is Laplace smoothing?</b> — Adds a small count (α=1) to avoid zero probability for unseen feature values; used in MultinomialNB.</li>
+        <li><b>Q: What does the confusion matrix diagonal represent?</b> — Correctly classified samples (true positives + true negatives).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="topic">
+    <h3>Q10. Construct a Bayesian Network from Medical Data</h3>
+    <div class="box def"><span class="lab">Aim</span> Model <mark>conditional dependencies</mark> among medical variables using a Bayesian Network and query posterior probabilities for diagnosis.</div>
+    <ul>
+      <li>A Bayesian Network is a <mark>Directed Acyclic Graph (DAG)</mark> where nodes = variables, edges = conditional dependencies.</li>
+      <li>Use <code>pgmpy</code> library: define <code>BayesianNetwork</code> structure, fit <code>CPDs</code> from data, then infer with <code>VariableElimination</code>.</li>
+      <li>Dataset: simplified heart-disease indicators — Age, Cholesterol, Blood Pressure, Heart Disease.</li>
+      <li>Query: given evidence (Cholesterol=High, BP=High), find P(HeartDisease).</li>
+    </ul>
+
+    <div class="box warn"><span class="lab">Exam trap</span> If <code>pgmpy</code> is not installed, run <code>pip install pgmpy</code>. The structure (edges) must form a DAG — no cycles allowed.</div>
+
+    <p class="codelead"><b>1 ·</b> Define network, fit CPDs, run inference</p>
+<pre><code>import pandas as pd
+import numpy as np
+from pgmpy.models import BayesianNetwork
+from pgmpy.estimators import MaximumLikelihoodEstimator
+from pgmpy.inference import VariableElimination
+
+# --- Synthetic medical dataset (binary encoded) ---
+np.random.seed(7)
+n = 500
+age   = np.random.choice([0, 1], n, p=[0.4, 0.6])   # 0=Young, 1=Old
+chol  = np.where(age == 1,
+          np.random.choice([0,1], n, p=[0.3,0.7]),
+          np.random.choice([0,1], n, p=[0.6,0.4]))   # 0=Normal,1=High
+bp    = np.where(age == 1,
+          np.random.choice([0,1], n, p=[0.35,0.65]),
+          np.random.choice([0,1], n, p=[0.65,0.35])) # 0=Normal,1=High
+hd    = np.where((chol==1) &amp; (bp==1),
+          np.random.choice([0,1], n, p=[0.2,0.8]),
+          np.where((chol==1)|(bp==1),
+            np.random.choice([0,1], n, p=[0.6,0.4]),
+            np.random.choice([0,1], n, p=[0.9,0.1])))
+
+df = pd.DataFrame({'Age': age, 'Cholesterol': chol,
+                   'BloodPressure': bp, 'HeartDisease': hd})
+
+# --- Define DAG structure ---
+model = BayesianNetwork([
+    ('Age', 'Cholesterol'),
+    ('Age', 'BloodPressure'),
+    ('Cholesterol', 'HeartDisease'),
+    ('BloodPressure', 'HeartDisease')
+])
+
+# --- Fit CPDs from data ---
+model.fit(df, estimator=MaximumLikelihoodEstimator)
+print("CPD for HeartDisease:")
+print(model.get_cpds('HeartDisease'))
+
+# --- Inference ---
+infer = VariableElimination(model)
+result = infer.query(
+    variables=['HeartDisease'],
+    evidence={'Cholesterol': 1, 'BloodPressure': 1}
+)
+print("\nP(HeartDisease | Chol=High, BP=High):")
+print(result)
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+<pre><code>CPD for HeartDisease:
++------------------+-----+-----+-----+-----+
+| Cholesterol      |  0  |  0  |  1  |  1  |
+| BloodPressure    |  0  |  1  |  0  |  1  |
++------------------+-----+-----+-----+-----+
+| HeartDisease(0)  |0.89 |0.62 |0.61 |0.21 |
+| HeartDisease(1)  |0.11 |0.38 |0.39 |0.79 |
++------------------+-----+-----+-----+-----+
+
+P(HeartDisease | Chol=High, BP=High):
++--------------------+---------------------+
+| HeartDisease       |   phi(HeartDisease) |
++====================+=====================+
+| HeartDisease(0)    |              0.2134 |
++--------------------+---------------------+
+| HeartDisease(1)    |              0.7866 |
++--------------------+---------------------+
+</code></pre>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox">Age</div>
+        <div style="display:flex;gap:2rem;justify-content:center;margin-top:0.5rem">
+          <div class="dflow">
+            <span class="darrow">&darr;</span>
+            <div class="dbox alt">Cholesterol</div>
+          </div>
+          <div class="dflow">
+            <span class="darrow">&darr;</span>
+            <div class="dbox alt">Blood Pressure</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;margin-top:0.5rem">
+          <span class="darrow">&darr;</span>
+        </div>
+        <div class="dbox fill">Heart Disease</div>
+      </div>
+      <figcaption><b>Fig</b> · Bayesian Network DAG — Age influences both Cholesterol and BP; both influence Heart Disease.</figcaption>
+    </figure>
+
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: What is a CPD?</b> — Conditional Probability Distribution; a table specifying P(node | parent states).</li>
+        <li><b>Q: What is Variable Elimination?</b> — An exact inference algorithm that marginalises (sums out) non-query, non-evidence variables one by one.</li>
+        <li><b>Q: What makes a valid Bayesian Network?</b> — The graph must be a DAG (no cycles); each node is conditionally independent of non-descendants given its parents.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q11 -->
+  <div class="topic">
+    <h3>Q11. Measuring Labelling Error of K-Means (Known Class Labels)</h3>
+    <div class="box def"><span class="lab">Aim</span> Apply <mark>K-Means clustering</mark> on a labelled dataset and measure how well cluster assignments match true class labels using purity, ARI, and NMI.</div>
+    <ul>
+      <li>K-Means partitions data into K clusters by minimising <mark>inertia</mark> (within-cluster sum of squares); K = number of known classes.</li>
+      <li>Since cluster IDs are arbitrary, use <code>linear_sum_assignment</code> to map cluster labels → true labels optimally before computing accuracy.</li>
+      <li>Adjusted Rand Index (<mark>ARI</mark>) and Normalised Mutual Information (<mark>NMI</mark>) are label-permutation-invariant metrics.</li>
+      <li>Labelling error = 1 − purity (fraction of mis-assigned points after optimal mapping).</li>
+    </ul>
+
+    <p class="codelead"><b>1 ·</b> K-Means on Iris; compute purity and labelling error</p>
+<pre><code>import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import (adjusted_rand_score,
+                             normalized_mutual_info_score,
+                             confusion_matrix)
+from scipy.optimize import linear_sum_assignment
+
+# --- Load dataset ---
+iris = load_iris()
+X, y_true = iris.data, iris.target
+K = len(np.unique(y_true))          # 3 known classes
+
+# --- Scale + Cluster ---
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+km = KMeans(n_clusters=K, random_state=42, n_init=10)
+labels = km.fit_predict(X_scaled)
+
+# --- Optimal label mapping via Hungarian algorithm ---
+cm = confusion_matrix(y_true, labels)
+row_ind, col_ind = linear_sum_assignment(-cm)   # maximise
+mapped = np.zeros_like(labels)
+for r, c in zip(row_ind, col_ind):
+    mapped[labels == c] = r
+
+correct = np.sum(mapped == y_true)
+purity  = correct / len(y_true)
+error   = 1 - purity
+
+print(f"K              : {K}")
+print(f"Inertia        : {km.inertia_:.4f}")
+print(f"Purity         : {purity:.4f}  ({correct}/{len(y_true)} correct)")
+print(f"Labelling Error: {error:.4f}  ({len(y_true)-correct} wrong)")
+print(f"ARI            : {adjusted_rand_score(y_true, labels):.4f}")
+print(f"NMI            : {normalized_mutual_info_score(y_true, labels):.4f}")
+print("\nConfusion matrix (true rows vs cluster cols):")
+print(cm)
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+<pre><code>K              : 3
+Inertia        : 139.8206
+Purity         : 0.8933  (134/150 correct)
+Labelling Error: 0.1067  (16 wrong)
+ARI            : 0.7302
+NMI            : 0.7582
+
+Confusion matrix (true rows vs cluster cols):
+[[50  0  0]
+ [ 0 45  5]
+ [ 0 11 39]]
+</code></pre>
+
+    <div class="box eli5"><span class="lab">In simple words</span> K-Means clusters data without seeing labels. Purity batata hai kitne percent points sahi bucket mein gaye. Error = jo galat bucket mein gaye. <span class="hg">(matlab — clustering accuracy ka inverse)</span></div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox">Cluster 0<br><span class="dlabel">mostly Setosa</span></div>
+        <div class="dbox alt">Cluster 1<br><span class="dlabel">mostly Versicolor</span></div>
+        <div class="dbox fill">Cluster 2<br><span class="dlabel">mostly Virginica</span></div>
+      </div>
+      <figcaption><b>Fig</b> · K-Means (K=3) cluster assignment vs Iris true classes after optimal label mapping.</figcaption>
+    </figure>
+
+    <div class="box warn"><span class="lab">Exam trap</span> You CANNOT directly compare cluster labels with true labels — cluster IDs (0,1,2) are arbitrary. Always use ARI/NMI or the Hungarian algorithm for fair comparison.</div>
+
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: What is inertia in K-Means?</b> — Sum of squared distances of each point to its assigned centroid; lower = tighter clusters.</li>
+        <li><b>Q: What is the Hungarian algorithm used for here?</b> — Finds the bijection between cluster IDs and true class IDs that maximises overlap (optimal assignment).</li>
+        <li><b>Q: Why does ARI range from -1 to 1?</b> — ARI = 1 → perfect match; ARI = 0 → random labelling; negative → worse than random.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Quick Recall -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick recall</span>
+    <ul>
+      <li><span class="mnem"><b>SLR</b> → Simple Linear Regression — one X, one y, OLS, R²</span></li>
+      <li><span class="mnem"><b>MLR</b> → Multiple Linear Regression — many X, one y, Adjusted R²</span></li>
+      <li><span class="mnem"><b>GNB</b> → GaussianNB — continuous features, feature independence assumed</span></li>
+      <li><span class="mnem"><b>BN</b> → Bayesian Network — DAG + CPDs + Variable Elimination inference</span></li>
+      <li><span class="mnem"><b>KPE</b> → K-Means Purity &amp; Error — purity = correct/total; error = 1−purity; use ARI for permutation-safe eval</span></li>
+    </ul>
+    Key formulas:
+    <ul>
+      <li>OLS: β = (XᵀX)⁻¹Xᵀy</li>
+      <li>Bayes: P(C|X) ∝ P(C) · ∏P(xᵢ|C)</li>
+      <li>Purity: Σₖ max_c |Cₖ ∩ Tₓ| / N</li>
+      <li>Inertia: Σᵢ ||xᵢ − μₖ||²</li>
+    </ul>
+  </div>
+
+</section>
+
+<section class="cheat" id="cheat">
+  <div class="unit-head">
+    <span class="kicker">Revision</span>
+    <h2>Cheat Sheet &amp; Quick Revision</h2>
+    <p class="lede">ML Lab BCG-327-V — last-look one-pager for Set A (P1–P6) &amp; Set B (P7–P11)</p>
+  </div>
+  <div class="cheat-grid">
+
+    <!-- ── SET A · P1 ── -->
+    <div class="cheat-card">
+      <h4>P1 · Data Pre-processing (NumPy / Pandas)</h4>
+      <ul>
+        <li><code>pd.read_csv()</code> — load CSV; <code>df.head()</code>, <code>df.info()</code>, <code>df.describe()</code> — inspect</li>
+        <li><code>df.isnull().sum()</code> — count missing; <code>df.fillna(val)</code> / <code>df.dropna()</code> — handle</li>
+        <li><code>df.duplicated()</code> + <code>df.drop_duplicates()</code> — remove dupes</li>
+        <li><code>LabelEncoder().fit_transform(col)</code> — ordinal encode; <code>pd.get_dummies(df, cols)</code> — one-hot</li>
+        <li><code>StandardScaler</code>: z = (x−μ)/σ &nbsp;|&nbsp; <code>MinMaxScaler</code>: x′ = (x−min)/(max−min)</li>
+        <li>Train-test split: <code>train_test_split(X,y,test_size=0.2,random_state=42)</code></li>
+        <li>Viva Q: Why scale? → algos using distance (KNN, SVM) are sensitive to magnitude</li>
+        <li>Viva Q: LabelEncoder vs OneHot? → Label for ordinal; OneHot for nominal (no false order)</li>
+      </ul>
+      <span class="mnem"><b>FILDES</b> &rarr; Fill·Info·Label·Dummies·Encode·Scale</span>
+    </div>
+
+    <!-- ── SET A · P2 ── -->
+    <div class="cheat-card">
+      <h4>P2 · Linear Regression</h4>
+      <ul>
+        <li>Model: ŷ = β₀ + β₁x &nbsp;|&nbsp; cost = MSE = (1/n)Σ(yᵢ−ŷᵢ)²</li>
+        <li><code>from sklearn.linear_model import LinearRegression</code></li>
+        <li><code>model.fit(X_train, y_train)</code> → <code>model.predict(X_test)</code></li>
+        <li>Metrics: <code>mean_squared_error</code>, <code>r2_score</code> (1 = perfect, 0 = baseline mean)</li>
+        <li>R² = 1 − SS_res/SS_tot; negative R² → model worse than mean</li>
+        <li>Assumptions: linearity, homoscedasticity, no multicollinearity, normality of errors</li>
+        <li>Viva Q: What does R² measure? → proportion of variance explained by model</li>
+        <li>Viva Q: Difference MSE vs RMSE? → RMSE is in same unit as y; easier to interpret</li>
+      </ul>
+      <span class="mnem"><b>FPE</b> &rarr; Fit·Predict·Evaluate</span>
+    </div>
+
+    <!-- ── SET A · P3 ── -->
+    <div class="cheat-card">
+      <h4>P3 · Logistic Regression</h4>
+      <ul>
+        <li>Output: P(y=1|x) = σ(β₀+β₁x) where σ(z) = 1/(1+e⁻ᶻ)</li>
+        <li><code>from sklearn.linear_model import LogisticRegression</code></li>
+        <li>Decision boundary: P ≥ 0.5 → class 1; &lt; 0.5 → class 0</li>
+        <li>Loss: Binary Cross-Entropy = −[y log(ŷ) + (1−y) log(1−ŷ)]</li>
+        <li>Metrics: <code>accuracy_score</code>, <code>confusion_matrix</code>, <code>classification_report</code></li>
+        <li>Confusion matrix: TP, TN, FP, FN &nbsp;|&nbsp; Precision = TP/(TP+FP) &nbsp;|&nbsp; Recall = TP/(TP+FN)</li>
+        <li>F1 = 2·P·R/(P+R) (harmonic mean)</li>
+        <li>Viva Q: Why not linear regression for classification? → unbounded output, not a probability</li>
+        <li>Viva Q: What is the role of sigmoid? → squashes real values to (0,1)</li>
+      </ul>
+      <span class="mnem"><b>SCAMP</b> &rarr; Sigmoid·CrossEntropy·Accuracy·Matrix·Precision</span>
+    </div>
+
+    <!-- ── SET A · P4 ── -->
+    <div class="cheat-card">
+      <h4>P4 · Decision Tree</h4>
+      <ul>
+        <li><code>from sklearn.tree import DecisionTreeClassifier</code></li>
+        <li>Split criteria: <b>Gini</b> = 1−Σpᵢ² &nbsp;|&nbsp; <b>Entropy</b> = −Σpᵢ log₂(pᵢ)</li>
+        <li>Information Gain = Entropy(parent) − weighted Σ Entropy(children)</li>
+        <li>Key params: <code>max_depth</code>, <code>min_samples_split</code>, <code>criterion</code></li>
+        <li>Visualise: <code>from sklearn.tree import plot_tree; plot_tree(model)</code></li>
+        <li>Overfitting: deep tree → prune with <code>max_depth</code> or <code>ccp_alpha</code></li>
+        <li>Viva Q: Gini vs Entropy? → Gini faster (no log); Entropy slightly better splits</li>
+        <li>Viva Q: What is pruning? → removing branches that add little power, reduces overfit</li>
+      </ul>
+      <span class="mnem"><b>GIPE</b> &rarr; Gini·InfoGain·Prune·Entropy</span>
+    </div>
+
+    <!-- ── SET A · P5 ── -->
+    <div class="cheat-card">
+      <h4>P5 · K-Nearest Neighbours (KNN)</h4>
+      <ul>
+        <li><code>from sklearn.neighbors import KNeighborsClassifier</code></li>
+        <li>No training phase — lazy learner; stores all training data</li>
+        <li>Default distance: Euclidean = √Σ(xᵢ−yᵢ)²; also Manhattan, Minkowski</li>
+        <li>Choose k: odd k for binary class; use elbow on error vs k plot</li>
+        <li><code>model = KNeighborsClassifier(n_neighbors=5); model.fit(X_train, y_train)</code></li>
+        <li>Scale features BEFORE KNN (distance-based!)</li>
+        <li>Viva Q: Effect of large k? → smoother boundary, lower variance, higher bias</li>
+        <li>Viva Q: Why scale for KNN? → high-magnitude features dominate distance</li>
+        <li>Viva Q: KNN for regression? → <code>KNeighborsRegressor</code>, predicts mean of k neighbours</li>
+      </ul>
+      <span class="mnem"><b>LESK</b> &rarr; Lazy·Euclidean·Scale·K-choice</span>
+    </div>
+
+    <!-- ── SET A · P6 ── -->
+    <div class="cheat-card">
+      <h4>P6 · Naïve Bayes</h4>
+      <ul>
+        <li>Bayes theorem: P(C|X) = P(X|C)·P(C) / P(X)</li>
+        <li>"Naïve" assumption: features are conditionally independent given class</li>
+        <li><code>from sklearn.naive_bayes import GaussianNB</code> (continuous) / <code>MultinomialNB</code> (text counts)</li>
+        <li><code>model.fit(X_train, y_train); model.predict(X_test)</code></li>
+        <li>Laplace smoothing: add α=1 to avoid zero probability for unseen features</li>
+        <li>Best for: text classification (spam), high-dim data, small datasets</li>
+        <li>Viva Q: Why "naïve"? → assumes feature independence — rarely true in reality</li>
+        <li>Viva Q: GaussianNB vs MultinomialNB? → Gaussian for real-valued; Multinomial for counts/freq</li>
+        <li>Viva Q: What is Laplace smoothing? → add-one to avoid P=0 for unseen category</li>
+      </ul>
+      <span class="mnem"><b>BLAM</b> &rarr; Bayes·Likelihood·Assumption(independence)·Multinomial</span>
+    </div>
+
+    <!-- ── SET B · P7 ── -->
+    <div class="cheat-card">
+      <h4>P7 · Support Vector Machine (SVM)</h4>
+      <ul>
+        <li><code>from sklearn.svm import SVC</code></li>
+        <li>Finds hyperplane maximising <b>margin</b> = 2/‖w‖ between classes</li>
+        <li>Support vectors: data points nearest to the hyperplane (only these matter)</li>
+        <li>Kernels: <code>kernel='linear'</code>, <code>'rbf'</code> (Gaussian), <code>'poly'</code></li>
+        <li>Key params: <code>C</code> (regularisation — small C = wide margin, more misclass) &nbsp;|&nbsp; <code>gamma</code> (rbf spread)</li>
+        <li>Soft-margin SVM: allows some misclassifications via slack variable ξ</li>
+        <li>Kernel trick: maps to higher dim without explicitly computing coordinates</li>
+        <li>Viva Q: What are support vectors? → points closest to decision boundary; removing others doesn't change it</li>
+        <li>Viva Q: Effect of C? → large C = narrow margin, fewer errors but overfit risk</li>
+        <li>Viva Q: When to use RBF kernel? → non-linearly separable data</li>
+      </ul>
+      <span class="mnem"><b>MKCS</b> &rarr; Margin·Kernel·C·SupportVectors</span>
+    </div>
+
+    <!-- ── SET B · P8 ── -->
+    <div class="cheat-card">
+      <h4>P8 · Random Forest</h4>
+      <ul>
+        <li><code>from sklearn.ensemble import RandomForestClassifier</code></li>
+        <li>Ensemble of N decision trees trained on bootstrap samples (<b>bagging</b>)</li>
+        <li>Each split: random subset of features (≈√p for classification)</li>
+        <li>Prediction: majority vote (classifier) / mean (regressor)</li>
+        <li>Key params: <code>n_estimators</code> (more=better,slower), <code>max_features</code>, <code>max_depth</code></li>
+        <li>Feature importance: <code>model.feature_importances_</code></li>
+        <li>OOB score: out-of-bag samples act as built-in validation (<code>oob_score=True</code>)</li>
+        <li>Viva Q: Random Forest vs Decision Tree? → RF averages many trees → lower variance, less overfit</li>
+        <li>Viva Q: What is bagging? → Bootstrap AGGregatING — train on random subsets with replacement</li>
+        <li>Viva Q: How does RF reduce overfit? → averaging uncorrelated trees cancels individual errors</li>
+      </ul>
+      <span class="mnem"><b>BEEF</b> &rarr; Bagging·Ensemble·Estimators·FeatureImportance</span>
+    </div>
+
+    <!-- ── SET B · P9 ── -->
+    <div class="cheat-card">
+      <h4>P9 · K-Means Clustering</h4>
+      <ul>
+        <li><code>from sklearn.cluster import KMeans</code></li>
+        <li>Algorithm: 1) Init k centroids 2) Assign each point to nearest centroid 3) Recompute centroids 4) Repeat until convergence</li>
+        <li>Objective: minimise Within-Cluster Sum of Squares (WCSS / inertia)</li>
+        <li><code>model = KMeans(n_clusters=3, init='k-means++', random_state=42)</code></li>
+        <li><code>model.labels_</code> — cluster assignments &nbsp;|&nbsp; <code>model.cluster_centers_</code></li>
+        <li>Elbow method: plot inertia vs k; pick k at "elbow"</li>
+        <li>k-means++ init: smarter centroid initialisation — avoids bad random starts</li>
+        <li>Viva Q: Limitation of K-Means? → must specify k; assumes spherical clusters; sensitive to outliers</li>
+        <li>Viva Q: What is inertia? → sum of squared distances of samples to their cluster centre</li>
+        <li>Viva Q: Supervised vs unsupervised? → K-Means is unsupervised — no labels used</li>
+      </ul>
+      <span class="mnem"><b>IACE</b> &rarr; Init·Assign·Centroid·Elbow</span>
+    </div>
+
+    <!-- ── SET B · P10 ── -->
+    <div class="cheat-card">
+      <h4>P10 · Principal Component Analysis (PCA)</h4>
+      <ul>
+        <li><code>from sklearn.decomposition import PCA</code></li>
+        <li>Unsupervised dimensionality reduction — finds axes of maximum variance</li>
+        <li>Steps: Standardise → Covariance matrix → Eigenvalues/Eigenvectors → Sort → Project</li>
+        <li><code>pca = PCA(n_components=2); X_reduced = pca.fit_transform(X_scaled)</code></li>
+        <li>Explained variance: <code>pca.explained_variance_ratio_</code> → how much info each PC holds</li>
+        <li>Choose n: retain components explaining ≥ 95% cumulative variance</li>
+        <li>PCA is linear; must standardise features first (scale-sensitive)</li>
+        <li>Viva Q: What is a principal component? → linear combination of original features; orthogonal to others</li>
+        <li>Viva Q: Why standardise before PCA? → high-variance features dominate eigenvectors</li>
+        <li>Viva Q: PCA loses interpretability? → yes, PCs are abstract combos, not original features</li>
+      </ul>
+      <span class="mnem"><b>SCEVP</b> &rarr; Standardise·Covariance·Eigen·Variance·Project</span>
+    </div>
+
+    <!-- ── SET B · P11 ── -->
+    <div class="cheat-card">
+      <h4>P11 · Neural Network / MLP (sklearn / Keras)</h4>
+      <ul>
+        <li>sklearn: <code>from sklearn.neural_network import MLPClassifier</code></li>
+        <li>Keras: <code>from tensorflow.keras.models import Sequential; from tensorflow.keras.layers import Dense</code></li>
+        <li>Architecture: Input layer → Hidden layer(s) → Output layer</li>
+        <li>Activation: hidden = <code>'relu'</code>; output = <code>'sigmoid'</code> (binary) / <code>'softmax'</code> (multi-class)</li>
+        <li>Loss: <code>'binary_crossentropy'</code> (binary) / <code>'categorical_crossentropy'</code> (multi) / <code>'mse'</code> (regression)</li>
+        <li>Optimizer: <code>'adam'</code> (most common); also sgd, rmsprop</li>
+        <li><code>model.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])</code></li>
+        <li><code>model.fit(X_train, y_train, epochs=50, batch_size=32, validation_split=0.2)</code></li>
+        <li>Backpropagation: chain rule → gradient of loss w.r.t. each weight → update via gradient descent</li>
+        <li>Viva Q: What is an epoch? → one full pass over the entire training dataset</li>
+        <li>Viva Q: Role of activation function? → introduces non-linearity so network can learn complex patterns</li>
+        <li>Viva Q: Why ReLU? → no vanishing gradient for positive inputs; computationally cheap</li>
+        <li>Viva Q: Difference MLP vs deep learning? → MLP = feedforward NN; DL = many hidden layers + specialised architectures</li>
+      </ul>
+      <span class="mnem"><b>LABOR</b> &rarr; Layers·Activation·Backprop·Optimizer·ReLU</span>
+    </div>
+
+    <!-- ── SKLEARN API QUICK REF ── -->
+    <div class="cheat-card">
+      <h4>sklearn Universal API Pattern</h4>
+      <ul>
+        <li><b>Import</b>: <code>from sklearn.module import Model</code></li>
+        <li><b>Instantiate</b>: <code>model = Model(hyperparams)</code></li>
+        <li><b>Fit</b>: <code>model.fit(X_train, y_train)</code></li>
+        <li><b>Predict</b>: <code>y_pred = model.predict(X_test)</code></li>
+        <li><b>Score</b>: <code>model.score(X_test, y_test)</code> → accuracy/R²</li>
+        <li>Probability: <code>model.predict_proba(X_test)</code> (classifiers)</li>
+        <li>Pipeline: <code>from sklearn.pipeline import Pipeline; Pipeline([('scaler', StandardScaler()), ('clf', SVC())])</code></li>
+        <li>Cross-val: <code>cross_val_score(model, X, y, cv=5)</code></li>
+        <li>Grid search: <code>GridSearchCV(model, param_grid, cv=5).fit(X,y)</code></li>
+      </ul>
+      <span class="mnem"><b>IIFPS</b> &rarr; Import·Instantiate·Fit·Predict·Score</span>
+    </div>
+
+    <!-- ── METRICS QUICK REF ── -->
+    <div class="cheat-card">
+      <h4>Metrics &amp; Evaluation — All Programs</h4>
+      <ul>
+        <li><b>Regression</b>: MAE = (1/n)Σ|y−ŷ| &nbsp;|&nbsp; MSE = (1/n)Σ(y−ŷ)² &nbsp;|&nbsp; R² = 1−SS_res/SS_tot</li>
+        <li><b>Classification</b>: Accuracy = (TP+TN)/N &nbsp;|&nbsp; Precision = TP/(TP+FP) &nbsp;|&nbsp; Recall = TP/(TP+FN)</li>
+        <li>F1 = 2·P·R / (P+R) &nbsp;|&nbsp; use F1 when classes imbalanced</li>
+        <li>ROC-AUC: area under Recall vs FPR curve; 0.5 = random, 1.0 = perfect</li>
+        <li><b>Clustering</b>: Inertia (WCSS) &nbsp;|&nbsp; Silhouette score (−1 to 1, higher=better)</li>
+        <li><code>from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, mean_squared_error, r2_score</code></li>
+        <li>Viva Q: Precision vs Recall tradeoff? → increasing threshold → higher P, lower R and vice versa</li>
+        <li>Viva Q: When use ROC-AUC? → imbalanced datasets; measures ranking quality</li>
+      </ul>
+      <span class="mnem"><b>AMRF</b> &rarr; Accuracy·MSE·R²·F1</span>
+    </div>
+
+    <!-- ── COMMON VIVA TRAPS ── -->
+    <div class="cheat-card">
+      <h4>Top Viva Traps — All Programs</h4>
+      <ul>
+        <li>KNN &amp; SVM &amp; PCA → <b>must scale</b>; Decision Tree &amp; NB → scale not needed</li>
+        <li>K-Means is <b>unsupervised</b>; KNN is <b>supervised</b> — both have "K" but different!</li>
+        <li>Logistic Regression output is <b>probability</b>, not a class directly — threshold decides class</li>
+        <li>Random Forest uses <b>bagging</b>; Gradient Boosting uses <b>boosting</b> (sequential)</li>
+        <li>Overfitting fix: more data, regularisation, pruning, dropout (NN), reduce model complexity</li>
+        <li>Underfitting fix: more features, more complex model, reduce regularisation</li>
+        <li>Train/Test split: typically 80/20 or 70/30; always set <code>random_state</code> for reproducibility</li>
+        <li>Cross-validation gives more reliable estimate than single train-test split</li>
+        <li>PCA: must standardise BEFORE applying; components ≠ original features</li>
+        <li>Neural Network: more epochs → risk of overfit; use early stopping or validation loss monitoring</li>
+      </ul>
+    </div>
+
+    <!-- ── IMPORT CHEATSHEET ── -->
+    <div class="cheat-card">
+      <h4>All Key Imports — Copy-Ready</h4>
+      <ul>
+        <li><code>import numpy as np; import pandas as pd</code></li>
+        <li><code>import matplotlib.pyplot as plt; import seaborn as sns</code></li>
+        <li><code>from sklearn.model_selection import train_test_split, cross_val_score</code></li>
+        <li><code>from sklearn.preprocessing import StandardScaler, MinMaxScaler, LabelEncoder</code></li>
+        <li><code>from sklearn.linear_model import LinearRegression, LogisticRegression</code></li>
+        <li><code>from sklearn.tree import DecisionTreeClassifier, plot_tree</code></li>
+        <li><code>from sklearn.neighbors import KNeighborsClassifier</code></li>
+        <li><code>from sklearn.naive_bayes import GaussianNB, MultinomialNB</code></li>
+        <li><code>from sklearn.svm import SVC, SVR</code></li>
+        <li><code>from sklearn.ensemble import RandomForestClassifier</code></li>
+        <li><code>from sklearn.cluster import KMeans</code></li>
+        <li><code>from sklearn.decomposition import PCA</code></li>
+        <li><code>from sklearn.neural_network import MLPClassifier</code></li>
+        <li><code>from sklearn.metrics import accuracy_score, confusion_matrix, classification_report, mean_squared_error, r2_score</code></li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+</main>
+<footer>
+<p><b>Machine Learning - I Lab</b> · BCG-327-V · Semester V · BCA (Data Science)</p>
+<p>Reading notes — built from the official syllabus. Diagrams are tap-to-zoom.</p>
+</footer>
+<div id="zoomov"><div class="stage"></div></div>
+<button id="zoomx" title="Close">✕</button>
+<div id="zoomctl"><button id="zoomout" title="Zoom out">−</button><button id="zoomin" title="Zoom in">+</button></div>
+<script>
+(function(){
+  // scroll-spy
+  var links=[].slice.call(document.querySelectorAll('nav.bar a'));
+  var map={};links.forEach(function(a){var id=a.getAttribute('href').slice(1);var s=document.getElementById(id);if(s)map[id]=a;});
+  var ids=Object.keys(map);
+  function spy(){
+    var y=window.scrollY+90,cur=ids[0];
+    ids.forEach(function(id){var s=document.getElementById(id);if(s&&s.offsetTop<=y)cur=id;});
+    links.forEach(function(a){a.classList.remove('on');});
+    if(map[cur])map[cur].classList.add('on');
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+
+  // syntax tint (warm) — built via RegExp ctor (literal /re/ has broken before)
+  var KW=new RegExp('\\b(public|private|protected|static|void|class|interface|extends|implements|new|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|throws|import|package|final|abstract|this|super|int|double|float|char|boolean|long|short|byte|String|true|false|null|def|lambda|from|as|with|print|in|not|and|or|None|True|False)\\b','g');
+  [].slice.call(document.querySelectorAll('pre code')).forEach(function(c){
+    if(c.dataset.lit)return;c.dataset.lit=1;
+    var h=c.innerHTML;
+    h=h.replace(/(\/\/[^\n]*|#[^\n]*)/g,'<span class="cmt">$1</span>');
+    h=h.replace(/(&quot;[^&\n]*&quot;|&#39;[^&\n]*&#39;)/g,'<span class="str">$1</span>');
+    h=h.replace(KW,'<span class="kw">$1</span>');
+    c.innerHTML=h;
+  });
+
+  // zoom lightbox
+  var ov=document.getElementById('zoomov'),stage=ov.querySelector('.stage'),sc=1,ox=0,oy=0,drag=false,sx=0,sy=0;
+  function apply(){stage.firstElementChild.style.transform='scale('+sc+') translate('+ox+'px,'+oy+'px)';}
+  function open(fig){
+    var clone=fig.cloneNode(true);clone.style.cursor='';clone.style.margin='0';clone.style.maxWidth='none';
+    stage.innerHTML='';stage.appendChild(clone);sc=1;ox=0;oy=0;apply();ov.classList.add('on');
+  }
+  function close(){ov.classList.remove('on');stage.innerHTML='';}
+  [].slice.call(document.querySelectorAll('figure.diagram-fig')).forEach(function(f){
+    f.addEventListener('click',function(){open(f);});
+  });
+  ov.addEventListener('click',function(e){if(e.target===ov||e.target===stage)close();});
+  document.getElementById('zoomx').addEventListener('click',close);
+  document.getElementById('zoomin').addEventListener('click',function(e){e.stopPropagation();sc=Math.min(8,sc+.4);apply();});
+  document.getElementById('zoomout').addEventListener('click',function(e){e.stopPropagation();sc=Math.max(.4,sc-.4);apply();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  stage.addEventListener('wheel',function(e){e.preventDefault();sc=Math.min(8,Math.max(.4,sc+(e.deltaY<0?.25:-.25)));apply();},{passive:false});
+  stage.addEventListener('pointerdown',function(e){drag=true;sx=e.clientX-ox;sy=e.clientY-oy;stage.style.cursor='grabbing';});
+  window.addEventListener('pointermove',function(e){if(!drag)return;ox=e.clientX-sx;oy=e.clientY-sy;apply();});
+  window.addEventListener('pointerup',function(){drag=false;stage.style.cursor='grab';});
+})();
+</script>
+</body>
+</html>

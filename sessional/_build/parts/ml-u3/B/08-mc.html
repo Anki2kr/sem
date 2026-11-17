@@ -1,0 +1,81 @@
+<section class="topic" id="u3-mc">
+<h3>3.8 Matrix completion</h3>
+<p class="hook">A rating table where most cells are blank. Matrix completion uses the cells that are filled, plus one assumption about the table's shape, to guess the blanks. <span class="hg">(khaali jagah ko samajh kar bharna)</span></p>
+<div class="def"><b>Definition:</b> <mark>Matrix completion</mark> estimates the missing entries of a partially observed matrix using the observed entries and an assumption about its structure, most often that the full matrix has <mark>low rank</mark>.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Partial matrix<small>blanks = ?</small></div><div class="ar">assume low rank</div>
+<div class="n">Fit factors<small>on observed cells</small></div><div class="ar">dot product</div>
+<div class="n hi">Completed matrix</div>
+</div></div><figcaption><b>Fig 3.43</b> · Matrix completion pipeline: observed cells and a low-rank assumption give the factors, and the factors fill the blanks</figcaption><p class="draw">✍ Draw it: five boxes left to right, arrows labelled "assume low rank" and "dot product".</p></figure>
+<ul>
+<li><mark>The problem</mark>: $R = \begin{bmatrix} 5 & 3 & ? \\ 4 & ? & 2 \\ ? & 4 & 5 \end{bmatrix}$. Without any restriction the blanks could take any values, so the problem is <mark>underdetermined</mark>.</li>
+<li><mark>Why it matters</mark>: real datasets have gaps; users rate only a few items; sensors fail; images have missing pixels; gaps reduce model accuracy.</li>
+<li><mark>Low-rank assumption</mark>: the full matrix can be written with few latent factors, $R \approx UV^T$. Rank 1 means every row is a multiple of one row. Example from the notes: $R = \begin{bmatrix} 2 & 4 \\ 3 & 6 \end{bmatrix}$ has rank 1 because column 2 is twice column 1.</li>
+<li><mark>Netflix problem</mark>: the rating matrix is expected to be low-rank, because user preferences can often be described by a few factors, such as genre and time of release.</li>
+<li><mark>Hard in general</mark>: the general completion problem is NP-hard, but tractable algorithms recover the exact matrix with high probability under suitable conditions.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Matrix completion methods</span><ul>
+<li><span>Algebraic (rank 1)</span><ul><li><span>determinant = 0</span></li><li><span>proportional rows</span></li></ul></li>
+<li><span>Baseline averages</span><ul><li><span>user, item, overall</span></li></ul></li>
+<li><span>Factorization</span><ul><li><span>learn P, Q; predict p · q</span></li></ul></li>
+<li><span>Nuclear norm</span><ul><li><span>convex, λ‖X‖*</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.44</b> · Methods of matrix completion: algebraic and baseline methods, factorization, and nuclear-norm minimisation</figcaption><p class="draw">✍ Draw it: root box, four children, two leaves under the first child, one leaf under each of the others.</p></figure>
+<h4>Method 1: rank-1 completion (algebra)</h4>
+<ul>
+<li><mark>2 × 2 test</mark>: for $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$, rank 1 needs $\det(A) = ad - bc = 0$. If one entry is missing, solve this equation for it.</li>
+<li><mark>Proportional rows</mark>: if one row is a multiple of another, copy the multiple to the blank.</li>
+<li><mark>Limit</mark>: the rule works only when the other entries fix the missing value uniquely.</li>
+</ul>
+<h4>Method 2: baseline estimates (averages)</h4>
+<ul>
+<li><mark>Simple average</mark>: predicted = sum of observed values ÷ number of observed values (Numerical 12).</li>
+<li><mark>User-item baseline</mark>: $\hat{r}_{ui} = \bar{r}_u + \bar{r}_i - \bar{r}$, using the user's average, the item's average and the overall average. It is a baseline, not a factorization.</li>
+</ul>
+<h4>Method 3 and 4 (one point each)</h4>
+<ul>
+<li><mark>Factorization</mark>: learn P and Q from observed ratings (topic 3.7), then fill each blank with $p_u \cdot q_i$.</li>
+<li><mark>Nuclear-norm minimisation</mark>: the penalty $R(X) = \lambda \lVert X \rVert_*$, where the nuclear norm is the sum of singular values, is a convex stand-in for rank.</li>
+</ul>
+<h4>Worked numericals (Numericals 8 to 13, recomputed in Python)</h4>
+<div class="ex"><b>Numerical 8</b> · $R = \begin{bmatrix} 2 & 4 \\ 3 & x \end{bmatrix}$ has rank 1; find $x$
+<div class="step">Rank 1 means $\det(R) = 0$: $(2 \cdot x) - (4 \cdot 3) = 0$</div>
+<div class="step">$2x - 12 = 0$, so $x = 6$</div>
+<span class="ans">$x = 6$; completed matrix $\begin{bmatrix} 2 & 4 \\ 3 & 6 \end{bmatrix}$ (rank checked = 1)</span></div>
+<div class="ex"><b>Numerical 9</b> · $R = \begin{bmatrix} 2 & 4 & 6 \\ 4 & x & 12 \\ 6 & 12 & 18 \end{bmatrix}$, rank 1
+<div class="step">Row 2 = 2 × row 1, so $[4, x, 12] = 2 \times [2, 4, 6] = [4, 8, 12]$</div>
+<span class="ans">$x = 8$ (rank checked = 1)</span></div>
+<div class="ex"><b>Numerical 10</b> · $R = \begin{bmatrix} 1 & 2 & 3 \\ 2 & 4 & x \\ 3 & 6 & 9 \end{bmatrix}$, rank 1
+<div class="step">Use the 2 × 2 minor from rows 1, 2 and columns 1, 3: $\begin{vmatrix} 1 & 3 \\ 2 & x \end{vmatrix} = 1 \cdot x - 3 \cdot 2 = 0$</div>
+<div class="step">$x - 6 = 0$, so $x = 6$</div>
+<span class="ans">$x = 6$ (completed matrix has rows 2, 4, 6 and 3, 6, 9)</span></div>
+<div class="ex"><b>Numerical 11</b> · $R = \begin{bmatrix} 2 & 4 & 6 \\ 4 & 8 & ? \\ 6 & 12 & 18 \end{bmatrix}$, rank 1
+<div class="step">Row 2 = 2 × row 1, so the blank is $2 \times 6 = 12$</div>
+<span class="ans">Missing value 12 (rank checked = 1)</span></div>
+<div class="ex"><b>Numerical 12</b> · a user rated 4, 5, 3, 4; estimate the fifth rating from the average
+<div class="step">$(4 + 5 + 3 + 4) \div 4 = 16 \div 4 = 4$</div>
+<span class="ans">Predicted rating 4 (baseline only; ignores other users and items)</span></div>
+<div class="ex"><b>Numerical 13</b> · user A average 4, movie X average 3, overall average 3.5
+<div class="step">$\hat{r}_{AX} = \bar{r}_A + \bar{r}_X - \bar{r} = 4 + 3 - 3.5 = 3.5$</div>
+<span class="ans">Predicted rating 3.5</span></div>
+<h4>Practice-question answers: recomputed</h4>
+<div class="tw"><table><tr><th>Question</th><th>Notes' key</th><th>Recomputed</th><th>Check</th></tr>
+<tr><td>Q1 factorize $\begin{bmatrix} 3 & 6 \\ 5 & 10 \end{bmatrix}$</td><td>$U = [3, 5]^T$, $V = [1, 2]^T$</td><td>same</td><td>$UV^T$ equals R</td></tr>
+<tr><td>Q2 $u = [3, 2]$, $v = [2, 1]$</td><td>8</td><td>8</td><td>$6 + 2$</td></tr>
+<tr><td>Q3 actual 4, predicted 3, squared error</td><td>1</td><td>1</td><td>$(4-3)^2$</td></tr>
+<tr><td>Q4 $\begin{bmatrix} 3 & 6 \\ 4 & x \end{bmatrix}$ rank 1</td><td><b>8/3</b></td><td><b>8</b></td><td>$3x - 24 = 0$ gives $x = 8$; with 8/3 the determinant is $-16$</td></tr>
+<tr><td>Q5 rows proportional, $x$ in row 2</td><td>10</td><td>10</td><td>row 2 = 2 × row 1</td></tr>
+<tr><td>Q6 actual 3, 4, 5; predicted 4, 4, 3</td><td>5/3 ≈ 1.667</td><td>5/3 ≈ 1.667</td><td>$(1 + 0 + 4)/3$</td></tr>
+<tr><td>Q7 $u = [1, 2]$, $v = [3, 2]$</td><td>7</td><td>7</td><td>$3 + 4$</td></tr></table></div>
+<div class="note"><b>Common mistake:</b> the notes' answer key gives $x = 8/3$ for Q4. The determinant condition is $3x - 6 \cdot 4 = 3x - 24 = 0$, so $x = 8$. Check: $\begin{bmatrix} 3 & 6 \\ 4 & 8 \end{bmatrix}$ has determinant 0; with $8/3$ it does not.</div>
+<h4>Factorization versus completion</h4>
+<div class="tw"><table><tr><th>Basis</th><th>Matrix factorization</th><th>Matrix completion</th></tr>
+<tr><td>Meaning</td><td>Split a matrix into smaller factor matrices</td><td>Estimate the missing entries</td></tr>
+<tr><td>Main objective</td><td>Discover latent structure</td><td>Recover unknown values</td></tr>
+<tr><td>Input</td><td>Complete or partial matrix</td><td>Usually a partial matrix</td></tr>
+<tr><td>Key assumption</td><td>Data has latent factors</td><td>Underlying matrix has low rank</td></tr>
+<tr><td>Applications</td><td>Feature extraction, recommendations, compression</td><td>Missing ratings, image recovery, incomplete data</td></tr></table></div>
+<p>The two are linked: factorization is often the tool that solves completion. Factors are learned from observed entries (topic 3.7), then used to predict the missing ones.</p>
+<div class="mn"><b>Mnemonic</b> <b>"Rank 1 = ek row, baaki uske gunaa"</b>: if rank is 1, every row is a multiple of one row, so every 2 × 2 minor has determinant 0.</div>
+<div class="recall"><b>Quick recall</b> Completion = fill blanks using observed cells and a low-rank assumption. Rank 1 test: det = ad − bc = 0 or proportional rows. Baseline: $r_u + r_i - r$. Factorization: predict $p \cdot q$.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

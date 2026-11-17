@@ -1,0 +1,55 @@
+<section class="topic" id="u4-adaptive">
+<h3>4.8 CELP based on adaptive codebook</h3>
+<p class="hook">Voiced speech repeats itself every pitch period, so the excitation can be predicted from its own past: the adaptive codebook searches that past. <span class="hg">(pitch period ke baad wahi pattern repeat hota hai, to purana excitation hi codebook ban jaata hai)</span></p>
+<div class="def"><b>Definition:</b> The <mark>adaptive codebook</mark> (ACB) is a buffer that stores the <mark>past excitation</mark> $u[n]$. The codevector for <mark>lag</mark> $T$ is the buffer segment that starts $T$ samples back: $v_T[n] = u[n-T]$. It does the job of the long-term (pitch) predictor of Unit II, but as a codebook searched inside the analysis-by-synthesis loop.</div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 200" width="720">
+<rect x="20" y="40" width="240" height="40" rx="6"/><text x="140" y="65">older excitation</text>
+<rect class="hi" x="260" y="40" width="200" height="40" rx="6"/><text x="360" y="65">u[n−T] segment</text>
+<rect x="460" y="40" width="80" height="40" rx="6"/><text x="500" y="65">recent</text>
+<rect x="540" y="40" width="160" height="40" rx="6"/><text x="620" y="65">current subframe</text>
+<path class="arr2" d="M260 100 H540"/>
+<text class="s" x="470" y="120">lag T samples</text>
+<path class="arr" d="M360 80 V148"/>
+<rect class="hi" x="230" y="150" width="280" height="36" rx="6"/><text x="370" y="173">codevector v_T[n] = u[n−T]</text>
+</svg></div>
+<figcaption><b>Fig 4.40</b> · Adaptive codebook: the codevector for lag T is the buffer segment T samples back, copied into the current subframe</figcaption>
+<p class="draw">✍ Draw it: a long strip (past buffer) with the current-subframe box at its right end; a double arrow from the segment start to the subframe start labelled lag T; a down arrow from the segment to the codevector box under it.</p></figure>
+
+<ul>
+<li><mark>Pitch redundancy</mark>: voiced speech is quasi-periodic. One pitch period is about 2.5 to 20 ms (F0 about 50 to 400 Hz), so the excitation at time $n$ looks much like the excitation one pitch period earlier. <span class="hg">(awaaz ka sur ek cycle ke baad dohrta hai)</span></li>
+<li><mark>Buffer = codebook</mark>: the coder keeps the excitation samples of the last few pitch periods. The decoder keeps the same buffer, so the adaptive codebook needs no stored table of vectors.</li>
+<li><mark>Index = lag</mark>: the transmitted index is the lag $T$ (not a codebook number). The codevector is $v_T[n] = u[n-T]$ for $n = 0, \dots, N-1$, where $N$ is the subframe length.</li>
+<li><mark>Lag shorter than the subframe</mark> ($T \lt N$): the codevector would need samples of the current subframe that are not yet known. The fix is <b>periodic extension</b>: once a sample is built, it is reused $T$ samples later, so $v[n] = v[n-T]$ inside the subframe.
+  <ol>
+  <li>Take $v[n] = u[n-T]$ from the buffer while $n - T \lt 0$.</li>
+  <li>For $n - T \ge 0$, copy the already-built value $v[n-T]$.</li>
+  </ol>
+</li>
+<li><mark>Fractional lags</mark>: a real pitch period is not a whole number of samples. The buffer is then interpolated (with a band-limited, FIR-type interpolation filter) to give a value between two samples. G.729 uses 1/3-sample steps for lags 19 1/3 to 84 2/3 (see §4.14).</li>
+<li><mark>Gain $\beta$</mark>: the adaptive part is scaled by $\beta$ and the fixed codebook adds the rest of the excitation: $u[n] = \beta\,u[n-T] + g\,c_k[n]$. <span class="hg">(pitch wala hissa beta se, baaki fixed codebook g se)</span></li>
+<li><mark>Why it helps</mark>: after the adaptive part removes the periodic component, the fixed codebook only has to model the noise-like residue. The fixed codebook then has less to model, so it needs fewer bits for the same quality.</li>
+</ul>
+
+<div class="tw"><table>
+<tr><th>Point</th><th>Adaptive codebook</th><th>Fixed codebook (stochastic or algebraic)</th></tr>
+<tr><td><b>Source of vectors</b></td><td>Past excitation (the buffer)</td><td>Stored table (stochastic) or pulses built by rule (algebraic, §4.11)</td></tr>
+<tr><td><b>What it models</b></td><td>Pitch (periodic part)</td><td>Remaining noise-like innovation</td></tr>
+<tr><td><b>Transmitted index</b></td><td>Lag $T$ (integer or fractional)</td><td>Codevector index $k$</td></tr>
+<tr><td><b>Gain</b></td><td>$\beta$</td><td>$g$</td></tr>
+<tr><td><b>Memory</b></td><td>The buffer changes every subframe</td><td>Table fixed (stochastic) or no table (algebraic)</td></tr>
+</table></div>
+
+<div class="ex"><b>Worked Example: Two adaptive codevectors from one buffer (N = 4)</b>
+<div class="step">Past excitation (toy values): $u[-8] = 0.5$, $u[-7] = -0.2$, $u[-6] = 0.8$, $u[-5] = 0.1$, $u[-4] = -0.6$, $u[-3] = 0.3$, $u[-2] = 0.9$, $u[-1] = -0.4$.</div>
+<div class="step">Lag $T = 5 \ge N$: $v[n] = u[n-5]$ gives $u[-5], u[-4], u[-3], u[-2]$ = $0.1, -0.6, 0.3, 0.9$. No extension needed.</div>
+<div class="step">Lag $T = 3 \lt N$: $v[0] = u[-3] = 0.3$, $v[1] = u[-2] = 0.9$, $v[2] = u[-1] = -0.4$, and $v[3] = v[0] = 0.3$ (periodic extension, because $u[0]$ is inside the subframe).</div>
+<span class="ans">$T = 5$: $v = [0.1, -0.6, 0.3, 0.9]$. $T = 3$: $v = [0.3, 0.9, -0.4, 0.3]$.</span>
+</div>
+
+<div class="mn"><b>Mnemonic</b> "Adaptive = Ago (the lag looks back), Fixed = Fresh (a new innovation)." Lag T is the adaptive index; codeword k is the fixed index.</div>
+
+<div class="note"><b>Common mistake:</b> for $T \lt N$ do not read $u[n-T]$ straight from the buffer for all $N$ samples. The later samples of the subframe are not stored yet. Use periodic extension, as in the worked example.</div>
+
+<div class="recall"><b>Quick recall</b> The adaptive codebook is the past excitation buffer. Codevector $v_T[n] = u[n-T]$, with periodic extension when $T \lt N$. Excitation $u[n] = \beta\,u[n-T] + g\,c_k[n]$. Lag can be fractional (G.729: 1/3 sample).</div>
+<a class="top" href="#top">↑ top</a></section>

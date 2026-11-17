@@ -1,0 +1,2 @@
+Withdrawn 2000, balance now 3000
+Error: Requested 4000, balance 3000

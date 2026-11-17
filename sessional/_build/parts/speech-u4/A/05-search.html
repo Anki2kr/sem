@@ -1,0 +1,73 @@
+<section class="topic" id="u4-search">
+<h3>4.5 Excitation codebook search</h3>
+<p class="hook">Searching the codebook means: for every candidate, filter it, measure how well it matches the target, and keep the best. <span class="hg">(har candidate ko filter karo, match napo, best rakho)</span></p>
+<div class="def"><b>Definition:</b> The <mark>excitation codebook search</mark> finds the codevector $c_k$ and gain $g$ that make the weighted synthesised output $y_k = H c_k$ closest to the target vector $x$, measured by the squared error $E_k = \lVert x - g\,y_k \rVert^2$.</div>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Target x (after weighting and ZIR removal)</div>
+<div class="n">For each candidate k: y_k = H c_k<small>filter the codevector</small></div>
+<div class="n">Compute x·y_k and y_k·y_k</div>
+<div class="n hi">Criterion (x·y_k)² / (y_k·y_k)<small>keep the maximum</small></div>
+<div class="n">Gain g = (x·y_k) / (y_k·y_k)</div>
+<div class="n t">Send index k and gain g</div>
+</div></div>
+<figcaption><b>Fig 4.9</b> · Codebook search loop: filter each candidate, score it with the criterion, keep the best, then compute its gain</figcaption>
+<p class="draw">✍ Draw it: an oval for the input, then four boxes (filter, two dot products, criterion, gain), then an oval for the output; a loop arrow from the criterion box back to the filter box labelled next k.</p></figure>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Impulse response h[n]</div>
+<div class="n">Lower-triangular H<small>built from h</small></div>
+<div class="n hi">y_k = H c_k</div>
+</div></div>
+<figcaption><b>Fig 4.10</b> · How the filter is applied to a codevector: the impulse response forms a lower-triangular matrix H, and the product H c_k is the filtered candidate</figcaption>
+<p class="draw">✍ Draw it: box h[n], arrow, box H (write the 3 x 3 lower-triangular pattern: h0 0 0 / h1 h0 0 / h2 h1 h0), arrow, box y_k = H c_k.</p></figure>
+
+<ul>
+<li><mark>Set-up</mark>: the target $x$ is a vector of $N$ samples for the subframe. Each codevector $c_k$ is a vector of $N$ samples, and $H$ is the $N \times N$ lower-triangular matrix built from the impulse response $h[n]$ of the weighted synthesis filter.</li>
+<li><mark>Filtered candidate</mark>: $y_k = H c_k$. Each column of $H$ is $h$ shifted down by one more sample. Row $i$ of $H$ is $h[i], h[i-1], \dots, h[0]$ followed by zeros. So $y_k$ is the output of the filter when it is fed $c_k$ (with zero starting memory).</li>
+<li><mark>Gain, derived in 3 lines</mark>:
+  $$E(g) = \lVert x - g\,y_k \rVert^2 = x^Tx - 2g\,x^Ty_k + g^2\,y_k^Ty_k$$
+  $$\frac{dE}{dg} = 0 \;\Rightarrow\; g = \frac{x^Ty_k}{y_k^Ty_k}$$
+  $$E_{min} = x^Tx - \frac{(x^Ty_k)^2}{y_k^Ty_k}$$</li>
+<li><mark>Search criterion</mark>: since $x^Tx$ is fixed, the smallest $E_{min}$ comes from the largest
+  $$\frac{(x^Ty_k)^2}{y_k^Ty_k}$$
+  So each candidate needs two dot products, one square and one division.</li>
+<li><mark>Sign note</mark>: if the gain must be positive, only candidates with $x^Ty_k \gt 0$ can win.</li>
+<li><mark>Index and gain sent</mark>: the decoder receives $k$ and $g$, and rebuilds $g\,c_k$ as the fixed-codebook part of the excitation.</li>
+</ul>
+
+<div class="ex"><b>Worked Example: Toy search with $h = [1, 0.5, 0.25]$ and three codevectors (computed in Python)</b>
+<div class="step">$H = \begin{bmatrix} 1 & 0 & 0 \\ 0.5 & 1 & 0 \\ 0.25 & 0.5 & 1 \end{bmatrix}$; target $x = [1,\; 1,\; 0.5]$, so $x^Tx = 2.25$.</div>
+<div class="step">Candidate $c_1 = [1,0,0]$: $y_1 = Hc_1 = [1,\; 0.5,\; 0.25]$; $x^Ty_1 = 1.625$; $y_1^Ty_1 = 1.3125$; criterion $= \dfrac{1.625^2}{1.3125} = 2.0119$; $g = \dfrac{1.625}{1.3125} = 1.2381$.</div>
+<div class="step">Candidate $c_2 = [0,1,0]$: $y_2 = [0,\; 1,\; 0.5]$; $x^Ty_2 = 1.25$; $y_2^Ty_2 = 1.25$; criterion $= 1.2500$; $g = 1.0000$.</div>
+<div class="step">Candidate $c_3 = [1,-1,1]$: $y_3 = [1,\; -0.5,\; 0.75]$; $x^Ty_3 = 0.875$; $y_3^Ty_3 = 1.8125$; criterion $= 0.4224$; $g = 0.4828$.</div>
+
+<div class="tw"><table>
+<tr><th>Candidate</th><th>$x^Ty_k$</th><th>$y_k^Ty_k$</th><th>Criterion</th><th>Gain $g$</th><th>Error $E_{min}$</th></tr>
+<tr><td>$c_1$</td><td>1.6250</td><td>1.3125</td><td><b>2.0119</b></td><td>1.2381</td><td><b>0.2381</b></td></tr>
+<tr><td>$c_2$</td><td>1.2500</td><td>1.2500</td><td>1.2500</td><td>1.0000</td><td>1.0000</td></tr>
+<tr><td>$c_3$</td><td>0.8750</td><td>1.8125</td><td>0.4224</td><td>0.4828</td><td>1.8276</td></tr>
+</table></div>
+<p>Error $E_{min} = x^Tx - \text{criterion} = 2.25 - \text{criterion}$ (4 decimals).</p>
+
+<span class="ans">Winner: $c_1$ (largest criterion, smallest error), gain $g = 1.2381$ (4 decimals), residual error $0.2381$. Check: $\lVert x - g y_1 \rVert^2 = 0.2381$ directly.</span>
+</div>
+
+<div class="mn"><b>Mnemonic</b> "Dot, Dot, Square, Divide, Max": dot $x$ with $y_k$; dot $y_k$ with itself; square the first; divide by the second; keep the Max.</div>
+
+<div class="note"><b>Common mistake:</b> picking the codevector with the largest $x^Tc_k$ (the raw target, not the filtered $y_k = Hc_k$) or forgetting the division by $y_k^Ty_k$. The criterion must use the filtered candidate and be normalised, otherwise a candidate with large energy wins unfairly.</div>
+
+<ul>
+<li><mark>Complexity</mark>: the search costs one filtering (H c_k) and two dot products per candidate. With $2^B$ candidates, that is $2^B$ filterings per subframe.</li>
+<li><mark>Ways to cut it</mark>:
+  <ul>
+  <li><b>Overlapping codebook</b>: each candidate is a shifted copy of the previous one, so the filter work is shared.</li>
+  <li><b>Sparse codevectors</b>: few non-zero entries, so $H c_k$ is cheap to compute.</li>
+  <li><b>Ternary codevectors</b>: values only $-1$, $0$, $+1$.</li>
+  <li><b>Algebraic codebook</b>: pulse positions are chosen by rule, not stored (§4.11).</li>
+  </ul>
+</li>
+</ul>
+
+<div class="recall"><b>Quick recall</b> $y_k = Hc_k$; $g = \frac{x^Ty_k}{y_k^Ty_k}$; $E_{min} = x^Tx - \frac{(x^Ty_k)^2}{y_k^Ty_k}$; choose the $k$ with the largest $\frac{(x^Ty_k)^2}{y_k^Ty_k}$.</div>
+<a class="top" href="#top">↑ top</a></section>

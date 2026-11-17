@@ -1,0 +1,66 @@
+<section class="topic" id="u3-excclasses">
+<h3>3.5 Exception classes</h3>
+<p class="hook">Each kind of trouble has its own class name, so the name in an error message already says what went wrong. <span class="hg">(naam hi batata hai kya galat hua)</span></p>
+<div class="def"><b>Definition:</b> An <mark>exception class</mark> is a class that describes one kind of exceptional condition. Every exception class extends Throwable, directly or through Exception or Error, so it inherits the methods <code>getMessage()</code>, <code>toString()</code> and <code>printStackTrace()</code>.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Exception</span><ul>
+<li><span>Unchecked<br>RuntimeException and subclasses</span><ul><li><span>ArithmeticException</span></li><li><span>ArrayIndexOutOf<wbr>BoundsException</span></li><li><span>NullPointerException</span></li><li><span>NumberFormatException</span></li></ul></li>
+<li><span>Checked<br>compiler forces a handler</span><ul><li><span>IOException</span></li><li><span>ClassNotFoundException</span></li><li><span>InterruptedException</span></li></ul></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 3.9</b> · Common exception classes grouped by checked and unchecked</figcaption><p class="draw">✍ Draw it: root box Exception, two branch boxes (Unchecked, Checked), four leaves under Unchecked and three under Checked.</p></figure>
+<div class="tw"><table>
+<tr><th>Class</th><th>Package</th><th>Checked?</th><th>Cause</th><th>Small example</th></tr>
+<tr><td>ArithmeticException</td><td>java.lang</td><td>No</td><td>Integer divided by zero</td><td><code>int x = 10 / 0;</code> gives <code>/ by zero</code></td></tr>
+<tr><td>ArrayIndexOutOfBoundsException</td><td>java.lang</td><td>No</td><td>Index below 0 or not less than the length</td><td>Array of length 3, then <code>a[5]</code></td></tr>
+<tr><td>NullPointerException</td><td>java.lang</td><td>No</td><td>Method called on a null reference</td><td><code>String s = null; s.length();</code></td></tr>
+<tr><td>NumberFormatException</td><td>java.lang</td><td>No</td><td>Text that is not a number</td><td><code>Integer.parseInt("12a")</code></td></tr>
+<tr><td>NegativeArraySizeException</td><td>java.lang</td><td>No</td><td>Array created with a negative size</td><td><code>new int[-3]</code></td></tr>
+<tr><td>IOException</td><td>java.io</td><td>Yes</td><td>Input or output operation failed</td><td>Reading from a damaged file</td></tr>
+<tr><td>FileNotFoundException</td><td>java.io</td><td>Yes</td><td>File missing or cannot be opened (subclass of IOException)</td><td><code>new FileReader("x.txt")</code> when x.txt does not exist</td></tr>
+<tr><td>ClassNotFoundException</td><td>java.lang</td><td>Yes</td><td>Class named at run time cannot be found</td><td><code>Class.forName("Abc")</code></td></tr>
+<tr><td>InterruptedException</td><td>java.lang</td><td>Yes</td><td>A thread is interrupted while sleeping or waiting</td><td><code>Thread.sleep(1000)</code> interrupted</td></tr>
+</table></div>
+<div class="tw"><table>
+<tr><th>Method</th><th>Returns</th><th>Use</th></tr>
+<tr><td><code>getMessage()</code></td><td>The detail message as a String (null if none was given)</td><td>The reason, for the user</td></tr>
+<tr><td><code>toString()</code></td><td>Class name with the package, a colon, then the message</td><td>One-line summary</td></tr>
+<tr><td><code>printStackTrace()</code></td><td>Nothing; prints the exception and the call trace to System.err</td><td>Finding where the error came from</td></tr>
+</table></div>
+<ul>
+<li>The class name is what the default handler prints in <code>Exception in thread "main" ...</code>.</li>
+<li>Most built-in exception classes are in <mark>java.lang</mark>, which is imported automatically. IOException and its subclasses are in <mark>java.io</mark>.</li>
+<li>Use <code>getMessage()</code> for text shown to the user, and <code>printStackTrace()</code> while debugging.</li>
+<li>The trace printed by <code>printStackTrace()</code> goes to standard error. In a terminal it can appear apart from the normal output.</li>
+</ul>
+<p>Program: one trigger for each method. The third catch ends with printStackTrace(), so its output comes last.</p>
+<pre class="code" data-file="ExcMethodsDemo.java"><code><span class="k">public</span> <span class="k">class</span> ExcMethodsDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        <span class="k">try</span> {
+            <span class="k">int</span> x = 10 / 0;
+        } <span class="k">catch</span> (ArithmeticException e) {
+            System.out.println("getMessage() : " + e.getMessage());
+            System.out.println("toString()   : " + e.toString());
+        }
+        <span class="k">try</span> {
+            <span class="k">int</span>[] marks = <span class="k">new</span> <span class="k">int</span>[3];
+            marks[5] = 90;
+        } <span class="k">catch</span> (ArrayIndexOutOfBoundsException e) {
+            System.out.println("getMessage() : " + e.getMessage());
+            System.out.println("toString()   : " + e);
+        }
+        <span class="k">try</span> {
+            <span class="k">int</span> y = 7 / 0;
+        } <span class="k">catch</span> (ArithmeticException e) {
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+<pre class="out">getMessage() : / by zero
+toString()   : java.lang.ArithmeticException: / by zero
+getMessage() : Index 5 out of bounds for length 3
+toString()   : java.lang.ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 3
+java.lang.ArithmeticException: / by zero
+&#9;at ExcMethodsDemo.main(ExcMethodsDemo.java:17)</pre>
+<div class="mn"><b>Mnemonic</b> <b>M-T-P</b>: getMessage gives the Message, toString gives the Type plus the message, printStackTrace prints the Path of calls.</div>
+<div class="note"><b>Common mistake:</b> saying that getMessage() returns the class name. It returns only the detail message. The class name comes from toString(), and that is why its output starts with <code>java.lang.</code></div>
+<div class="recall"><b>Quick recall</b> Built-in exception classes: unchecked (RuntimeException family) and checked (IOException family, ClassNotFoundException, InterruptedException). Methods: getMessage, toString, printStackTrace.</div>
+<a class="top" href="#top">↑ top</a></section>

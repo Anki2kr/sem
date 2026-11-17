@@ -1,0 +1,73 @@
+<section class="topic" id="u3-limits">
+<h3>3.11 Limitations of the LPC model</h3>
+<p class="hook">LPC is simple and cheap, but it assumes a lot: a straight-line vocal tract, only poles, one fixed excitation type, and a clean, steady signal. <span class="hg">(sasta aur tez, par maante bahut saari baatein: seedhi nali, sirf poles, do hi source, saaf awaaz)</span></p>
+<div class="def"><b>Limitation of the LPC model:</b> a place where the model's assumptions differ from real speech, so the decoded speech is less accurate, less natural or less stable than the original.</div>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">LPC limitations</span><ul>
+<li><span>Model</span><ul>
+  <li><span>All-pole only (no zeros)</span></li>
+  <li><span>Linear vocal tract</span></li>
+  <li><span>Fixed order p</span></li>
+</ul></li>
+<li><span>Excitation</span><ul>
+  <li><span>Binary: pulses or noise</span></li>
+  <li><span>Mixed voicing (/z/)</span></li>
+  <li><span>Pitch and voicing errors</span></li>
+</ul></li>
+<li><span>Analysis</span><ul>
+  <li><span>Stationary frame assumed</span></li>
+  <li><span>Noise corrupts R(i)</span></li>
+  <li><span>Coarticulation ignored</span></li>
+</ul></li>
+<li><span>Perception and coding</span><ul>
+  <li><span>MSE is not perceptual</span></li>
+  <li><span>Quantization sensitivity</span></li>
+  <li><span>Robotic sound, speaker variation</span></li>
+</ul></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 3.46</b> · Limitations of the LPC model, grouped into model, excitation, analysis and perception/coding</figcaption>
+<p class="draw">✍ Draw it: a root box "LPC limitations" with four child boxes, each with three leaf boxes listing one limitation each.</p></figure>
+
+<ul>
+<li><mark>All-pole model</mark>: the vocal tract is modelled with poles only. Nasal sounds and fricatives have <b>zeros</b> (anti-resonances), and the lip radiation adds zeros too; an all-pole model misses the spectral dips they create.</li>
+<li><mark>Linearity</mark>: real speech has non-linear parts: turbulent airflow in fricatives, non-linear vocal-fold motion, and coupling between the nasal and oral cavities.</li>
+<li><mark>Binary excitation</mark>: each frame is pure pulses or pure noise. Mixed sounds such as /z/ (voiced plus fricative) and natural changes in the pitch pulse shape are lost.</li>
+<li><mark>Quantization sensitivity</mark>: a small error in $a_k$ can move a pole out of the unit circle and make the synthesis filter unstable (worked example below).</li>
+<li><mark>Not perceptual</mark>: LPC minimises the mean squared error, which does not match human hearing (masking, loudness, pitch sensitivity). Perceptual weighting is the fix.</li>
+<li><mark>Noise</mark>: the autocorrelation becomes unreliable, the coefficients get distorted, and pitch and voicing detection fail.</li>
+<li><mark>Stationarity</mark>: a 20-30 ms frame is assumed steady. Plosives change faster than that, and a frame boundary can cut a phoneme in two.</li>
+<li><mark>Pitch and voicing errors</mark>: a wrong flag or a wrong $T$ gives the wrong excitation, which shows up as buzz or breathiness.</li>
+<li><mark>Fixed order</mark>: the same $p$ (about 10 at 8 kHz) is used for every sound, so simple sounds are over-modelled and complex sounds under-modelled.</li>
+<li><mark>Speaker and language variation</mark>: the coefficients differ between speakers and languages, so one setting does not fit all and tuning is needed.</li>
+<li><mark>Synthetic quality</mark>: decoded speech sounds robotic or flat, especially at low bit rates, because of the simple source-filter split.</li>
+<li><mark>Coarticulation</mark>: each frame is analysed on its own, so the smooth influence of neighbouring sounds is not modelled.</li>
+</ul>
+
+<div class="tw"><table>
+<tr><th>Limitation</th><th>Effect</th><th>Remedy</th></tr>
+<tr><td>All-pole only</td><td>Nasal and fricative dips missed</td><td>Pole-zero (ARMA) models; higher order</td></tr>
+<tr><td>Binary excitation</td><td>No mixed voicing; buzzy or breathy sound</td><td>CELP codebooks; mixed-excitation coders such as MELP </td></tr>
+<tr><td>Quantization sensitivity</td><td>Instability, artifacts</td><td>LSF representation; re-sorting and minimum spacing (notes)</td></tr>
+<tr><td>MSE criterion</td><td>Errors audible even when MSE is small</td><td>Perceptual weighting (notes)</td></tr>
+<tr><td>Noise</td><td>Wrong coefficients, pitch and voicing</td><td>Noise suppression before analysis; robust detectors</td></tr>
+<tr><td>Stationarity</td><td>Artifacts at plosives and frame edges</td><td>Shorter or adaptive frames; multi-band or adaptive LPC (notes)</td></tr>
+<tr><td>Pitch and voicing errors</td><td>Wrong excitation type</td><td>Better pitch search; smoothing across frames</td></tr>
+<tr><td>Fixed order</td><td>Over- or under-fit</td><td>Higher order, with more bits per frame</td></tr>
+<tr><td>Speaker and language</td><td>Needs retuning</td><td>Adaptive LPC (notes)</td></tr>
+<tr><td>Robotic sound</td><td>Poor naturalness at low rates</td><td>CELP model (notes); LSF quantization (notes)</td></tr>
+</table></div>
+
+<div class="ex"><b>Worked Example: Why small quantization errors matter (first-order all-pole filter)</b>
+<div class="step">Take the simplest all-pole filter $H(z) = \dfrac{1}{1 - a\,z^{-1}}$. Its impulse response is $h[n] = a^n$ for $n \ge 0$, and it is stable only if $|a| \lt 1$.</div>
+<div class="step">Case 1, $a = 0.99$ (inside the circle): $h[10] = 0.9044$, $h[100] = 0.366$, $h[200] = 0.134$. The response decays.</div>
+<div class="step">Case 2, $a = 1.01$ (outside the circle): $h[10] = 1.1046$, $h[100] = 2.705$, $h[200] = 7.316$. The response grows without limit.</div>
+<div class="step">The coefficient changed by only $1.01 - 0.99 = 0.02$, and the pole crossed the unit circle. Values rounded to 4 decimals, computed in Python.</div>
+<span class="ans">A tiny quantization error on a coefficient can turn a stable vocal-tract filter into an unstable one. Quantize reflection coefficients or LSFs instead, which keeps stability easy to check.</span>
+</div>
+
+<div class="note"><b>Common mistake:</b> "Levinson-Durbin gives a stable filter, so the quantized filter is stable too." Not true. The stability proof holds for the unquantized coefficients (all $|k_m| \lt 1$). Once the $a_k$ themselves are rounded, the poles can move out. This is why the coders quantize $k_m$, LAR or LSF, where stability is checked directly.</div>
+
+<div class="mn"><b>Mnemonic</b> <b>MEAP</b>: <b>M</b>odel (all-pole, linear, fixed order), <b>E</b>xcitation (binary, mixed voicing, pitch errors), <b>A</b>nalysis (stationarity, noise, coarticulation), <b>P</b>erception and coding (MSE, quantization, robotic sound, speaker variation).</div>
+
+<div class="recall"><b>Quick recall</b> LPC fails on zeros (nasals), mixed excitation (/z/), noise, fast changes, and quantization (instability), and it sounds robotic. Remedies: CELP, LSF, perceptual weighting, pole-zero models, adaptive LPC, MELP. Stable before quantization does not mean stable after it.</div>
+<a class="top" href="#top">↑ top</a></section>

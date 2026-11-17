@@ -1,0 +1,60 @@
+<h4>Explain the LPC model of speech production. Draw the block diagram and explain the excitation.</h4>
+<ol>
+<li>Introduce LPC: speech is the output of a vocal-tract filter driven by an excitation (source-filter idea).</li>
+<li>State the model: $x[n] = \sum_{k=1}^{p} a_k x[n-k] + G\,u[n]$, with $p$ the order, $a_k$ the coefficients, $G$ the gain, $u[n]$ the excitation.</li>
+<li>Write the filter: $H(z) = G/A(z)$, $A(z) = 1 - \sum_{k=1}^{p} a_k z^{-k}$; it is all-pole, so its peaks are the formants.</li>
+<li>Draw Fig 3.40 (pulses or noise, V/UV switch, gain G, 1/A(z), output x[n]).</li>
+<li>Voiced excitation: a pulse train, one pulse every pitch period $T = f_s/F_0$ samples.</li>
+<li>Numerical: $F_0 = 125$ Hz, $f_s = 8$ kHz gives $T = 64$ samples (8 ms); draw Fig 3.41 with pulses at n = 0, 64, 128.</li>
+<li>Unvoiced excitation: white noise, random, with no pitch.</li>
+<li>Gain: $G = \sqrt{E_p}$ (RMS of the residual). Example: $E_2 = 3.0$, so $G = 1.732$.</li>
+<li>Parameters per frame: $a_k$, $G$, V/UV flag, $T$. Only these are sent.</li>
+<li>Assumptions: linear, all-pole, stationary within one 20-30 ms frame.</li>
+<li>Conclude: LPC gives a compact model of speech; the same parameters can synthesise speech.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6 (model, filter, figure, excitation), (b) = points 7-11 (noise excitation, gain, parameters, assumptions, conclusion).</li>
+</ol>
+
+<h4>Describe the structure of an LPC encoder and of an LPC decoder. Draw both block diagrams.</h4>
+<ol>
+<li>Define the two parts: the encoder analyses a frame and sends parameters; the decoder rebuilds the speech.</li>
+<li>Encoder step 1: pre-emphasis $y[n] = x[n] - \alpha x[n-1]$, $\alpha$ about 0.9-0.97.</li>
+<li>Encoder step 2: framing (20-30 ms) and Hamming windowing.</li>
+<li>Encoder steps 3-4: autocorrelation $R(i)$, then Levinson-Durbin to get $a_k$ and $k_m$.</li>
+<li>Draw Fig 3.42 (encoder flow, ten boxes from speech to bitstream).</li>
+<li>Encoder steps 5-8: convert the coefficients, find pitch and voicing, compute the gain from the residual, quantize and pack.</li>
+<li>Decoder steps: unpack and dequantize, build the excitation, multiply by G, apply $1/A(z)$, de-emphasise.</li>
+<li>Draw Fig 3.43 (decoder flow, seven boxes from bitstream to speech).</li>
+<li>Bit-rate numerical: LPC-10 has 54 bits per 180 samples (22.5 ms at 8 kHz), so $54/0.0225 = 2400$ bit/s = 2.4 kbps.</li>
+<li>Comparison: the encoder is heavy (autocorrelation, Levinson-Durbin, pitch search); the decoder is light (one filter).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-7 (definition, encoder analysis, Fig 3.42, encoder steps 5-8), (b) = points 8-11 (decoder steps, Fig 3.43, bit rate, comparison).</li>
+</ol>
+
+<h4>What is voicing detection? Explain the features used and a decision method, with a numerical example.</h4>
+<ol>
+<li>Define voicing detection: classify each frame as voiced (vocal-fold vibration) or unvoiced (noise-like).</li>
+<li>Why it matters: the flag chooses the excitation (pulses or noise) and decides whether pitch is estimated.</li>
+<li>Draw Fig 3.44 (feature tree: time domain, predictor based, band energy).</li>
+<li>Zero-crossing rate: $Z = \frac{1}{2N}\sum_{n} |\text{sgn}(x[n]) - \text{sgn}(x[n-1])|$; voiced low, unvoiced high.</li>
+<li>Short-time energy $E = \sum_n x^2[n]$; voiced usually high, unvoiced low.</li>
+<li>Autocorrelation peak at the pitch lag $T$ (strong for voiced) and $k_1 = R(1)/R(0)$.</li>
+<li>Prediction gain $G_p = 10\log_{10}(\sigma_x^2/\sigma_e^2)$ dB: high for voiced, low for unvoiced.</li>
+<li>Decision logic: combine at least two features against thresholds; draw Fig 3.45 (two-condition diamond with yes and no branches).</li>
+<li>Example: frame $x = [2,4,6,5,3,1,-1,-2]$: $Z = 0.125$, $R(1)/R(0) = 0.844$, so voiced (with illustrative thresholds 0.5 and 0.25).</li>
+<li>Second frame $x = [-2,-1,1,-2,3,1,2,-1]$: $Z = 0.5$, $R(1)/R(0) = -0.16$, so unvoiced.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6 (definition, why, tree figure, ZCR, STE, autocorrelation), (b) = points 7-10 (prediction gain, decision logic with Fig 3.45, the two-frame example).</li>
+</ol>
+
+<h4>Explain the limitations of the LPC model and the methods used to overcome them.</h4>
+<ol>
+<li>Introduce LPC and its limits: it is simple and efficient, but it rests on strong assumptions.</li>
+<li>Model limits: all-pole only (no zeros for nasals and fricatives); linear vocal tract (no turbulent or nonlinear effects).</li>
+<li>Excitation limit: binary pulse-or-noise excitation cannot represent mixed sounds such as /z/.</li>
+<li>Draw Fig 3.46 (tree of limitations: model, excitation, analysis, perception and coding).</li>
+<li>Quantization sensitivity: a small coefficient error can move a pole outside the unit circle.</li>
+<li>Numerical: $H = 1/(1 - a z^{-1})$, $a = 0.99$ decays ($h[200] = 0.134$), $a = 1.01$ grows ($h[200] = 7.316$).</li>
+<li>Perception and noise: MSE is not perceptual, and noise corrupts the autocorrelation and the voicing decision.</li>
+<li>Stationarity and coarticulation: 20-30 ms frames are assumed steady; neighbouring sounds are ignored.</li>
+<li>Remedies: CELP (codebook excitation), LSF quantization, perceptual weighting, adaptive or multi-band LPC.</li>
+<li>Remedies for the rest: pole-zero models, noise suppression, higher order.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (intro, model limits, excitation, Fig 3.46, quantization), (b) = points 6-10 (numerical, perception and noise, stationarity and coarticulation, remedies).</li>
+</ol>

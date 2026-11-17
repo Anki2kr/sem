@@ -1,0 +1,106 @@
+<h4>Explain the need for quantization of LPC parameters. Discuss why direct quantization of the predictor coefficients is poor, and name the alternative representations.</h4>
+<ol>
+<li>Definition: quantization maps real-valued LPC parameters to a finite set of levels; the index is sent.</li>
+<li>Why needed: a 20 ms frame means 50 frames per second; the bits must be limited.</li>
+<li>Problem 1: direct $a_k$ are unbounded, so the step size is hard to choose.</li>
+<li>Problem 2: after rounding the poles can leave the unit circle; the filter is unstable.</li>
+<li>Problem 3: small errors in $a_k$ change the spectrum a lot.</li>
+<li>Alternatives: reflection coefficients $k_m$ (bounded), log area ratios $g_m$, line spectral frequencies.</li>
+<li>Draw Fig 3.1 (tree of representations: direct, RC, LAR, LSF, with their range notes).</li>
+<li>Scalar vs vector quantization of LPC: scalar rounds each coefficient alone; VQ groups them.</li>
+<li>Worked example: $a_1 = 0.7321$ with step 0.1 gives index 7 and quantized value 0.7; draw Fig 3.2.</li>
+<li>Bit rate: bits per frame divided by frame length; GSM LAR 36 / 0.020 = 1.8 kbps; LPC-10 54 / 0.0225 = 2.4 kbps.</li>
+<li>Comparison table: range, stability after quantization, complexity for $a_k$, $k_m$, $g_m$, LSF.</li>
+<li>Conclusion: quantize a stable, bounded representation, not the raw $a_k$.
+If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-10.</li>
+</ol>
+
+<h4>Define spectral distortion measures. Derive the SD formula, compute it for a short example, and state the transparency criterion.</h4>
+<ol>
+<li>Definition: a single number comparing two spectra; SD is the RMS difference of the log spectra.</li>
+<li>Why dB: the ear responds roughly to log power; $10\log_{10}$ converts power ratios to dB.</li>
+<li>Formula: $SD = \sqrt{\frac{1}{N}\sum_k [10\log_{10}S(k) - 10\log_{10}\hat{S}(k)]^2}$ dB.</li>
+<li>Model spectrum: $S(\omega) = 1/|A(e^{j\omega})|^2$ with $G = 1$.</li>
+<li>Example: $a_1 = 0.7321$ vs quantized $0.7$, five points $0$ to $\pi$; differences in dB are $0.5223, 0.1511, -0.1857, -0.1570, -0.1418$.</li>
+<li>Sum of squares 0.3749, $SD = \sqrt{0.3749/5} = 0.2738$ dB.</li>
+<li>Draw Fig 3.3 (original and quantized envelopes, dB against $\omega$).</li>
+<li>Transparency criterion: average SD about 1 dB, under 2% of frames at 2-4 dB, none above 4 dB .</li>
+<li>Other measures from the notes: LSD, Itakura-Saito (asymmetric), cepstral distance, spectral envelope distance; draw Fig 3.4.</li>
+<li>Perceptual check: listening tests and PESQ, since SD does not always match hearing.
+If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-10.</li>
+</ol>
+
+<h4>Explain reflection coefficients and log area ratios for quantization. Give the LAR definition, its inverse, and show why the LAR grid is fine near $|k| = 1$.</h4>
+<ol>
+<li>Definition: $k_m$ are PARCOR coefficients from Levinson-Durbin, one per order.</li>
+<li>Stability: all-pole filter stable if and only if every $|k_m| \lt 1$.</li>
+<li>Acoustic tube: each junction reflects part of the wave; draw Fig 3.5 (four sections with areas 100, 60, 80, 40; $k$ at each junction).</li>
+<li>Quantizing RCs: normalise, choose uniform or non-uniform steps, codebook, nearest entry.</li>
+<li>LAR: $g_m = \log_{10}\frac{1+k_m}{1-k_m}$; inverse $k_m = \frac{10^{g_m}-1}{10^{g_m}+1}$.</li>
+<li>Example: $k_1 = 0.6$, $k_2 = -0.25$ give $g_1 = 0.6021$, $g_2 = -0.2218$; inverse recovers both.</li>
+<li>Sensitivity: $dg/dk = 2/(\ln 10\,(1-k^2))$; values 0.8686 at $k = 0$ and 4.5715 at $k = 0.9$; draw Fig 3.6 (LAR against $k$).</li>
+<li>A LAR step of 0.1 is a k step of 0.1151 at $k = 0$ but 0.0219 at $k = 0.9$: a finer grid where the filter is sensitive.</li>
+<li>GSM full-rate LAR block: 8 LARs, 6, 6, 5, 5, 4, 4, 3, 3 bits = 36 bits per 20 ms = 1.8 kbps; draw Fig 3.7.</li>
+<li>Comparison RC vs LAR: range, stability, perceptual linearity (notes), complexity (notes), use.
+If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-11.</li>
+</ol>
+
+<h4>Explain bit allocation. Derive the optimal high-rate allocation rule, apply it to a four-parameter example, and state the factors that drive bit allocation.</h4>
+<ol>
+<li>Definition: distribute a fixed budget of bits among parameters to minimise total distortion.</li>
+<li>Purpose: efficiency, optimization, adaptability (notes).</li>
+<li>Factors: energy, perception, quantization error sensitivity, bandwidth (E-P-E-B); draw Fig 3.8 (allocation flow).</li>
+<li>Methods: uniform, static table, sensitivity-based (non-uniform), adaptive, rate-distortion optimization.</li>
+<li>Greedy marginal-return: give the next bit to the parameter with the largest distortion fall.</li>
+<li>Optimal rule: $b_i = \bar{b} + \frac{1}{2}\log_2\frac{\sigma_i^2}{G}$, $G$ the geometric mean; bits sum to $M\bar{b}$.</li>
+<li>Example: variances 9, 3, 1, 0.5, average 3 bits, $G = 1.9168$; real bits 4.1156, 3.3231, 2.5306, 2.0306 (sum 12).</li>
+<li>Round by largest remainder: $(4, 3, 3, 2)$, total 12; draw Fig 3.9.</li>
+<li>Why the log: each bit halves the step, cutting noise by 4 (about 6 dB per bit).</li>
+<li>LPC-10 check: 54 bits per 22.5 ms = 2.4 kbps.
+If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>
+
+<h4>Explain line spectral frequencies. Define P(z) and Q(z), list the properties of LSFs, and show the interlacing and the stability condition on the order-2 example.</h4>
+<ol>
+<li>Definition: LSFs are angles of the unit-circle roots of $P(z)$ and $Q(z)$; they describe $A(z)$ exactly.</li>
+<li>Why LSFs (notes): stability after quantization, low sensitivity, perceptual bit allocation, interpolation.</li>
+<li>$P(z) = A(z) + z^{-(p+1)}A(z^{-1})$, $Q(z) = A(z) - z^{-(p+1)}A(z^{-1})$, $A = (P+Q)/2$.</li>
+<li>Trivial roots: $z = -1$ in $P$ (angle $\pi$) and $z = +1$ in $Q$ (angle 0) for even $p$.</li>
+<li>Range: each LSF in $(0, \pi)$; ordering $\omega_1 \lt \dots \lt \omega_p$.</li>
+<li>Interlacing: roots of $P$ and $Q$ alternate around the circle; draw Fig 3.10 (roots on the unit circle).</li>
+<li>Example: LSFs 0.7227 rad and $\pi/2$; Hz at 8 kHz: 920.2 Hz and 2000 Hz; draw Fig 3.11.</li>
+<li>Formants: close LSF pairs mark a resonance peak; wide gaps mean a flat region.</li>
+<li>Stability: ordered LSFs mean the synthesis filter $1/A(z)$ is stable.</li>
+<li>Common error to avoid: the exponent must be $p+1$, not $p$; with $p$ the first LSF comes out wrong.
+If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>
+
+<h4>Describe the conversion of LPC coefficients to LSFs step by step, with a worked order-2 example, and state how LSFs convert back to LPC.</h4>
+<ol>
+<li>Start from $A(z) = 1 - 0.75z^{-1} + 0.25z^{-2}$ ($p = 2$).</li>
+<li>Form $P(z) = 1 - 0.5z^{-1} - 0.5z^{-2} + z^{-3}$ and $Q(z) = 1 - z^{-1} + z^{-2} - z^{-3}$.</li>
+<li>Remove trivial roots: $P = (1+z^{-1})(1 - 1.5z^{-1} + z^{-2})$ and $Q = (1-z^{-1})(1+z^{-2})$.</li>
+<li>Roots of $P'$: $0.75 \pm j0.6614$, angle $\omega_1 = \arccos 0.75 = 0.7227$ rad.</li>
+<li>Roots of $Q'$: $\pm j$, angle $\omega_2 = \pi/2 = 1.5708$ rad.</li>
+<li>Hz: $f = \omega f_s/2\pi$ gives 920.2 Hz and 2000 Hz at 8 kHz.</li>
+<li>Draw Fig 3.12 (flow: build, strip, root, angle, sort, Hz).</li>
+<li>Interlacing check: $0$ (Q), $0.7227$ (P), $1.5708$ (Q), $\pi$ (P).</li>
+<li>Root finding: direct polynomial roots, or grid search with sign changes and bisection; Chebyshev method (Kabal and Ramachandran, 1986).</li>
+<li>Back conversion: $P'(z) = 1 - 2\cos\omega_1 z^{-1} + z^{-2}$, multiply by $(1+z^{-1})$ and $(1-z^{-1})$, then $A = (P+Q)/2$, which gives $1 - 0.75z^{-1} + 0.25z^{-2}$ again.
+If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-10.</li>
+</ol>
+
+<h4>Explain quantization based on LSFs: why they are preferred, the methods (scalar, predictive, vector, split VQ), the stability safeguard, and the G.729 quantizer.</h4>
+<ol>
+<li>Definition: map LSFs (singly or grouped) to codebook levels while keeping them in $(0, \pi)$ and ordered.</li>
+<li>Why LSFs: stability when ordered, low sensitivity, perceptual bit allocation, smooth interpolation (notes).</li>
+<li>Scalar: each LSF alone; simple, ignores dependence (notes).</li>
+<li>Predictive: predict from past frames, quantize the residual; needs memory (notes).</li>
+<li>Vector: whole vector, captures correlation, large codebook (notes).</li>
+<li>Split VQ: sub-vectors with own codebooks; balances cost and quality (notes); draw Fig 3.13 (method tree).</li>
+<li>Stability safeguard: clip to $[g, \pi-g]$, sort, push neighbours apart by $g$; draw Fig 3.14.</li>
+<li>Example: $(0.70, 0.69, 1.60, 3.20)$ with $g = 0.05$ becomes $(0.69, 0.74, 1.60, 3.0916)$.</li>
+<li>G.729: 18 bits per 10 ms frame (1 + 7 + 5 + 5), 1.8 kbps; switched MA-predictive two-stage VQ .</li>
+<li>The notes' list of GSM as an LSF codec is wrong for GSM full-rate (LARs, 36 of 260 bits); GSM-EFR and AMR do use LSFs.
+If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>

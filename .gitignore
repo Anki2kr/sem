@@ -1,10 +1,36 @@
-Sem 4/
-_build/tmp/
+# ---- source material that is not mine to publish, and too big (310 MB): teacher class notes,
+#      NPTEL lecture slides, textbooks, past papers, personal documents
+*.pdf
+# page renders + text extracted from those PDFs (regenerate: python sessional/_build/extract_notes.py)
+sessional/_build/classnotes/
 
-# Claude Code workspace
+# ---- build scratch (checker temp dirs, reviewer scratch, probe copies)
+sessional/_build/tmp/
+__pycache__/
+*.pyc
+
+# ---- dependencies: cd sessional/_build/katex && npm install
+node_modules/
+
+# ---- agent / tool state
 .claude/
 .claude-flow/
 .swarm/
 .mcp.json
-CLAUDE.md
 ruvector.db
+
+# ---- previous semester's guides kept only for reference
+sessional/Sem 4/
+
+# ---- old nested git histories of sessional/ and SE/ (parked, safe to delete)
+.git-old-nested-repo/
+
+# ---- OS / editor
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# ---- NPTEL Software Engineering course material (Prof. Rajib Mall, IIT Kharagpur, noc26_cs151):
+#      lecture transcripts, official assignment answer keys, mocks and everything derived from them.
+#      Not mine to publish. Kept locally; open SE/index.html from disk.
+SE/

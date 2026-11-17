@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="description" content="Every Java Lab program — solved, runnable, with sample output and viva questions (BCG-309-V).">
+<title>Java Lab — Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Public+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --brand:#b5651d; --brand2:#7c3f10; --accent:#2f7d77;
+  --paper:#fbf5ea; --paper2:#f7efe0; --card:#fffdf8;
+  --ink:#241f1a;
+  --muted:color-mix(in srgb,var(--ink) 56%,var(--paper));
+  --rule:color-mix(in srgb,var(--brand) 15%,#d8d2c8);
+  --soft:color-mix(in srgb,var(--brand) 9%,var(--paper));
+  --mark:#ffe08a; --good:#1f7a4d; --warn:#b3531f; --bad:#b3203a;
+  --maxw:880px;
+  --sh-sm:0 1px 2px rgba(40,28,16,.07);
+  --sh-md:0 14px 30px -16px rgba(40,28,16,.22),0 4px 10px -6px rgba(40,28,16,.12);
+  --sh-lg:0 28px 64px -26px rgba(40,28,16,.32),0 8px 20px -10px rgba(40,28,16,.16);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --disp:'Fraunces',Georgia,'Times New Roman',serif; --body:'Public Sans',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--body);color:var(--ink);line-height:1.8;font-size:17px;
+  background:var(--paper);
+  background-image:
+    radial-gradient(1200px 520px at 88% -8%, color-mix(in srgb,var(--brand) 16%,transparent),transparent 60%),
+    radial-gradient(900px 480px at -6% 4%, color-mix(in srgb,var(--accent) 13%,transparent),transparent 55%);
+  background-attachment:fixed;
+}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+img{max-width:100%}
+::selection{background:var(--mark);color:var(--ink)}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brand) 38%,#cfc8bd);border-radius:8px;border:3px solid var(--paper)}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--brand) 55%,#b8b0a4)}
+::-webkit-scrollbar-track{background:transparent}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:4px}
+
+/* ---- cover ---- */
+.cover{position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 62%,color-mix(in srgb,var(--brand2) 60%,#000) 100%);
+  border-bottom:3px solid color-mix(in srgb,var(--brand) 50%,#000);box-shadow:var(--sh-lg)}
+.cover::before{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;z-index:1;pointer-events:none;
+  background:linear-gradient(to top,color-mix(in srgb,var(--brand2) 60%,#000),transparent);opacity:.42}
+.cover::after{content:"";position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.26;mix-blend-mode:soft-light;filter:saturate(1.1)}
+.cover-inner{position:relative;z-index:2;max-width:var(--maxw);margin:0 auto;padding:54px 20px 46px}
+.cover .code{font-family:var(--mono);font-size:13px;letter-spacing:.32em;text-transform:uppercase;opacity:.92;font-weight:600}
+.cover h1{font-family:var(--disp);font-weight:800;font-size:clamp(2.3rem,6.4vw,4rem);line-height:1.02;margin:.28em 0 .1em;letter-spacing:-.015em;
+  text-shadow:0 2px 22px rgba(0,0,0,.22)}
+.cover .sub{font-size:1.06rem;max-width:52ch;opacity:.96}
+.cover .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.cover .chip{font-family:var(--mono);font-size:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);
+  padding:5px 11px;border-radius:999px;backdrop-filter:blur(3px);transition:.2s var(--ease)}
+.cover .chip:hover{background:rgba(255,255,255,.28);transform:translateY(-1px)}
+.cover-anim>*{opacity:0;transform:translateY(14px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
+.cover-anim>*:nth-child(1){animation-delay:.05s}.cover-anim>*:nth-child(2){animation-delay:.14s}
+.cover-anim>*:nth-child(3){animation-delay:.24s}.cover-anim>*:nth-child(4){animation-delay:.34s}
+@keyframes rise{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cover-anim>*{animation:none;opacity:1;transform:none}}
+
+/* ---- nav ---- */
+nav.bar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 86%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+nav.bar .wrap{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;scrollbar-width:none}
+nav.bar .wrap::-webkit-scrollbar{display:none}
+nav.bar a{flex:0 0 auto;font-family:var(--mono);font-size:12.5px;text-decoration:none;color:var(--muted);
+  padding:6px 11px;border-radius:8px;border:1px solid transparent;white-space:nowrap;transition:.18s}
+nav.bar a:hover{color:var(--ink);background:var(--soft)}
+nav.bar a.on{color:#fff;background:var(--brand);border-color:color-mix(in srgb,var(--brand) 60%,#000)}
+
+/* ---- sections ---- */
+section.unit{padding:46px 0 8px;scroll-margin-top:58px}
+.unit-head{margin-bottom:10px;padding-bottom:14px;border-bottom:2px solid var(--rule)}
+.unit-head .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--brand);font-weight:700}
+.unit-head .kicker::before{content:"";display:inline-block;width:16px;height:3px;background:var(--brand);border-radius:2px;margin-right:9px;vertical-align:middle}
+.unit-head h2{font-family:var(--disp);font-weight:800;font-size:clamp(1.7rem,4.2vw,2.5rem);margin:.16em 0 .12em;letter-spacing:-.01em;line-height:1.08}
+.unit-head .lede{color:var(--muted);font-size:1.03rem;margin:.2em 0 0;max-width:60ch}
+.topic{margin:38px 0}
+.topic h3{font-family:var(--disp);font-size:1.5rem;font-weight:700;margin:0 0 .35em;line-height:1.18;
+  padding-left:14px;border-left:5px solid var(--brand)}
+.topic h4{font-family:var(--disp);font-size:1.18rem;font-weight:700;margin:30px 0 .3em;color:color-mix(in srgb,var(--ink) 88%,var(--brand))}
+.topic h5{font-size:1.02rem;font-weight:700;margin:26px 0 .25em;color:var(--brand)}
+p{margin:14px 0}
+ul,ol{margin:14px 0;padding-left:24px}
+li{margin:11px 0}
+li::marker{color:var(--brand)}
+b,strong{color:#1a1611}
+mark{background:linear-gradient(transparent 55%,var(--mark) 55%);padding:0 1px;color:inherit;border-radius:2px}
+a.ref{color:var(--brand);text-decoration:none;border-bottom:1px dotted}
+code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1.5px 6px;border-radius:5px;color:#7a3b12}
+hr{border:0;border-top:1px solid var(--rule);margin:30px 0}
+
+/* ---- boxes ---- */
+.box{margin:18px 0;padding:15px 17px 15px 19px;border-radius:12px;border:1px solid var(--rule);
+  background:var(--card);position:relative;box-shadow:var(--sh-sm)}
+.box>:first-child{margin-top:0}.box>:last-child{margin-bottom:0}
+.box .lab{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  font-weight:700;margin-bottom:6px;padding:2px 8px;border-radius:6px}
+.box.def{border-left:5px solid var(--brand)}.box.def .lab{background:color-mix(in srgb,var(--brand) 16%,#fff);color:var(--brand)}
+.box.eli5{border-left:5px solid var(--good);background:color-mix(in srgb,var(--good) 7%,var(--card))}
+.box.eli5 .lab{background:color-mix(in srgb,var(--good) 16%,#fff);color:var(--good)}
+.box.warn{border-left:5px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+.box.warn .lab{background:color-mix(in srgb,var(--warn) 18%,#fff);color:var(--warn)}
+.box.tip{border-left:5px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.box.tip .lab{background:color-mix(in srgb,var(--accent) 20%,#fff);color:color-mix(in srgb,var(--accent) 70%,#000)}
+.hg{color:var(--muted);font-style:italic}
+
+/* ---- diagrams ---- */
+figure.diagram-fig{margin:22px 0;padding:18px 16px 12px;background:var(--card);border:1px solid var(--rule);border-radius:14px;
+  text-align:center;cursor:zoom-in;overflow:auto;box-shadow:var(--sh-sm);transition:transform .26s var(--ease),box-shadow .26s var(--ease)}
+figure.diagram-fig:hover{transform:translateY(-3px);box-shadow:var(--sh-md)}
+figure.diagram-fig figcaption{margin-top:12px;font-size:.86rem;color:var(--muted);font-family:var(--mono);text-align:center}
+figure.diagram-fig figcaption b{color:var(--brand)}
+.dgrid{display:grid;gap:10px;justify-content:center;align-items:stretch}
+.dbox{background:#fff;border:2px solid var(--brand);border-radius:10px;padding:10px 12px;font-size:.92rem;font-weight:600;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;box-shadow:var(--sh-sm)}
+.dbox.alt{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,#fff)}
+.dbox.fill{background:var(--brand);color:#fff;border-color:var(--brand)}
+.dbox.ghost{border-style:dashed;background:transparent;font-weight:500;color:var(--muted)}
+.dflow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.darrow{font-family:var(--mono);color:var(--brand);font-weight:800;font-size:1.2rem}
+.dlabel{font-family:var(--mono);font-size:.76rem;color:var(--muted)}
+.dstack{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+
+/* ---- steps (worked) ---- */
+.steps{counter-reset:s;margin:16px 0}
+.step{position:relative;padding:10px 12px 10px 44px;margin:8px 0;background:var(--card);border:1px solid var(--rule);border-radius:10px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;
+  background:var(--brand);color:#fff;font-family:var(--mono);font-size:.8rem;display:flex;align-items:center;justify-content:center;font-weight:700}
+.eq{font-family:var(--mono);background:var(--soft);padding:6px 10px;border-radius:6px;display:inline-block;margin:4px 0}
+
+/* ---- tables ---- */
+.tbl-wrap{overflow-x:auto;margin:20px 0;border:1px solid var(--rule);border-radius:12px;box-shadow:var(--sh-sm)}
+table{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+th,td{border:1px solid var(--rule);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:linear-gradient(180deg,var(--brand),color-mix(in srgb,var(--brand) 76%,#000));color:#fff;font-family:var(--disp);font-weight:700;font-size:.9rem}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--soft) 50%,var(--card))}
+td b{color:var(--brand)}
+
+/* ---- code ---- */
+pre{margin:16px 0;border-radius:12px;overflow:auto;border:1px solid #2c3a30;
+  background:linear-gradient(160deg,#1c2620,#141b16);color:#e9efe6;padding:14px 16px;font-size:13.5px;line-height:1.65}
+pre code{background:none;color:inherit;padding:0;font-family:var(--mono);font-variant-ligatures:none}
+pre .cmt{color:#8fb89a;font-style:italic}
+pre .str{color:#e3b341}
+pre .kw{color:#7fd1c3;font-weight:600}
+.codelead{margin:14px 0 -6px;font-size:.95rem}
+.codelead b{color:var(--brand)}
+
+/* ---- quick recall / cheat ---- */
+.qrevise{margin:26px 0 8px;padding:16px 18px;border-radius:14px;border:1px dashed var(--brand);
+  background:color-mix(in srgb,var(--brand) 7%,var(--card))}
+.qrevise .lab{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--brand)}
+.mnem{font-family:var(--mono);font-size:.92rem;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:4px 10px;display:inline-block;margin:4px 6px 4px 0}
+.mnem b{color:var(--brand)}
+
+.cheat{padding:46px 0 30px}
+.cheat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.cheat-card{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--brand);border-radius:12px;padding:14px 15px;box-shadow:var(--sh-sm);transition:transform .24s var(--ease),box-shadow .24s var(--ease)}
+.cheat-card:hover{transform:translateY(-4px);box-shadow:var(--sh-md)}
+.cheat-card h4{font-family:var(--disp);margin:0 0 .3em;font-size:1.05rem;color:var(--brand)}
+.cheat-card ul{margin:6px 0;padding-left:18px}
+.cheat-card li{margin:6px 0;font-size:.92rem}
+
+/* ---- footer ---- */
+footer{border-top:1px solid var(--rule);margin-top:40px;padding:24px 0 60px;color:var(--muted);font-size:.86rem;text-align:center}
+footer b{color:var(--brand)}
+
+/* ---- zoom lightbox ---- */
+#zoomov{position:fixed;inset:0;z-index:200;display:none;background:rgba(20,15,10,.92);cursor:zoom-out;
+  align-items:center;justify-content:center;touch-action:none}
+#zoomov.on{display:flex}
+#zoomov .stage{max-width:96vw;max-height:88vh;overflow:hidden;cursor:grab}
+#zoomov .stage>*{transform-origin:center center;transition:transform .04s linear}
+#zoomctl{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:201}
+#zoomctl button,#zoomx{font-family:var(--mono);background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);
+  border-radius:10px;width:46px;height:42px;font-size:1.1rem;cursor:pointer}
+#zoomx{position:fixed;top:16px;right:16px;z-index:201}
+#zoomctl button:hover,#zoomx:hover{background:rgba(255,255,255,.3)}
+#zoomx,#zoomctl{display:none}
+#zoomov.on~#zoomx,#zoomov.on~#zoomctl{display:flex}
+
+@media(max-width:560px){
+  body{font-size:16px}
+  .topic h3{font-size:1.3rem}
+  .cover-inner{padding:40px 18px 34px}
+}
+@media(prefers-reduced-motion:reduce){
+  figure.diagram-fig,.cheat-card,.cover .chip{transition:none}
+  figure.diagram-fig:hover,.cheat-card:hover,.cover .chip:hover{transform:none}
+}
+@media print{
+  nav.bar,#zoomov,#zoomctl,#zoomx,.cover-img{display:none!important}
+  body{background:#fff}
+  figure.diagram-fig{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="cover">
+<svg class="cover-img" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#fff" fill="none" stroke-width="3" stroke-opacity=".7" stroke-linecap="round"><path d="M250 90 q-40 0 -40 60 q0 40 -35 50 q35 10 35 50 q0 60 40 60"/><path d="M950 90 q40 0 40 60 q0 40 35 50 q-35 10 -35 50 q0 60 -40 60"/><rect x="520" y="150" width="160" height="120" rx="14"/><path d="M680 175 q40 0 40 35 t-40 35"/><path d="M560 120 q-12 -22 0 -44 M600 120 q-12 -22 0 -44 M640 120 q-12 -22 0 -44" stroke-opacity=".5"/></g><circle cx="180" cy="360" r="7" fill="#fff" fill-opacity=".55"/><circle cx="360" cy="300" r="5" fill="#fff" fill-opacity=".55"/><circle cx="840" cy="330" r="6" fill="#fff" fill-opacity=".55"/><circle cx="1020" cy="300" r="5" fill="#fff" fill-opacity=".55"/><circle cx="300" cy="140" r="4" fill="#fff" fill-opacity=".55"/><circle cx="900" cy="150" r="4" fill="#fff" fill-opacity=".55"/></svg>
+<div class="cover-inner cover-anim">
+<div class="code">BCG-309-V</div>
+<h1>Java Lab</h1>
+<p class="sub">Every Java Lab program — solved, runnable, with sample output and viva questions (BCG-309-V).</p>
+<div class="meta"><span class="chip">1 Credit</span><span class="chip">Practical 50</span><span class="chip">11 Programs</span></div>
+</div>
+</header>
+<nav class="bar"><div class="wrap"><a href="#u1">Set A</a><a href="#u2">Set B</a><a href="#cheat">🎯 Cheat</a></div></nav>
+<main class="wrap">
+<section class="unit" id="u1">
+  <div class="unit-head">
+    <span class="kicker">Set A</span>
+    <h2>Java Lab — Programs 1 to 6</h2>
+    <p class="lede">Six foundational Java programs covering math, loops, arrays, tokenization, strings, and sorting.</p>
+  </div>
+
+  <!-- Q1 -->
+  <div class="topic">
+    <h3>Q1. Quadratic Equation Solver</h3>
+    <div class="box def"><span class="lab">Aim</span> Read coefficients a, b, c and find real roots of ax²+bx+c=0 using the quadratic formula, reporting "no real solutions" when the discriminant is negative.</div>
+    <ul>
+      <li>Compute <mark>discriminant</mark> D = b²−4ac; its sign determines root type.</li>
+      <li>D &gt; 0 → two distinct real roots; D = 0 → one repeated root; D &lt; 0 → no real roots.</li>
+      <li>Use <code>Math.sqrt()</code> for the square-root step.</li>
+      <li>Accept input via <mark>Scanner</mark> from <code>System.in</code>.</li>
+    </ul>
+    <pre><code>import java.util.Scanner;
+
+public class QuadraticSolver {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter a b c: ");
+        double a = sc.nextDouble(), b = sc.nextDouble(), c = sc.nextDouble();
+
+        double disc = b * b - 4 * a * c;
+        if (disc &lt; 0) {
+            System.out.println("No real solutions.");
+        } else if (disc == 0) {
+            double root = -b / (2 * a);
+            System.out.printf("One root: %.4f%n", root);
+        } else {
+            double r1 = (-b + Math.sqrt(disc)) / (2 * a);
+            double r2 = (-b - Math.sqrt(disc)) / (2 * a);
+            System.out.printf("Root 1: %.4f%n", r1);
+            System.out.printf("Root 2: %.4f%n", r2);
+        }
+        sc.close();
+    }
+}</code></pre>
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>Enter a b c: 1 -5 6
+Root 1: 3.0000
+Root 2: 2.0000
+
+Enter a b c: 1 2 5
+No real solutions.</code></pre>
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: What is the discriminant?</b> — b²−4ac; determines nature of roots (real/equal/imaginary).</li>
+        <li><b>Q: Which Math method gives square root?</b> — <code>Math.sqrt(double)</code>, returns double.</li>
+        <li><b>Q: Why cast to double, not int?</b> — Roots can be fractional; int truncates and loses precision.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="topic">
+    <h3>Q2. Print All Primes Up to N</h3>
+    <div class="box def"><span class="lab">Aim</span> Read an integer N and print every <mark>prime number</mark> from 2 to N.</div>
+    <ul>
+      <li>A number is prime if it has no divisors other than 1 and itself.</li>
+      <li>Optimisation: check divisors only up to <mark>√n</mark> — saves iterations.</li>
+      <li>Outer loop iterates candidates 2…N; inner loop tests divisibility.</li>
+      <li>Flag variable <code>isPrime</code> tracks whether a candidate passed all tests.</li>
+    </ul>
+    <pre><code>import java.util.Scanner;
+
+public class PrimeNumbers {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter upper limit N: ");
+        int n = sc.nextInt();
+
+        System.out.print("Primes up to " + n + ": ");
+        for (int num = 2; num &lt;= n; num++) {
+            boolean isPrime = true;
+            for (int i = 2; i &lt;= Math.sqrt(num); i++) {
+                if (num % i == 0) { isPrime = false; break; }
+            }
+            if (isPrime) System.out.print(num + " ");
+        }
+        System.out.println();
+        sc.close();
+    }
+}</code></pre>
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>Enter upper limit N: 30
+Primes up to 30: 2 3 5 7 11 13 17 19 23 29</code></pre>
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: Why check only up to √n?</b> — If n has a factor &gt; √n, it must also have one &lt; √n; so √n suffices.</li>
+        <li><b>Q: Is 1 prime?</b> — No; primes are defined as integers &gt; 1 with exactly two factors.</li>
+        <li><b>Q: How would you use Sieve of Eratosthenes instead?</b> — Create a boolean array, mark multiples of each prime as false; more efficient for large N.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="topic">
+    <h3>Q3. Matrix Multiplication</h3>
+    <div class="box def"><span class="lab">Aim</span> Multiply two matrices entered by the user and display the resultant <mark>matrix</mark>.</div>
+    <ul>
+      <li>Matrix multiplication requires columns of A = rows of B (compatibility condition).</li>
+      <li>Result[i][j] = Σ A[i][k] × B[k][j] over all k — classic <mark>three-nested-loop</mark> algorithm.</li>
+      <li>Dimensions typed first, then elements row by row.</li>
+    </ul>
+    <pre><code>import java.util.Scanner;
+
+public class MatrixMultiply {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Rows A, Cols A (= Rows B), Cols B: ");
+        int r1 = sc.nextInt(), c1 = sc.nextInt(), c2 = sc.nextInt();
+
+        int[][] A = new int[r1][c1], B = new int[c1][c2];
+        System.out.println("Enter matrix A (" + r1 + "x" + c1 + "):");
+        for (int i = 0; i &lt; r1; i++)
+            for (int j = 0; j &lt; c1; j++) A[i][j] = sc.nextInt();
+
+        System.out.println("Enter matrix B (" + c1 + "x" + c2 + "):");
+        for (int i = 0; i &lt; c1; i++)
+            for (int j = 0; j &lt; c2; j++) B[i][j] = sc.nextInt();</code></pre>
+    <pre><code>        int[][] C = new int[r1][c2];
+        for (int i = 0; i &lt; r1; i++)
+            for (int j = 0; j &lt; c2; j++)
+                for (int k = 0; k &lt; c1; k++)
+                    C[i][j] += A[i][k] * B[k][j];
+
+        System.out.println("Result:");
+        for (int[] row : C) {
+            for (int val : row) System.out.printf("%5d", val);
+            System.out.println();
+        }
+        sc.close();
+    }
+}</code></pre>
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>Rows A, Cols A (= Rows B), Cols B: 2 2 2
+Enter matrix A (2x2): 1 2 3 4
+Enter matrix B (2x2): 5 6 7 8
+Result:
+   19   22
+   43   50</code></pre>
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: What is the time complexity of this algorithm?</b> — O(r1 × c1 × c2), i.e. O(n³) for square matrices.</li>
+        <li><b>Q: When is matrix multiplication undefined?</b> — When cols of A ≠ rows of B.</li>
+        <li><b>Q: Is matrix multiplication commutative?</b> — No; A×B ≠ B×A in general.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="topic">
+    <h3>Q4. Read Integers with StringTokenizer and Display Sum</h3>
+    <div class="box def"><span class="lab">Aim</span> Read a line of space-separated integers using <mark>StringTokenizer</mark>, print each integer, and display their sum.</div>
+    <ul>
+      <li><code>StringTokenizer</code> splits a string by a delimiter (default: whitespace) — lighter than <code>split()</code>.</li>
+      <li>Use <code>hasMoreTokens()</code> in a while-loop; <code>nextToken()</code> retrieves each token as a String.</li>
+      <li>Parse each token with <mark>Integer.parseInt()</mark> before accumulating.</li>
+    </ul>
+    <pre><code>import java.util.StringTokenizer;
+import java.util.Scanner;
+
+public class TokenizerSum {
+    public static void main(String[] args) throws Exception {
+        Scanner sc = new Scanner(System.in);
+        System.out.println("Enter integers on one line:");
+        String line = sc.nextLine();
+
+        StringTokenizer st = new StringTokenizer(line);
+        int sum = 0;
+        System.out.println("Integers found:");
+        while (st.hasMoreTokens()) {
+            int num = Integer.parseInt(st.nextToken());
+            System.out.println("  " + num);
+            sum += num;
+        }
+        System.out.println("Sum = " + sum);
+        sc.close();
+    }
+}</code></pre>
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>Enter integers on one line:
+10 25 3 42 8
+Integers found:
+  10
+  25
+  3
+  42
+  8
+Sum = 88</code></pre>
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: What package is StringTokenizer in?</b> — <code>java.util.StringTokenizer</code>.</li>
+        <li><b>Q: Difference between StringTokenizer and split()?</b> — StringTokenizer is faster and legacy; <code>split()</code> supports regex and returns an array.</li>
+        <li><b>Q: What does <code>countTokens()</code> return?</b> — The number of remaining tokens without consuming them.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="topic">
+    <h3>Q5. Palindrome Check</h3>
+    <div class="box def"><span class="lab">Aim</span> Read a string and check whether it is a <mark>palindrome</mark> — i.e., reads the same forwards and backwards (e.g., MADAM).</div>
+    <ul>
+      <li>Reverse the string using <code>StringBuilder.reverse()</code>.</li>
+      <li>Compare original with reversed using <mark>equalsIgnoreCase()</mark> for case-insensitive check.</li>
+      <li>Alternatively use a two-pointer approach comparing chars from both ends.</li>
+    </ul>
+    <pre><code>import java.util.Scanner;
+
+public class PalindromeCheck {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter a string: ");
+        String original = sc.nextLine().trim();
+
+        String reversed = new StringBuilder(original).reverse().toString();
+
+        if (original.equalsIgnoreCase(reversed)) {
+            System.out.println("\"" + original + "\" is a palindrome.");
+        } else {
+            System.out.println("\"" + original + "\" is NOT a palindrome.");
+        }
+        sc.close();
+    }
+}</code></pre>
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>Enter a string: MADAM
+"MADAM" is a palindrome.
+
+Enter a string: HELLO
+"HELLO" is NOT a palindrome.</code></pre>
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: What class has the reverse() method?</b> — <code>StringBuilder</code> (also <code>StringBuffer</code>).</li>
+        <li><b>Q: Why use equalsIgnoreCase instead of equals?</b> — So "Madam" and "madam" are both detected as palindromes.</li>
+        <li><b>Q: Is String mutable in Java?</b> — No; String is immutable. StringBuilder is mutable — that is why reverse() works on it.</li>
+      </ul>
+    </div>
+    <div class="box warn"><span class="lab">Exam trap</span> <code>String.equals()</code> is case-sensitive — use <code>equalsIgnoreCase()</code> or convert both to uppercase first with <code>toUpperCase()</code> before comparing.</div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="topic">
+    <h3>Q6. Sort Names in Ascending Order</h3>
+    <div class="box def"><span class="lab">Aim</span> Read a list of names and sort them in <mark>ascending alphabetical order</mark>.</div>
+    <ul>
+      <li>Store names in a <code>String[]</code> array; sort with <mark>Arrays.sort()</mark> which uses dual-pivot Quicksort internally.</li>
+      <li>String comparison is lexicographic — uppercase letters come before lowercase in ASCII, so prefer a consistent case.</li>
+      <li>Display sorted names in a numbered list.</li>
+    </ul>
+    <pre><code>import java.util.Arrays;
+import java.util.Scanner;
+
+public class SortNames {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("How many names? ");
+        int n = sc.nextInt();
+        sc.nextLine(); // consume newline
+
+        String[] names = new String[n];
+        System.out.println("Enter names one per line:");
+        for (int i = 0; i &lt; n; i++) names[i] = sc.nextLine().trim();
+
+        Arrays.sort(names, String.CASE_INSENSITIVE_ORDER);
+
+        System.out.println("\nSorted names:");
+        for (int i = 0; i &lt; n; i++)
+            System.out.println((i + 1) + ". " + names[i]);
+
+        sc.close();
+    }
+}</code></pre>
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>How many names? 5
+Enter names one per line:
+Zara
+Alice
+Mike
+bob
+Charlie
+
+Sorted names:
+1. Alice
+2. bob
+3. Charlie
+4. Mike
+5. Zara</code></pre>
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: What does Arrays.sort() use internally?</b> — Dual-pivot Quicksort for primitives; TimSort (merge + insertion) for objects/Strings.</li>
+        <li><b>Q: What is String.CASE_INSENSITIVE_ORDER?</b> — A built-in Comparator that compares strings ignoring case differences.</li>
+        <li><b>Q: How would you sort in descending order?</b> — Use <code>Arrays.sort(names, Collections.reverseOrder())</code> or reverse the array after sorting.</li>
+      </ul>
+    </div>
+    <div class="box eli5"><span class="lab">In simple words</span> <code>Arrays.sort()</code> sorts dono numbers aur strings ko — strings ke liye alphabetical order use hota hai, jaise dictionary mein hota hai. <span class="hg">(matlab: waise hi jaise words ko A se Z tak arrange karte hain)</span></div>
+  </div>
+
+  <!-- Quick recall -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick recall</span>
+    <ul>
+      <li><span class="mnem"><b>D</b> → Discriminant = b²−4ac (negative = no real roots)</span></li>
+      <li><span class="mnem"><b>√N</b> → Prime check only up to square-root of N</span></li>
+      <li><span class="mnem"><b>RCK</b> → Row × Col × K = three-loop matrix multiply</span></li>
+      <li><span class="mnem"><b>ST</b> → StringTokenizer — hasMoreTokens / nextToken</span></li>
+      <li><span class="mnem"><b>SB</b> → StringBuilder.reverse() → palindrome check</span></li>
+      <li><span class="mnem"><b>AS</b> → Arrays.sort() + CASE_INSENSITIVE_ORDER → name sort</span></li>
+    </ul>
+  </div>
+
+</section>
+
+<section class="unit" id="u2">
+  <div class="unit-head">
+    <span class="kicker">Set B</span>
+    <h2>Java Lab — Programs 7 to 11</h2>
+    <p class="lede">File I/O, Collections, and Swing GUI — BCG-309-V practical set covering HashMap, java.io.File, BufferedReader, and GridLayout calculator.</p>
+  </div>
+
+  <!-- Q7 -->
+  <div class="topic">
+    <h3>Q7. Frequency Count of Words Using HashMap</h3>
+    <div class="box def"><span class="lab">Aim</span> Count how many times each word appears in a given text using a <mark>HashMap</mark>.</div>
+    <ul>
+      <li>Split the input string on whitespace/punctuation to extract individual <mark>tokens</mark>.</li>
+      <li>Use <code>LinkedHashMap&lt;String, Integer&gt;</code> (preserves insertion order, so the printed output is stable) — key = word (lowercase), value = count. A plain <code>HashMap</code> gives no order guarantee.</li>
+      <li>Use <code>map.getOrDefault(word, 0) + 1</code> to increment without null-checks.</li>
+      <li>Iterate <code>entrySet()</code> to print each word and its frequency.</li>
+    </ul>
+
+    <pre><code>import java.util.*;
+
+public class WordFrequency {
+    public static void main(String[] args) {
+        String text = "to be or not to be that is the question "
+                    + "to be is to do";
+
+        // normalise: lowercase, remove punctuation, split on spaces
+        String[] words = text.toLowerCase()
+                             .replaceAll("[^a-z\\s]", "")
+                             .split("\\s+");
+
+        LinkedHashMap&lt;String, Integer&gt; freq = new LinkedHashMap&lt;&gt;();  // keeps insertion order
+        for (String w : words) {
+            freq.put(w, freq.getOrDefault(w, 0) + 1);
+        }
+
+        System.out.println("Word Frequencies:");
+        for (Map.Entry&lt;String, Integer&gt; e : freq.entrySet()) {
+            System.out.printf("  %-12s : %d%n", e.getKey(), e.getValue());
+        }
+    }
+}
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>Word Frequencies:
+  to           : 4
+  be           : 3
+  or           : 1
+  not          : 1
+  that         : 1
+  is           : 2
+  the          : 1
+  question     : 1
+  do           : 1
+</code></pre>
+
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: What is the time complexity of HashMap lookup?</b> A: O(1) average; O(n) worst case (hash collision).</li>
+        <li><b>Q: Why use getOrDefault instead of get?</b> A: <code>get</code> returns null if key absent, causing NullPointerException on unboxing; <code>getOrDefault</code> returns a safe default value.</li>
+        <li><b>Q: Which Map preserves insertion order?</b> A: <code>LinkedHashMap</code>; <code>TreeMap</code> gives sorted order; <code>HashMap</code> gives no order guarantee.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="topic">
+    <h3>Q8. File Properties Using java.io.File</h3>
+    <div class="box def"><span class="lab">Aim</span> Accept a filename from the user and display its existence, read/write permissions, type, and size using the <mark>java.io.File</mark> class.</div>
+    <ul>
+      <li>Create a <code>File</code> object with the path entered by the user.</li>
+      <li>Use <mark>exists()</mark>, <code>canRead()</code>, <code>canWrite()</code> for permission checks.</li>
+      <li>Use <code>isFile()</code> / <code>isDirectory()</code> to determine file type.</li>
+      <li>Use <code>length()</code> to get size in bytes.</li>
+    </ul>
+
+    <pre><code>import java.io.File;
+import java.util.Scanner;
+
+public class FileProperties {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter filename (with path): ");
+        String path = sc.nextLine();
+
+        File f = new File(path);
+
+        System.out.println("\n--- File Properties ---");
+        System.out.println("Path     : " + f.getAbsolutePath());
+        System.out.println("Exists   : " + f.exists());
+        System.out.println("Readable : " + f.canRead());
+        System.out.println("Writable : " + f.canWrite());
+
+        if (f.exists()) {
+            String type = f.isDirectory() ? "Directory"
+                        : f.isFile()      ? "Regular File"
+                                          : "Other";
+            System.out.println("Type     : " + type);
+            System.out.println("Size     : " + f.length() + " bytes");
+        } else {
+            System.out.println("File does not exist — type and size unavailable.");
+        }
+        sc.close();
+    }
+}
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>Enter filename (with path): C:\Users\ankit\notes.txt
+
+--- File Properties ---
+Path     : C:\Users\ankit\notes.txt
+Exists   : true
+Readable : true
+Writable : true
+Type     : Regular File
+Size     : 2048 bytes
+</code></pre>
+
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: Does File class read/write actual content?</b> A: No — <code>File</code> only holds a path reference and checks metadata. Use <code>FileReader</code> / <code>FileWriter</code> for content.</li>
+        <li><b>Q: What does length() return for a directory?</b> A: It is implementation-defined (often 0 or cluster size); not meaningful for directories.</li>
+        <li><b>Q: How do you list files inside a directory?</b> A: <code>f.listFiles()</code> returns a <code>File[]</code> array of its contents.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="topic">
+    <h3>Q9. Display File Contents with Line Numbers</h3>
+    <div class="box def"><span class="lab">Aim</span> Read a text file using <mark>BufferedReader</mark> and print each line prefixed with its line number.</div>
+    <ul>
+      <li>Wrap <code>FileReader</code> inside <code>BufferedReader</code> for efficient line-by-line reading.</li>
+      <li><code>readLine()</code> returns <code>null</code> at EOF — use as loop terminator.</li>
+      <li>Maintain an <mark>integer counter</mark> incremented each iteration to track line numbers.</li>
+      <li>Always close the reader in a <code>finally</code> block (or use try-with-resources).</li>
+    </ul>
+
+    <pre><code>import java.io.*;
+import java.util.Scanner;
+
+public class LineNumberDisplay {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter filename: ");
+        String path = sc.nextLine();
+        sc.close();
+
+        try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+            String line;
+            int lineNo = 1;
+            System.out.println("\n--- " + path + " ---");
+            while ((line = br.readLine()) != null) {
+                System.out.printf("%4d | %s%n", lineNo++, line);
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("Error: File not found — " + path);
+        } catch (IOException e) {
+            System.out.println("Error reading file: " + e.getMessage());
+        }
+    }
+}
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>Enter filename: poem.txt
+
+--- poem.txt ---
+   1 | Roses are red,
+   2 | Violets are blue,
+   3 | Java is awesome,
+   4 | And so are you.
+</code></pre>
+
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: Why BufferedReader over FileReader alone?</b> A: <code>FileReader</code> reads one char at a time; <code>BufferedReader</code> buffers chunks and adds the <code>readLine()</code> convenience method — much faster on large files.</li>
+        <li><b>Q: What is try-with-resources?</b> A: Java 7+ syntax; the resource (anything implementing <code>AutoCloseable</code>) is automatically closed when the block exits, even on exception.</li>
+        <li><b>Q: What exception must be handled when using FileReader?</b> A: <code>FileNotFoundException</code> (subclass of <code>IOException</code>) if the file path is invalid.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="topic">
+    <h3>Q10. Count Characters, Lines, and Words in a Text File</h3>
+    <div class="box def"><span class="lab">Aim</span> Read a file and report the total number of <mark>characters</mark>, <mark>words</mark>, and <mark>lines</mark> — similar to the Unix <code>wc</code> command.</div>
+    <ul>
+      <li>Read line-by-line with <code>BufferedReader</code>; increment <code>lineCount</code> each iteration.</li>
+      <li>Split each line on <code>\\s+</code> to count words; guard against empty lines.</li>
+      <li>Add <code>line.length()</code> to <code>charCount</code> (plus 1 for the newline character).</li>
+      <li>Print the three counters after the loop exits <span class="hg">(matlab EOF ke baad)</span>.</li>
+    </ul>
+
+    <pre><code>import java.io.*;
+import java.util.Scanner;
+
+public class FileStats {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter filename: ");
+        String path = sc.nextLine();
+        sc.close();
+
+        long charCount = 0, wordCount = 0, lineCount = 0;
+
+        try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                lineCount++;
+                charCount += line.length() + 1; // +1 for newline
+                if (!line.trim().isEmpty()) {
+                    wordCount += line.trim().split("\\s+").length;
+                }
+            }
+            System.out.println("\nFile Statistics for: " + path);
+            System.out.println("Lines      : " + lineCount);
+            System.out.println("Words      : " + wordCount);
+            System.out.println("Characters : " + charCount);
+        } catch (IOException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>Enter filename: sample.txt
+
+File Statistics for: sample.txt
+Lines      : 12
+Words      : 87
+Characters : 503
+</code></pre>
+
+    <div class="box warn"><span class="lab">Exam trap</span> <code>readLine()</code> strips the newline character, so you must manually add 1 to <code>charCount</code> per line — otherwise your character count will be <em>lineCount</em> short of the actual file size.</div>
+
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: How does split("\\s+") differ from split(" ")?</b> A: <code>\\s+</code> matches one or more whitespace characters (tabs, multiple spaces); a single space splits only on exactly one space, leaving empty tokens.</li>
+        <li><b>Q: Why trim() before splitting?</b> A: Leading/trailing spaces create empty first/last tokens after split, inflating the word count.</li>
+        <li><b>Q: How would you count only printable (non-whitespace) characters?</b> A: Replace all whitespace: <code>line.replaceAll("\\s","").length()</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Q11 -->
+  <div class="topic">
+    <h3>Q11. Simple Calculator Using Swing GridLayout</h3>
+    <div class="box def"><span class="lab">Aim</span> Build a GUI calculator with digit buttons (0–9), operators (+, -, *, %), and a text field display using <mark>GridLayout</mark> and <mark>Java Swing</mark>.</div>
+    <ul>
+      <li>Use <code>JTextField</code> at the top for display; set it non-editable for cleaner UX.</li>
+      <li>Arrange all buttons in a <code>JPanel</code> with <code>new GridLayout(4, 4, 5, 5)</code> — 4 rows, 4 columns with gaps.</li>
+      <li>One <mark>ActionListener</mark> handles all buttons via <code>e.getActionCommand()</code> to read the label.</li>
+      <li>Store first operand and operator on operator press; compute on "=" press using a switch.</li>
+    </ul>
+
+    <p class="codelead"><b>1 ·</b> Main class + UI setup</p>
+    <pre><code>import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class Calculator extends JFrame implements ActionListener {
+    private JTextField display;
+    private double firstNum = 0;
+    private String operator = "";
+    private boolean newInput = true;
+
+    private static final String[] LABELS = {
+        "7","8","9","+",
+        "4","5","6","-",
+        "1","2","3","*",
+        "C","0","=","%"
+    };
+
+    public Calculator() {
+        setTitle("Simple Calculator");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout(5, 5));
+
+        display = new JTextField("0");
+        display.setEditable(false);
+        display.setHorizontalAlignment(JTextField.RIGHT);
+        display.setFont(new Font("Monospaced", Font.BOLD, 22));
+        add(display, BorderLayout.NORTH);
+
+        JPanel btnPanel = new JPanel(new GridLayout(4, 4, 5, 5));
+        for (String label : LABELS) {
+            JButton btn = new JButton(label);
+            btn.setFont(new Font("SansSerif", Font.BOLD, 18));
+            btn.addActionListener(this);
+            btnPanel.add(btn);
+        }
+        add(btnPanel, BorderLayout.CENTER);
+
+        pack();
+        setSize(300, 350);
+        setLocationRelativeTo(null);
+        setVisible(true);
+    }
+</code></pre>
+
+    <p class="codelead"><b>2 ·</b> ActionListener logic + main</p>
+    <pre><code>    @Override
+    public void actionPerformed(ActionEvent e) {
+        String cmd = e.getActionCommand();
+        switch (cmd) {
+            case "C":
+                display.setText("0");
+                firstNum = 0; operator = ""; newInput = true;
+                break;
+            case "+": case "-": case "*": case "%":
+                firstNum = Double.parseDouble(display.getText());
+                operator = cmd;
+                newInput = true;
+                break;
+            case "=":
+                double second = Double.parseDouble(display.getText());
+                double result = switch (operator) {
+                    case "+" -> firstNum + second;
+                    case "-" -> firstNum - second;
+                    case "*" -> firstNum * second;
+                    case "%" -> firstNum % second;
+                    default  -> second;
+                };
+                display.setText(String.valueOf(result));
+                newInput = true;
+                break;
+            default: // digit
+                if (newInput) { display.setText(cmd); newInput = false; }
+                else          { display.setText(display.getText() + cmd); }
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(Calculator::new);
+    }
+}
+</code></pre>
+
+    <p class="codelead"><b>Sample output</b></p>
+    <pre><code>[GUI Window opens]
+Display shows: 0
+
+User clicks: 7  → display: 7
+User clicks: +  → stores 7, clears for next input
+User clicks: 3  → display: 3
+User clicks: =  → display: 10.0
+
+User clicks: 9  → display: 9
+User clicks: %  → stores 9
+User clicks: 4  → display: 4
+User clicks: =  → display: 1.0   (9 mod 4)
+</code></pre>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox fill" style="width:100%;text-align:right;padding:8px 12px;font-family:monospace;font-size:1.1em;">10.0</div>
+        <div class="dgrid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="dbox">7</div><div class="dbox">8</div><div class="dbox">9</div><div class="dbox alt">+</div>
+          <div class="dbox">4</div><div class="dbox">5</div><div class="dbox">6</div><div class="dbox alt">-</div>
+          <div class="dbox">1</div><div class="dbox">2</div><div class="dbox">3</div><div class="dbox alt">*</div>
+          <div class="dbox ghost">C</div><div class="dbox">0</div><div class="dbox fill">=</div><div class="dbox alt">%</div>
+        </div>
+      </div>
+      <figcaption><b>Fig</b> · GridLayout(4,4) button arrangement — top bar is JTextField display</figcaption>
+    </figure>
+
+    <div class="box eli5"><span class="lab">In simple words</span> GridLayout is like a <em>spreadsheet grid</em> — you tell it "4 rows, 4 columns" and it auto-sizes every cell equally. You just add buttons in order and Java places them left-to-right, row-by-row. <span class="hg">(matlab ek auto-arranging grid — har cell same size)</span></div>
+
+    <div class="box warn"><span class="lab">Exam trap</span> <mark>SwingUtilities.invokeLater</mark> must be used to create GUI on the Event Dispatch Thread (EDT). Creating Swing components directly in <code>main</code> is technically thread-unsafe and may cause subtle rendering bugs — examiners often ask why it is needed.</div>
+
+    <div class="box tip"><span class="lab">Viva</span>
+      <ul>
+        <li><b>Q: What is GridLayout and how does it differ from FlowLayout?</b> A: <code>GridLayout</code> divides the container into equal-sized cells arranged in rows and columns; <code>FlowLayout</code> places components left-to-right, wrapping to the next line when out of space — cells are not equal-sized.</li>
+        <li><b>Q: What is the Event Dispatch Thread?</b> A: Swing is single-threaded; all UI updates must happen on the EDT. <code>SwingUtilities.invokeLater</code> schedules the Runnable to run on the EDT safely.</li>
+        <li><b>Q: How would you add a decimal point button?</b> A: Add a "." button to the panel; in the digit case of the switch, append "." only if the display text does not already contain one (<code>!display.getText().contains(".")</code>).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Quick recall -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick recall</span>
+    <ul>
+      <li><span class="mnem"><b>HFW</b> → HashMap + for-each entrySet + getOrDefault = Word Frequency</span></li>
+      <li><span class="mnem"><b>FEPL</b> → File.exists / canRead / canWrite / isFile / length = File Properties</span></li>
+      <li><span class="mnem"><b>BRL</b> → BufferedReader + readLine loop + lineNo counter = Numbered Lines</span></li>
+      <li><span class="mnem"><b>CWL</b> → charCount + wordCount + lineCount = File Stats (like wc -lwc)</span></li>
+      <li><span class="mnem"><b>GRID</b> → GridLayout rows×cols + ActionListener on each JButton + JTextField display = Swing Calculator</span></li>
+    </ul>
+    Key methods: <mark>getOrDefault</mark> · <mark>readLine</mark> · <mark>split("\\s+")</mark> · <mark>getActionCommand</mark> · <mark>SwingUtilities.invokeLater</mark>
+  </div>
+
+</section>
+
+<section class="cheat" id="cheat">
+  <div class="unit-head">
+    <span class="kicker">Revision</span>
+    <h2>Cheat Sheet &amp; Quick Revision</h2>
+    <p class="lede">Core Java concepts for the lab viva — BCG-309-V (the 11 programs are solved above; these cards drill the underlying Java theory)</p>
+  </div>
+  <div class="cheat-grid">
+
+    <!-- Card 1: Set A — Prog 1 & 2 · OOP Basics + Inheritance -->
+    <div class="cheat-card">
+      <h4>Classes &amp; Inheritance</h4>
+      <ul>
+        <li><b>class</b> = blueprint; <b>object</b> = instance (<code>new ClassName()</code>)</li>
+        <li>Constructor — same name as class, no return type; called automatically on <code>new</code></li>
+        <li><b>this</b> = current object reference; <b>super()</b> = parent constructor (must be 1st line)</li>
+        <li>Single inheritance: <code>class Child extends Parent</code></li>
+        <li>Method Overriding — same signature in subclass; resolved at <b>runtime</b> (dynamic dispatch)</li>
+        <li><code>@Override</code> annotation — optional but catches typos at compile time</li>
+        <li><code>final class</code> → cannot extend; <code>final method</code> → cannot override</li>
+        <li>Access: <b>private</b> (class) &lt; <b>default</b> (package) &lt; <b>protected</b> (subclass) &lt; <b>public</b></li>
+        <li><b>Viva Q:</b> Diff between overloading &amp; overriding? → Overloading = compile time, same class, diff params; Overriding = runtime, subclass, same signature</li>
+      </ul>
+      <span class="mnem"><b>COPE</b> &rarr; Constructor · Overriding · Polymorphism · Extends</span>
+    </div>
+
+    <!-- Card 2: Set A — Prog 3 · Interfaces & Abstract Classes -->
+    <div class="cheat-card">
+      <h4>Abstract &amp; Interface</h4>
+      <ul>
+        <li><b>abstract class</b> — can have constructor, fields, concrete methods; cannot instantiate</li>
+        <li><b>interface</b> — all methods <code>public abstract</code> by default (Java 7); fields are <code>public static final</code></li>
+        <li>Java 8+: <code>default</code> and <code>static</code> methods allowed in interface</li>
+        <li>A class <code>implements</code> multiple interfaces but <code>extends</code> only one class</li>
+        <li>If class doesn't implement all interface methods → must be declared <code>abstract</code></li>
+        <li><b>Viva Q:</b> Why interface over abstract class? → Multiple inheritance, pure contract, no state</li>
+        <li><b>Viva Q:</b> Can interface have constructor? → <b>No</b></li>
+      </ul>
+      <span class="mnem"><b>AIM</b> &rarr; Abstract · Implements · Multiple-inheritance</span>
+    </div>
+
+    <!-- Card 3: Set A — Prog 4 · Exception Handling -->
+    <div class="cheat-card">
+      <h4>Exception Handling</h4>
+      <ul>
+        <li>Hierarchy: <code>Throwable</code> → <code>Error</code> | <code>Exception</code> → <code>RuntimeException</code></li>
+        <li><b>Checked</b> exceptions — must handle (IOException, SQLException); <b>Unchecked</b> — RuntimeException subclasses</li>
+        <li>Keyword order: <code>try { } catch(ExType e) { } finally { }</code></li>
+        <li><code>finally</code> always runs (even on return), except <code>System.exit()</code></li>
+        <li><code>throw new ExType("msg")</code> — explicitly throw; <code>throws</code> in method sig → propagate</li>
+        <li>Custom exception: <code>class MyEx extends Exception { MyEx(String m){super(m);} }</code></li>
+        <li>Multi-catch (Java 7): <code>catch(A | B e)</code></li>
+        <li><b>Viva Q:</b> Diff throw vs throws? → throw = actually throws object; throws = declares in signature</li>
+        <li><b>Viva Q:</b> Can finally be skipped? → Only via <code>System.exit()</code> or JVM crash</li>
+      </ul>
+      <span class="mnem"><b>TCF</b> &rarr; Try · Catch · Finally</span>
+    </div>
+
+    <!-- Card 4: Set A — Prog 5 · Packages & Imports -->
+    <div class="cheat-card">
+      <h4>Packages &amp; Access</h4>
+      <ul>
+        <li><code>package com.example.myapp;</code> — must be first (non-comment) line</li>
+        <li><code>import java.util.ArrayList;</code> or <code>import java.util.*;</code></li>
+        <li>Compile: <code>javac -d . FileName.java</code> (<code>-d .</code> creates package dirs)</li>
+        <li>Run: <code>java com.example.myapp.ClassName</code></li>
+        <li><b>Default package</b> = no package declaration; classes in same default pkg can access each other</li>
+        <li>Static import: <code>import static java.lang.Math.PI;</code> → use <code>PI</code> directly</li>
+        <li><b>Viva Q:</b> What is CLASSPATH? → JVM search path for .class files</li>
+        <li><b>Viva Q:</b> Diff between import and package? → package = belongs to; import = use from</li>
+      </ul>
+      <span class="mnem"><b>PIC</b> &rarr; Package · Import · Classpath</span>
+    </div>
+
+    <!-- Card 5: Set A — Prog 6 · Strings & StringBuffer -->
+    <div class="cheat-card">
+      <h4>String &amp; StringBuffer</h4>
+      <ul>
+        <li><b>String</b> = <mark>immutable</mark>; stored in String Pool; <code>==</code> compares refs, use <code>.equals()</code></li>
+        <li><b>StringBuffer</b> = mutable, <mark>thread-safe</mark> (synchronized); <b>StringBuilder</b> = mutable, NOT thread-safe (faster)</li>
+        <li>Key String methods: <code>.length()</code> <code>.charAt(i)</code> <code>.substring(s,e)</code> <code>.indexOf()</code> <code>.toUpperCase()</code> <code>.trim()</code> <code>.split(regex)</code> <code>.replace(old,new)</code> <code>.compareTo()</code></li>
+        <li>Key StringBuffer methods: <code>.append()</code> <code>.insert(i,s)</code> <code>.delete(s,e)</code> <code>.reverse()</code> <code>.toString()</code></li>
+        <li>String concatenation with <code>+</code> → creates new String object each time (use StringBuilder in loops)</li>
+        <li><b>Viva Q:</b> Why is String immutable? → Security, caching hashCode, thread safety, String Pool</li>
+        <li><b>Viva Q:</b> Diff StringBuffer vs StringBuilder? → Buffer = synchronized (thread-safe); Builder = faster (not synchronized)</li>
+      </ul>
+      <span class="mnem"><b>MISS</b> &rarr; Mutable · Immutable · Synchronized · StringBuilder</span>
+    </div>
+
+    <!-- Card 6: Set B — Prog 7 · Collections Framework -->
+    <div class="cheat-card">
+      <h4>Collections</h4>
+      <ul>
+        <li>Hierarchy: <code>Collection</code> → <code>List</code> (ArrayList, LinkedList) | <code>Set</code> (HashSet, TreeSet) | <code>Queue</code></li>
+        <li><b>ArrayList</b> — dynamic array, allows duplicates, ordered, index-based; O(1) get</li>
+        <li><b>LinkedList</b> — doubly linked, fast insert/delete at ends; implements List &amp; Deque</li>
+        <li><b>HashSet</b> — no duplicates, no order, O(1) add/contains</li>
+        <li><b>TreeSet</b> — no duplicates, <mark>sorted</mark> (natural order or Comparator), O(log n)</li>
+        <li><b>HashMap</b> — key-value, one null key, no order; <b>TreeMap</b> = sorted by key</li>
+        <li>Iterator pattern: <code>Iterator&lt;T&gt; it = list.iterator(); while(it.hasNext()) it.next();</code></li>
+        <li>Enhanced for: <code>for(Type t : collection)</code></li>
+        <li><b>Viva Q:</b> Diff ArrayList vs LinkedList? → ArrayList: fast random access; LinkedList: fast insert/delete</li>
+        <li><b>Viva Q:</b> Diff HashSet vs TreeSet? → Hash: O(1), unordered; Tree: O(log n), sorted</li>
+      </ul>
+      <span class="mnem"><b>LSQM</b> &rarr; List · Set · Queue · Map</span>
+    </div>
+
+    <!-- Card 7: Set B — Prog 8 · Generics -->
+    <div class="cheat-card">
+      <h4>Generics</h4>
+      <ul>
+        <li>Generics = type-safe containers; type checked at <mark>compile time</mark>, erased at runtime (type erasure)</li>
+        <li>Generic class: <code>class Box&lt;T&gt; { T val; }</code> → use <code>Box&lt;Integer&gt; b = new Box&lt;&gt;();</code></li>
+        <li>Generic method: <code>public &lt;T&gt; T method(T arg) { ... }</code></li>
+        <li>Bounded type: <code>&lt;T extends Number&gt;</code> → T must be Number or subclass</li>
+        <li>Wildcard: <code>?</code> = unknown type; <code>? extends X</code> = upper bound; <code>? super X</code> = lower bound</li>
+        <li>Cannot use primitives in generics — use wrappers (Integer, Double, etc.)</li>
+        <li><b>Viva Q:</b> What is type erasure? → Generic type info removed at runtime; JVM sees raw types</li>
+        <li><b>Viva Q:</b> Can we create generic array? → No: <code>new T[10]</code> not allowed directly</li>
+      </ul>
+      <span class="mnem"><b>BEST</b> &rarr; Bounded · Erasure · Safe · Type-parameter</span>
+    </div>
+
+    <!-- Card 8: Set B — Prog 9 · File I/O -->
+    <div class="cheat-card">
+      <h4>File I/O</h4>
+      <ul>
+        <li><code>File f = new File("path.txt");</code> — represents file/dir, does NOT open it</li>
+        <li>Write text: <code>FileWriter fw = new FileWriter("f.txt"); fw.write("data"); fw.close();</code></li>
+        <li>Read text: <code>BufferedReader br = new BufferedReader(new FileReader("f.txt")); br.readLine(); br.close();</code></li>
+        <li>Always close streams — or use <b>try-with-resources</b>: <code>try(FileWriter fw = new FileWriter("f.txt")) { ... }</code></li>
+        <li>Byte streams: <code>FileInputStream</code> / <code>FileOutputStream</code> — for binary data</li>
+        <li>Check file exists: <code>f.exists()</code>; create dir: <code>f.mkdir()</code>; list: <code>f.list()</code></li>
+        <li>Throws <code>IOException</code> — must handle (checked exception)</li>
+        <li><b>Viva Q:</b> Diff FileReader vs FileInputStream? → FileReader: char (text); FileInputStream: byte (binary)</li>
+        <li><b>Viva Q:</b> What is try-with-resources? → Auto-closes streams; implements AutoCloseable</li>
+      </ul>
+      <span class="mnem"><b>FBRW</b> &rarr; File · BufferedReader · Reader · Writer</span>
+    </div>
+
+    <!-- Card 9: Set B — Prog 10 · Multithreading -->
+    <div class="cheat-card">
+      <h4>Multithreading</h4>
+      <ul>
+        <li>Two ways: extend <code>Thread</code> OR implement <code>Runnable</code> (preferred — allows extending another class)</li>
+        <li><code>Thread t = new Thread(runnableObj); t.start();</code> — calls <code>run()</code> in new thread</li>
+        <li>Thread states: <mark>New → Runnable → Running → Blocked/Waiting → Dead</mark></li>
+        <li><code>t.sleep(ms)</code> — pauses; <code>t.join()</code> — waits for thread to die; <code>t.setPriority(n)</code> (1–10)</li>
+        <li><b>Synchronization</b> — <code>synchronized</code> keyword on method/block; only one thread holds lock at a time</li>
+        <li>Race condition — multiple threads access shared data concurrently without sync</li>
+        <li>Deadlock — two threads wait for each other's lock forever</li>
+        <li><b>Viva Q:</b> Diff Thread vs Runnable? → Thread = is-a; Runnable = has-a; Runnable preferred (more flexible)</li>
+        <li><b>Viva Q:</b> What does start() do vs run()? → start() creates new thread; run() executes in same thread</li>
+        <li><b>Viva Q:</b> What is synchronized? → mutual exclusion; ensures only 1 thread in critical section</li>
+      </ul>
+      <span class="mnem"><b>SRDJ</b> &rarr; Start · Runnable · Dead · Join</span>
+    </div>
+
+    <!-- Card 10: Set B — Prog 11 · Lambda & Streams (Java 8) -->
+    <div class="cheat-card">
+      <h4>Lambda &amp; Streams</h4>
+      <ul>
+        <li><b>Lambda</b> = anonymous function; syntax: <code>(params) -&gt; expression</code> or <code>(params) -&gt; { body; }</code></li>
+        <li>Used with <mark>functional interfaces</mark> (exactly 1 abstract method): Runnable, Comparator, Predicate, Function, Consumer, Supplier</li>
+        <li><code>@FunctionalInterface</code> annotation — enforces single abstract method</li>
+        <li>Method reference: <code>ClassName::methodName</code> e.g. <code>System.out::println</code></li>
+        <li><b>Stream API</b>: <code>collection.stream().filter(pred).map(fn).sorted().collect(Collectors.toList())</code></li>
+        <li>Intermediate ops (lazy): <code>filter</code> <code>map</code> <code>sorted</code> <code>distinct</code> <code>limit</code></li>
+        <li>Terminal ops (trigger): <code>collect</code> <code>forEach</code> <code>count</code> <code>reduce</code> <code>findFirst</code></li>
+        <li>Stream does NOT modify original collection</li>
+        <li><b>Viva Q:</b> What is a functional interface? → Interface with exactly 1 abstract method</li>
+        <li><b>Viva Q:</b> Diff map vs filter? → map = transforms each element; filter = keeps elements matching predicate</li>
+        <li><b>Viva Q:</b> Are streams reusable? → <b>No</b> — once terminal op called, stream is consumed</li>
+      </ul>
+      <span class="mnem"><b>FILMS</b> &rarr; Functional-interface · Intermediate · Lambda · Method-ref · Stream</span>
+    </div>
+
+    <!-- Card 11: Key Java Syntax Quick Ref -->
+    <div class="cheat-card">
+      <h4>Syntax Quick Ref &amp; Viva Essentials</h4>
+      <ul>
+        <li><code>public static void main(String[] args)</code> — entry point; <code>static</code> = no object needed</li>
+        <li>Wrapper classes: int→Integer, char→Character, double→Double; autoboxing/unboxing automatic</li>
+        <li><code>instanceof</code> — checks runtime type: <code>obj instanceof ClassName</code></li>
+        <li>Casting: <code>(SubClass) parentRef</code> — ClassCastException if wrong type</li>
+        <li><code>static</code> members — belong to class, shared; accessed via <code>ClassName.member</code></li>
+        <li><b>Polymorphism</b>: parent ref holds child object → parent ref can call overridden methods dynamically</li>
+        <li>JVM vs JRE vs JDK: JDK ⊃ JRE ⊃ JVM; JDK = develop; JRE = run; JVM = executes bytecode</li>
+        <li>Compile: <code>javac File.java</code> → produces <code>File.class</code> (bytecode); Run: <code>java ClassName</code></li>
+        <li><b>Viva Q:</b> Java platform independent? → Bytecode runs on any JVM (WORA — Write Once Run Anywhere)</li>
+        <li><b>Viva Q:</b> What is garbage collection? → JVM auto-reclaims unused objects; <code>System.gc()</code> suggests GC</li>
+      </ul>
+      <span class="mnem"><b>WORA</b> &rarr; Write Once Run Anywhere (bytecode + JVM)</span>
+    </div>
+
+    <!-- Card 12: Exam Traps & Common Mistakes -->
+    <div class="cheat-card">
+      <h4>Exam Traps &amp; Common Pitfalls</h4>
+      <ul>
+        <li><b>Trap:</b> <code>==</code> on Strings checks reference, not value — always use <code>.equals()</code></li>
+        <li><b>Trap:</b> <code>t.run()</code> does NOT start a new thread — use <code>t.start()</code></li>
+        <li><b>Trap:</b> <code>super()</code> must be the FIRST statement in child constructor</li>
+        <li><b>Trap:</b> Interface fields are <code>public static final</code> by default — cannot be instance vars</li>
+        <li><b>Trap:</b> <code>finally</code> runs even when <code>return</code> is in try/catch</li>
+        <li><b>Trap:</b> ArrayList allows null; HashSet allows one null; TreeSet does NOT allow null</li>
+        <li><b>Trap:</b> Generics work only with objects, not primitives (<code>List&lt;int&gt;</code> is invalid)</li>
+        <li><b>Trap:</b> Stream is lazy — nothing executes until terminal operation is called</li>
+        <li><b>Trap:</b> Overloading resolved at compile time; Overriding resolved at runtime</li>
+        <li><b>Trap:</b> <code>abstract</code> class CAN have a constructor (called via super() from subclass)</li>
+      </ul>
+    </div>
+
+  </div><!-- end cheat-grid -->
+</section>
+
+</main>
+<footer>
+<p><b>Java Lab</b> · BCG-309-V · Semester V · BCA (Data Science)</p>
+<p>Reading notes — built from the official syllabus. Diagrams are tap-to-zoom.</p>
+</footer>
+<div id="zoomov"><div class="stage"></div></div>
+<button id="zoomx" title="Close">✕</button>
+<div id="zoomctl"><button id="zoomout" title="Zoom out">−</button><button id="zoomin" title="Zoom in">+</button></div>
+<script>
+(function(){
+  // scroll-spy
+  var links=[].slice.call(document.querySelectorAll('nav.bar a'));
+  var map={};links.forEach(function(a){var id=a.getAttribute('href').slice(1);var s=document.getElementById(id);if(s)map[id]=a;});
+  var ids=Object.keys(map);
+  function spy(){
+    var y=window.scrollY+90,cur=ids[0];
+    ids.forEach(function(id){var s=document.getElementById(id);if(s&&s.offsetTop<=y)cur=id;});
+    links.forEach(function(a){a.classList.remove('on');});
+    if(map[cur])map[cur].classList.add('on');
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+
+  // syntax tint (warm) — built via RegExp ctor (literal /re/ has broken before)
+  var KW=new RegExp('\\b(public|private|protected|static|void|class|interface|extends|implements|new|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|throws|import|package|final|abstract|this|super|int|double|float|char|boolean|long|short|byte|String|true|false|null|def|lambda|from|as|with|print|in|not|and|or|None|True|False)\\b','g');
+  [].slice.call(document.querySelectorAll('pre code')).forEach(function(c){
+    if(c.dataset.lit)return;c.dataset.lit=1;
+    var h=c.innerHTML;
+    h=h.replace(/(\/\/[^\n]*|#[^\n]*)/g,'<span class="cmt">$1</span>');
+    h=h.replace(/(&quot;[^&\n]*&quot;|&#39;[^&\n]*&#39;)/g,'<span class="str">$1</span>');
+    h=h.replace(KW,'<span class="kw">$1</span>');
+    c.innerHTML=h;
+  });
+
+  // zoom lightbox
+  var ov=document.getElementById('zoomov'),stage=ov.querySelector('.stage'),sc=1,ox=0,oy=0,drag=false,sx=0,sy=0;
+  function apply(){stage.firstElementChild.style.transform='scale('+sc+') translate('+ox+'px,'+oy+'px)';}
+  function open(fig){
+    var clone=fig.cloneNode(true);clone.style.cursor='';clone.style.margin='0';clone.style.maxWidth='none';
+    stage.innerHTML='';stage.appendChild(clone);sc=1;ox=0;oy=0;apply();ov.classList.add('on');
+  }
+  function close(){ov.classList.remove('on');stage.innerHTML='';}
+  [].slice.call(document.querySelectorAll('figure.diagram-fig')).forEach(function(f){
+    f.addEventListener('click',function(){open(f);});
+  });
+  ov.addEventListener('click',function(e){if(e.target===ov||e.target===stage)close();});
+  document.getElementById('zoomx').addEventListener('click',close);
+  document.getElementById('zoomin').addEventListener('click',function(e){e.stopPropagation();sc=Math.min(8,sc+.4);apply();});
+  document.getElementById('zoomout').addEventListener('click',function(e){e.stopPropagation();sc=Math.max(.4,sc-.4);apply();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  stage.addEventListener('wheel',function(e){e.preventDefault();sc=Math.min(8,Math.max(.4,sc+(e.deltaY<0?.25:-.25)));apply();},{passive:false});
+  stage.addEventListener('pointerdown',function(e){drag=true;sx=e.clientX-ox;sy=e.clientY-oy;stage.style.cursor='grabbing';});
+  window.addEventListener('pointermove',function(e){if(!drag)return;ox=e.clientX-sx;oy=e.clientY-sy;apply();});
+  window.addEventListener('pointerup',function(){drag=false;stage.style.cursor='grab';});
+})();
+</script>
+</body>
+</html>

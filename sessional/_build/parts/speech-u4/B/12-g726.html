@@ -1,0 +1,73 @@
+<section class="topic" id="u4-g726">
+<h3>4.12 ITU-T G.726 (ADPCM)</h3>
+<p class="hook">G.726 codes only the difference between each sample and its prediction, and both ends adapt the step size and the predictor from the codes they already share, so no side information is sent. <span class="hg">(difference code karo, aur dono taraf same cheezein peeche ke data se adapt hoti hain)</span></p>
+<div class="def"><b>Definition:</b> <mark>ITU-T G.726</mark> (1990) is an <mark>ADPCM</mark> standard (adaptive differential PCM) for 8 kHz speech. It runs at 40, 32, 24 or 16 kbps, that is 5, 4, 3 or 2 bits per sample. Its input is 64 kbps G.711 A-law or μ-law PCM, which is converted to uniform PCM inside the coder.</div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 230" width="720">
+<rect x="20" y="40" width="100" height="40" rx="6"/><text x="70" y="65">x[n] PCM in</text>
+<path class="arr" d="M120 60 H136"/>
+<circle cx="150" cy="60" r="14"/><text x="150" y="65">−</text>
+<path class="arr" d="M164 60 H190"/>
+<rect class="hi" x="190" y="40" width="170" height="40" rx="6"/><text x="275" y="65">Adaptive quantizer</text>
+<path class="arr" d="M360 60 H400"/>
+<rect x="400" y="40" width="140" height="40" rx="6"/><text x="470" y="65">Code I[n] out</text>
+<path class="arr" d="M275 80 V128"/>
+<rect x="190" y="130" width="170" height="40" rx="6"/><text x="275" y="155">Inverse quantizer</text>
+<path class="arr" d="M360 150 H396"/>
+<circle cx="410" cy="150" r="14"/><text x="410" y="155">+</text>
+<path class="arr" d="M424 150 H440"/>
+<rect x="440" y="130" width="160" height="40" rx="6"/><text x="520" y="155">Reconstructed x̃</text>
+<rect x="20" y="130" width="110" height="40" rx="6"/><text x="75" y="155">Predictor</text>
+<path class="arr" d="M130 150 H150 V74"/>
+<path class="arr" d="M520 170 V200 H75 V172"/>
+<text class="s" x="300" y="216">feedback: predictor runs on reconstructed samples</text>
+</svg></div>
+<figcaption><b>Fig 4.48</b> · G.726 encoder: the difference from the prediction is quantized; the predictor works on reconstructed samples, so no side information is sent</figcaption>
+<p class="draw">✍ Draw it: top row x[n], minus circle, adaptive quantizer, code out; below the quantizer an inverse quantizer, then a plus circle and the reconstructed box; predictor at bottom left fed back from the reconstructed box.</p></figure>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 230" width="720">
+<rect x="20" y="40" width="120" height="40" rx="6"/><text x="80" y="65">Code I[n] in</text>
+<path class="arr" d="M140 60 H180"/>
+<rect class="hi" x="180" y="40" width="170" height="40" rx="6"/><text x="265" y="65">Inverse quantizer</text>
+<path class="arr" d="M350 60 H386"/>
+<circle cx="400" cy="60" r="14"/><text x="400" y="65">+</text>
+<path class="arr" d="M414 60 H440"/>
+<rect x="440" y="40" width="200" height="40" rx="6"/><text x="540" y="65">Reconstructed x̃[n] out</text>
+<rect x="180" y="130" width="170" height="40" rx="6"/><text x="265" y="155">Adaptive predictor</text>
+<path class="arr" d="M350 150 H400 V76"/>
+<path class="arr" d="M540 80 V200 H265 V172"/>
+<text class="s" x="330" y="216">step size and predictor both adapt from past codes</text>
+</svg></div>
+<figcaption><b>Fig 4.49</b> · G.726 decoder: the same predictor and step-size adaptation run on the received codes, so the decoder stays in step with the encoder</figcaption>
+<p class="draw">✍ Draw it: code in, inverse quantizer, plus circle, reconstructed output box on the right; predictor below the inverse quantizer, with a long feedback line from the output box back to the predictor.</p></figure>
+
+<ul>
+<li><mark>Difference coding</mark>: the coder quantizes $d[n] = x[n] - \hat{x}[n]$, the difference between the sample and its prediction. A good predictor makes $d[n]$ small, so fewer bits are needed.</li>
+<li><mark>Backward-adaptive quantizer</mark>: the step size (scale factor) is updated from past codes. A large code means the step is too small, so it grows; a small code means it shrinks. The decoder makes the same change, so the step size is never sent.</li>
+<li><mark>Backward-adaptive predictor</mark>: a pole-zero predictor with 2 poles and 6 zeros, driven by the reconstructed signal (not the original), so both ends compute the same prediction.</li>
+<li><mark>No side information</mark>: because both ends hold the same reconstructed samples and codes, the step size and the predictor stay identical. Only the codes are transmitted.</li>
+<li><mark>Delay</mark>: one sample, that is 0.125 ms at 8 kHz.</li>
+<li><mark>Place in the family</mark>: G.726 replaces G.721 (32 kbps) and G.723 (24 and 40 kbps). The 32 kbps mode is used in DECT cordless phones.</li>
+</ul>
+
+<div class="tw"><table>
+<tr><th>Bits per sample</th><th>Rate (8000 samples/s)</th><th>Compression vs 64 kbps PCM</th></tr>
+<tr><td>5</td><td>40 kbps</td><td>1.6 : 1</td></tr>
+<tr><td>4</td><td>32 kbps</td><td>2 : 1</td></tr>
+<tr><td>3</td><td>24 kbps</td><td>2.67 : 1</td></tr>
+<tr><td>2</td><td>16 kbps</td><td>4 : 1</td></tr>
+</table></div>
+
+<div class="ex"><b>Worked Example: Rate of a 32 kbps stream</b>
+<div class="step">Sampling rate $= 8000$ samples per second. At 4 bits per sample, bit rate $= 4 \times 8000 = 32000$ bit/s $= 32$ kbps.</div>
+<div class="step">Reference: 64 kbps PCM uses $8 \times 8000 = 64000$ bit/s, so the ratio is $64 / 32 = 2$.</div>
+<div class="step">One sample lasts $1/8000 = 0.125$ ms, which is the coder delay.</div>
+<span class="ans">32 kbps = 4 bits x 8000 samples/s; half the PCM rate; delay 0.125 ms.</span>
+</div>
+
+<div class="mn"><b>Mnemonic</b> "Five, four, three, two bits: forty, thirty-two, twenty-four, sixteen kbps" (5 x 8 = 40, 4 x 8 = 32, 3 x 8 = 24, 2 x 8 = 16).</div>
+
+<div class="note"><b>Common mistake:</b> G.726 does not send the predictor coefficients or the step size. Do not write "the coefficients are sent every frame" for G.726. That describes forward adaptation (as in G.729), not G.726.</div>
+
+<div class="recall"><b>Quick recall</b> G.726 = ADPCM, 5/4/3/2 bits per sample at 8 kHz = 40/32/24/16 kbps. Input G.711 PCM (64 kbps). Quantizer and predictor are backward-adaptive from reconstructed codes, so no side info. Delay 0.125 ms.</div>
+<a class="top" href="#top">↑ top</a></section>

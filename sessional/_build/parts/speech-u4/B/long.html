@@ -1,0 +1,109 @@
+<h4>Explain the adaptive codebook in CELP. How is the codevector for lag T formed, and what happens when T is shorter than the subframe?</h4>
+<ol>
+<li><b>Definition</b>: the adaptive codebook is a buffer of past excitation $u[n]$; its codevector for lag $T$ is $v_T[n] = u[n-T]$.</li>
+<li><b>Why it works</b>: voiced speech is quasi-periodic (pitch period about 2.5 to 20 ms), so the excitation one pitch period back predicts the present excitation.</li>
+<li><b>Draw Fig 4.40</b> (long buffer strip, current subframe at its right end, double arrow for lag T, codevector box copied from the buffer segment).</li>
+<li>Lag $T \ge N$: the codevector is a plain copy of $N$ buffer samples, $v[n] = u[n-T]$.</li>
+<li>Lag $T \lt N$: some samples would be inside the current subframe and not yet known. Use periodic extension: $v[n] = v[n-T]$ for $n - T \ge 0$.</li>
+<li>Excitation equation: $u[n] = \beta\,u[n-T] + g\,c_k[n]$; $\beta$ is the adaptive gain, $c_k$ the fixed codevector.</li>
+<li>Fractional lags: the buffer is interpolated; G.729 uses 1/3-sample steps for lags 19 1/3 to 84 2/3.</li>
+<li>Worked check (N = 4, buffer $u[-8..-1] = 0.5, -0.2, 0.8, 0.1, -0.6, 0.3, 0.9, -0.4$): $T = 5$ gives $[0.1, -0.6, 0.3, 0.9]$; $T = 3$ gives $[0.3, 0.9, -0.4, 0.3]$ with periodic extension.</li>
+<li>Table: adaptive codebook (past excitation, models pitch, lag index, gain $\beta$) against fixed codebook (stored or algebraic, models the innovation, codeword index, gain $g$).</li>
+<li><b>Conclusion</b>: the adaptive codebook removes the periodic part of the excitation, so the fixed codebook only has to model the remaining noise-like part.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>
+
+<h4>Explain the closed-loop adaptive codebook search in CELP: the criterion, the gain, and the target update for the fixed codebook.</h4>
+<ol>
+<li><b>Definition</b>: the search finds the lag $T$ and gain $\beta$ that minimise $\lVert x - \beta\,y_T \rVert^2$, where $y_T = H\,v_T$ is the filtered adaptive codevector.</li>
+<li><b>Open-loop pitch</b>: a rough lag is estimated from the speech once per frame, without the codebook.</li>
+<li><b>Draw Fig 4.41</b> (six boxes: open-loop pitch, candidate lags, filter to $y_T$, score and best $T$, gain and target, fixed-codebook search).</li>
+<li><b>Derivation</b>: the best gain is $\beta = \dfrac{x^T y}{y^T y}$; the minimum error is $\lVert x \rVert^2 - \dfrac{(x^T y)^2}{y^T y}$, so the best lag maximises $\dfrac{(x^T y)^2}{y^T y}$.</li>
+<li>Only candidates with $x^T y \gt 0$ are kept (the adaptive gain is positive in the usual scheme).</li>
+<li>Fractional refinement: after the best integer lag, the fractional positions next to it are tested the same way.</li>
+<li>Worked check (N = 4, $h = [1, 0.5, 0.25]$, $x = [0.8, 0.5, -0.2, 0.4]$): $T = 3$ scores 0.5761, $T = 4$ is skipped ($x^T y \lt 0$), $T = 5$ scores 0.0228. Best $T = 3$, $\beta = 0.6622$, $x_2 = [0.6013, -0.1953, -0.2828, 0.1848]$.</li>
+<li><b>Draw Fig 4.42</b> (G.729 lag coding: $P_1$ with 8 bits, then $P_2$ with 5 bits as an offset).</li>
+<li>Common error: score the raw codevector instead of $y_T = Hv_T$; the filter is part of the decoder, so the score must include it.</li>
+<li><b>Conclusion</b>: after $x_2 = x - \beta\,y_T$ the fixed codebook is searched on $x_2$; the lag costs 8 bits in subframe 1 and 5 bits in subframe 2 in G.729.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>
+
+<h4>What is LD-CELP? Explain how it achieves low coding delay, and why low delay matters.</h4>
+<ol>
+<li><b>Definition</b>: LD-CELP is a CELP coder with very small algorithmic delay, using short vectors and backward adaptation; ITU-T G.728 is the standard example (0.625 ms).</li>
+<li><b>Delay parts</b>: frame buffering, look-ahead, processing and transmission. Algorithmic delay = buffering + look-ahead.</li>
+<li><b>Draw Fig 4.43</b> (four boxes in a row; mark buffering and look-ahead as removed).</li>
+<li><b>Why it matters</b>: long round-trip delay makes echo annoying and conversation slow; delay adds up over tandem coders. ITU-T Recommendation G.114 (see Unit I): up to 150 ms one-way delay is acceptable for most users, 150-400 ms depends on the application, above 400 ms is unacceptable.</li>
+<li><b>Forward and backward adaptation</b>: forward sends side information from the current frame; backward re-estimates from past decoded speech with nothing sent and no look-ahead.</li>
+<li><b>Draw Fig 4.44</b> (two rows of three boxes: forward and backward).</li>
+<li><b>Mechanism</b>: 5-sample vectors (5 x 0.125 = 0.625 ms); 50th-order synthesis filter re-estimated every 4 vectors (2.5 ms); backward gain from a 10th-order predictor; weighting filter computed in the encoder by LPC analysis of past input speech and never sent.</li>
+<li><b>Draw Fig 4.45</b> (backward chain: past decoded speech, LPC and gain, synthesis filter, search of a 5-sample vector).</li>
+<li>Worked check: one vector lasts 0.625 ms; 1600 vectors per second; LPC updated every 2.5 ms (400 times per second).</li>
+<li>Common error: low delay is not low bit rate. G.728 (16 kbps, 0.625 ms) and G.729 (8 kbps, 15 ms) trade bits and delay differently.</li>
+<li><b>Conclusion</b>: LD-CELP gets low delay by making every vector short and every adaptation backward, at the cost of more computation in the decoder.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-11.</li>
+</ol>
+
+<h4>Explain Algebraic CELP (ACELP) and the algebraic fixed codebook of G.729. Include the track structure and the bit count.</h4>
+<ol>
+<li><b>Definition</b>: ACELP uses an algebraic fixed codebook: each codevector is sparse, with a few pulses of amplitude $\pm 1$ placed by an interleaved rule, so no codebook table is stored.</li>
+<li><b>Contrast</b>: a stochastic codebook is a stored table of vectors; the algebraic codebook is built from its index.</li>
+<li><b>Draw Fig 4.46</b> (five dotted rows for tracks i0, i1, i2 and the two sets of i3, on a 0 to 39 axis, with four example pulses).</li>
+<li><b>Track table (G.729)</b>: $i_0$: 0, 5, ..., 35 (8 choices, 3 bits); $i_1$: 1, 6, ..., 36 (8, 3 bits); $i_2$: 2, 7, ..., 37 (8, 3 bits); $i_3$: 3, 8, ..., 38 and 4, 9, ..., 39 (16, 4 bits).</li>
+<li><b>Bit count</b>: 3 + 3 + 3 + 4 = 13 position bits and 4 sign bits, so 17 bits per 5 ms subframe, and 34 bits per 10 ms frame.</li>
+<li><b>Codebook size</b>: $8 \times 8 \times 8 \times 16 = 8192 = 2^{13}$ position patterns and $2^4$ sign patterns give $2^{17} = 131072$ codevectors per subframe.</li>
+<li><b>Draw Fig 4.47</b> (chain: choose positions, choose signs, build $c[n]$, scale by $g$, add the adaptive part).</li>
+<li>Worked check: pulses $i_0 = 10$ (+1), $i_1 = 16$ (-1), $i_2 = 22$ (+1), $i_3 = 38$ (-1) give the 17-bit word 01001110001110101 (sign convention 0 = +1, 1 = -1).</li>
+<li><b>Search</b>: only a few positions per pulse are allowed, so the search is a focused search rather than a test of every stored vector.</li>
+<li><b>Where used</b>: G.729 is ACELP-based; the GSM-EFR and AMR family are also described as ACELP-based.</li>
+<li><b>Conclusion</b>: ACELP trades a stored table for a rule, which saves memory and speeds up the search; the LPC filter and adaptive codebook are still present.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-11.</li>
+</ol>
+
+<h4>Explain ITU-T G.726 (ADPCM): its encoder and decoder, its bit rates, and why it needs no side information.</h4>
+<ol>
+<li><b>Definition</b>: G.726 (1990) is an ADPCM standard for 8 kHz speech at 40, 32, 24 or 16 kbps, that is 5, 4, 3 or 2 bits per sample.</li>
+<li><b>Input</b>: 64 kbps G.711 A-law or μ-law PCM, converted to uniform PCM inside the coder.</li>
+<li><b>Difference coding</b>: the coder quantizes $d[n] = x[n] - \hat{x}[n]$, and rebuilds $\tilde{x}[n] = \hat{x}[n] + \hat{e}[n]$.</li>
+<li><b>Draw Fig 4.48</b> (encoder loop: minus circle, adaptive quantizer, code out, inverse quantizer, plus circle, predictor fed by the reconstructed signal).</li>
+<li><b>Backward quantizer</b>: the step size is updated from past codes (large code: step grows; small code: step shrinks).</li>
+<li><b>Backward predictor</b>: 2 poles and 6 zeros, driven by reconstructed samples.</li>
+<li><b>Draw Fig 4.49</b> (decoder: code in, inverse quantizer, plus circle, output, predictor with a feedback line).</li>
+<li><b>No side information</b>: encoder and decoder hold the same reconstructed samples and codes, so the step size and predictor stay identical; only the codes are sent.</li>
+<li>Rate table: 5 bits = 40 kbps (1.6 : 1 against 64 kbps); 4 bits = 32 kbps (2 : 1); 3 bits = 24 kbps (2.67 : 1); 2 bits = 16 kbps (4 : 1).</li>
+<li>Worked check: 4 bits x 8000 samples/s = 32000 bit/s; one sample lasts 0.125 ms, which is the coder delay.</li>
+<li><b>Conclusion</b>: G.726 halves the PCM rate at 32 kbps, has a one-sample delay, and replaces G.721 and G.723; 32 kbps is used in DECT cordless phones.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-11.</li>
+</ol>
+
+<h4>Describe ITU-T G.728 (LD-CELP at 16 kbps): its parameters, its backward-adaptation blocks, and its bit rate.</h4>
+<ol>
+<li><b>Definition</b>: G.728 (1992) is an LD-CELP coder at 16 kbps, with 5-sample vectors (0.625 ms).</li>
+<li><b>Index</b>: 10 bits per vector = 7-bit shape index (128 vectors) + 3-bit gain (1 sign bit, 2 magnitude bits).</li>
+<li><b>Encoder</b>: analysis-by-synthesis search of the shape and gain codevectors, scored through the synthesis filter and the perceptual weighting filter, which the encoder computes from past input speech.</li>
+<li><b>Draw Fig 4.50</b> (top row: input, search, index out; bottom row: index in, codebook and gain, synthesis filter, postfilter; above: gain predictor and backward LPC; arrow up from the synthesis output to backward LPC).</li>
+<li><b>Backward LPC</b>: 50th-order synthesis filter recomputed from decoded speech every 4 vectors (2.5 ms).</li>
+<li><b>Backward gain</b>: a 10th-order predictor on the log gain, run at both ends.</li>
+<li><b>Postfilter</b>: adaptive, at the decoder only.</li>
+<li>Worked check: 8000 / 5 = 1600 vectors per second; 1600 x 10 = 16000 bit/s = 16 kbps.</li>
+<li><b>Delay</b>: algorithmic 0.625 ms; one-way coding delay under 2 ms (see the LD-CELP topic, §4.10).</li>
+<li><b>Sent to the decoder</b>: only the 10-bit index; no LPC coefficients, no pitch, no weighting filter.</li>
+<li><b>Conclusion</b>: G.728 gets low delay and 16 kbps by sending a tiny index per 5 samples and doing all adaptation backward.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-11.</li>
+</ol>
+
+<h4>Describe ITU-T G.729 (CS-ACELP at 8 kbps): its frame structure, bit allocation and delay, and compare G.711, G.726, G.728 and G.729.</h4>
+<ol>
+<li><b>Definition</b>: G.729 (1996) is a conjugate-structure ACELP coder at 8 kbps; it works on 10 ms frames with two 5 ms subframes.</li>
+<li><b>Draw Fig 4.51</b> (timeline: frame 1 with subframes SF 1 and SF 2, a dashed 5 ms look-ahead, and a bracket of 15 ms algorithmic delay).</li>
+<li><b>Delay</b>: 10 ms + 5 ms look-ahead = 15 ms = 120 samples.</li>
+<li><b>LSP</b>: 10th-order LPC as line spectral frequencies, quantized with 18 bits (L0 1, L1 7, L2 5, L3 5).</li>
+<li><b>Pitch</b>: $P_1$ with 8 bits (fractional lags 19 1/3 to 84 2/3 in 1/3 steps, integer lags 85 to 143; 197 + 59 = 256 codes); $P_2$ with 5 bits relative to $P_1$; parity $P_0$ with 1 bit.</li>
+<li><b>Draw Fig 4.52</b> (bit tree: frame 80 bits = LSP 18 + subframe 1 33 + subframe 2 29).</li>
+<li><b>Fixed codebook and gains</b>: 17 bits per subframe for the ACELP codebook (13 + 4 signs); 7 bits per subframe for the gains (3 + 4).</li>
+<li>Worked check: 18 + 33 + 29 = 80 bits per frame; 80 x 100 frames per second = 8000 bit/s = 8 kbps.</li>
+<li><b>Annexes</b>: Annex A is a reduced-complexity version; Annex B adds VAD, DTX and comfort noise generation.</li>
+<li>Comparison table: G.711 (64 kbps, PCM, no frame delay, no adaptation); G.726 (40 to 16 kbps, ADPCM, 0.125 ms, backward); G.728 (16 kbps, LD-CELP, 0.625 ms, backward LPC and gain); G.729 (8 kbps, CS-ACELP, 15 ms, forward LSP, pitch and gains sent).</li>
+<li><b>Conclusion</b>: G.729 gives the lowest rate of the four but the longest delay; G.728 gives low delay at twice the rate; G.726 keeps delay at one sample at the cost of more bits.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-11.</li>
+</ol>

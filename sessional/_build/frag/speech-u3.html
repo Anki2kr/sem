@@ -1,0 +1,1051 @@
+<section class="unit" id="u3">
+<h2><span class="uno">Unit III</span>Scalar Quantization of LPC and Linear Prediction Coding</h2>
+<p class="unit-sub">How LPC coefficients become bits: spectral distortion, reflection coefficients and log area ratios, bit allocation, line spectral frequencies (conversion and quantization); then the LPC coder itself: production model, encoder/decoder structure, voicing detection and limitations.</p>
+
+<section class="topic" id="u3-lpcquant">
+<h3>3.1 Quantization of LPC parameters: why and what</h3>
+<p class="hook">Every 20 ms the coder must send the LPC parameters as bits, so each real-valued coefficient has to be rounded to a finite set of levels. <span class="hg">(LPC numbers ko bits me bhejne ke liye round karna padta hai)</span></p>
+<div class="def"><b>Definition:</b> <mark>Quantization of LPC parameters</mark> is the mapping of the real-valued predictor coefficients (or an equivalent representation) to a finite set of levels, so that each frame can be sent as a fixed number of bits. The index of the chosen level is transmitted; the decoder looks up the same level from a codebook.</div>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">LPC parameters per frame</span><ul>
+<li><span>Direct aₖ</span><ul><li><span>Unbounded</span></li><li><span>Stability not guaranteed</span></li></ul></li>
+<li><span>Reflection coeff. kₘ</span><ul><li><span>Bounded (-1, +1)</span></li><li><span>Stable if all |kₘ| &lt; 1</span></li><li><span>Arcsine RC arcsin kₘ, bounded</span></li></ul></li>
+<li><span>Log area ratio gₘ</span><ul><li><span>Unbounded, clip to [-2, +2]</span></li></ul></li>
+<li><span>Line spectral freq.</span><ul><li><span>Inside (0, π)</span></li><li><span>Ordered, stable</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.1</b> · Representations of the LPC parameters, from the direct predictor coefficients to the representations used in codecs</figcaption><p class="draw">✍ Draw it: root box, then four child boxes (direct, RC, LAR, LSF), each with two short notes underneath.</p></figure>
+
+<ul>
+<li><mark>Parameters per frame</mark>: an order-$p$ LPC model needs $p$ numbers (for LPC-10, $p = 10$), plus gain, pitch and voicing. Only the LPC part is discussed here.</li>
+<li><mark>Why quantize</mark>: the coefficients are real numbers, and storage or transmission needs bits. A 20 ms frame means 50 frames every second, so the bits per frame multiply fast.</li>
+<li><mark>Why direct $a_k$ quantize badly</mark>:
+ <ol>
+ <li><b>Unbounded</b>: no fixed range, so the step size is hard to choose.</li>
+ <li><b>Stability not guaranteed</b>: after rounding, the poles of $1/A(z)$ can move outside the unit circle, and the synthesis filter can blow up.</li>
+ <li><b>Sensitive</b>: a small error in one $a_k$ can change the spectrum a lot.</li>
+ </ol></li>
+<li><mark>Better representations</mark>: reflection coefficients $k_m$ (from Levinson-Durbin, bounded), log area ratios $g_m$ (from $k_m$), and line spectral frequencies (from $A(z)$ through roots). Topics 3.3 and 3.5 cover them.</li>
+<li><mark>Scalar quantization</mark> (class notes): each coefficient is rounded on its own to the nearest level in its codebook. Simple and cheap, but it ignores the link between coefficients.</li>
+<li><mark>Vector quantization</mark> (class notes): a group of coefficients is treated as one vector and matched to the nearest codebook vector. It captures the correlation between coefficients and gives lower distortion at the same rate, but the codebook is larger and the search costs more.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">a₁ = 0.7321<small>real number</small></div><div class="n">Round to step 0.1<small>nearest level</small></div><div class="n hi">Index 7<small>this is sent</small></div><div class="n">Decoder<small>level 7 × 0.1 = 0.7</small></div>
+</div></div><figcaption><b>Fig 3.2</b> · Scalar quantization of one LPC coefficient, from the class-notes example</figcaption><p class="draw">✍ Draw it: four boxes in a row, with arrows: real value, rounding, index, decoder output.</p></figure>
+
+<div class="ex"><b>Worked Example: Scalar quantization of one coefficient (notes example)</b>
+<div class="step">Given $a_1 = 0.7321$ and step size $\Delta = 0.1$.</div>
+<div class="step">Index $= \dfrac{0.7321}{0.1} = 7.321$, rounded to the nearest whole number $= 7$</div>
+<div class="step">Quantized value $\hat{a}_1 = 7 \times 0.1 = 0.7$</div>
+<div class="step">Quantization error $= 0.7321 - 0.7 = 0.0321$</div>
+<span class="ans">Send index 7. Decoder uses $\hat{a}_1 = 0.7$. (The notes do not state the codebook size, so the number of bits per index is not given here.)</span>
+</div>
+
+<div class="ex"><b>Worked Example: Bit rate</b>
+<div class="step">Rate = bits per frame / frame length in seconds.</div>
+<div class="step"><b>GSM full-rate LAR part:</b> 8 LARs with 6, 6, 5, 5, 4, 4, 3, 3 bits = 36 bits per frame. Frame = 20 ms = 0.020 s.</div>
+<div class="step">Rate $= \dfrac{36}{0.020} = 1800$ bit/s $= 1.8$ kbps</div>
+<div class="step"><b>LPC-10 (US FS-1015):</b> 54 bits per frame. Frame = 22.5 ms = 180 samples at 8 kHz, so $180 / 8000 = 0.0225$ s.</div>
+<div class="step">Rate $= \dfrac{54}{0.0225} = 2400$ bit/s $= 2.4$ kbps</div>
+<span class="ans">GSM LAR part: 1.8 kbps (of the 13 kbps full-rate codec). LPC-10 total: 2.4 kbps.</span>
+</div>
+
+<div class="tw"><table>
+<tr><th>Representation</th><th>Range</th><th>Stable after quantization?</th><th>Quantization complexity</th></tr>
+<tr><td>Direct $a_k$</td><td>Unbounded</td><td>Not guaranteed</td><td>Higher (notes)</td></tr>
+<tr><td>Reflection coefficients $k_m$</td><td>Bounded (-1, +1)</td><td>Guaranteed if $|k_m| \lt 1$</td><td>Low (notes)</td></tr>
+<tr><td>Log area ratios $g_m$</td><td>Unbounded, clipped to about [-2, +2]</td><td>Guaranteed (via $k_m$)</td><td>Moderate (notes)</td></tr>
+<tr><td>Line spectral frequencies</td><td>Inside (0, $\pi$), ordered</td><td>Guaranteed if ordered</td><td>Lower than LPC (notes)</td></tr>
+</table></div>
+
+<div class="mn"><b>Mnemonic</b> "Unbounded, Unstable, Sensitive": why direct $a_k$ quantize badly (no bound, no stability guarantee, sensitive to small errors). Fix: move to $k$, $g$ or LSF.</div>
+
+<div class="note"><b>Common mistake:</b> bit rate is bits per <i>second</i>. Dividing bits per frame by the number of frames per frame length is what gives the answer; "54 bits" alone is not the rate. Also 22.5 ms is 180 samples at 8 kHz, not 180 ms.</div>
+
+<div class="recall"><b>Quick recall</b> LPC numbers are real, so they are rounded to levels and the index is sent; direct $a_k$ are unbounded and can go unstable; so codecs quantize $k_m$, $g_m$ or LSFs. Rate $=$ bits per frame $/$ frame length: GSM LAR 36/0.020 = 1.8 kbps, LPC-10 54/0.0225 = 2.4 kbps.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-sd">
+<h3>3.2 Spectral distortion measures</h3>
+<p class="hook">A quantized LPC model is good only if its spectrum still looks like the original, so we need a number that measures the difference between two spectra. <span class="hg">(do spectrum kitne milte hain, ye number batata hai)</span></p>
+<div class="def"><b>Definition:</b> A <mark>spectral distortion measure</mark> is a single number that compares two spectra (for example the original and the quantized LPC envelope) over frequency. A small value means the two spectra are close. <b>Spectral distortion (SD)</b> is the root-mean-square difference of the two log spectra, in dB.</div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 760 270" width="760">
+<line x1="70" y1="40" x2="70" y2="220"/>
+<line x1="70" y1="220" x2="690" y2="220"/>
+<line class="dash" x1="70" y1="130" x2="690" y2="130"/>
+<text class="s r" x="62" y="40">+8</text><text class="s r" x="62" y="130">0 dB</text><text class="s r" x="62" y="220">-8</text>
+<text class="s" x="70" y="240">0</text><text class="s" x="225" y="240">π/4</text><text class="s" x="380" y="240">π/2</text><text class="s" x="535" y="240">3π/4</text><text class="s" x="690" y="240">π</text>
+<text class="s" x="380" y="260">frequency ω (rad/sample)</text>
+<polyline points="70.0,65.7 85.5,65.6 101.0,65.4 116.5,65.0 132.0,64.6 147.5,64.4 163.0,64.5 178.5,65.1 194.0,66.4 209.5,68.7 225.0,71.9 240.5,76.1 256.0,81.2 271.5,87.1 287.0,93.5 302.5,100.3 318.0,107.3 333.5,114.3 349.0,121.3 364.5,128.1 380.0,134.6 395.5,140.8 411.0,146.8 426.5,152.4 442.0,157.6 457.5,162.5 473.0,167.1 488.5,171.3 504.0,175.2 519.5,178.7 535.0,181.9 550.5,184.8 566.0,187.3 581.5,189.6 597.0,191.5 612.5,193.2 628.0,194.5 643.5,195.5 659.0,196.3 674.5,196.7 690.0,196.9"/>
+<polyline class="acc dash" points="70.0,71.6 85.5,71.5 101.0,71.1 116.5,70.6 132.0,70.0 147.5,69.4 163.0,69.0 178.5,69.1 194.0,69.7 209.5,71.2 225.0,73.6 240.5,77.0 256.0,81.3 271.5,86.6 287.0,92.5 302.5,98.9 318.0,105.6 333.5,112.5 349.0,119.3 364.5,126.0 380.0,132.5 395.5,138.7 411.0,144.7 426.5,150.3 442.0,155.6 457.5,160.5 473.0,165.1 488.5,169.4 504.0,173.3 519.5,176.9 535.0,180.1 550.5,183.0 566.0,185.6 581.5,187.9 597.0,189.9 612.5,191.5 628.0,192.9 643.5,193.9 659.0,194.7 674.5,195.1 690.0,195.3"/>
+<text class="s l" x="420" y="45">solid: original, a1 = 0.7321</text>
+<text class="s l" x="420" y="62">dashed: quantized, a1 = 0.7</text>
+</svg></div><figcaption><b>Fig 3.3</b> · Original and quantized LPC envelopes (dB against frequency): the two curves differ by only 0.14 to 0.52 dB at the five points</figcaption><p class="draw">✍ Draw it: axes with 0 to π on x and -8 to +8 dB on y; draw the solid curve (starts near +5.7 dB at 0, falls to about -6 dB at π), then a dashed curve just below it.</p></figure>
+
+<ul>
+<li><mark>Purpose</mark> (class notes): an objective comparison of two processing methods, a check that the coded speech keeps its perceptual quality, and a tool to tune an algorithm.</li>
+<li><mark>Why dB</mark>: the ear responds roughly to the log of power, so the difference is taken between log spectra. $10\log_{10}$ turns power ratios into dB.</li>
+<li><mark>SD formula</mark> (sum over $N$ frequency points $k$):
+ $$SD = \sqrt{\frac{1}{N}\sum_{k} \Big[10\log_{10} S(k) - 10\log_{10} \hat{S}(k)\Big]^2} \quad \text{dB}$$
+ $S(k)$ is the original spectrum and $\hat{S}(k)$ the quantized one. A continuous form uses $\frac{1}{2\pi}\int_{-\pi}^{\pi}$ over $\omega$ in place of the sum.</li>
+<li><mark>Transparency criterion</mark> (Paliwal and Atal, 1993): average SD about 1 dB, fewer than 2% of frames with SD between 2 and 4 dB, and no frame above 4 dB. A quantizer that meets this is called transparent.</li>
+<li><mark>Averaging</mark>: SD is computed per frame; the average over frames is what the transparency test uses.</li>
+<li><mark>Perceptual check</mark>: SD does not always match what the ear hears, so the notes add listening tests and PESQ (Perceptual Evaluation of Speech Quality).</li>
+</ul>
+
+<div class="tw"><table>
+<tr><th>Measure (class notes)</th><th>Formula</th><th>What it compares / use</th></tr>
+<tr><td>Log spectral distance (LSD)</td><td>$\sqrt{\frac{1}{N}\sum_i \left[\log S_1(i) - \log S_2(i)\right]^2}$</td><td>Log power spectra; LPC-based speech coding</td></tr>
+<tr><td>Itakura-Saito distance</td><td>$\sum_i \left[\frac{S_1(i)}{S_2(i)} - \log\frac{S_1(i)}{S_2(i)} - 1\right]$</td><td>Ratio of spectra; asymmetric; speech synthesis and enhancement</td></tr>
+<tr><td>Cepstral distance</td><td>$\sqrt{\sum_{i=1}^{M}\left(c_1(i) - c_2(i)\right)^2}$</td><td>Cepstral coefficients; speaker recognition and coding</td></tr>
+<tr><td>Spectral envelope distance</td><td>(no formula in the notes)</td><td>Shape of the envelope, not single bins; vocoders and synthesis</td></tr>
+</table></div>
+
+<div class="ex"><b>Worked Example: SD for one frame, 5 frequency points (computed in Python)</b>
+<div class="step">Original model: $A(z) = 1 - 0.7321z^{-1} + 0.25z^{-2}$. Quantized model: $a_1 = 0.7$ (step 0.1), $a_2 = -0.25$ unchanged. Gain $G = 1$, so $S(\omega) = \dfrac{1}{|A(e^{j\omega})|^2}$.</div>
+<div class="step"><b>Point $\omega = 0$:</b> $A(1) = 1 - 0.7321 + 0.25 = 0.5179$, so $S = \dfrac{1}{0.5179^2} = 3.7283$. Quantized: $A_q(1) = 1 - 0.7 + 0.25 = 0.55$, so $\hat{S} = \dfrac{1}{0.55^2} = 3.3058$.</div>
+<div class="step">$10\log_{10}(3.7283) = 5.7151$ dB and $10\log_{10}(3.3058) = 5.1927$ dB, so the difference is $0.5223$ dB.</div>
+<div class="step">The other four points give differences of $0.1511$, $-0.1857$, $-0.1570$ and $-0.1418$ dB (at $\omega = \pi/4, \pi/2, 3\pi/4, \pi$).</div>
+<div class="step">Squares: $0.2728$, $0.0228$, $0.0345$, $0.0246$, $0.0201$. Sum $= 0.3749$ (from unrounded values).</div>
+<div class="step">$SD = \sqrt{\dfrac{0.3749}{5}} = \sqrt{0.07498} = 0.2738$ dB</div>
+<span class="ans">SD = 0.2738 dB. This frame's SD (0.27 dB) is far below 1 dB; transparency itself is judged on the average over many frames and the outlier count. (Illustrative numbers computed from the model; the frequency points are at $\pi/4$ steps.)</span>
+</div>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Spectral distortion measures</span><ul>
+<li><span>Log-spectrum based</span><ul><li><span>LSD</span></li><li><span>SD (dB form)</span></li></ul></li>
+<li><span>Ratio based</span><ul><li><span>Itakura-Saito</span></li></ul></li>
+<li><span>Cepstrum based</span><ul><li><span>Cepstral distance</span></li></ul></li>
+<li><span>Envelope based</span><ul><li><span>Spectral envelope distance</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.4</b> · Families of spectral distortion measures from the class notes (SD placed with LSD, as its dB form)</figcaption><p class="draw">✍ Draw it: root box, four category boxes, one or two measure boxes under each.</p></figure>
+
+<div class="mn"><b>Mnemonic</b> "LICE": <b>L</b>og spectrum (LSD, SD), <b>I</b>takura-Saito, <b>C</b>epstral distance, spectral <b>E</b>nvelope distance.</div>
+
+<div class="note"><b>Common mistake:</b> SD is a root-mean-square over frequency points, so the dB differences must be squared before averaging. Averaging the raw dB differences lets positive and negative errors cancel. Also, a single frame can be far above 1 dB even when the average passes; the criterion is about the average and the outlier fraction.</div>
+
+<div class="recall"><b>Quick recall</b> SD $= \sqrt{\frac{1}{N}\sum (10\log_{10}S - 10\log_{10}\hat{S})^2}$ in dB; transparent when average SD is about 1 dB and no frame exceeds 4 dB; the notes add LSD, Itakura-Saito (asymmetric), cepstral distance and envelope distance.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-rclar">
+<h3>3.3 Quantization based on reflection coefficients and log area ratio</h3>
+<p class="hook">Reflection coefficients stay between -1 and +1, so they can be quantized on a fixed grid without losing stability; the log area ratio stretches them so that a uniform grid works better. <span class="hg">(k ko bounded rakhta hai, LAR use aur accha banata hai)</span></p>
+<div class="def"><b>Definition:</b> The <mark>reflection coefficients</mark> $k_m$ (also called PARCOR coefficients) are produced by the Levinson-Durbin recursion, one per order $m = 1, \dots, p$. The <mark>log area ratio</mark> is $g_m = \log_{10}\dfrac{1 + k_m}{1 - k_m}$, a log transform of $k_m$ that is unbounded.</div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 760 210" width="760">
+<path class="arr" d="M20 100 H55"/>
+<text class="s" x="30" y="78">input</text>
+<rect x="60" y="50" width="120" height="100"/>
+<rect x="200" y="70" width="120" height="60"/>
+<rect x="340" y="60" width="120" height="80"/>
+<rect x="480" y="80" width="120" height="40"/>
+<text x="120" y="170">A1 = 100</text>
+<text x="260" y="170">A2 = 60</text>
+<text x="400" y="170">A3 = 80</text>
+<text x="540" y="170">A4 = 40</text>
+<text class="s" x="200" y="34">k1 = 0.25</text>
+<text class="s" x="340" y="34">k2 = -0.143</text>
+<text class="s" x="480" y="34">k3 = 0.333</text>
+<text class="s" x="380" y="196">lossless tube: each junction reflects part of the wave, set by the two neighbouring areas</text>
+</svg></div><figcaption><b>Fig 3.5</b> · Vocal-tract model as a tube of four sections with areas 100, 60, 80, 40; the reflection coefficient at each junction is computed from the two neighbouring areas</figcaption><p class="draw">✍ Draw it: four rectangles side by side, heights decreasing and rising (100, 60, 80, 40), a short label of the area under each, and k written above each junction.</p></figure>
+
+<ul>
+<li><mark>Reflection coefficient, stability</mark>: the all-pole filter is stable if and only if every $|k_m| \lt 1$, for $m = 1, \dots, p$ (Unit II, Levinson-Durbin).</li>
+<li><mark>Acoustic-tube picture</mark>: the vocal tract is a chain of tube sections of different area. At each junction, part of the wave is reflected; $k_m$ is that reflection. Common convention: $k = \dfrac{A_m - A_{m+1}}{A_m + A_{m+1}}$ (book conventions differ in sign).</li>
+<li><mark>Properties</mark> (notes): each RC lies in $(-1, +1)$, there is a one-to-one link with the LPC coefficients, and RCs are more robust to quantization error than LPC coefficients.</li>
+<li><mark>Quantizing RCs</mark> (notes, 3 steps): (1) normalise, since the range is fixed; (2) uniform or non-uniform steps; (3) build a codebook and map each $k_m$ to its nearest entry.</li>
+<li><mark>Limitations</mark>: quantization noise still affects speech, and RCs are less perceptually tuned than LSFs (notes).</li>
+<li><mark>Log area ratio</mark>: $g_m = \log_{10}\dfrac{1+k_m}{1-k_m}$. Inverse: $k_m = \dfrac{10^{g_m} - 1}{10^{g_m} + 1}$.</li>
+<li><mark>LAR properties</mark>: unbounded (so clip to a practical range such as [-2, +2]).</li>
+<li><mark>Quantizing LARs</mark> (notes): (1) clip the range; (2) scale and offset to the quantizer range; (3) design a scalar quantizer from the training distribution; (4) allocate more bits to the perceptually important LARs.</li>
+<li><mark>Used in</mark>: RCs in early vocoders; LARs in GSM full-rate (the 36-bit LAR block, Topic 3.4).</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 760 240" width="760">
+<line x1="80" y1="40" x2="80" y2="200"/>
+<line x1="80" y1="120" x2="660" y2="120"/>
+<text class="s r" x="72" y="40">+2</text><text class="s r" x="72" y="120">0</text><text class="s r" x="72" y="200">-2</text>
+<text class="s" x="80" y="222">k = -1</text><text class="s" x="225" y="222">-0.5</text><text class="s" x="370" y="222">0</text><text class="s" x="515" y="222">0.5</text><text class="s" x="660" y="222">1</text>
+<polyline points="94.5,183.6 109.0,171.2 123.5,163.6 138.0,158.2 152.5,153.8 167.0,150.1 181.5,146.9 196.0,144.1 210.5,141.5 225.0,139.1 239.5,136.8 254.0,134.7 268.5,132.7 283.0,130.8 297.5,128.9 312.0,127.0 326.5,125.3 341.0,123.5 355.5,121.7 370.0,120.0 384.5,118.3 399.0,116.5 413.5,114.7 428.0,113.0 442.5,111.1 457.0,109.2 471.5,107.3 486.0,105.3 500.5,103.2 515.0,100.9 529.5,98.5 544.0,95.9 558.5,93.1 573.0,89.9 587.5,86.2 602.0,81.8 616.5,76.4 631.0,68.8 645.5,56.4"/>
+<circle class="dot acc" cx="225" cy="139.1" r="4"/><circle class="dot acc" cx="515" cy="100.9" r="4"/><circle class="dot acc" cx="631" cy="68.8" r="4"/>
+<text class="s l" x="440" y="60">steep as |k| goes to 1</text>
+<text class="s" x="270" y="176">flat near k = 0</text>
+</svg></div><figcaption><b>Fig 3.6</b> · Log area ratio against reflection coefficient: $g = \log_{10}\frac{1+k}{1-k}$, shown for $k$ from -0.95 to 0.95 (marked points: $k = -0.5, 0.5, 0.9$)</figcaption><p class="draw">✍ Draw it: S-shaped curve through the origin, rising slowly near the middle and steeply near both ends; mark k = 0.5 and k = 0.9.</p></figure>
+
+<div class="ex"><b>Worked Example: k to LAR (computed in Python), and back</b>
+<div class="tw"><table>
+<tr><th>$k$</th><th>$g = \log_{10}\frac{1+k}{1-k}$</th><th>Inverse $\frac{10^{g}-1}{10^{g}+1}$</th></tr>
+<tr><td>0</td><td>0.0000</td><td>0</td></tr>
+<tr><td>0.5</td><td>0.4771</td><td>0.5</td></tr>
+<tr><td>0.6</td><td>0.6021</td><td>0.6</td></tr>
+<tr><td>0.9</td><td>1.2788</td><td>0.9</td></tr>
+<tr><td>0.99</td><td>2.2989</td><td>0.99</td></tr>
+<tr><td>-0.25</td><td>-0.2218</td><td>-0.25</td></tr>
+</table></div>
+<div class="step">The Unit II Levinson example ($R(0)=5$, $R(1)=3$, $R(2)=1$) gives $k_1 = 0.6$ and $k_2 = -0.25$, the rows marked 0.6 and -0.25 above.</div>
+<span class="ans">The inverse column recovers every $k$ exactly, so the LAR mapping is lossless. The values near $|k| = 1$ grow fast (k = 0.99 gives 2.2989), which is why the LAR grid is fine there.</span>
+</div>
+
+<div class="ex"><b>Worked Example: Why the LAR grid is fine where the filter is sensitive</b>
+<div class="step">$\dfrac{dg}{dk} = \dfrac{2}{\ln 10\,(1 - k^2)}$. Values (computed): $k = 0$: $0.8686$; $k = 0.5$: $1.1581$; $k = 0.9$: $4.5715$; $k = 0.99$: $43.648$.</div>
+<div class="step">A LAR step of $\Delta g = 0.1$ corresponds to a $k$ step of $\Delta k = \Delta g / (dg/dk)$:</div>
+<div class="step">At $k = 0$: $\Delta k = 0.1 / 0.8686 = 0.1151$. At $k = 0.9$: $\Delta k = 0.1 / 4.5715 = 0.0219$.</div>
+<span class="ans">The same LAR step gives a k step about five times finer at $k = 0.9$ than at $k = 0$ (0.0219 against 0.1151). Near $|k| \to 1$ (where small errors matter most) the grid is fine. A plain uniform quantizer on $k$ would not do this.</span>
+</div>
+
+<figure class="fig"><div class="canvas"><div class="stack">
+<div class="row"><div class="l hi">LAR 1<small>6 bits</small></div><div class="l hi">LAR 2<small>6 bits</small></div><div class="l">LAR 3<small>5 bits</small></div><div class="l">LAR 4<small>5 bits</small></div></div>
+<div class="row"><div class="l">LAR 5<small>4 bits</small></div><div class="l">LAR 6<small>4 bits</small></div><div class="l">LAR 7<small>3 bits</small></div><div class="l">LAR 8<small>3 bits</small></div></div>
+</div></div><figcaption><b>Fig 3.7</b> · GSM full-rate LAR block: 8 LARs, 36 bits in total (6+6+5+5+4+4+3+3)</figcaption><p class="draw">✍ Draw it: two rows of four boxes; the top row has 6, 6, 5, 5 bits and the bottom row has 4, 4, 3, 3 bits; write the bits in each box.</p></figure>
+
+<div class="ex"><b>Worked Example: GSM LAR block rate</b>
+<div class="step">Bits per frame $= 6 + 6 + 5 + 5 + 4 + 4 + 3 + 3 = 36$ bits.</div>
+<div class="step">Frame length $= 20$ ms $= 0.020$ s, so the LAR rate $= \dfrac{36}{0.020} = 1800$ bps $= 1.8$ kbps.</div>
+<span class="ans">The LAR block takes 1.8 kbps of the 13 kbps GSM full-rate codec (260 bits per 20 ms frame). The exact GSM companding constants are not reproduced here, so only the bit counts are shown here.</span>
+</div>
+
+<div class="ex"><b>Worked Example: Arcsine reflection coefficient (one point)</b>
+<div class="step">$\theta = \arcsin(k)$ maps $(-1, 1)$ to $(-\pi/2, \pi/2)$. For $k = 0.6$: $\theta = \arcsin(0.6) = 0.6435$ rad. For $k = -0.25$: $\theta = -0.2527$ rad.</div>
+<span class="ans">Also bounded, so it can be quantized on a fixed grid. Your teacher may not teach it; treat it as optional.</span>
+</div>
+
+<div class="tw"><table>
+<tr><th>Feature</th><th>Reflection coefficients $k_m$</th><th>Log area ratios $g_m$</th></tr>
+<tr><td>Range</td><td>Bounded $(-1, +1)$</td><td>Unbounded; clip to about [-2, +2]</td></tr>
+<tr><td>Stability after quantization</td><td>Guaranteed (if $|k| \lt 1$)</td><td>Guaranteed through $k$</td></tr>
+<tr><td>Perceptual linearity (notes)</td><td>Moderate</td><td>High</td></tr>
+<tr><td>Quantization complexity (notes)</td><td>Low</td><td>Moderate</td></tr>
+<tr><td>Used in</td><td>LPC vocoders, early codecs</td><td>GSM full-rate and modern codecs (notes)</td></tr>
+</table></div>
+
+<div class="mn"><b>Mnemonic</b> "Keep k below one, log the LAR": $|k_m| \lt 1$ gives stability; $g_m = \log_{10}\frac{1+k}{1-k}$ spreads the values out near $\pm 1$.</div>
+
+<div class="note"><b>Sign convention:</b> some books use $\ln$ instead of $\log_{10}$, or flip the fraction to $\frac{1-k}{1+k}$, because they define $k_m$ with the opposite sign. The filter is the same; only the sign of the stored value changes. Keep one convention within an answer.</div>
+
+<div class="note"><b>Common mistake:</b> the LAR is not $\log k$. It is $\log_{10}\frac{1+k}{1-k}$, and it is undefined at $k = \pm 1$, so $k$ must stay strictly inside $(-1, 1)$.</div>
+
+<div class="recall"><b>Quick recall</b> $k_m$ come from Levinson-Durbin, stable if all $|k_m| \lt 1$; $g_m = \log_{10}\frac{1+k_m}{1-k_m}$, inverse $k_m = \frac{10^{g_m}-1}{10^{g_m}+1}$; $dg/dk = \frac{2}{\ln 10\,(1-k^2)}$ shows the LAR grid is finest near $|k| \to 1$; GSM uses 36 LAR bits per 20 ms.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-bitalloc">
+<h3>3.4 Bit allocation</h3>
+<p class="hook">A frame has only a fixed number of bits, so the coder must decide how many bits each LPC parameter gets; the important ones get more. <span class="hg">(bits limited hain, to jahan zaroorat ho wahan zyada bits do)</span></p>
+<div class="def"><b>Definition:</b> <mark>Bit allocation</mark> is the distribution of a fixed total number of bits among the parameters (or frequency bands) of a signal, so that the total distortion is as small as possible, or the perceived quality as high as possible, for that budget.</div>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Fixed budget: total bits per frame</div>
+<div class="n">Measure importance of each parameter<small>energy, sensitivity, perception</small></div>
+<div class="n hi">Allocate bits bᵢ to each parameter</div>
+<div class="n">Round to whole bits, keep the total</div>
+<div class="n">Quantize each parameter with its bᵢ bits</div>
+<div class="n t">Send indices</div>
+</div></div><figcaption><b>Fig 3.8</b> · Bit allocation procedure: budget, importance, allocation, rounding, quantization</figcaption><p class="draw">✍ Draw it: vertical flow of six boxes (two ovals at start and end), the allocation box highlighted.</p></figure>
+
+<ul>
+<li><mark>Purpose</mark> (notes): efficiency (compress without losing much quality), optimization (more bits where they matter), adaptability (follow the signal or the channel).</li>
+<li><mark>Factors</mark> (notes), remember as "E-P-E-B":
+ <ol>
+ <li><b>E</b>nergy: high-energy components usually need more bits.</li>
+ <li><b>P</b>erception: masking and sensitivity of the ear guide the choice.</li>
+ <li><b>E</b>rror sensitivity: parameters whose small errors do the most damage get more bits.</li>
+ <li><b>B</b>andwidth: the channel limits the total.</li>
+ </ol></li>
+<li><mark>Uniform allocation</mark> (notes): every parameter gets the same number of bits. Simple, but inefficient when the parameters differ in importance.</li>
+<li><mark>Non-uniform / sensitivity-based</mark> (notes): bits follow importance, energy or perceptual relevance.</li>
+<li><mark>Adaptive</mark> (notes): the split changes from frame to frame according to the signal, as in variable bit rate systems.</li>
+<li><mark>Rate-distortion optimization</mark> (notes): balance bits against distortion with a mathematical model. The closed form for the high-rate case is the optimal formula below.</li>
+<li><mark>Greedy marginal-return</mark>: give the next bit to the parameter whose distortion falls the most; repeat until the budget is used up.</li>
+<li><mark>Static vs dynamic</mark>: a static allocation is a fixed table set once for the codec (the GSM LAR table, Topic 3.3). A dynamic allocation is recomputed for each frame.</li>
+</ul>
+
+<div class="ex"><b>Worked Example: Optimal high-rate allocation for 4 parameters</b>
+<div class="step"><b>Formula</b>: $b_i = \bar{b} + \dfrac{1}{2}\log_2\dfrac{\sigma_i^2}{G}$, where $G = \left(\prod_{j=1}^{M}\sigma_j^2\right)^{1/M}$ is the geometric mean of the variances. The bits add up to $M\bar{b}$ exactly, because the log terms cancel.</div>
+<div class="step"><b>Data</b>: $M = 4$ parameters, variances $\sigma^2 = 9,\ 3,\ 1,\ 0.5$; average $\bar{b} = 3$ bits, so the total is $4 \times 3 = 12$ bits.</div>
+<div class="step"><b>Geometric mean</b>: $G = (9 \times 3 \times 1 \times 0.5)^{1/4} = 13.5^{1/4} = 1.9168$</div>
+<div class="step"><b>Real-valued bits</b>: $b_1 = 3 + \frac{1}{2}\log_2\frac{9}{1.9168} = 4.1156$; $b_2 = 3.3231$; $b_3 = 2.5306$; $b_4 = 2.0306$. Their sum is $12.0000$.</div>
+<div class="step"><b>Round down</b> to $4, 3, 2, 2$ (sum 11). One bit is still free: it goes to the largest fractional part, $0.5306$ (parameter 3).</div>
+<span class="ans">Integer allocation: $b = (4, 3, 3, 2)$, total 12 bits. (Rounding rule stated: largest remainder, which keeps the total fixed.)</span>
+</div>
+
+<figure class="fig"><div class="canvas"><div class="boxes c4">
+<div class="b hi"><b>Parameter 1</b>variance 9<br>4 bits</div>
+<div class="b"><b>Parameter 2</b>variance 3<br>3 bits</div>
+<div class="b"><b>Parameter 3</b>variance 1<br>3 bits</div>
+<div class="b"><b>Parameter 4</b>variance 0.5<br>2 bits</div>
+</div></div><figcaption><b>Fig 3.9</b> · Rounded allocation for the four-parameter example: the high-variance parameter gets the most bits, total 12</figcaption><p class="draw">✍ Draw it: four equal boxes in a row, each labelled with its variance and bit count; add the total 12 below.</p></figure>
+
+<ul>
+<li><mark>Why the log</mark>: each extra bit halves the quantizer step, which cuts the quantization noise power by a factor of 4 (about 6 dB). The rule $\text{SQNR} \approx 6.02B + 1.76$ dB from Unit II states the same 6 dB per bit.</li>
+<li><mark>Rounding</mark>: rounding each $b_i$ separately can change the total. Keep the total fixed (largest remainder, as above).</li>
+<li><mark>Perceptual override</mark>: in real codecs the ear's sensitivity can move bits away from the purely statistical answer.</li>
+</ul>
+
+<div class="ex"><b>Worked Example: LPC-10 bit rate (standard LPC-10 numbers)</b>
+<div class="step">LPC-10 uses 54 bits per frame; the frame is 180 samples at 8 kHz, which is $180 / 8000 = 0.0225$ s.</div>
+<div class="step">Bit rate $= \dfrac{54}{0.0225} = 2400$ bps $= 2.4$ kbps.</div>
+<span class="ans">LPC-10 runs at 2.4 kbps (US Federal Standard 1015). A codec's total budget is the frame's bits divided by the frame length, so the allocation has to fit inside 54 bits.</span>
+</div>
+
+<div class="tw"><table>
+<tr><th>Scheme</th><th>How bits are set</th><th>Example</th></tr>
+<tr><td>Uniform</td><td>Same bits for each parameter</td><td>Simple, not efficient</td></tr>
+<tr><td>Static table (fixed)</td><td>One table for the codec</td><td>GSM LAR block: 6, 6, 5, 5, 4, 4, 3, 3</td></tr>
+<tr><td>Sensitivity / non-uniform</td><td>More bits where errors matter</td><td>Parameters with high energy or sensitivity</td></tr>
+<tr><td>Adaptive / dynamic</td><td>Recomputed per frame</td><td>Variable bit rate systems</td></tr>
+<tr><td>Optimal (high-rate)</td><td>$b_i = \bar{b} + \frac{1}{2}\log_2\frac{\sigma_i^2}{G}$</td><td>4-parameter example above</td></tr>
+</table></div>
+
+<div class="mn"><b>Mnemonic</b> "E-P-E-B": the four factors that set bits: <b>E</b>nergy, <b>P</b>erception, <b>E</b>rror sensitivity, <b>B</b>andwidth.</div>
+
+<div class="note"><b>Common mistake:</b> bits do not scale with the variance. The optimal formula uses the log of the variance ratio: variance 9 against variance 1 is a nine-fold ratio, but it buys only $\frac{1}{2}\log_2 9 = 1.58$ extra bits (4.12 against 2.53 before rounding), not nine times as many bits.</div>
+
+<div class="recall"><b>Quick recall</b> Bit allocation shares a fixed budget among parameters, using energy, perception, error sensitivity and bandwidth (E-P-E-B); optimal rule $b_i = \bar{b} + \frac{1}{2}\log_2\frac{\sigma_i^2}{G}$ keeps the total $M\bar{b}$; example 9, 3, 1, 0.5 with average 3 gives 4, 3, 3, 2; LPC-10 is 54/0.0225 = 2.4 kbps.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-lsf">
+<h3>3.5 Line spectral frequencies (LSF)</h3>
+<p class="hook">LSFs are another way of writing the same LPC filter: the angles of the roots of two special polynomials that sit on the unit circle. They quantize well, keep the filter stable, and interpolate smoothly. <span class="hg">(LSF wahi filter hai, bas ek dusre tareeke se likha hua)</span></p>
+<div class="def"><b>Definition:</b> <mark>Line spectral frequencies</mark> are the angles $\omega_i$ (in radians, between 0 and $\pi$) of the roots on the unit circle of the two polynomials $P(z)$ and $Q(z)$ built from the LPC polynomial $A(z)$. The set of LSFs describes $A(z)$ exactly, so no information is lost.</div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 460 290" width="460">
+<circle class="none" cx="230" cy="140" r="100"/>
+<line class="dash" x1="100" y1="140" x2="360" y2="140"/>
+<circle class="dot" cx="330" cy="140" r="5"/>
+<circle class="dot acc" cx="305" cy="74" r="5"/>
+<circle class="dot" cx="230" cy="40" r="5"/>
+<circle class="dot acc" cx="130" cy="140" r="5"/>
+<circle class="dot acc" cx="305" cy="206" r="5"/>
+<circle class="dot" cx="230" cy="240" r="5"/>
+<text class="l" x="345" y="160">Q: ω = 0</text>
+<text class="l" x="318" y="60">P: ω = 0.7227</text>
+<text class="r" x="215" y="30">Q: ω = π/2</text>
+<text class="r" x="118" y="144">P: ω = π</text>
+<text class="s" x="230" y="278">upper half: ω from 0 to π (roots alternate Q, P, Q, P); lower half: complex conjugates</text>
+</svg></div><figcaption><b>Fig 3.10</b> · Roots of P(z) (filled, brand colour) and Q(z) (plain) on the unit circle for the order-2 example $A(z) = 1 - 0.75z^{-1} + 0.25z^{-2}$: they interlace</figcaption><p class="draw">✍ Draw it: a circle, a horizontal axis through its centre, then mark four points on the upper half at angles 0, 0.72 rad, $\pi/2$ and $\pi$, labelled Q, P, Q, P in turn; mirror them below.</p></figure>
+
+<ul>
+<li><mark>Why LSFs</mark> (notes): the filter stays stable after quantization ONLY if the quantized LSFs stay strictly increasing (and interlaced). That is easy to check and to restore (re-sort, minimum gap), unlike the $a_k$. They are also less sensitive to quantization noise, they allow perceptually meaningful bit allocation, and they interpolate smoothly between frames.</li>
+<li><mark>Polynomials</mark> (order $p$, from $A(z) = 1 - \sum_{k=1}^{p} a_k z^{-k}$):
+ $$P(z) = A(z) + z^{-(p+1)}A(z^{-1}), \qquad Q(z) = A(z) - z^{-(p+1)}A(z^{-1})$$
+ Together they give back the filter: $A(z) = \dfrac{P(z) + Q(z)}{2}$.</li>
+<li><mark>Trivial roots</mark>: for even $p$, $P(z)$ always has the root $z = -1$ (angle $\pi$) and $Q(z)$ always has $z = +1$ (angle 0). These are not LSFs and are removed before use (Topic 3.6).</li>
+<li><mark>Range and order</mark>: every LSF lies in $(0, \pi)$, and the ordered set $0 \lt \omega_1 \lt \omega_2 \lt \dots \lt \omega_p \lt \pi$ is what keeps the filter stable.</li>
+<li><mark>Interlacing</mark>: the roots of $P$ and $Q$ alternate around the circle, so the LSFs alternate between the two polynomials.</li>
+<li><mark>Stability test</mark>: if the LSFs are ordered, the synthesis filter $1/A(z)$ is stable. A quantizer that breaks the order must be fixed (Topic 3.7).</li>
+<li><mark>Formants</mark>: LSFs that are close together mark a formant (a resonance peak). Wide gaps mean a flat region of the envelope. The notes say each LSF is a resonance or anti-resonance; the sharper statement is the close-pair one.</li>
+<li><mark>Local sensitivity</mark>: moving one LSF changes the envelope mostly near its own frequency, which is why LSFs suit quantization better than raw $a_k$.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 760 240" width="760">
+<line x1="60" y1="140" x2="700" y2="140"/>
+<line x1="60" y1="134" x2="60" y2="146"/><line x1="380" y1="134" x2="380" y2="146"/><line x1="700" y1="134" x2="700" y2="146"/>
+<text class="s" x="60" y="164">0</text><text class="s" x="380" y="164">π/2</text><text class="s" x="700" y="164">π</text>
+<line class="acc" x1="207" y1="140" x2="207" y2="94"/><circle class="dot acc" cx="207" cy="140" r="5"/>
+<line class="acc" x1="380" y1="140" x2="380" y2="94"/><circle class="dot acc" cx="380" cy="140" r="5"/>
+<text class="b" x="207" y="80">ω1 = 0.7227 rad</text><text class="s" x="207" y="104">920 Hz at 8 kHz</text>
+<text class="b" x="380" y="60">ω2 = π/2 rad</text><text class="s" x="380" y="40">2000 Hz at 8 kHz</text>
+<text class="s" x="380" y="206">only the two LSFs of the example are shown; the trivial roots at 0 and π are removed</text>
+</svg></div><figcaption><b>Fig 3.11</b> · The two LSFs of the order-2 example on the frequency line from 0 to π</figcaption><p class="draw">✍ Draw it: a horizontal line from 0 to π; mark 0.72 rad (about one-quarter of the way from the left) and $\pi/2$ (the middle), each with its Hz value above or below.</p></figure>
+
+<div class="ex"><b>Worked Example: Interlacing check on the order-2 example</b>
+<div class="step">From Topic 3.6: $A(z) = 1 - 0.75z^{-1} + 0.25z^{-2}$. Roots: $Q$ at $\omega = 0$ (trivial), $P$ at $\omega = 0.7227$, $Q$ at $\omega = 1.5708$, $P$ at $\omega = \pi$ (trivial).</div>
+<div class="step">Order around the circle from 0 to $\pi$: $Q$, $P$, $Q$, $P$ $\Rightarrow$ the roots interlace.</div>
+<div class="step">Ordered LSFs: $0 \lt 0.7227 \lt 1.5708 \lt \pi$ $\Rightarrow$ stable.</div>
+<span class="ans">Two non-trivial LSFs: $\omega_1 = 0.7227$ rad (920.2 Hz) and $\omega_2 = 1.5708$ rad (2000 Hz at 8 kHz; $\omega f_s / 2\pi$).</span>
+</div>
+
+<div class="tw"><table>
+<tr><th>Feature</th><th>LPC coefficients $a_k$</th><th>LSFs $\omega_i$</th></tr>
+<tr><td>Stability after quantization</td><td>Not guaranteed</td><td>Guaranteed if ordered</td></tr>
+<tr><td>Sensitivity to quantization</td><td>High</td><td>Low</td></tr>
+<tr><td>Perceptual relevance</td><td>Moderate</td><td>High</td></tr>
+<tr><td>Interpolation between frames</td><td>Poor</td><td>Excellent</td></tr>
+<tr><td>Quantization complexity</td><td>Higher</td><td>Lower</td></tr>
+</table></div>
+<p>Table values are the class notes' comparison; the stability and interpolation claims also follow from the ordering and smoothness properties above.</p>
+
+<div class="tw"><table>
+<tr><th>Property</th><th>LSF $\omega_i$</th><th>RC $k_m$</th><th>LAR $g_m$</th></tr>
+<tr><td>Range</td><td>Inside $(0, \pi)$, ordered</td><td>Bounded $(-1, +1)$</td><td>Unbounded; clip to about [-2, +2]</td></tr>
+<tr><td>Stability check after quantization</td><td>Strictly increasing and interlaced; restore by re-sort plus minimum gap</td><td>Each $|k_m| \lt 1$; clip to the range</td><td>Stable through $k$ (inverse gives $|k| \lt 1$)</td></tr>
+<tr><td>Interpolation between frames</td><td>Excellent (notes)</td><td>Possible, less smooth</td><td>Possible, less smooth</td></tr>
+<tr><td>Sensitivity to quantization</td><td>Low (notes)</td><td>More robust than $a_k$ (notes)</td><td>Fine grid near $|k| \to 1$ (Topic 3.3)</td></tr>
+<tr><td>Use in codecs</td><td>GSM-EFR, AMR, G.729 (LSF or LSP)</td><td>Early vocoders</td><td>GSM full-rate</td></tr>
+</table></div>
+
+<div class="mn"><b>Mnemonic</b> "Q-P-Q-P from zero to pi": for even $p$ the roots of $Q$ and $P$ alternate, starting with $Q$ at angle 0 and ending with $P$ at angle $\pi$.</div>
+
+<div class="note"><b>Common mistake:</b> the class notes write $P(z) = A(z) + z^{-p}A(z^{-1})$ (exponent $p$). The correct exponent is $p+1$. Checked on $A(z) = 1 - 0.75z^{-1} + 0.25z^{-2}$: with $z^{-p}$, $P$ gives $\omega = 0.9273$ rad (1180.7 Hz), which is wrong, and $Q$ only gives the trivial roots 0 and $\pi$, so the second LSF is lost. The result still lies on the unit circle, so the error does not show up as an obvious failure. Use $z^{-(p+1)}$, which gives 0.7227 rad and $\pi/2$.</div>
+
+<div class="recall"><b>Quick recall</b> $P(z) = A(z) + z^{-(p+1)}A(z^{-1})$, $Q(z) = A(z) - z^{-(p+1)}A(z^{-1})$, $A = (P+Q)/2$; LSFs are root angles in $(0, \pi)$; ordered and interlaced means stable; close LSFs mark formants; example LSFs 0.7227 rad (920 Hz) and $\pi/2$ (2000 Hz).</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-lpc2lsf">
+<h3>3.6 LPC to LSF conversion</h3>
+<p class="hook">The conversion is a fixed recipe: build two polynomials, remove the two trivial roots, find the roots on the unit circle, take their angles, sort them, and convert to Hz. <span class="hg">(recipe fix hai: banao, trivial root hatao, root nikalo, angle lo, sort karo)</span></p>
+<div class="def"><b>Definition:</b> <mark>LPC to LSF conversion</mark> maps the predictor coefficients $a_1, \dots, a_p$ to the $p$ line spectral frequencies by forming $P(z)$ and $Q(z)$, finding their roots on the unit circle (after removing the trivial roots), and taking the angles of those roots.</div>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start: LPC coefficients a₁ … aₚ</div>
+<div class="n">Form P(z) = A(z) + z⁻⁽ᵖ⁺¹⁾A(z⁻¹) and Q(z) = A(z) − z⁻⁽ᵖ⁺¹⁾A(z⁻¹)</div>
+<div class="n">Remove trivial roots: divide P by (1+z⁻¹) and Q by (1−z⁻¹) (even p)</div>
+<div class="n hi">Find roots on the unit circle of the reduced P′ and Q′</div>
+<div class="n">Take angles ω = arg z of the roots in the upper half</div>
+<div class="n">Sort: 0 &lt; ω₁ &lt; … &lt; ωₚ &lt; π</div>
+<div class="n">Convert to Hz: f = ω·f_s / 2π</div>
+<div class="n t">Stop: p LSFs</div>
+</div></div><figcaption><b>Fig 3.12</b> · Flowchart of LPC to LSF conversion</figcaption><p class="draw">✍ Draw it: vertical flow of eight boxes (two ovals at the ends), the root-finding box highlighted.</p></figure>
+
+<ul>
+<li><mark>Step 1, form the polynomials</mark>: $P(z)$ and $Q(z)$ as in Topic 3.5, using the exponent $p+1$.</li>
+<li><mark>Step 2, remove trivial roots</mark>: for even $p$, $P$ has the root $z = -1$ and $Q$ has $z = +1$. Dividing by $(1+z^{-1})$ and $(1-z^{-1})$ leaves reduced polynomials $P'$ and $Q'$, each of degree $p$, whose roots come in conjugate pairs.</li>
+<li><mark>Step 3, find the roots</mark>: use polynomial root finding, or a grid search on the unit circle for sign changes followed by bisection. Chebyshev-polynomial root finding for LSFs is due to Kabal and Ramachandran (1986), as a published method.</li>
+<li><mark>Step 4, angles</mark>: the roots that lie on the circle give $\omega = \arg z$. Use one root from each conjugate pair; the pairs give $p/2$ values from $P'$ and $p/2$ from $Q'$.</li>
+<li><mark>Step 5, sort</mark>: arrange all $p$ values in ascending order (notes: this order keeps the filter stable).</li>
+<li><mark>Step 6, Hz</mark>: $f = \dfrac{\omega f_s}{2\pi}$. At $f_s = 8$ kHz, $\omega = \pi$ maps to 4000 Hz.</li>
+<li><mark>Back conversion</mark> (LSF to LPC): rebuild $P'(z) = 1 - 2\cos\omega_1\, z^{-1} + z^{-2}$ and the matching $Q'$ from the LSF pairs, multiply by $(1+z^{-1})$ and $(1-z^{-1})$, then $A(z) = \frac{P(z) + Q(z)}{2}$.</li>
+</ul>
+
+<div class="ex"><b>Worked Example: Order-2 conversion from $a_1 = 0.75$, $a_2 = -0.25$</b>
+<div class="step"><b>LPC polynomial</b> (Unit II result): $A(z) = 1 - 0.75z^{-1} + 0.25z^{-2}$, so $p = 2$ and $z^{-(p+1)} = z^{-3}$.</div>
+<div class="step"><b>Form $P$</b>: $P(z) = A(z) + z^{-3}A(z^{-1}) = 1 - 0.5z^{-1} - 0.5z^{-2} + z^{-3}$.</div>
+<div class="step"><b>Form $Q$</b>: $Q(z) = A(z) - z^{-3}A(z^{-1}) = 1 - z^{-1} + z^{-2} - z^{-3}$.</div>
+<div class="step"><b>Trivial roots</b>: $P(-1) = 1 + 0.5 - 0.5 - 1 = 0$, so $P = (1 + z^{-1})(1 - 1.5z^{-1} + z^{-2})$. And $Q(1) = 0$, so $Q = (1 - z^{-1})(1 + z^{-2})$.</div>
+<div class="step"><b>Reduced</b>: $P' = 1 - 1.5z^{-1} + z^{-2}$ and $Q' = 1 + z^{-2}$.</div>
+<div class="step"><b>Roots of $P'$</b>: $z = 0.75 \pm j\,0.6614$ (both on the circle, $|z| = 1$). Angle: $\omega_1 = \arccos(0.75) = 0.7227$ rad.</div>
+<div class="step"><b>Roots of $Q'$</b>: $z = \pm j$. Angle: $\omega_2 = \pi/2 = 1.5708$ rad.</div>
+<div class="step"><b>Hz at 8 kHz</b>: $f_1 = \dfrac{0.7227 \times 8000}{2\pi} = 920.2$ Hz; $f_2 = \dfrac{1.5708 \times 8000}{2\pi} = 2000$ Hz.</div>
+<div class="step"><b>Interlacing check</b>: $0$ (Q), $0.7227$ (P), $1.5708$ (Q), $\pi$ (P): alternate, so the set is valid.</div>
+<div class="step"><b>Back conversion</b>: $P = (1 + z^{-1})(1 - 1.5z^{-1} + z^{-2})$, $Q = (1 - z^{-1})(1 + z^{-2})$, so $\frac{P + Q}{2} = \dfrac{2 - 1.5z^{-1} + 0.5z^{-2}}{2} = 1 - 0.75z^{-1} + 0.25z^{-2}$. The original $A(z)$ is recovered.</div>
+<span class="ans">LSFs: $\omega_1 = 0.7227$ rad (920.2 Hz) and $\omega_2 = 1.5708$ rad (2000 Hz). Back conversion gives $A(z)$ exactly.</span>
+</div>
+
+<div class="mn"><b>Mnemonic</b> "Build, Strip, Root, Angle, Sort, Hertz": the six steps in order.</div>
+
+<div class="note"><b>Common mistake:</b> forgetting to remove the trivial roots. The roots at angle 0 and $\pi$ then look like two extra LSFs, so the count becomes $p + 2$. A second error to avoid is copying the notes' exponent $p$ instead of $p+1$ (checked in Topic 3.5: it gives 0.9273 rad instead of 0.7227 rad).</div>
+
+<div class="recall"><b>Quick recall</b> Build $P$, $Q$ with $z^{-(p+1)}$; strip $(1+z^{-1})$ and $(1-z^{-1})$; find unit-circle roots; take angles; sort; $f = \omega f_s/2\pi$. Example: $\omega = 0.7227$ rad (920.2 Hz), $\pi/2$ (2000 Hz); back: $A = (P+Q)/2$.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-lsfquant">
+<h3>3.7 Quantization based on LSF</h3>
+<p class="hook">LSFs are quantized because they stay ordered and bounded, so a quantizer can keep the filter stable with a simple safeguard. <span class="hg">(LSF ko quantize karte waqt bas order aur range bachana hota hai)</span></p>
+<div class="def"><b>Definition:</b> <mark>LSF quantization</mark> maps each LSF, or a group of LSFs taken together, to a codebook level, so that the quantized LSFs stay inside $(0, \pi)$, stay in increasing order, and are sent as a fixed number of bits per frame.</div>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">LSF quantization methods</span><ul>
+<li><span>Scalar</span><ul><li><span>Each LSF alone</span></li><li><span>Simple, ignores links</span></li></ul></li>
+<li><span>Predictive</span><ul><li><span>Predict from past frames</span></li><li><span>Quantize the residual</span></li></ul></li>
+<li><span>Vector</span><ul><li><span>Whole LSF vector, one codebook</span></li><li><span>Captures correlation</span></li></ul></li>
+<li><span>Split vector</span><ul><li><span>Sub-vectors, one codebook each</span></li><li><span>Balances cost and quality</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.13</b> · Families of LSF quantization methods (class notes)</figcaption><p class="draw">✍ Draw it: root box, four method boxes, two short notes under each.</p></figure>
+
+<ul>
+<li><mark>Why LSFs are preferred</mark> (notes): stability after quantization only while the quantized LSFs stay ordered, less sensitivity to quantization noise, perceptually meaningful bit allocation, and smooth interpolation between frames.</li>
+<li><mark>Scalar quantization</mark> (notes): each LSF uses its own levels. Simple and cheap, but it ignores the dependence between neighbouring LSFs and can give larger errors.</li>
+<li><mark>Predictive quantization</mark> (notes): predict the current LSFs from previous frames and quantize the residual. It reduces redundancy, but needs memory and prediction models.</li>
+<li><mark>Vector quantization</mark> (notes): the LSF vector is matched to a codebook entry. It captures correlation and gives lower distortion at the same rate, but needs a large codebook and more search.</li>
+<li><mark>Split vector quantization</mark> (notes): the vector is cut into sub-vectors, each with its own codebook. It balances complexity and performance, but may lose some dependence between sub-vectors.</li>
+<li><mark>Non-uniform and multistage schemes</mark>: non-uniform steps follow the sensitivity of the LSFs; multistage VQ quantizes a coarse vector first and then the residual.</li>
+<li><mark>Bit allocation</mark> (notes): give more bits to LSFs that are close together (small errors there are audible), to LSFs in perceptually sensitive regions, and to LSFs that mark formants.</li>
+<li><mark>Weighted distance</mark>: codebook search uses a weighted squared error $d = \sum_i w_i(\omega_i - \hat{\omega}_i)^2$, where the weights $w_i$ reflect how sensitive the spectrum is to each LSF.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start: quantized LSF vector</div>
+<div class="n">Clip each value to [g, π − g] (range)</div>
+<div class="n">Sort in ascending order (order)</div>
+<div class="n hi">Push neighbours apart by at least g (spacing)</div>
+<div class="n t">Stop: stable LSF set</div>
+</div></div><figcaption><b>Fig 3.14</b> · Stability safeguard after LSF quantization: clip, sort, enforce a minimum gap $g$</figcaption><p class="draw">✍ Draw it: vertical flow of five boxes, two ovals at the ends; the spacing box highlighted.</p></figure>
+
+<ul>
+<li><mark>Ordering constraint</mark> (notes): the quantized LSFs must stay ordered; the quantizer enforces this in both encoder and decoder.</li>
+<li><mark>Range limiting</mark> (notes): every quantized LSF must stay between 0 and $\pi$.</li>
+<li><mark>Minimum spacing</mark>: a small gap $g$ between neighbours guarantees strict ordering, so the synthesis filter stays stable.</li>
+<li><mark>Interpolation</mark> (notes): the decoder can interpolate LSFs between the previous and current frame, which gives smoother speech and helps packet-loss concealment.</li>
+<li><mark>Interpolation per subframe</mark> (weights differ by codec): a frame is split into subframes; for each subframe the decoder uses a weighted mix of the previous and current frame's LSFs, with the weight moving from the old frame to the new one across the frame. The filter then changes gradually, with no jump at the frame boundary.</li>
+<li><mark>Applications</mark> (notes): speech coding in GSM-EFR, AMR and G.729 (the notes say "GSM"; this means GSM-EFR and AMR, not full-rate); speech synthesis (smooth interpolation); speaker recognition and voice conversion.</li>
+</ul>
+
+<div class="ex"><b>Worked Example: Stability safeguard (computed in Python)</b>
+<div class="step">Quantized LSFs (rad): $q = (0.70,\ 0.69,\ 1.60,\ 3.20)$, minimum gap $g = 0.05$.</div>
+<div class="step"><b>Clip</b> to $[0.05,\ \pi - 0.05] = [0.05,\ 3.0916]$: $3.20$ becomes $3.0916$. Result $(0.70, 0.69, 1.60, 3.0916)$.</div>
+<div class="step"><b>Sort</b>: $(0.69,\ 0.70,\ 1.60,\ 3.0916)$.</div>
+<div class="step"><b>Spacing</b>, left to right: $0.70 \lt 0.69 + 0.05 = 0.74$, so the second value moves to $0.74$. $1.60 \gt 0.74 + 0.05$, unchanged. $3.0916 \gt 1.60 + 0.05$, unchanged.</div>
+<span class="ans">Stable LSF set: $(0.69, 0.74, 1.60, 3.0916)$ rad, with every gap at least 0.05 and all values inside $(0, \pi)$.</span>
+</div>
+
+<div class="ex"><b>Worked Example: G.729 18-bit LSP quantizer (G.729 numbers)</b>
+<div class="step">G.729 quantizes the 10 LSPs with 18 bits: switch $L_0$ (1 bit) + first stage $L_1$ (7 bits) + second stage $L_2$ (5 bits) + $L_3$ (5 bits). Check: $1 + 7 + 5 + 5 = 18$ bits.</div>
+<div class="step">Frame length $= 10$ ms $= 0.010$ s, so the LSP rate $= \dfrac{18}{0.010} = 1800$ bps $= 1.8$ kbps.</div>
+<span class="ans">The LSP part of G.729 takes 1.8 kbps. The method is switched MA-predictive two-stage VQ .</span>
+</div>
+
+<div class="tw"><table>
+<tr><th>Method</th><th>Complexity</th><th>Memory or codebook</th><th>Captures LSF correlation?</th></tr>
+<tr><td>Scalar</td><td>Low (notes)</td><td>Small</td><td>No</td></tr>
+<tr><td>Predictive</td><td>Moderate</td><td>Needs past frames and prediction model</td><td>Across frames</td></tr>
+<tr><td>Vector</td><td>High (notes)</td><td>Large codebook</td><td>Yes</td></tr>
+<tr><td>Split vector</td><td>Balanced (notes)</td><td>Several smaller codebooks</td><td>Within sub-vectors only</td></tr>
+</table></div>
+
+<div class="mn"><b>Mnemonic</b> "CSG" for the safeguard: <b>C</b>lip to the range, <b>S</b>ort into order, keep a <b>G</b>ap between neighbours.</div>
+
+<div class="note"><b>Be precise:</b> the class notes list GSM among the LSF codecs. That is true only for the later GSM codecs (Enhanced Full Rate, AMR). The original GSM full-rate codec (GSM 06.10, RPE-LTP) quantizes log area ratios, not LSFs: its 8 LARs take 36 of the 260 bits per 20 ms frame.</div>
+
+<div class="recall"><b>Quick recall</b> Quantize LSFs with scalar, predictive, vector or split-vector methods; keep them in $(0, \pi)$ and ordered (clip, sort, gap $g$); G.729 spends 18 bits per 10 ms frame, 1.8 kbps; GSM full-rate uses LARs, not LSFs.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-lpcmodel">
+<h3>3.8 LPC model of speech production</h3>
+<p class="hook">The LPC model says that a speech sample is a weighted sum of the past samples plus a small leftover (the excitation) scaled by a gain. <span class="hg">(purane samples ka weighted sum + thoda sa bacha hua hissa = aaj ka sample)</span></p>
+<div class="def"><b>Definition:</b> The <mark>LPC model of speech production</mark> treats speech as the output of an <b>all-pole</b> linear filter (the vocal tract) driven by an <mark>excitation</mark> signal (vocal-cord pulses for voiced sounds, noise for unvoiced sounds):
+$$x[n] = \sum_{k=1}^{p} a_k\,x[n-k] + G\,u[n]$$
+where $u[n]$ is the excitation, $G$ the gain and $p$ the model order.</div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 215" width="720">
+<rect x="20" y="38" width="170" height="50" rx="6"/><text x="105" y="68">Pulses, period T</text>
+<rect x="20" y="132" width="170" height="50" rx="6"/><text x="105" y="162">White noise</text>
+<path class="arr" d="M190 63 H212 V100 H235"/>
+<path class="arr" d="M190 157 H212 V120 H235"/>
+<rect class="hi" x="235" y="85" width="110" height="50" rx="6"/><text x="290" y="115">V/UV switch</text>
+<path class="arr" d="M345 110 H375"/>
+<rect x="375" y="85" width="90" height="50" rx="6"/><text x="420" y="115">Gain G</text>
+<path class="arr" d="M465 110 H500"/>
+<rect class="hi" x="500" y="85" width="130" height="50" rx="6"/><text x="565" y="115">1 / A(z)</text>
+<path class="arr" d="M630 110 H655"/>
+<text class="b l" x="660" y="116">x[n]</text>
+<text class="s" x="290" y="205">voiced: pulses; unvoiced: noise</text>
+</svg></div>
+<figcaption><b>Fig 3.15</b> · LPC speech production model: excitation chosen by the voiced/unvoiced switch, scaled by the gain, then shaped by the all-pole vocal-tract filter</figcaption>
+<p class="draw">✍ Draw it: two source boxes (pulses, noise) feeding a switch box, then a gain box, then the 1/A(z) box, with an arrow out labelled x[n].</p></figure>
+
+<ul>
+<li><mark>Source-filter idea</mark>: the vocal cords (source) make the sound, the vocal tract (filter) shapes it. LPC keeps only the filter part as $1/A(z)$ and models the source as a simple excitation. <span class="hg">(source = awaaz ka srot, filter = mooh ka aakar)</span></li>
+<li><mark>Filter form</mark>:
+  $$H(z) = \frac{G}{A(z)}, \qquad A(z) = 1 - \sum_{k=1}^{p} a_k z^{-k}$$
+  The filter has only poles (no zeros), so it is an all-pole (IIR) model. Its peaks are the formants; they are sharp when the poles lie close to the unit circle.</li>
+<li><mark>Excitation switch</mark>: a frame is either voiced or unvoiced.
+  <ol>
+  <li><b>Voiced</b>: a pulse train with one pulse every pitch period $T$ (periodic, like the vocal folds opening and closing).</li>
+  <li><b>Unvoiced</b>: white noise (random, like air hissing through a narrow gap).</li>
+  </ol>
+</li>
+<li><mark>Pitch period</mark>: $T = f_s / F_0$ samples. Example: $F_0 = 125$ Hz at $f_s = 8$ kHz gives $T = 8000/125 = 64$ samples, which is $64/8000 = 8$ ms. <span class="hg">(pitch jitna chhota, pulses utne paas)</span></li>
+<li><mark>Gain $G$</mark>: sets the loudness. It is the RMS (root mean square) of the residual, so with $E_p$ = average squared residual from Levinson-Durbin, $G = \sqrt{E_p}$.</li>
+<li><mark>Parameters sent per frame</mark>: the $p$ coefficients, the gain, the voicing flag, and the pitch period (only if voiced). These are sent instead of the raw samples.</li>
+<li><mark>Assumptions</mark>: the vocal tract is linear; the source and the filter are independent; the vocal tract is stationary inside one 20-30 ms frame.</li>
+<li><mark>Applications</mark> (class notes): speech compression (CELP, GSM, G.729), speech synthesis from the parameters, speaker recognition (vocal-tract features), and noise reduction.</li>
+</ul>
+
+<div class="tw"><table>
+<tr><th>Parameter (per frame)</th><th>Symbol</th><th>What it describes</th></tr>
+<tr><td><b>LPC coefficients</b></td><td>$a_1, \dots, a_p$</td><td>Vocal-tract filter (formants)</td></tr>
+<tr><td><b>Gain</b></td><td>$G$</td><td>Energy of the excitation</td></tr>
+<tr><td><b>Voicing flag</b></td><td>V / UV</td><td>Which excitation to use (1 bit)</td></tr>
+<tr><td><b>Pitch period</b></td><td>$T$</td><td>Spacing of the pulses (voiced frames only)</td></tr>
+</table></div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 740 200" width="740">
+<path d="M30 130 H690"/>
+<path d="M60 130 V40"/><path d="M316 130 V40"/><path d="M572 130 V40"/>
+<circle class="dot" cx="60" cy="40" r="3"/><circle class="dot" cx="316" cy="40" r="3"/><circle class="dot" cx="572" cy="40" r="3"/>
+<path class="arr2" d="M60 75 H316"/>
+<text x="188" y="66">T = 64 samples = 8 ms</text>
+<text class="s" x="60" y="150">n = 0</text>
+<text class="s" x="316" y="150">n = 64</text>
+<text class="s" x="572" y="150">n = 128</text>
+<text class="s" x="380" y="182">one 20 ms frame = 160 samples at 8 kHz</text>
+</svg></div>
+<figcaption><b>Fig 3.16</b> · Voiced excitation: pulses every T = 64 samples inside one 160-sample frame</figcaption>
+<p class="draw">✍ Draw it: a baseline, three equally spaced upright spikes, and a double-headed arrow between the first two spikes labelled T.</p></figure>
+
+<div class="ex"><b>Worked Example: Gain from the order-2 Levinson result</b>
+<div class="step">From the Unit II order-2 example: $R(0) = 5$, $R(1) = 3$, $R(2) = 1$ gives $a_1 = 0.75$, $a_2 = -0.25$.</div>
+<div class="step">Residual energy $E_2 = R(0) - a_1 R(1) - a_2 R(2) = 5 - 0.75(3) - (-0.25)(1) = 3.0$</div>
+<div class="step">Gain $G = \sqrt{E_2} = \sqrt{3.0} = 1.732$ (3 decimal places)</div>
+<span class="ans">$G = 1.732$</span>
+</div>
+
+<div class="ex"><b>Worked Example: Impulse response of the all-pole filter (unit impulse as excitation)</b>
+<div class="step">Recursion from the model: $h[n] = 0.75\,h[n-1] - 0.25\,h[n-2] + G\,\delta[n]$, with $G = 1.732$</div>
+<div class="step">$h[0] = G = 1.732$; $h[1] = 0.75(1.732) = 1.299$</div>
+<div class="step">$h[2] = 0.75(1.299) - 0.25(1.732) = 0.974 - 0.433 = 0.541$</div>
+<div class="step">$h[3] = 0.75(0.541) - 0.25(1.299) = 0.406 - 0.325 = 0.081$; $h[4] = 0.75(0.081) - 0.25(0.541) = -0.074$ (values rounded to 3 decimals; computed in Python)</div>
+<span class="ans">The response is a decaying oscillation that is almost gone after about 7 samples ($h[7] = -0.0098$): the poles sit at radius 0.5, well inside the unit circle.</span>
+</div>
+
+<p>Sharpness check (same pole angle 0.7227 rad, about 920 Hz, same unit numerator, computed in Python): pole radius 0.5 gives a peak of 6.09 dB and a 3 dB bandwidth of about 1418 Hz (a broad bump, peaking near 452 Hz); pole radius 0.95 gives a peak of 23.81 dB and a bandwidth of about 131 Hz (a sharp peak at 918 Hz). A formant is sharp because its pole lies close to the unit circle; the closer $|z|$ is to 1, the narrower and taller the peak.</p>
+
+<div class="note"><b>Sign convention:</b> the class notes write $A(z) = 1 + \sum a_k z^{-k}$, so their residual is $e(n) = s(n) + \sum a_k s(n-k)$ and their $a_k$ equal minus ours. Both forms give the same filter. In the exam use one convention consistently; these notes use $A(z) = 1 - \sum a_k z^{-k}$, as in Units I-II.</div>
+
+<div class="mn"><b>Mnemonic</b> <b>AGVT</b>: <b>A</b> = $a_k$ (the filter), <b>G</b> = gain, <b>V</b> = voiced or unvoiced flag, <b>T</b> = pitch period. These four (with the coefficients) are everything the model sends.</div>
+
+<div class="recall"><b>Quick recall</b> $x[n] = \sum_{k=1}^{p} a_k x[n-k] + G\,u[n]$, $H(z) = G/A(z)$ with $A(z) = 1 - \sum a_k z^{-k}$. Voiced excitation = pulses every $T$ samples; unvoiced = white noise; $G = \sqrt{E_p}$.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-codec">
+<h3>3.9 Structures of LPC encoders and decoders</h3>
+<p class="hook">An LPC coder is two machines: the encoder analyses a frame and sends a few numbers, the decoder rebuilds the sound from those numbers. <span class="hg">(encoder = analysis karke numbers bhejta hai, decoder = numbers se awaaz wapas banata hai)</span></p>
+<div class="def"><b>Definition:</b> An <mark>LPC encoder</mark> converts each speech frame into a small set of parameters (quantized LPC coefficients, gain, pitch, voicing flag). An <mark>LPC decoder</mark> rebuilds the speech by passing an excitation, chosen from those parameters, through the all-pole synthesis filter $1/A(z)$.</div>
+
+<h4>Encoder: the steps in order</h4>
+<ol>
+<li><mark>Pre-emphasis</mark>: $y[n] = x[n] - \alpha\,x[n-1]$, a high-pass filter $1 - \alpha z^{-1}$ that boosts the weaker high frequencies. Use $\alpha$ between 0.9 and 0.97.</li>
+<li><mark>Framing and windowing</mark>: cut the signal into 20-30 ms frames (160-240 samples at 8 kHz) and multiply each by a Hamming window to reduce edge effects.</li>
+<li><mark>Autocorrelation</mark>: compute $R(i)$ for $i = 0, \dots, p$ on the windowed frame.</li>
+<li><mark>Levinson-Durbin</mark>: solve the normal equations to get $a_1, \dots, a_p$ (and the reflection coefficients $k_m$).</li>
+<li><mark>Convert the coefficients</mark> to a safer form for transmission (reflection coefficients, log area ratios or LSFs).</li>
+<li><mark>Pitch and voicing</mark>: decide voiced or unvoiced; for voiced frames estimate the pitch period $T$.</li>
+<li><mark>Gain</mark>: compute the residual $e[n] = x[n] - \sum_{k=1}^{p} a_k x[n-k]$ and take its RMS value as $G$.</li>
+<li><mark>Quantize and pack</mark>: quantize every parameter and pack the bits of one frame into a bitstream.</li>
+</ol>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Speech $x[n]$</div>
+<div class="n">Pre-emphasis $1 - \alpha z^{-1}$</div>
+<div class="n">Framing and Hamming window<small>20-30 ms</small></div>
+<div class="n">Autocorrelation $R(i)$</div>
+<div class="n hi">Levinson-Durbin: $a_k$, $k_m$</div>
+<div class="n">Convert: $k_m$, LAR or LSF</div>
+<div class="n">Pitch $T$ and voicing flag</div>
+<div class="n">Gain $G$ from residual RMS</div>
+<div class="n">Quantize and pack bits</div>
+<div class="n t">Bitstream for one frame</div>
+</div></div>
+<figcaption><b>Fig 3.17</b> · LPC encoder block flow, from raw speech to one frame of bits</figcaption>
+<p class="draw">✍ Draw it: 10 boxes top to bottom with arrows: speech, pre-emphasis, framing/window, autocorrelation, Levinson-Durbin, convert (k_m, LAR or LSF), pitch and voicing, gain, quantize and pack, bitstream.</p></figure>
+
+<h4>Decoder: the steps in order</h4>
+<ol>
+<li><mark>Unpack and dequantize</mark>: read the frame's bits and recover approximate $a_k$ (or $k_m$ / LSFs), $G$, $T$ and the voicing flag.</li>
+<li><mark>Excitation</mark>: voiced frame gives a pulse train with period $T$; unvoiced frame gives white noise.</li>
+<li><mark>Gain</mark>: multiply the excitation by $G$.</li>
+<li><mark>Synthesis filter</mark>: pass it through $H(z) = G/A(z)$, the all-pole filter built from the same $a_k$.</li>
+<li><mark>De-emphasis</mark>: undo the pre-emphasis (the inverse filter of $1 - \alpha z^{-1}$).</li>
+<li><mark>Smoothing</mark> (optional): interpolate the parameters between frames so that the sound does not jump.</li>
+</ol>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Bitstream in</div>
+<div class="n">Unpack and dequantize<small>$a_k$, $G$, $T$, V/UV</small></div>
+<div class="n hi">Excitation: pulses or noise</div>
+<div class="n">Multiply by gain $G$</div>
+<div class="n hi">Synthesis filter $1/A(z)$</div>
+<div class="n">De-emphasis</div>
+<div class="n t">Speech out</div>
+</div></div>
+<figcaption><b>Fig 3.18</b> · LPC decoder block flow, from bits back to speech</figcaption>
+<p class="draw">✍ Draw it: 7 boxes top to bottom: bitstream in, unpack, excitation (pulses or noise), gain, 1/A(z), de-emphasis, speech out.</p></figure>
+
+<div class="tw"><table>
+<tr><th>Point</th><th>Encoder (analysis)</th><th>Decoder (synthesis)</th></tr>
+<tr><td><b>Input</b></td><td>Raw speech samples</td><td>Bits for each frame</td></tr>
+<tr><td><b>Output</b></td><td>Bits for each frame</td><td>Speech samples</td></tr>
+<tr><td><b>Main job</b></td><td>Find the filter and the excitation parameters</td><td>Rebuild the sound from them</td></tr>
+<tr><td><b>Filter used</b></td><td>$A(z)$ (inverse filtering gives the residual)</td><td>$1/A(z)$ (all-pole synthesis)</td></tr>
+<tr><td><b>Cost</b></td><td>High: autocorrelation, Levinson-Durbin, pitch search</td><td>Low: one filter and one excitation generator</td></tr>
+</table></div>
+
+<div class="ex"><b>Worked Example: Bit rate of a fixed-size frame (GSM full rate)</b>
+<div class="step">Frame length: 20 ms at 8 kHz = $0.020 \times 8000 = 160$ samples.</div>
+<div class="step">Bits per frame: 260.</div>
+<div class="step">Bit rate $= \dfrac{260 \text{ bits}}{0.020 \text{ s}} = 13000$ bit/s $= 13$ kbps.</div>
+<span class="ans">13 kbps, against 64 kbps for 8-bit PCM at 8 kHz</span>
+</div>
+
+<div class="ex"><b>Worked Example: LPC-10 bit rate (US Federal Standard 1015)</b>
+<div class="step">Frame: 180 samples at 8 kHz, so duration $= 180/8000 = 0.0225$ s $= 22.5$ ms.</div>
+<div class="step">Bits per frame: 54. Bit rate $= \dfrac{54}{0.0225} = 2400$ bit/s.</div>
+<div class="step">Check against the 8 kHz PCM reference: $8000 \times 8 = 64000$ bit/s, so LPC-10 uses $2400/64000 = 3.75\%$ of the PCM rate.</div>
+<span class="ans">2.4 kbps (54 bits per 22.5 ms frame)</span>
+</div>
+
+<ul>
+<li><mark>Advantages of LPC-based systems</mark> (notes):
+  <ol>
+  <li><b>High compression</b>: about 13 kbps in GSM, 2.4 kbps in LPC-10.</li>
+  <li><b>Intelligibility</b>: the essential speech features survive.</li>
+  <li><b>Low complexity</b>: fit for real-time work on small devices.</li>
+  <li><b>Flexible</b>: works across speakers and languages once tuned.</li>
+  </ol>
+</li>
+<li><mark>Limitations</mark> (notes): synthetic, robotic quality at low rates; poor performance in noise; quantization can cause instability or distortion. Unit III §3.11 lists them in full.</li>
+</ul>
+
+<div class="note"><b>Sign convention:</b> the class notes write the decoder filter as $S(z) = \dfrac{G}{1 + \sum a_k z^{-k}}$, i.e. $A(z) = 1 + \sum a_k z^{-k}$, so their $a_k$ equal minus ours. Both forms give the same filter. In the exam use one convention consistently; these notes use $H(z) = G/A(z)$ with $A(z) = 1 - \sum a_k z^{-k}$, as in Units I-II.</div>
+
+<p>Pre-emphasis: $\alpha$ is typically 0.9-0.97. At $\alpha = 1$ the filter $1 - z^{-1}$ would remove DC (zero gain at 0 Hz) completely.</p>
+
+<div class="mn"><b>Mnemonic</b> encoder steps <b>P F A L C P G P</b>: <b>P</b>re-emphasis, <b>F</b>raming, <b>A</b>utocorrelation, <b>L</b>evinson, <b>C</b>onvert, <b>P</b>itch and voicing, <b>G</b>ain, <b>P</b>ack the bits. Decoder runs them back: unpack, excite, gain, synthesise, de-emphasise.</div>
+
+<div class="recall"><b>Quick recall</b> Encoder: frame, window, $R(i)$, Levinson-Durbin, pitch and voicing, gain, quantize. Decoder: dequantize, excitation (pulses or noise), $\times G$, $G/A(z)$, de-emphasis. GSM: $260/0.020 = 13$ kbps; LPC-10: $54/0.0225 = 2.4$ kbps.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-voicing">
+<h3>3.10 Voicing detection</h3>
+<p class="hook">Voicing detection decides, frame by frame, whether the sound came from vibrating vocal cords (voiced) or from air noise (unvoiced). <span class="hg">(har frame batao: gala hila (voiced) ya sirf hawa ki awaaz (unvoiced))</span></p>
+<div class="def"><b>Definition:</b> <mark>Voicing detection</mark> is the classification of each speech frame as <b>voiced</b> (quasi-periodic excitation from the vocal folds, e.g. vowels and nasals) or <b>unvoiced</b> (noise-like excitation, e.g. the fricatives /s/ and /f/), usually with a binary flag.</div>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Voicing features</span><ul>
+<li><span>Time domain</span><ul>
+  <li><span>ZCR (low = voiced)</span></li>
+  <li><span>Short-time energy</span></li>
+  <li><span>Autocorrelation peak at T</span></li>
+</ul></li>
+<li><span>Predictor based</span><ul>
+  <li><span>R(1)/R(0) = k1</span></li>
+  <li><span>Prediction gain G_p</span></li>
+</ul></li>
+<li><span>Band energy</span><ul>
+  <li><span>Low band vs high band</span></li>
+</ul></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 3.19</b> · Features used for voicing decisions, grouped by what they measure</figcaption>
+<p class="draw">✍ Draw it: a root box "Voicing features" with three child boxes (Time domain, Predictor based, Band energy), each with 2-3 leaf boxes.</p></figure>
+
+<ul>
+<li><mark>Why it matters</mark>: the voiced/unvoiced choice decides the excitation (pulses or noise) in the decoder. The pitch period is estimated only for voiced frames. <span class="hg">(galat flag = galat excitation = galat awaaz)</span></li>
+<li><mark>Typical frame</mark>: 20-30 ms, decided for every frame; the decisions are then smoothed across neighbouring frames to remove jumps.</li>
+<li><mark>Zero-crossing rate (ZCR)</mark>: how often the sign changes. Voiced sounds have smooth waveforms (low ZCR); unvoiced sounds are noise-like (high ZCR).
+  $$Z = \frac{1}{2N}\sum_{n} \big|\text{sgn}(x[n]) - \text{sgn}(x[n-1])\big|$$</li>
+<li><mark>Short-time energy (STE)</mark>: energy of one frame, $E = \sum_n x^2[n]$. Voiced frames are usually louder; unvoiced frames are weaker and more variable.</li>
+<li><mark>Autocorrelation at the pitch lag</mark>: voiced frames show a strong peak of $R(T)/R(0)$ at the pitch period $T$; unvoiced frames show a weak or no peak.</li>
+<li><mark>First reflection coefficient</mark>: $k_1 = R(1)/R(0)$ (the Levinson-Durbin value for order 1). It is large and positive for voiced frames with strong low-frequency energy and close to 0 for noise. Its threshold has to be tuned for each system.</li>
+<li><mark>Prediction gain</mark>: $G_p = 10\log_{10}(\sigma_x^2/\sigma_e^2)$ dB. Voiced frames predict well (high $G_p$); unvoiced frames do not (low $G_p$), as in Unit II §2.2.</li>
+<li><mark>Band energy</mark>: voiced energy is concentrated in the low frequencies, unvoiced energy is spread over the high frequencies (class notes). Compare the low-band and high-band energy of the frame.</li>
+<li><mark>Decision logic</mark>: combine several features with thresholds or a rule set (classic methods). Single features fail in noise, so use at least two.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 340" width="720">
+<rect x="240" y="12" width="240" height="40" rx="6"/><text x="360" y="37">Speech frame (20 ms)</text>
+<path class="arr" d="M360 52 V80"/>
+<rect x="240" y="80" width="240" height="40" rx="6"/><text x="360" y="105">Compute ZCR, E, R(1)/R(0)</text>
+<path class="arr" d="M360 120 V150"/>
+<polygon class="hi" points="360,150 500,190 360,230 220,190"/><text x="360" y="195">ZCR low and R(1)/R(0) high?</text>
+<path class="arr" d="M360 230 V270"/><text class="l" x="372" y="256">yes</text>
+<rect class="hi" x="240" y="270" width="240" height="40" rx="6"/><text x="360" y="295">Voiced: pulse train</text>
+<path class="arr" d="M500 190 H555"/><text class="s" x="522" y="182">no</text>
+<rect x="555" y="170" width="140" height="40" rx="6"/><text x="625" y="195">Unvoiced: noise</text>
+<text class="s" x="360" y="332">Voicing flag sent: 1 = voiced, 0 = unvoiced</text>
+</svg></div>
+<figcaption><b>Fig 3.20</b> · Voicing decision flow: compute the features, then a decision with two conditions</figcaption>
+<p class="draw">✍ Draw it: a box at the top, a box below it, a diamond with the two conditions, a "yes" branch straight down to a voiced box, a "no" branch right to an unvoiced box.</p></figure>
+
+<div class="tw"><table>
+<tr><th>Feature</th><th>Voiced</th><th>Unvoiced</th><th>Source</th></tr>
+<tr><td><b>ZCR</b></td><td>Low</td><td>High</td><td>Class notes</td></tr>
+<tr><td><b>Short-time energy</b></td><td>Usually high</td><td>Low or variable</td><td>Class notes</td></tr>
+<tr><td><b>Autocorrelation at $T$</b></td><td>Strong peak</td><td>Weak or none</td><td>Class notes</td></tr>
+<tr><td><b>$R(1)/R(0)$</b></td><td>Large, positive</td><td>Near 0</td><td>Tendency only; tune</td></tr>
+<tr><td><b>Prediction gain $G_p$</b></td><td>High</td><td>Low</td><td>Unit II §2.2</td></tr>
+<tr><td><b>Band energy</b></td><td>Concentrated low</td><td>Spread high</td><td>Class notes</td></tr>
+</table></div>
+
+<div class="ex"><b>Worked Example: Two frames, one voiced-like and one noise-like</b>
+<div class="step">Frame A (Unit II voiced-like frame): $x = [2, 4, 6, 5, 3, 1, -1, -2]$, $N = 8$.</div>
+<div class="step">Energy $E = 2^2 + 4^2 + \dots + (-2)^2 = 96$.</div>
+<div class="step">Signs: $+ + + + + + - -$, so 1 sign change. $Z = \dfrac{2 \times 1}{2 \times 8} = 0.125$.</div>
+<div class="step">$R(1)/R(0) = 81/96 = 0.844$. Prediction gain $G_p = 6.06$ dB (p = 1, Unit II).</div>
+<div class="step">Decision with the illustrative thresholds $R(1)/R(0) \gt 0.5$ and $Z \lt 0.25$: $0.844 \gt 0.5$ and $0.125 \lt 0.25$, so <b>voiced</b>.</div>
+<div class="step">Frame B (Unit II noise-like frame): $x = [-2, -1, 1, -2, 3, 1, 2, -1]$, $N = 8$.</div>
+<div class="step">Energy $E = 25$. Signs: $- - + - + + + -$, so 4 sign changes. $Z = \dfrac{2 \times 4}{16} = 0.5$.</div>
+<div class="step">$R(1)/R(0) = -4/25 = -0.16$. Prediction gain $G_p = 0.32$ dB (p = 1, Unit II).</div>
+<div class="step">Decision: $-0.16 \gt 0.5$ is false, so <b>unvoiced</b>. Both tests agree with the decision: $Z = 0.5 \gt 0.25$ as well.</div>
+<span class="ans">Frame A: $Z = 0.125$, $E = 96$, $R(1)/R(0) = 0.844$, voiced. Frame B: $Z = 0.5$, $E = 25$, $R(1)/R(0) = -0.16$, unvoiced.</span>
+</div>
+<p>The thresholds 0.5 and 0.25 are chosen only for this example, to show the logic. Real coders set them from data (the class notes do not give values).</p>
+
+<div class="note"><b>Common mistake:</b> a high ZCR means noise-like (unvoiced), not "more voiced". Voiced sounds are smooth and cross zero rarely. Also, energy alone does not decide: a loud fan or a shout can have high energy, so energy is always combined with another feature.</div>
+
+<p>What a wrong decision sounds like:</p>
+<ul>
+<li><b>Voiced frame called unvoiced</b>: the pulses are replaced by noise, so a vowel sounds breathy or whispery (hoarse).</li>
+<li><b>Unvoiced frame called voiced</b>: the noise is replaced by a pulse train, so a fricative gets a buzzy tone.</li>
+</ul>
+
+<p><b>Applications</b> (class notes, inside this syllabus): speech coding (excitation choice), pitch estimation (voiced frames only), speech synthesis, and voice activity detection (telling speech from silence or noise).</p>
+
+<div class="mn"><b>Mnemonic</b> <b>ZEAR</b>: <b>Z</b>ero-crossing rate, <b>E</b>nergy, <b>A</b>utocorrelation at the pitch lag, <b>R</b>eflection coefficient R(1)/R(0). Voiced = low Z, high E, strong A, high R.</div>
+
+<div class="recall"><b>Quick recall</b> Voiced = low ZCR, high energy, strong autocorrelation peak at $T$, $R(1)/R(0)$ large, high $G_p$, low-frequency energy. Unvoiced = the opposite. Use at least two features; the decision is sent as a 1-bit flag.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-limits">
+<h3>3.11 Limitations of the LPC model</h3>
+<p class="hook">LPC is simple and cheap, but it assumes a lot: a straight-line vocal tract, only poles, one fixed excitation type, and a clean, steady signal. <span class="hg">(sasta aur tez, par maante bahut saari baatein: seedhi nali, sirf poles, do hi source, saaf awaaz)</span></p>
+<div class="def"><b>Limitation of the LPC model:</b> a place where the model's assumptions differ from real speech, so the decoded speech is less accurate, less natural or less stable than the original.</div>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">LPC limitations</span><ul>
+<li><span>Model</span><ul>
+  <li><span>All-pole only (no zeros)</span></li>
+  <li><span>Linear vocal tract</span></li>
+  <li><span>Fixed order p</span></li>
+</ul></li>
+<li><span>Excitation</span><ul>
+  <li><span>Binary: pulses or noise</span></li>
+  <li><span>Mixed voicing (/z/)</span></li>
+  <li><span>Pitch and voicing errors</span></li>
+</ul></li>
+<li><span>Analysis</span><ul>
+  <li><span>Stationary frame assumed</span></li>
+  <li><span>Noise corrupts R(i)</span></li>
+  <li><span>Coarticulation ignored</span></li>
+</ul></li>
+<li><span>Perception and coding</span><ul>
+  <li><span>MSE is not perceptual</span></li>
+  <li><span>Quantization sensitivity</span></li>
+  <li><span>Robotic sound, speaker variation</span></li>
+</ul></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 3.21</b> · Limitations of the LPC model, grouped into model, excitation, analysis and perception/coding</figcaption>
+<p class="draw">✍ Draw it: a root box "LPC limitations" with four child boxes, each with three leaf boxes listing one limitation each.</p></figure>
+
+<ul>
+<li><mark>All-pole model</mark>: the vocal tract is modelled with poles only. Nasal sounds and fricatives have <b>zeros</b> (anti-resonances), and the lip radiation adds zeros too; an all-pole model misses the spectral dips they create.</li>
+<li><mark>Linearity</mark>: real speech has non-linear parts: turbulent airflow in fricatives, non-linear vocal-fold motion, and coupling between the nasal and oral cavities.</li>
+<li><mark>Binary excitation</mark>: each frame is pure pulses or pure noise. Mixed sounds such as /z/ (voiced plus fricative) and natural changes in the pitch pulse shape are lost.</li>
+<li><mark>Quantization sensitivity</mark>: a small error in $a_k$ can move a pole out of the unit circle and make the synthesis filter unstable (worked example below).</li>
+<li><mark>Not perceptual</mark>: LPC minimises the mean squared error, which does not match human hearing (masking, loudness, pitch sensitivity). Perceptual weighting is the fix.</li>
+<li><mark>Noise</mark>: the autocorrelation becomes unreliable, the coefficients get distorted, and pitch and voicing detection fail.</li>
+<li><mark>Stationarity</mark>: a 20-30 ms frame is assumed steady. Plosives change faster than that, and a frame boundary can cut a phoneme in two.</li>
+<li><mark>Pitch and voicing errors</mark>: a wrong flag or a wrong $T$ gives the wrong excitation, which shows up as buzz or breathiness.</li>
+<li><mark>Fixed order</mark>: the same $p$ (about 10 at 8 kHz) is used for every sound, so simple sounds are over-modelled and complex sounds under-modelled.</li>
+<li><mark>Speaker and language variation</mark>: the coefficients differ between speakers and languages, so one setting does not fit all and tuning is needed.</li>
+<li><mark>Synthetic quality</mark>: decoded speech sounds robotic or flat, especially at low bit rates, because of the simple source-filter split.</li>
+<li><mark>Coarticulation</mark>: each frame is analysed on its own, so the smooth influence of neighbouring sounds is not modelled.</li>
+</ul>
+
+<div class="tw"><table>
+<tr><th>Limitation</th><th>Effect</th><th>Remedy</th></tr>
+<tr><td>All-pole only</td><td>Nasal and fricative dips missed</td><td>Pole-zero (ARMA) models; higher order</td></tr>
+<tr><td>Binary excitation</td><td>No mixed voicing; buzzy or breathy sound</td><td>CELP codebooks; mixed-excitation coders such as MELP </td></tr>
+<tr><td>Quantization sensitivity</td><td>Instability, artifacts</td><td>LSF representation; re-sorting and minimum spacing (notes)</td></tr>
+<tr><td>MSE criterion</td><td>Errors audible even when MSE is small</td><td>Perceptual weighting (notes)</td></tr>
+<tr><td>Noise</td><td>Wrong coefficients, pitch and voicing</td><td>Noise suppression before analysis; robust detectors</td></tr>
+<tr><td>Stationarity</td><td>Artifacts at plosives and frame edges</td><td>Shorter or adaptive frames; multi-band or adaptive LPC (notes)</td></tr>
+<tr><td>Pitch and voicing errors</td><td>Wrong excitation type</td><td>Better pitch search; smoothing across frames</td></tr>
+<tr><td>Fixed order</td><td>Over- or under-fit</td><td>Higher order, with more bits per frame</td></tr>
+<tr><td>Speaker and language</td><td>Needs retuning</td><td>Adaptive LPC (notes)</td></tr>
+<tr><td>Robotic sound</td><td>Poor naturalness at low rates</td><td>CELP model (notes); LSF quantization (notes)</td></tr>
+</table></div>
+
+<div class="ex"><b>Worked Example: Why small quantization errors matter (first-order all-pole filter)</b>
+<div class="step">Take the simplest all-pole filter $H(z) = \dfrac{1}{1 - a\,z^{-1}}$. Its impulse response is $h[n] = a^n$ for $n \ge 0$, and it is stable only if $|a| \lt 1$.</div>
+<div class="step">Case 1, $a = 0.99$ (inside the circle): $h[10] = 0.9044$, $h[100] = 0.366$, $h[200] = 0.134$. The response decays.</div>
+<div class="step">Case 2, $a = 1.01$ (outside the circle): $h[10] = 1.1046$, $h[100] = 2.705$, $h[200] = 7.316$. The response grows without limit.</div>
+<div class="step">The coefficient changed by only $1.01 - 0.99 = 0.02$, and the pole crossed the unit circle. Values rounded to 4 decimals, computed in Python.</div>
+<span class="ans">A tiny quantization error on a coefficient can turn a stable vocal-tract filter into an unstable one. Quantize reflection coefficients or LSFs instead, which keeps stability easy to check.</span>
+</div>
+
+<div class="note"><b>Common mistake:</b> "Levinson-Durbin gives a stable filter, so the quantized filter is stable too." Not true. The stability proof holds for the unquantized coefficients (all $|k_m| \lt 1$). Once the $a_k$ themselves are rounded, the poles can move out. This is why the coders quantize $k_m$, LAR or LSF, where stability is checked directly.</div>
+
+<div class="mn"><b>Mnemonic</b> <b>MEAP</b>: <b>M</b>odel (all-pole, linear, fixed order), <b>E</b>xcitation (binary, mixed voicing, pitch errors), <b>A</b>nalysis (stationarity, noise, coarticulation), <b>P</b>erception and coding (MSE, quantization, robotic sound, speaker variation).</div>
+
+<div class="recall"><b>Quick recall</b> LPC fails on zeros (nasals), mixed excitation (/z/), noise, fast changes, and quantization (instability), and it sounds robotic. Remedies: CELP, LSF, perceptual weighting, pole-zero models, adaptive LPC, MELP. Stable before quantization does not mean stable after it.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-short">
+<h3>3.12 Short answers (1.5 marks)</h3>
+<dl class="sa">
+<dt>1. Why is an LPC coefficient $a_k$ hard to quantize directly?</dt><dd>It is unbounded, so the step size is hard to choose; after rounding the poles can move outside the unit circle, so the filter may become unstable; and small errors in $a_k$ change the spectrum a lot.</dd>
+<dt>2. What does a scalar quantizer do with an LPC coefficient?</dt><dd>It rounds each coefficient on its own to the nearest level in a codebook and sends the index. It ignores the link between coefficients; vector quantization groups them to capture that link.</dd>
+<dt>3. Define spectral distortion (SD).</dt><dd>$SD = \sqrt{\frac{1}{N}\sum_k [10\log_{10}S(k) - 10\log_{10}\hat{S}(k)]^2}$ dB: the root-mean-square difference of the original and quantized log spectra over $N$ frequency points.</dd>
+<dt>4. When is a quantizer called transparent ?</dt><dd>When the average SD is about 1 dB, fewer than 2% of frames have SD between 2 and 4 dB, and no frame is above 4 dB (Paliwal and Atal, 1993, as published).</dd>
+<dt>5. Give the reflection coefficient stability condition.</dt><dd>The all-pole synthesis filter is stable if and only if $|k_m| \lt 1$ for every $m = 1, \dots, p$, where $k_m$ come from Levinson-Durbin.</dd>
+<dt>6. Write the log area ratio and its inverse.</dt><dd>$g_m = \log_{10}\frac{1+k_m}{1-k_m}$ and $k_m = \frac{10^{g_m}-1}{10^{g_m}+1}$. Some books use $\ln$ or swap the fraction (sign convention only).</dd>
+<dt>7. Why do LARs suit quantization better than RCs?</dt><dd>The LAR stretches the range near $k = \pm 1$, where the filter is most sensitive: $dg/dk = 2/(\ln 10\,(1-k^2))$ is large there, so a uniform LAR grid gives a finer $k$ grid exactly where it is needed.</dd>
+<dt>8. State the optimal bit allocation rule for M parameters.</dt><dd>$b_i = \bar{b} + \frac{1}{2}\log_2\frac{\sigma_i^2}{G}$, where $G$ is the geometric mean of the variances. The bits add up to $M\bar{b}$.</dd>
+<dt>9. What is the bit rate of GSM's LAR block and of LPC-10?</dt><dd>GSM LAR block: 36 bits per 20 ms frame, so 1.8 kbps. LPC-10: 54 bits per 22.5 ms frame, so 2.4 kbps.</dd>
+<dt>10. Write the LSF polynomials P(z) and Q(z).</dt><dd>$P(z) = A(z) + z^{-(p+1)}A(z^{-1})$ and $Q(z) = A(z) - z^{-(p+1)}A(z^{-1})$. Their unit-circle root angles are the LSFs, and $A(z) = (P(z)+Q(z))/2$.</dd>
+<dt>11. What properties must a valid set of LSFs have?</dt><dd>Each LSF lies in $(0, \pi)$; they are strictly increasing; the roots of $P$ and $Q$ interlace. Ordered LSFs mean a stable filter.</dd>
+<dt>12. Give the LPC to LSF conversion steps in order.</dt><dd>Form $P$ and $Q$ with exponent $p+1$; remove the trivial roots at $z = -1$ (from $P$) and $z = +1$ (from $Q$); find the unit-circle roots; take their angles; sort; convert to Hz with $f = \omega f_s / 2\pi$.</dd>
+<dt>13. What is the stability safeguard after LSF quantization?</dt><dd>Clip each LSF to the allowed range, sort them into ascending order, and push neighbours apart by a minimum gap. The result is strictly ordered, so the filter stays stable.</dd>
+<dt>14. How many bits does the G.729 LSP quantizer use, and what is its rate?</dt><dd>18 bits (1 + 7 + 5 + 5, switched MA-predictive two-stage VQ) per 10 ms frame, which is 1.8 kbps.</dd>
+<dt>15. Write the LPC model of speech production.</dt><dd>$x[n] = \sum_{k=1}^{p} a_k x[n-k] + G\,u[n]$, so $H(z) = G/A(z)$ with $A(z) = 1 - \sum_{k=1}^{p} a_k z^{-k}$. The vocal tract is an all-pole filter driven by the excitation $u[n]$.</dd>
+<dt>16. What is the excitation for a voiced and an unvoiced frame?</dt><dd>Voiced: a pulse train with one pulse every pitch period $T$. Unvoiced: white noise. A binary voicing flag chooses between them.</dd>
+<dt>17. How is the gain $G$ obtained?</dt><dd>$G$ is the RMS value of the residual, so $G = \sqrt{E_p}$, where $E_p$ is the residual energy from Levinson-Durbin. It sets the loudness. Example: $E_2 = 3.0$ gives $G = 1.732$.</dd>
+<dt>18. A voice has $F_0 = 125$ Hz and $f_s = 8$ kHz. What is the pitch period in samples?</dt><dd>$T = f_s / F_0 = 8000 / 125 = 64$ samples, which is 8 ms. In a 20 ms frame (160 samples) there are 2 or 3 pulses, depending on where the first pulse falls.</dd>
+<dt>19. Give the LPC encoder steps in order.</dt><dd>Pre-emphasis, framing and windowing, autocorrelation, Levinson-Durbin, conversion of the coefficients, pitch and voicing, gain, then quantization and packing of the bits.</dd>
+<dt>20. What does the decoder do?</dt><dd>Unpacks and dequantizes the parameters, builds the excitation (pulses or noise), multiplies by $G$, passes it through $1/A(z)$, then de-emphasises. Optional smoothing is applied between frames.</dd>
+<dt>21. What is the bit rate of LPC-10?</dt><dd>54 bits per frame of 180 samples at 8 kHz, so the frame lasts 22.5 ms. Bit rate $= 54 / 0.0225 = 2400$ bit/s $= 2.4$ kbps.</dd>
+<dt>22. What is the GSM full-rate bit rate?</dt><dd>260 bits per 20 ms frame (160 samples at 8 kHz). Bit rate $= 260 / 0.020 = 13000$ bit/s $= 13$ kbps (fact sheet).</dd>
+<dt>23. Define the zero-crossing rate and its value for voiced speech.</dt><dd>$Z = \frac{1}{2N}\sum_{n} |\text{sgn}(x[n]) - \text{sgn}(x[n-1])|$, the rate at which the sign changes. Voiced frames are smooth and have a low ZCR; unvoiced frames are noise-like and have a high ZCR.</dd>
+<dt>24. Why is $R(1)/R(0)$ used for voicing?</dt><dd>It is the first reflection coefficient $k_1$. It is large for voiced frames with strong low-frequency energy and near 0 for noise. The threshold must be tuned for each system.</dd>
+<dt>25. What sound does a voicing error make?</dt><dd>A voiced frame marked unvoiced sounds breathy or whispery. An unvoiced frame marked voiced gets a buzzy tone.</dd>
+<dt>26. Why does the all-pole model fail on nasal sounds?</dt><dd>Nasals and fricatives have zeros (anti-resonances), which an all-pole model cannot represent. The model then misses the spectral dips.</dd>
+<dt>27. Why is quantizing the $a_k$ directly risky?</dt><dd>A small error can move a pole across the unit circle, so the synthesis filter becomes unstable. Stability from Levinson-Durbin holds only before quantization. Quantizing $k_m$, LAR or LSF keeps stability easy to check.</dd>
+<dt>28. Name two remedies for the limitations of LPC.</dt><dd>CELP (codebook excitation instead of binary pulse or noise) and LSF quantization (stability and better quantization). Perceptual weighting and adaptive LPC are other remedies in the notes.</dd>
+</dl>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-long">
+<h3>3.13 Long-answer frames (15 marks)</h3>
+
+<h4>Q1. Explain the need for quantization of LPC parameters. Discuss why direct quantization of the predictor coefficients is poor, and name the alternative representations.</h4>
+<ol>
+<li>Definition: quantization maps real-valued LPC parameters to a finite set of levels; the index is sent.</li>
+<li>Why needed: a 20 ms frame means 50 frames per second; the bits must be limited.</li>
+<li>Problem 1: direct $a_k$ are unbounded, so the step size is hard to choose.</li>
+<li>Problem 2: after rounding the poles can leave the unit circle; the filter is unstable.</li>
+<li>Problem 3: small errors in $a_k$ change the spectrum a lot.</li>
+<li>Alternatives: reflection coefficients $k_m$ (bounded), log area ratios $g_m$, line spectral frequencies.</li>
+<li>Draw Fig 3.1 (tree of representations: direct, RC, LAR, LSF, with their range notes).</li>
+<li>Scalar vs vector quantization of LPC: scalar rounds each coefficient alone; VQ groups them.</li>
+<li>Worked example: $a_1 = 0.7321$ with step 0.1 gives index 7 and quantized value 0.7; draw Fig 3.2.</li>
+<li>Bit rate: bits per frame divided by frame length; GSM LAR 36 / 0.020 = 1.8 kbps; LPC-10 54 / 0.0225 = 2.4 kbps.</li>
+<li>Comparison table: range, stability after quantization, complexity for $a_k$, $k_m$, $g_m$, LSF.</li>
+<li>Conclusion: quantize a stable, bounded representation, not the raw $a_k$.
+If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-10.</li>
+</ol>
+
+<h4>Q2. Define spectral distortion measures. Derive the SD formula, compute it for a short example, and state the transparency criterion.</h4>
+<ol>
+<li>Definition: a single number comparing two spectra; SD is the RMS difference of the log spectra.</li>
+<li>Why dB: the ear responds roughly to log power; $10\log_{10}$ converts power ratios to dB.</li>
+<li>Formula: $SD = \sqrt{\frac{1}{N}\sum_k [10\log_{10}S(k) - 10\log_{10}\hat{S}(k)]^2}$ dB.</li>
+<li>Model spectrum: $S(\omega) = 1/|A(e^{j\omega})|^2$ with $G = 1$.</li>
+<li>Example: $a_1 = 0.7321$ vs quantized $0.7$, five points $0$ to $\pi$; differences in dB are $0.5223, 0.1511, -0.1857, -0.1570, -0.1418$.</li>
+<li>Sum of squares 0.3749, $SD = \sqrt{0.3749/5} = 0.2738$ dB.</li>
+<li>Draw Fig 3.3 (original and quantized envelopes, dB against $\omega$).</li>
+<li>Transparency criterion: average SD about 1 dB, under 2% of frames at 2-4 dB, none above 4 dB .</li>
+<li>Other measures from the notes: LSD, Itakura-Saito (asymmetric), cepstral distance, spectral envelope distance; draw Fig 3.4.</li>
+<li>Perceptual check: listening tests and PESQ, since SD does not always match hearing.
+If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-10.</li>
+</ol>
+
+<h4>Q3. Explain reflection coefficients and log area ratios for quantization. Give the LAR definition, its inverse, and show why the LAR grid is fine near $|k| = 1$.</h4>
+<ol>
+<li>Definition: $k_m$ are PARCOR coefficients from Levinson-Durbin, one per order.</li>
+<li>Stability: all-pole filter stable if and only if every $|k_m| \lt 1$.</li>
+<li>Acoustic tube: each junction reflects part of the wave; draw Fig 3.5 (four sections with areas 100, 60, 80, 40; $k$ at each junction).</li>
+<li>Quantizing RCs: normalise, choose uniform or non-uniform steps, codebook, nearest entry.</li>
+<li>LAR: $g_m = \log_{10}\frac{1+k_m}{1-k_m}$; inverse $k_m = \frac{10^{g_m}-1}{10^{g_m}+1}$.</li>
+<li>Example: $k_1 = 0.6$, $k_2 = -0.25$ give $g_1 = 0.6021$, $g_2 = -0.2218$; inverse recovers both.</li>
+<li>Sensitivity: $dg/dk = 2/(\ln 10\,(1-k^2))$; values 0.8686 at $k = 0$ and 4.5715 at $k = 0.9$; draw Fig 3.6 (LAR against $k$).</li>
+<li>A LAR step of 0.1 is a k step of 0.1151 at $k = 0$ but 0.0219 at $k = 0.9$: a finer grid where the filter is sensitive.</li>
+<li>GSM full-rate LAR block: 8 LARs, 6, 6, 5, 5, 4, 4, 3, 3 bits = 36 bits per 20 ms = 1.8 kbps; draw Fig 3.7.</li>
+<li>Comparison RC vs LAR: range, stability, perceptual linearity (notes), complexity (notes), use.
+If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-11.</li>
+</ol>
+
+<h4>Q4. Explain bit allocation. Derive the optimal high-rate allocation rule, apply it to a four-parameter example, and state the factors that drive bit allocation.</h4>
+<ol>
+<li>Definition: distribute a fixed budget of bits among parameters to minimise total distortion.</li>
+<li>Purpose: efficiency, optimization, adaptability (notes).</li>
+<li>Factors: energy, perception, quantization error sensitivity, bandwidth (E-P-E-B); draw Fig 3.8 (allocation flow).</li>
+<li>Methods: uniform, static table, sensitivity-based (non-uniform), adaptive, rate-distortion optimization.</li>
+<li>Greedy marginal-return: give the next bit to the parameter with the largest distortion fall.</li>
+<li>Optimal rule: $b_i = \bar{b} + \frac{1}{2}\log_2\frac{\sigma_i^2}{G}$, $G$ the geometric mean; bits sum to $M\bar{b}$.</li>
+<li>Example: variances 9, 3, 1, 0.5, average 3 bits, $G = 1.9168$; real bits 4.1156, 3.3231, 2.5306, 2.0306 (sum 12).</li>
+<li>Round by largest remainder: $(4, 3, 3, 2)$, total 12; draw Fig 3.9.</li>
+<li>Why the log: each bit halves the step, cutting noise by 4 (about 6 dB per bit).</li>
+<li>LPC-10 check: 54 bits per 22.5 ms = 2.4 kbps.
+If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>
+
+<h4>Q5. Explain line spectral frequencies. Define P(z) and Q(z), list the properties of LSFs, and show the interlacing and the stability condition on the order-2 example.</h4>
+<ol>
+<li>Definition: LSFs are angles of the unit-circle roots of $P(z)$ and $Q(z)$; they describe $A(z)$ exactly.</li>
+<li>Why LSFs (notes): stability after quantization, low sensitivity, perceptual bit allocation, interpolation.</li>
+<li>$P(z) = A(z) + z^{-(p+1)}A(z^{-1})$, $Q(z) = A(z) - z^{-(p+1)}A(z^{-1})$, $A = (P+Q)/2$.</li>
+<li>Trivial roots: $z = -1$ in $P$ (angle $\pi$) and $z = +1$ in $Q$ (angle 0) for even $p$.</li>
+<li>Range: each LSF in $(0, \pi)$; ordering $\omega_1 \lt \dots \lt \omega_p$.</li>
+<li>Interlacing: roots of $P$ and $Q$ alternate around the circle; draw Fig 3.10 (roots on the unit circle).</li>
+<li>Example: LSFs 0.7227 rad and $\pi/2$; Hz at 8 kHz: 920.2 Hz and 2000 Hz; draw Fig 3.11.</li>
+<li>Formants: close LSF pairs mark a resonance peak; wide gaps mean a flat region.</li>
+<li>Stability: ordered LSFs mean the synthesis filter $1/A(z)$ is stable.</li>
+<li>Common error to avoid: the exponent must be $p+1$, not $p$; with $p$ the first LSF comes out wrong.
+If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>
+
+<h4>Q6. Describe the conversion of LPC coefficients to LSFs step by step, with a worked order-2 example, and state how LSFs convert back to LPC.</h4>
+<ol>
+<li>Start from $A(z) = 1 - 0.75z^{-1} + 0.25z^{-2}$ ($p = 2$).</li>
+<li>Form $P(z) = 1 - 0.5z^{-1} - 0.5z^{-2} + z^{-3}$ and $Q(z) = 1 - z^{-1} + z^{-2} - z^{-3}$.</li>
+<li>Remove trivial roots: $P = (1+z^{-1})(1 - 1.5z^{-1} + z^{-2})$ and $Q = (1-z^{-1})(1+z^{-2})$.</li>
+<li>Roots of $P'$: $0.75 \pm j0.6614$, angle $\omega_1 = \arccos 0.75 = 0.7227$ rad.</li>
+<li>Roots of $Q'$: $\pm j$, angle $\omega_2 = \pi/2 = 1.5708$ rad.</li>
+<li>Hz: $f = \omega f_s/2\pi$ gives 920.2 Hz and 2000 Hz at 8 kHz.</li>
+<li>Draw Fig 3.12 (flow: build, strip, root, angle, sort, Hz).</li>
+<li>Interlacing check: $0$ (Q), $0.7227$ (P), $1.5708$ (Q), $\pi$ (P).</li>
+<li>Root finding: direct polynomial roots, or grid search with sign changes and bisection; Chebyshev method (Kabal and Ramachandran, 1986).</li>
+<li>Back conversion: $P'(z) = 1 - 2\cos\omega_1 z^{-1} + z^{-2}$, multiply by $(1+z^{-1})$ and $(1-z^{-1})$, then $A = (P+Q)/2$, which gives $1 - 0.75z^{-1} + 0.25z^{-2}$ again.
+If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-10.</li>
+</ol>
+
+<h4>Q7. Explain quantization based on LSFs: why they are preferred, the methods (scalar, predictive, vector, split VQ), the stability safeguard, and the G.729 quantizer.</h4>
+<ol>
+<li>Definition: map LSFs (singly or grouped) to codebook levels while keeping them in $(0, \pi)$ and ordered.</li>
+<li>Why LSFs: stability when ordered, low sensitivity, perceptual bit allocation, smooth interpolation (notes).</li>
+<li>Scalar: each LSF alone; simple, ignores dependence (notes).</li>
+<li>Predictive: predict from past frames, quantize the residual; needs memory (notes).</li>
+<li>Vector: whole vector, captures correlation, large codebook (notes).</li>
+<li>Split VQ: sub-vectors with own codebooks; balances cost and quality (notes); draw Fig 3.13 (method tree).</li>
+<li>Stability safeguard: clip to $[g, \pi-g]$, sort, push neighbours apart by $g$; draw Fig 3.14.</li>
+<li>Example: $(0.70, 0.69, 1.60, 3.20)$ with $g = 0.05$ becomes $(0.69, 0.74, 1.60, 3.0916)$.</li>
+<li>G.729: 18 bits per 10 ms frame (1 + 7 + 5 + 5), 1.8 kbps; switched MA-predictive two-stage VQ .</li>
+<li>The notes' list of GSM as an LSF codec is wrong for GSM full-rate (LARs, 36 of 260 bits); GSM-EFR and AMR do use LSFs.
+If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>
+
+<h4>Q8. Explain the LPC model of speech production. Draw the block diagram and explain the excitation.</h4>
+<ol>
+<li>Introduce LPC: speech is the output of a vocal-tract filter driven by an excitation (source-filter idea).</li>
+<li>State the model: $x[n] = \sum_{k=1}^{p} a_k x[n-k] + G\,u[n]$, with $p$ the order, $a_k$ the coefficients, $G$ the gain, $u[n]$ the excitation.</li>
+<li>Write the filter: $H(z) = G/A(z)$, $A(z) = 1 - \sum_{k=1}^{p} a_k z^{-k}$; it is all-pole, so its peaks are the formants.</li>
+<li>Draw Fig 3.15 (pulses or noise, V/UV switch, gain G, 1/A(z), output x[n]).</li>
+<li>Voiced excitation: a pulse train, one pulse every pitch period $T = f_s/F_0$ samples.</li>
+<li>Numerical: $F_0 = 125$ Hz, $f_s = 8$ kHz gives $T = 64$ samples (8 ms); draw Fig 3.16 with pulses at n = 0, 64, 128.</li>
+<li>Unvoiced excitation: white noise, random, with no pitch.</li>
+<li>Gain: $G = \sqrt{E_p}$ (RMS of the residual). Example: $E_2 = 3.0$, so $G = 1.732$.</li>
+<li>Parameters per frame: $a_k$, $G$, V/UV flag, $T$. Only these are sent.</li>
+<li>Assumptions: linear, all-pole, stationary within one 20-30 ms frame.</li>
+<li>Conclude: LPC gives a compact model of speech; the same parameters can synthesise speech.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6 (model, filter, figure, excitation), (b) = points 7-11 (noise excitation, gain, parameters, assumptions, conclusion).</li>
+</ol>
+
+<h4>Q9. Describe the structure of an LPC encoder and of an LPC decoder. Draw both block diagrams.</h4>
+<ol>
+<li>Define the two parts: the encoder analyses a frame and sends parameters; the decoder rebuilds the speech.</li>
+<li>Encoder step 1: pre-emphasis $y[n] = x[n] - \alpha x[n-1]$, $\alpha$ about 0.9-0.97.</li>
+<li>Encoder step 2: framing (20-30 ms) and Hamming windowing.</li>
+<li>Encoder steps 3-4: autocorrelation $R(i)$, then Levinson-Durbin to get $a_k$ and $k_m$.</li>
+<li>Draw Fig 3.17 (encoder flow, ten boxes from speech to bitstream).</li>
+<li>Encoder steps 5-8: convert the coefficients, find pitch and voicing, compute the gain from the residual, quantize and pack.</li>
+<li>Decoder steps: unpack and dequantize, build the excitation, multiply by G, apply $1/A(z)$, de-emphasise.</li>
+<li>Draw Fig 3.18 (decoder flow, seven boxes from bitstream to speech).</li>
+<li>Bit-rate numerical: LPC-10 has 54 bits per 180 samples (22.5 ms at 8 kHz), so $54/0.0225 = 2400$ bit/s = 2.4 kbps.</li>
+<li>Comparison: the encoder is heavy (autocorrelation, Levinson-Durbin, pitch search); the decoder is light (one filter).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-7 (definition, encoder analysis, Fig 3.17, encoder steps 5-8), (b) = points 8-11 (decoder steps, Fig 3.18, bit rate, comparison).</li>
+</ol>
+
+<h4>Q10. What is voicing detection? Explain the features used and a decision method, with a numerical example.</h4>
+<ol>
+<li>Define voicing detection: classify each frame as voiced (vocal-fold vibration) or unvoiced (noise-like).</li>
+<li>Why it matters: the flag chooses the excitation (pulses or noise) and decides whether pitch is estimated.</li>
+<li>Draw Fig 3.19 (feature tree: time domain, predictor based, band energy).</li>
+<li>Zero-crossing rate: $Z = \frac{1}{2N}\sum_{n} |\text{sgn}(x[n]) - \text{sgn}(x[n-1])|$; voiced low, unvoiced high.</li>
+<li>Short-time energy $E = \sum_n x^2[n]$; voiced usually high, unvoiced low.</li>
+<li>Autocorrelation peak at the pitch lag $T$ (strong for voiced) and $k_1 = R(1)/R(0)$.</li>
+<li>Prediction gain $G_p = 10\log_{10}(\sigma_x^2/\sigma_e^2)$ dB: high for voiced, low for unvoiced.</li>
+<li>Decision logic: combine at least two features against thresholds; draw Fig 3.20 (two-condition diamond with yes and no branches).</li>
+<li>Example: frame $x = [2,4,6,5,3,1,-1,-2]$: $Z = 0.125$, $R(1)/R(0) = 0.844$, so voiced (with illustrative thresholds 0.5 and 0.25).</li>
+<li>Second frame $x = [-2,-1,1,-2,3,1,2,-1]$: $Z = 0.5$, $R(1)/R(0) = -0.16$, so unvoiced.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6 (definition, why, tree figure, ZCR, STE, autocorrelation), (b) = points 7-10 (prediction gain, decision logic with Fig 3.20, the two-frame example).</li>
+</ol>
+
+<h4>Q11. Explain the limitations of the LPC model and the methods used to overcome them.</h4>
+<ol>
+<li>Introduce LPC and its limits: it is simple and efficient, but it rests on strong assumptions.</li>
+<li>Model limits: all-pole only (no zeros for nasals and fricatives); linear vocal tract (no turbulent or nonlinear effects).</li>
+<li>Excitation limit: binary pulse-or-noise excitation cannot represent mixed sounds such as /z/.</li>
+<li>Draw Fig 3.21 (tree of limitations: model, excitation, analysis, perception and coding).</li>
+<li>Quantization sensitivity: a small coefficient error can move a pole outside the unit circle.</li>
+<li>Numerical: $H = 1/(1 - a z^{-1})$, $a = 0.99$ decays ($h[200] = 0.134$), $a = 1.01$ grows ($h[200] = 7.316$).</li>
+<li>Perception and noise: MSE is not perceptual, and noise corrupts the autocorrelation and the voicing decision.</li>
+<li>Stationarity and coarticulation: 20-30 ms frames are assumed steady; neighbouring sounds are ignored.</li>
+<li>Remedies: CELP (codebook excitation), LSF quantization, perceptual weighting, adaptive or multi-band LPC.</li>
+<li>Remedies for the rest: pole-zero models, noise suppression, higher order.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (intro, model limits, excitation, Fig 3.21, quantization), (b) = points 6-10 (numerical, perception and noise, stationarity and coarticulation, remedies).</li>
+</ol>
+<a class="top" href="#top">↑ top</a></section>
+</section>

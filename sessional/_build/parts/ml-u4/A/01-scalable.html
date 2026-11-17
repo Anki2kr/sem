@@ -1,0 +1,78 @@
+<section class="topic" id="u4-scalable">
+<h3>4.1 Scalable machine learning: need and challenges</h3>
+<p class="hook">A model that trains quickly on 10,000 rows may take far longer on 10 million rows, or may not even load into memory. <span class="hg">(data bada, laptop chhota)</span></p>
+<div class="def"><b>Definition:</b> <mark>Scalable machine learning</mark> is learning whose time, memory and communication cost grows at an acceptable rate as the data gets bigger (more samples, more features, more labels), using faster or approximate algorithms and/or many machines working in parallel.</div>
+
+<h4>Why scalability is needed</h4>
+<ul>
+<li><mark>Data growth</mark>: the class slides quote about 2.5 exabytes (= $2.5 \times 10^{18}$ bytes) added each day, and that almost 90% of the world's data was created in the past two years. These are the slide's own figures, not current numbers.</li>
+<li>The slides also quote Wal-Mart at more than 2.5 petabytes per hour, Twitter at 7 TB per day and Facebook at 10 TB per day. Quote them only as "the class slides quote ...".</li>
+<li>Big data alone is not the problem: the algorithm has to finish in time and fit in memory. <span class="hg">(time bhi, memory bhi)</span></li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Scalability challenges</span><ul>
+<li><span>Big data<br>(size)</span><ul><li><span>Many samples</span></li><li><span>Many features</span></li><li><span>Does not fit in memory</span></li></ul></li>
+<li><span>Many labels<br>(categories)</span><ul><li><span>Images: over 10,000 labels</span></li><li><span>Article tags: millions</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 4.1</b> · The challenges listed on the class slides, grouped by size and by number of labels</figcaption><p class="draw">✍ Draw it: root box, two children (Big data, Many labels), three leaves under Big data and two under Many labels.</p></figure>
+
+<h4>Challenges from the slides</h4>
+<ul>
+<li><mark>Large number of samples</mark>: a single pass over the data may already take too long.</li>
+<li><mark>Large number of features</mark>: the slides' splice-site example has 10 million samples and 11 million features, and needs more than 1 TB of memory (the slide writes "&gt; 1T memory").</li>
+<li><mark>Data does not fit in memory</mark>: the full matrix cannot be loaded at once.</li>
+<li><mark>Large number of labels</mark>: image classification with more than 10,000 labels; recommending tags for articles with millions of labels.</li>
+<li><mark>Graph methods</mark>: some semi-supervised methods build an n × n graph, which is huge when n is in millions.</li>
+</ul>
+
+<h4>Current ways out (from the slides)</h4>
+<figure class="fig"><div class="canvas"><div class="stack">
+<div class="l">Swap between memory and disk<small>out-of-core: read the data in pieces</small></div>
+<div class="l">Online algorithms<small>learn from one sample (or a few) at a time</small></div>
+<div class="l hi">Parallel algorithms on distributed systems<small>many machines share the work</small></div>
+</div></div><figcaption><b>Fig 4.2</b> · The three remedies the class slides list for data that does not fit in memory</figcaption><p class="draw">✍ Draw it: three stacked rows, top to bottom in the order above; shade the bottom one.</p></figure>
+
+<h4>Problem families the slides use</h4>
+<ul>
+<li><mark>Regression</mark>: line fitting, polynomial curve fitting, and stock price prediction. For stocks, the slides have more than 20,000 stocks and want a function $f$ with $x_{t+1} \approx f(x_t, x_{t-1}, \dots, x_{t-L})$, where $x_t$ holds the prices of all stocks on day $t$.</li>
+<li><mark>Recommender systems</mark>: the <b>Netflix problem</b> is a users × movies rating matrix in which most cells are empty; the task is to fill the empty cells. <span class="hg">(khaali khaane bharne hain)</span></li>
+<li><mark>Collaborative filtering</mark>: predict what you like from what similar users liked ("customers who bought this item also bought ...").</li>
+<li><mark>Latent factor model</mark>: each user and each movie gets a few hidden numbers (factors such as romance vs action, comedy vs horror). A predicted rating is the dot product $\hat{r}_{ui} = p_u \cdot q_i$.</li>
+<li><mark>Ranking</mark>: order players from a subset of comparisons. By pair comparison (chess: A beats B, B beats C) or by group comparison (team games such as Halo or LoL, where the team is the item).</li>
+<li><mark>Semi-supervised learning</mark>: use labelled and unlabelled data together. Label propagation spreads labels over a graph of all samples, which needs an $n \times n$ graph.</li>
+</ul>
+
+<h4>Stock prediction input (from the slides)</h4>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Days $t-L$ to $t$<small>observed prices</small></div><div class="ar">input</div><div class="n hi">Function $f$<small>learned</small></div><div class="ar">output</div><div class="n">Day $t+1$<small>predicted prices</small></div>
+</div></div><figcaption><b>Fig 4.3</b> · Stock prediction as a learning problem: past prices in, next-day prices out</figcaption><p class="draw">✍ Draw it: three boxes left to right, arrows labelled "input" and "output"; label the first box with the day range.</p></figure>
+
+<h4>Challenge table</h4>
+<div class="tw"><table><tr><th>Challenge</th><th>What it means</th><th>Slide example</th><th>Usual remedy</th></tr>
+<tr><td>Many samples</td><td>Too many rows for one pass or one machine</td><td>10 million samples</td><td>Online learning, SGD (4.2)</td></tr>
+<tr><td>Many features</td><td>Very wide data matrix</td><td>11 million features</td><td>Feature selection, dimensionality reduction (Unit III §3.4)</td></tr>
+<tr><td>Data &gt; memory</td><td>Whole data cannot be loaded</td><td>&gt; 1 TB</td><td>Out-of-core, distributed storage</td></tr>
+<tr><td>Many labels</td><td>One binary model per label</td><td>1 million labels</td><td>Label-tree or ranking methods (4.4)</td></tr>
+<tr><td>Huge rating matrix</td><td>Scoring every user is slow</td><td>Billions of users and items</td><td>Factor models, parallel scoring</td></tr>
+<tr><td>n × n graph</td><td>Memory grows with n²</td><td>n above 1 million</td><td>Sampling, approximation</td></tr></table></div>
+
+<h4>Worked numericals (the slide arithmetic, recomputed)</h4>
+<div class="ex"><b>Example A</b> · 1 million labels, traditional one-vs-rest (Python, rounded to 1 decimal)
+<div class="step">Training: $10^6$ binary problems × 1 minute = $10^6$ minutes. $\dfrac{10^6}{60 \times 24} = 694.4$ days.</div>
+<div class="step">Model size: $10^6$ models × 1 MB = $10^6$ MB = 1 TB (decimal units, 1 TB = $10^6$ MB).</div>
+<div class="step">Prediction for one test point: $10^6$ binary predictions × $10^{-3}$ s = $1000$ s = 16.7 minutes.</div>
+<span class="ans">694 days to train (694.4 rounded; the slide says 694), 1 TB of models, 1000 s per test point</span></div>
+
+<div class="ex"><b>Example B</b> · recommender: $m = 10^9$ items and $k = 500$ factors (the slide says $k &gt; 500$), $10^9$ users (the slide says billions), 100 s per user
+<div class="step">One user's row of predictions: $m \times k = 10^9 \times 500 = 5 \times 10^{11}$ operations. The slide's "more than 100 seconds" implies about $5 \times 10^{9}$ operations per second (the slide does not state this rate).</div>
+<div class="step">All users: $10^9 \times 100$ s = $10^{11}$ s. $\dfrac{10^{11}}{365.25 \times 24 \times 3600} = 3168.8$ years, which the slide rounds to about 3170 years.</div>
+<div class="step">Memory: the slide's more than $10^{11}$ ratings and more than 1200 GB give about 12 bytes per rating. Check: $10^{11} \times 12$ bytes = $1.2 \times 10^{12}$ bytes = 1200 GB.</div>
+<span class="ans">One user: about 100 s. All users: about 3170 years, so scoring must be parallel</span></div>
+
+<div class="mn"><b>Mnemonic</b> <b>S-F-M-L</b>: <b>S</b>amples too many, <b>F</b>eatures too many, data does not fit in <b>M</b>emory, too many <b>L</b>abels.</div>
+
+<div class="note"><b>Common mistake:</b> the slide heading "Multi-label (or multi-class) classification" treats the two as one. They differ. <b>Multi-class</b>: exactly one label from many (cat, dog or laptop). <b>Multi-label</b>: any set of labels for one item (cat AND laptop AND apple). The slide's tag-recommendation example is clearly multi-label (several tags per article). The slide does not say whether the 10,000-label image example is multi-class or multi-label.</div>
+
+<div class="note"><b>Common mistake:</b> the slide says a stock model has "pL input variables". Its own formula takes $x_t$ and the L earlier days, which is L + 1 days, so the count is $p(L+1)$. The slide's $pL$ is right only if $x_t$ is left out.</div>
+
+<div class="recall"><b>Quick recall</b> Scalable ML = data too big for one machine's time or memory. Four challenges: samples, features, memory, labels. Three remedies: swap or online learning, parallel or distributed computing.</div>
+<a class="top" href="#top">↑ top</a></section>

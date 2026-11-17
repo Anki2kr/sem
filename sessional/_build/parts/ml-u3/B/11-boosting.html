@@ -1,0 +1,78 @@
+<section class="topic" id="u3-boosting">
+<h3>3.11 Boosting and AdaBoost</h3>
+<p class="hook">The first model makes mistakes. The next model is told to focus on those exact mistakes, and so on. The final answer is a vote where the better models count more. <span class="hg">(galti par dhyaan, baar baar)</span></p>
+<div class="def"><b>Definition:</b> <mark>Boosting</mark> builds a <mark>strong learner</mark> from many <mark>weak learners</mark> trained <mark>in sequence</mark>; each new learner gives more weight to the examples the previous ones got wrong. A weak learner classifies slightly better than random guessing.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Model 1<small>equal weights</small></div><div class="ar">raise weight of errors</div>
+<div class="n">Model 2<small>focuses on errors</small></div><div class="ar">raise weight of errors</div>
+<div class="n">Model 3</div><div class="ar">weighted vote</div>
+<div class="n hi">Strong learner</div>
+</div></div><figcaption><b>Fig 3.49</b> · Boosting: weak learners in sequence, each one re-weighting the examples the previous ones misclassified</figcaption><p class="draw">✍ Draw it: four boxes left to right with arrows labelled "raise weight of errors" and "weighted vote".</p></figure>
+<ul>
+<li><mark>Weak learner</mark>: usually a decision stump (a tree with one split).</li>
+<li><mark>Bias, not variance</mark>: boosting mainly reduces bias (underfitting) by adding learners that fix what the earlier ones missed.</li>
+<li><mark>Sequence matters</mark>: unlike bagging, each model depends on the previous ones, so boosting cannot run all models in parallel.</li>
+<li><mark>AdaBoost</mark>: the first really successful boosting algorithm, built for binary classification; labels are $\pm 1$.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Data $(x_i, y_i)$, $y_i \in \{-1, +1\}$, rounds T</div>
+<div class="n">Set every weight $w_i = 1/n$</div>
+<div class="n">Fit a weak learner (stump) to the weighted data</div>
+<div class="n">Error $\epsilon_t$ = sum of weights of wrong points</div>
+<div class="n">Vote weight $\alpha_t = \tfrac{1}{2}\ln\frac{1-\epsilon_t}{\epsilon_t}$</div>
+<div class="n">Update weights, then divide by their sum</div>
+<div class="n d">t = T ? (if no, go to next round)</div>
+<div class="n hi">Final $H(x) = \text{sign}(\sum_t \alpha_t h_t(x))$</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.50</b> · AdaBoost flowchart: weighted stump, error, vote weight, weight update, repeat T rounds, then the signed weighted vote</figcaption><p class="draw">✍ Draw it: oval, parallelogram, four process boxes, diamond "t = T?" with a loop back, a highlighted box, oval.</p></figure>
+<h4>The AdaBoost formulas</h4>
+<div class="ex"><b>AdaBoost, round t</b>
+<div class="step">$$\epsilon_t = \sum_{i:\, h_t(x_i) \ne y_i} w_i \qquad \alpha_t = \tfrac{1}{2}\ln\frac{1-\epsilon_t}{\epsilon_t}$$</div>
+<div class="step">$$w_i \leftarrow w_i\, e^{-\alpha_t y_i h_t(x_i)} \quad \text{then divide every } w_i \text{ by } \sum_j w_j$$</div>
+<span class="ans">Final: $H(x) = \text{sign}\big(\sum_t \alpha_t h_t(x)\big)$</span></div>
+<ul>
+<li><mark>Small error, large vote</mark>: a learner with $\epsilon_t$ small gets a large $\alpha_t$. With $\epsilon_t = 0.25$, $\alpha_t = \frac{1}{2}\ln 3 = 0.5493$.</li>
+<li><mark>Correct point</mark>: $y_i h_t(x_i) = +1$, so its weight is multiplied by $e^{-\alpha_t}$ (smaller). <mark>Wrong point</mark>: multiplied by $e^{+\alpha_t}$ (bigger).</li>
+<li><mark>Normaliser</mark>: $Z = 2\sqrt{\epsilon_t(1-\epsilon_t)}$ equals the sum of the unnormalised weights, so the new weights sum to 1.</li>
+</ul>
+<h4>Worked example: round 1 on eight points</h4>
+<div class="ex"><b>Example</b> · $x = 1, \dots, 8$; $y = +1, +1, -1, -1, -1, +1, +1, -1$; stump $h_1$: predict $+1$ if $x \lt 2.5$, else $-1$ (computed in Python; this stump is the unique best)
+<div class="step">Start: $w_i = 1/8 = 0.125$ for all 8 points, so $\sum w = 1$.</div>
+<div class="step">Wrong points: $x = 6$ and $x = 7$ (labelled +1, predicted −1). $\epsilon_1 = 0.125 + 0.125 = 0.25$.</div>
+<div class="step">$\alpha_1 = \tfrac{1}{2}\ln\frac{0.75}{0.25} = \tfrac{1}{2}\ln 3 = 0.5493$; $e^{-\alpha_1} = 0.5774$; $e^{\alpha_1} = 1.7321$.</div>
+<div class="step">Unnormalised: correct $0.125 \times 0.5774 = 0.0722$; wrong $0.125 \times 1.7321 = 0.2165$. Sum $Z = 6(0.0722) + 2(0.2165) = 0.866 = 2\sqrt{0.25 \times 0.75}$.</div>
+<span class="ans">Normalised weights: correct points $0.0722 / 0.866 = 1/12 = 0.0833$; wrong points $0.2165 / 0.866 = 1/4 = 0.25$. Check: $6 \times \tfrac{1}{12} + 2 \times \tfrac{1}{4} = 1$.</span></div>
+<div class="tw"><table><tr><th>$x$</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+<tr><th>$y$</th><td>+1</td><td>+1</td><td>−1</td><td>−1</td><td>−1</td><td>+1</td><td>+1</td><td>−1</td></tr>
+<tr><th>$h_1$</th><td>+1</td><td>+1</td><td>−1</td><td>−1</td><td>−1</td><td>−1</td><td>−1</td><td>−1</td></tr>
+<tr><th>Right?</th><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td><b>no</b></td><td><b>no</b></td><td>yes</td></tr>
+<tr><th>$w_2$</th><td>1/12</td><td>1/12</td><td>1/12</td><td>1/12</td><td>1/12</td><td>1/4</td><td>1/4</td><td>1/12</td></tr></table></div>
+<p>Round 2 is not worked here: after round 1 the two misclassified points carry half the total weight, In round 2, two stumps tie for the best error on this toy set (round 1 has a unique best stump), so round 2 would need a tie-break rule that is not stated.</p>
+<h4>Gradient boosting (one line each)</h4>
+<ul>
+<li><mark>Start</mark> with a constant prediction $F_0$, the mean of y for squared-error loss.</li>
+<li><mark>Residuals</mark>: $r_i = y_i - F_{m-1}(x_i)$. Fit a new small tree $h_m$ to the residuals, not to y.</li>
+<li><mark>Update</mark>: $F_m = F_{m-1} + \nu\, h_m$ with learning rate $\nu$ (the notes' code uses $\nu = 1.0$). Example: $y = [2, 4, 6, 10]$, $F_0 = 5.5$, residuals $[-3.5, -1.5, 0.5, 4.5]$ (they sum to 0, as they should).</li>
+</ul>
+<h4>Bagging versus boosting (with the bias and variance split)</h4>
+<div class="tw"><table><tr><th>Point</th><th>Bagging</th><th>Boosting</th></tr>
+<tr><td>Training</td><td>Parallel, independent</td><td>Sequential, dependent</td></tr>
+<tr><td>Data for each model</td><td>Bootstrap samples</td><td>Same data, re-weighted</td></tr>
+<tr><td>Model weights</td><td>Equal</td><td>Based on accuracy (α)</td></tr>
+<tr><td>Mainly reduces</td><td>Variance (overfitting)</td><td>Bias (underfitting)</td></tr>
+<tr><td>Base learner</td><td>Deep trees</td><td>Stumps (weak)</td></tr>
+<tr><td>Noise and outliers</td><td>Robust</td><td>Sensitive</td></tr>
+<tr><td>Example</td><td>Random forest</td><td>AdaBoost, gradient boosting</td></tr></table></div>
+<h4>Advantages and disadvantages</h4>
+<ul>
+<li><mark>Advantages</mark>: resilient, versatile across problems, and "provably effective".</li>
+<li><mark>Disadvantages</mark>: sensitive to outliers, because each model is forced to fix the errors of the one before, including errors on bad points.</li>
+</ul>
+<div class="note"><b>Common mistake:</b> the notes say boosting "curbs over-fitting easily". Boosting can overfit noisy data, as the notes themselves say in the risk point of Unit II §2.12. Write both.</div>
+<div class="note"><b>Common mistake:</b> the notes say boosting is "almost impossible to scale up". This is overstated: boosting is sequential, so it is harder to parallelise across models, but libraries such as XGBoost and LightGBM are built for large data (check their documentation for current limits).</div>
+<div class="note"><b>Common mistake:</b> the notes call weak learners "prone to overfitting" (page 9) but also say they have high bias (page 1). A stump is too simple, so it underfits (high bias). Write "high bias" for weak learners.</div>
+<div class="mn"><b>Mnemonic</b> <b>"E-A-U-N"</b>: <b>E</b>rror of the weak learner (ε), <b>A</b>lpha (the vote weight), <b>U</b>pdate the weights, <b>N</b>ormalise them. Repeat T rounds.</div>
+<div class="recall"><b>Quick recall</b> Boosting = sequential weak learners that re-weight mistakes; cuts bias. AdaBoost: ε = sum of wrong weights; α = ½ ln((1−ε)/ε); wrong weights ×e^{α}, right ×e^{−α}; normalise; vote sign(Σ α h). Gradient boosting fits residuals.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

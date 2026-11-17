@@ -1,0 +1,35 @@
+<section class="topic" id="u3-instrtypes">
+<h3>3.4 Types of instrumentation systems</h3>
+<p class="hook">Instruments differ in two ways: the kind of signal they handle, and how much of the work the operator does by hand. <span class="hg">(signal kaisa hai, aur kaam kaun karta hai)</span></p>
+<div class="def"><b>Definition:</b> An <mark>analog instrument</mark> works on a continuous signal and shows its reading on a moving scale or pen; a <mark>digital instrument</mark> works on coded numbers and shows its reading as digits. The class notes use this analog and digital split for data acquisition systems.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Instrumentation systems</span><ul>
+<li><span>By signal</span><ul><li><span>Analog: continuous voltage or current; pointer meter, chart recorder</span></li><li><span>Digital: coded numbers; digital multimeter, digital DAS</span></li></ul></li>
+<li><span>By operation</span><ul><li><span>Manual: operator sets range, reads and writes the value</span></li><li><span>Automatic: runs a fixed sequence of readings without an operator</span></li><li><span>Intelligent: microprocessor with self-check and calibration</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.4</b> · Two ways to classify instrumentation systems</figcaption><p class="draw">✍ Draw it: root box at top, two boxes (By signal, By operation) below, then two or three leaf boxes under each.</p></figure>
+<h4>Analog or digital</h4>
+<ul>
+<li><mark>Analog</mark>: the signal is continuous, so the reading can take any value. A pointer on a scale moves smoothly.</li>
+<li><mark>Digital</mark>: the signal is a number. The ADC gives a code, and the display shows digits.</li>
+<li><mark>Resolution</mark>: an analog reading is limited by the scale marks and by reading by eye. A digital reading is limited by the number of bits or digits.</li>
+<li><mark>Noise</mark>: a digital signal is coded, so small noise on the line does not change the stored value, while analog signals pick up noise directly.</li>
+<li><mark>Copies</mark>: a digital record can be copied without loss; an analog record (tape, chart) loses quality with each copy.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Point</th><th>Analog instrument</th><th>Digital instrument</th></tr>
+<tr><td>Signal</td><td>Continuous voltage or current</td><td>Coded numbers</td></tr>
+<tr><td>Display</td><td>Pointer and scale</td><td>Digits or a screen</td></tr>
+<tr><td>Limit on reading</td><td>Scale marks, reading error</td><td>Number of bits or digits</td></tr>
+<tr><td>Storage and transfer</td><td>Chart or magnetic tape</td><td>Files, network, computer</td></tr>
+<tr><td>Example</td><td>Analog voltmeter, paper chart recorder</td><td>Digital multimeter, digital DAS</td></tr>
+</table></div>
+<h4>Manual, automatic or intelligent</h4>
+<p>Instruments are also grouped by how much of the work the operator does.</p>
+<ul>
+<li><mark>Manual</mark>: the operator selects the range, takes each reading and writes it down.</li>
+<li><mark>Automatic</mark>: the system takes a set of readings in a fixed sequence and records them, with no operator for each sample. A data logger is an example.</li>
+<li><mark>Intelligent</mark>: a microprocessor inside the instrument adds self-test, self-calibration, linearisation, auto-ranging and digital communication (see 3.5).</li>
+</ul>
+<div class="note"><b>Common mistake:</b> "automatic" does not mean "intelligent". An automatic instrument follows a fixed sequence. An intelligent instrument also checks itself and corrects its own readings.</div>
+<div class="recall"><b>Quick recall</b> Analog = continuous signal, pointer; digital = coded numbers, digits; manual = operator does each step; automatic = fixed sequence, no operator per sample; intelligent = microprocessor with self-check and calibration.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

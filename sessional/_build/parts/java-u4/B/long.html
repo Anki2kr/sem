@@ -1,0 +1,84 @@
+<h4>Explain the File class in Java. List its important methods and write a program that creates, checks and deletes a file.</h4>
+<ol>
+<li>Definition: the File class (java.io) represents a file or directory path; it gives information about the path and can create or delete the entry, but it does not read or write data.</li>
+<li>Constructors: File(String pathname), File(String parent, String child), File(File parent, String child); a path may be relative or absolute.</li>
+<li>Creating a File object creates no file; exists() is false until the file is made.</li>
+<li>Draw Fig 4.40 (object in memory, createNewFile(), file on disk).</li>
+<li>Group the methods: checks (exists, canRead, canWrite, isFile, isDirectory), information (getName, getPath, getAbsolutePath, length, list), change of the disk (createNewFile, mkdir, delete). Draw Fig 4.41.</li>
+<li>createNewFile() returns true when it creates the file and false when the file already exists; it throws IOException, so the method must declare or catch it.</li>
+<li>delete() removes a file or an empty directory and returns false (no exception) for a folder that still has files.</li>
+<li>length() returns the size in bytes as long; list() returns String[] of the names in a directory, null for a plain file.</li>
+<li>Program: File f = new File("notes.txt"); print f.exists() (false); f.createNewFile() (true); createNewFile() again (false); print getName(), isFile(), length() (0 bytes); delete() (true); exists() (false).</li>
+<li>Output of the program: Exists before: false, Created: true, Created again: false, Name: notes.txt, Is file: true, Is directory: false, Length: 0 bytes, Can read: true, Can write: true, Deleted: true, Exists after: false.</li>
+<li>Conclusion: File handles the path and the disk entry; the data itself is handled by the stream classes.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6 (definition, constructors, object vs file, Fig 4.40, method groups, Fig 4.41), (b) = points 7-11 (delete, length and list, program, output, conclusion).</li>
+</ol>
+<h4>What is a byte stream? Explain FileInputStream and FileOutputStream with a program that copies a file.</h4>
+<ol>
+<li>Definition: a byte stream reads or writes data as 8-bit bytes; used for binary files such as images, audio and PDFs.</li>
+<li>Classes: InputStream and OutputStream are the abstract bases; FileInputStream and FileOutputStream are used for files.</li>
+<li>FileOutputStream("name") creates or overwrites the file; FileOutputStream("name", true) appends. write(int) writes one byte (only the low 8 bits), write(byte[]) writes an array.</li>
+<li>Draw Fig 4.42 (start, open FileOutputStream, write, close, stop).</li>
+<li>FileInputStream("name") opens the file; read() returns the next byte as an int from 0 to 255, or -1 at the end of the file.</li>
+<li>Draw Fig 4.43 (open, read, test for -1, close); the loop prints the byte and reads again until -1.</li>
+<li>Copy program: create source.txt, then read it with read(buffer) into a 1024-byte array and write each block with write(buffer, 0, n) to copy.txt; total counts the bytes.</li>
+<li>Draw Fig 4.44 (source file, FileInputStream, buffer, FileOutputStream, copy file).</li>
+<li>Output of the copy program: Bytes copied: 27, Copy size: 27 bytes.</li>
+<li>Common mistake: casting read() to byte stops the copy early when a byte with value 255 appears, because it becomes -1.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (definition, classes, FileOutputStream and write, Fig 4.42, FileInputStream and read), (b) = points 6-10 (Fig 4.43, copy program, Fig 4.44, output, common mistake).</li>
+</ol>
+<h4>Differentiate byte streams and character streams. Write a program that stores user data in a new file and reads the data back to display it.</h4>
+<ol>
+<li>Byte streams move 8-bit bytes (InputStream, OutputStream); character streams move 16-bit Unicode characters (Reader, Writer).</li>
+<li>Use byte streams for binary data (images, audio, PDFs) and character streams for text documents.</li>
+<li>Table: data unit, main classes, purpose, typical usage, encoding (the bridge classes InputStreamReader and OutputStreamWriter convert bytes to characters and back), read and write methods, examples, buffered versions.</li>
+<li>FileWriter("name") writes text and overwrites the file; FileWriter("name", true) appends; write(String) writes a string, and a newline must be written as \n.</li>
+<li>BufferedWriter wraps a FileWriter; newLine() writes the platform line separator; close() writes the buffer to disk.</li>
+<li>Draw Fig 4.46 (program, BufferedWriter, FileWriter, file on disk) and Fig 4.47 (overwrite and append).</li>
+<li>BufferedReader wraps a FileReader; readLine() returns one line without its terminator, or null at the end.</li>
+<li>Program: read name and marks from the keyboard with BufferedReader on System.in, write "Name: ..." and "Marks: ..." lines to myfile.txt with BufferedWriter, close, then read myfile.txt with BufferedReader and print each line.</li>
+<li>Output of the program: Enter name:, Enter marks:, Name: Amit, Marks: 88 (input typed: Amit, 88).</li>
+<li>Draw Fig 4.50 (file steps: path, open, select stream, read or write, close).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-3 (byte and character streams, usage, table), (b) = points 4-11 (FileWriter, BufferedWriter, reading back, Fig 4.46 and 4.47, program, output, Fig 4.50).</li>
+</ol>
+<h4>Write a program to count the lines, words and characters of a text file. Explain the classes it uses.</h4>
+<ol>
+<li>Write the file first: a FileWriter inside a BufferedWriter writes three lines, each ending with \n, and close() is called.</li>
+<li>Reading uses BufferedReader over FileReader; readLine() returns each line without its newline, or null at the end.</li>
+<li>Lines: add 1 for each readLine() result that is not null.</li>
+<li>Characters: add line.length() + 1, because readLine() removed the \n; the count includes the newline characters.</li>
+<li>Words: trim the line; if it is not empty, add the number of pieces from split("\\s+").</li>
+<li>Draw Fig 4.49 (write, readLine loop with three counters, print totals).</li>
+<li>Output for the three lines "Java is object oriented", "Files store data", "Readers read lines": Lines: 3, Words: 10, Characters: 60.</li>
+<li>Working: characters 23 + 16 + 18 = 57, plus three newlines = 60; words 4 + 3 + 3 = 10.</li>
+<li>Common mistake: writing newLine() and counting it as one character; on Windows it writes \r\n, two characters.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (writing the file, readers, lines, characters, words), (b) = points 6-10 (Fig 4.49, output, working, common mistake, conclusion).</li>
+</ol>
+<h4>What is object serialization? Explain the steps and write a program that serializes two objects and reads them back.</h4>
+<ol>
+<li>Definition: serialization converts the state of an object into a byte stream; deserialization converts the byte stream back into an object.</li>
+<li>Uses: saving object state permanently, storing objects in files, transferring objects across a network, caching, sending objects between Java applications, saving sessions.</li>
+<li>The class implements Serializable, a marker interface in java.io with no methods; fields whose class is not serializable cause NotSerializableException.</li>
+<li>Draw Fig 4.51 (object, Serializable, ObjectOutputStream, writeObject, byte stream, file or network).</li>
+<li>Steps: create the objects; open ObjectOutputStream on a FileOutputStream; call writeObject() for each object; close; open ObjectInputStream on a FileInputStream; call readObject() in the same order; cast; close.</li>
+<li>Draw Fig 4.52 (file or network, byte stream, ObjectInputStream readObject(), cast, object restored).</li>
+<li>Program: two StudentData objects (101 Rahul 90.5 and 102 Riya 78.0) are written with two writeObject() calls, then read with two readObject() calls and cast to StudentData.</li>
+<li>Output: 101 Rahul 90.5 and 102 Riya 78.0.</li>
+<li>Table: serialization writes with ObjectOutputStream and writeObject(); deserialization reads with ObjectInputStream and readObject(), which returns Object and needs a cast, and throws ClassNotFoundException as well as IOException.</li>
+<li>Common mistake: forgetting implements Serializable; the program compiles but writeObject() throws NotSerializableException.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (definition, uses, Serializable, Fig 4.51), (b) = points 5-11 (steps, Fig 4.52, program, output, table, common mistake, conclusion).</li>
+</ol>
+<h4>Explain transient and static fields in serialization with a program that shows which values are restored after reading an object.</h4>
+<ol>
+<li>A transient field is not written to the file; after readObject() it holds the default value: null for String, 0 for numbers, false for boolean.</li>
+<li>A static field belongs to the class, not to the object; it is not written to the file.</li>
+<li>After reading, a static field shows the value the class holds at that moment, not the value saved with the object.</li>
+<li>Draw Fig 4.53 (saved fields, transient field not saved, static field not saved).</li>
+<li>serialVersionUID is a version number of the class; a mismatch when reading throws InvalidClassException.</li>
+<li>Program: class BankAccount with a static bank field, a transient pin field and a user field; the object is written with pin "4321"; bank is changed to "New Bank"; the object is read back.</li>
+<li>Output: User: Asha, PIN: null, Bank: New Bank.</li>
+<li>Working: user is saved, so Asha is printed; pin is transient, so null; bank is static, so the current class value is printed.</li>
+<li>Memory aid: static stays, transient skips; neither is written to the file.</li>
+<li>Common mistake: expecting the saved pin or the old static value to come back.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (transient, static, Fig 4.53, serialVersionUID), (b) = points 6-10 (program, output, working, memory aid, common mistake).</li>
+</ol>

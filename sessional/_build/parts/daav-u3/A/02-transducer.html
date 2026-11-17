@@ -1,0 +1,59 @@
+<section class="topic" id="u3-transducer">
+<h3>3.2 Review of transducers</h3>
+<p class="hook">Every measurement starts with a transducer, the device that touches the physical quantity and turns it into something electrical. <span class="hg">(pehli kadi: cheez ko bijli ke signal mein badlo)</span></p>
+<div class="def"><b>Definition:</b> A <mark>transducer</mark> is a device that converts one form of energy into another, usually into an electrical signal, so that a physical quantity (the <mark>measurand</mark>) can be measured, recorded or processed.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Transducers</span><ul>
+<li><span>Active (generates its own output)</span><ul><li><span>Thermocouple</span></li><li><span>Piezoelectric</span></li><li><span>Photovoltaic cell</span></li></ul></li>
+<li><span>Passive (needs external excitation)</span><ul><li><span>RTD</span></li><li><span>Thermistor</span></li><li><span>Strain gauge</span></li><li><span>LVDT</span></li><li><span>Potentiometer</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.2</b> · Active and passive transducers, with examples</figcaption><p class="draw">✍ Draw it: root box at top, two boxes below it (Active, Passive), then the examples under each as a row of small boxes.</p></figure>
+<ul>
+<li><mark>Sensor and transducer</mark>: the class notes treat the two words as the same input device ("a sensor is also called a transducer"). In a DAS, the primary sensing element senses the quantity and gives an electrical output. <span class="hg">(dono shabd class mein ek hi cheez ke liye)</span></li>
+<li><mark>Active transducer</mark>: its output comes from the measurand itself, with no external supply. The thermocouple produces an emf from a temperature difference (Seebeck effect); a piezoelectric element produces charge under force or pressure; a photovoltaic cell produces a voltage from light.</li>
+<li><mark>Passive transducer</mark>: its electrical property changes, and an external supply or excitation is needed to read the change. An RTD changes resistance with temperature; a strain gauge changes resistance with strain; an LVDT needs an AC excitation.</li>
+<li><mark>Analog or digital output</mark>: analog output is a continuous voltage, current or resistance; digital output is a coded or pulsed signal, such as an encoder.</li>
+<li><mark>Primary or secondary</mark> (textbook split): the primary element senses the measurand and moves or deforms; the secondary element converts that motion or deformation into an electrical signal. In a DAS the two together form the one sensing element described above.</li>
+<li><mark>By measurand</mark>: the quantities a DAS measures are temperature, voltage, current, strain and pressure, shock and vibration, distance and displacement, RPM, angle and discrete events, and weight. Other measurands include light and images, sound, mass, position and speed.</li>
+</ul>
+<h4>Static characteristics (steady input)</h4>
+<ul>
+<li><mark>Accuracy</mark>: closeness of the reading to the true value.</li>
+<li><mark>Precision</mark>: closeness of repeated readings to each other.</li>
+<li><mark>Sensitivity</mark>: change in output for a unit change in input, for example mV per °C.</li>
+<li><mark>Linearity</mark>: how close the output stays to a straight line through the input range.</li>
+<li><mark>Resolution</mark>: the smallest change in the input that gives a visible change in the output.</li>
+<li><mark>Hysteresis</mark>: the output for the same input differs when the input is approached from below and from above.</li>
+<li><mark>Drift</mark>: slow change of the output at a constant input, over time.</li>
+</ul>
+<p>Range (span) is also a static term: the range is the lowest to highest measurable input, and the span is the highest minus the lowest.</p>
+<div class="mn"><b>Mnemonic</b> <b>All Pupils Study Like Really Hard Daily</b> = Accuracy, Precision, Sensitivity, Linearity, Resolution, Hysteresis, Drift (static characteristics).</div>
+<h4>Dynamic characteristic</h4>
+<ul>
+<li><mark>Response time</mark>: how quickly the output follows a change in the input. A slow sensor smooths out fast changes and can miss them.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Measurand</th><th>Transducer</th><th>Principle</th><th>Output</th><th>Type</th></tr>
+<tr><td>Temperature</td><td>Thermocouple</td><td>Seebeck effect</td><td>Small voltage (mV)</td><td>Active</td></tr>
+<tr><td>Temperature</td><td>RTD (Pt100)</td><td>Resistance rises with temperature, $R_T = R_0(1+\alpha T)$</td><td>Resistance</td><td>Passive</td></tr>
+<tr><td>Temperature</td><td>Thermistor (NTC)</td><td>Resistance falls steeply as temperature rises</td><td>Resistance</td><td>Passive</td></tr>
+<tr><td>Force, pressure, load</td><td>Strain gauge (in a load cell)</td><td>Resistance changes with strain</td><td>Resistance, then voltage in a bridge</td><td>Passive</td></tr>
+<tr><td>Displacement</td><td>LVDT</td><td>Inductive coupling moves with the core</td><td>AC voltage proportional to position</td><td>Passive</td></tr>
+<tr><td>Displacement</td><td>Potentiometer</td><td>Slider moves along a resistance track</td><td>Voltage (divider)</td><td>Passive</td></tr>
+<tr><td>Vibration, shock</td><td>Accelerometer (piezoelectric type)</td><td>Crystal produces charge under acceleration</td><td>Charge, read as voltage</td><td>Active</td></tr>
+<tr><td>Light</td><td>Photovoltaic cell</td><td>Light creates a voltage</td><td>Voltage or current</td><td>Active</td></tr>
+<tr><td>Sound</td><td>Microphone</td><td>Diaphragm moves with sound pressure</td><td>Small voltage</td><td>Active (dynamic type); passive (condenser type, needs bias)</td></tr>
+<tr><td>Current (AC or DC)</td><td>Current transducer (shunt type)</td><td>Voltage across a precision resistor proportional to current</td><td>Voltage</td><td>Passive</td></tr>
+</table></div>
+<p>Selection criteria, in short:</p>
+<ul>
+<li>Range and span of the measurand.</li>
+<li>Accuracy, sensitivity and linearity needed.</li>
+<li>Response time for the fastest change expected.</li>
+<li>Working environment: temperature, humidity, vibration, corrosion.</li>
+<li>Output form, so the signal conditioner can take it directly.</li>
+<li>Size, mounting, cost and calibration effort.</li>
+</ul>
+<div class="ex"><b>Example: sensitivity of an illustrative sensor</b><div class="step">Output: 0 V at 0 °C and 1.0 V at 100 °C.</div><div class="step">Sensitivity $= \frac{\Delta V}{\Delta T} = \frac{1.0\ \text{V}}{100\ \text{°C}}$.</div><span class="ans">$= 0.01\ \text{V/°C} = 10\ \text{mV/°C}$. (Illustrative numbers, not a real device.)</span></div>
+<div class="note"><b>Common mistake:</b> do not write the sensor and the transducer as two separate blocks of the chain. In a DAS they are the same first element.</div>
+<div class="recall"><b>Quick recall</b> Transducer converts the measurand, usually to electrical; active makes its own output, passive needs excitation; static: accuracy, precision, sensitivity, linearity, resolution, hysteresis, drift; dynamic: response time.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

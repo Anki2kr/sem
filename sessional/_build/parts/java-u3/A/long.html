@@ -1,0 +1,71 @@
+<h4>Explain exception handling in detail and also explain five keywords used in exception handling. Write a program using all these keywords.</h4>
+<ol>
+<li>Definition: an exception is an abnormal run-time condition that breaks the normal flow; exception handling detects it, transfers control to a handler, and lets the program recover or stop cleanly.</li>
+<li>Exceptions occur at run time. Error (JVM problem) and Exception (program-level problem) both extend Throwable.</li>
+<li>Draw Fig 3.2 (no handler: the JVM default handler prints the stack trace and the program stops).</li>
+<li>Draw Fig 3.3 (five boxes): try, catch, finally, throw, throws, one line each.</li>
+<li>try holds the code that may fail. catch names one exception type; the catch parameter gives access to getMessage().</li>
+<li>finally holds cleanup code and runs whether or not an exception occurred.</li>
+<li>throw creates and raises one exception object inside a method body; throws in the method header declares checked exceptions that the caller must catch or declare.</li>
+<li>Program: class FiveKeywordsDemo. withdraw(amount) declares throws Exception and throws it when amount is more than 1000. main has try, catch and finally. Output for withdraw(500) and withdraw(5000): Withdrawn 500, Caught: Limit exceeded, Finally runs.</li>
+<li>Checked vs unchecked table (Section 3.1): checked exceptions are forced by the compiler; unchecked ones are the RuntimeException family.</li>
+<li>Conclusion: handling keeps the program running; finally runs whether or not an exception occurs (only System.exit or a JVM crash skips it), so cleanup goes there.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (definition, types, flow, the try and catch blocks), (b) = points 6-10 (finally, throw and throws, the program, conclusion).</li>
+</ol>
+
+<h4>What is an exception? Write a program having single try and multiple catch blocks.</h4>
+<ol>
+<li>Definition: an exception is an abnormal condition during program execution, such as a division by zero or an index beyond the end of an array.</li>
+<li>try holds the risky statements. When an exception is thrown, the rest of the try block is skipped and control goes to the matching catch.</li>
+<li>Draw Fig 3.4 (control flow: try, then the exception test, catch on yes, finally, next statement).</li>
+<li>Several catch blocks, one per type. The first matching catch runs; the others are skipped.</li>
+<li>Order rule: subclass before superclass. ArithmeticException and ArrayIndexOutOfBoundsException come before Exception.</li>
+<li>A wrong order is a compile error: "exception ArithmeticException has already been caught".</li>
+<li>Draw Fig 3.5 (flowchart: exception thrown, type test, matching catch runs, program continues).</li>
+<li>Program: class MultiCatchDemo, a loop over the array {40, 0, 25} with a try and three catch blocks (ArithmeticException, ArrayIndexOutOfBoundsException, Exception). Output: 100 / marks[0] = 2; Division by zero at index 1; 100 / marks[2] = 4; No element at index 3.</li>
+<li>finally is optional here; add it when cleanup is needed.</li>
+<li>Conclusion: each type gets its own handler, and the most general handler is placed last.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6 (definition, try and catch, order rule, compile error), (b) = points 7-10 (flowchart, program, finally, conclusion).</li>
+</ol>
+
+<h4>What is Exception? List some of the most common types of exception that might occur in Java. Explain how to deal with exception by taking a suitable example.</h4>
+<ol>
+<li>Definition: an exception is an abnormal event during execution. It is dealt with by try and catch.</li>
+<li>Common unchecked types (RuntimeException family): ArithmeticException, ArrayIndexOutOfBoundsException, NullPointerException, NumberFormatException, NegativeArraySizeException.</li>
+<li>Common checked types: IOException, FileNotFoundException (a subclass of IOException), ClassNotFoundException, InterruptedException.</li>
+<li>Draw Fig 3.9 (tree: Exception, with Unchecked and Checked branches and their leaves).</li>
+<li>Dealing with an exception: put the risky code in try, name the type in catch, and use getMessage() to report the reason.</li>
+<li>Example: class MultiCatchPipeDemo. Integer.parseInt("abc") raises NumberFormatException and 7 / 0 raises ArithmeticException; one catch (NumberFormatException | ArithmeticException e) handles both. Output: 25 / 5 = 5; Bad step 1: For input string: "abc"; Bad step 2: / by zero.</li>
+<li>Methods of an exception object: getMessage() gives the reason, toString() gives class and reason, printStackTrace() gives the call trace (Section 3.5).</li>
+<li>Custom exceptions for program rules: extend Exception, call super(message), raise with throw new (Section 3.6).</li>
+<li>Conclusion: deal with each exception by its type, so the program reports the problem and carries on.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (definition and the two lists of types with the figure), (b) = points 5-9 (how to deal with it, the example, the methods, custom exceptions).</li>
+</ol>
+
+<h4>Explain the use of throw and throws keywords with a suitable program. Explain how an exception travels up the method calls.</h4>
+<ol>
+<li>Definition: throw raises an exception object; throws declares, in a method header, the checked exceptions the method may pass on.</li>
+<li>throw new X(message): the operand must be a Throwable object; control leaves the current method at that line.</li>
+<li>throws X in the header: required for checked exceptions; the caller must catch them or declare them again.</li>
+<li>Draw Fig 3.7 (chain: method B throws, method A has no catch, main catches).</li>
+<li>Program: class ThrowsDemo. readFile(String name) throws IOException and throws new IOException("Disk not ready for marks.txt"); main catches it with catch (IOException e). Output: Reading marks.txt; Handled: Disk not ready for marks.txt.</li>
+<li>Rethrow: a catch block can pass the same object up with throw e. Program RethrowDemo: level2(0) logs "level2 logs: / by zero" and rethrows; main prints "main handles: / by zero".</li>
+<li>Table of throw vs throws (Section 3.4): where it appears, what it does, what follows it, its effect.</li>
+<li>Draw Fig 3.8 (rethrow flow: caught, logged, rethrown, handled in main).</li>
+<li>Common mistake: writing throws new Exception(...), which is a compile error; the keyword is throw.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (definitions, rules, figure), (b) = points 5-9 (both programs, the table, the common mistake).</li>
+</ol>
+
+<h4>Explain user-defined exceptions with a suitable program.</h4>
+<ol>
+<li>Definition: a user-defined exception is a class written by the programmer for an error that is specific to the program's rules.</li>
+<li>Reason: the built-in classes do not describe rules such as "age must be at least 18" or "withdrawal may not exceed the balance".</li>
+<li>Steps: (1) extend Exception or RuntimeException; (2) constructor calls super(message); (3) raise with throw new; (4) catch by type or declare with throws.</li>
+<li>Draw Fig 3.10 (flowchart of the four steps).</li>
+<li>Program: class AgeCheckDemo. InvalidAgeException extends Exception. checkAge(int age) throws InvalidAgeException when age is below 18. Output: Age 20 accepted; Caught: Age 15 is below 18.</li>
+<li>Second program: class BankDemo with InsufficientBalanceException. withdraw(4000) on a balance of 3000 throws it. Output: Withdrawn 2000, balance now 3000; Error: Requested 4000, balance 3000.</li>
+<li>Checked vs unchecked custom exceptions (Section 3.6): extends Exception needs throws; extends RuntimeException does not.</li>
+<li>Draw Fig 3.11 (chain: checkAge throws, the call in main is inside try, the catch block prints getMessage()).</li>
+<li>Common mistake: forgetting super(msg), which makes getMessage() return null.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (definition, reason, steps, figure), (b) = points 5-9 (both programs, the checked and unchecked difference, the figure, the common mistake).</li>
+</ol>

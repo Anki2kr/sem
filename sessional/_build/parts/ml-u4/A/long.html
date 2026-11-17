@@ -1,0 +1,74 @@
+<h4>Why must machine learning be scalable? Explain the challenges with the 1-million-label example, and the remedies.</h4>
+<ol>
+<li>Define scalable ML: cost (time, memory, communication) grows at an acceptable rate as the data grows.</li>
+<li>Data growth, as the class slides quote it: about 2.5 exabytes ($2.5 \times 10^{18}$ bytes) added each day. Attribute it: "the class slides quote ...", dated.</li>
+<li>Challenges: many samples; many features (splice-site: 10 million samples, 11 million features, more than 1 TB of memory); data does not fit in memory; many labels; n × n graphs.</li>
+<li>Draw Fig 4.1 (challenge tree: big data and many labels).</li>
+<li>One-vs-rest on 1 million labels: $10^6$ minutes of training = 694.4 days; $10^6$ models × 1 MB = 1 TB; $10^6 \times 10^{-3}$ s = 1000 s per test point.</li>
+<li>Remedies from the slides: swap between memory and disk, online algorithms, parallel and distributed algorithms.</li>
+<li>Draw Fig 4.2 (three remedies, stacked).</li>
+<li>Problem families: stock prediction $x_{t+1} \approx f(x_t, \dots, x_{t-L})$ (Fig 4.3); recommenders (Netflix problem); ranking; semi-supervised learning.</li>
+<li>Recommender check: one user needs $10^9 \times 500 = 5 \times 10^{11}$ operations (about 100 s at the slide's implied rate); all users take about $10^{11}$ s = 3168.8 years, so scoring must be parallel.</li>
+<li>Conclusion: scalability needs faster algorithms and many machines together.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4, (b) = points 5-9.</li>
+</ol>
+
+<h4>Explain batch, stochastic and mini-batch gradient descent with their update rules. Show the update on the points (1, 2), (2, 3), (3, 5).</h4>
+<ol>
+<li>Define gradient descent: $\beta := \beta - \alpha \nabla$, a step against the gradient with learning rate $\alpha$.</li>
+<li>For $\hat{y} = \beta_0 + \beta_1 x$ with $J_i = \frac{1}{2}(\hat{y}_i - y_i)^2$: $\nabla J_i = (\hat{y}_i - y_i)(1, x_i)$.</li>
+<li>Batch: $\beta := \beta - \alpha \frac{1}{m}\sum_{i=1}^{m} \nabla J_i$. Exact, but one full pass per update.</li>
+<li>SGD: $\beta := \beta - \alpha \nabla J_i$ for one sample. Cheap and noisy; suits streams of data.</li>
+<li>Mini-batch: average over $b$ samples; the usual choice on GPUs.</li>
+<li>Draw Fig 4.5 (three cards: batch, mini-batch, SGD) and Fig 4.6 (SGD loop).</li>
+<li>Two SGD steps from (0, 0) with $\alpha = 0.1$: step 1 gives $(0.2, 0.2)$; step 2 gives $(0.44, 0.68)$.</li>
+<li>One batch update from (0, 0): mean gradient $(-3.333, -7.667)$, so $(\beta_0, \beta_1) = (0.333, 0.767)$. Mini-batch with $b = 2$: $(0.25, 0.4)$.</li>
+<li>Draw the comparison table: samples per update (batch 3, mini-batch 2, SGD 1), updates per pass (1, 1.5, 3), noise (none, medium, high).</li>
+<li>Conclusion: batch is exact but slow per update; SGD is cheap per update; the choice depends on data size.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>
+
+<h4>How is a batch gradient computed on many machines? Explain data parallelism, model parallelism and MapReduce.</h4>
+<ol>
+<li>Define distributed training: the work is split across several machines.</li>
+<li>Data parallelism: split the rows; each worker holds a full copy of the model; gradients are summed.</li>
+<li>Draw Fig 4.7 (top panel: shards, workers, sum box).</li>
+<li>Model parallelism: split the model across machines; used when the model is too big for one machine's memory.</li>
+<li>Draw Fig 4.7 (bottom panel: data batch, layers 1-2 on A, layers 3-4 on B).</li>
+<li>MapReduce for ML: map computes partial sums on each shard; reduce adds them; divide by $m$.</li>
+<li>Numbers (samples (1, 2), (2, 3), (3, 5) at $\beta = (0, 0)$): mapper 1 gives $(-5, -8)$, mapper 2 gives $(-5, -15)$; reduce gives $(-10, -23)$; divided by 3 it is $(-3.333, -7.667)$, the same as one machine.</li>
+<li>Draw Fig 4.8 (MapReduce flow, five boxes).</li>
+<li>Parameter server holds $\beta$; synchronous updates wait for all workers; asynchronous updates may use stale parameters.</li>
+<li>Name Hadoop, Apache Spark (open-sourced 2010) and MLlib, GPUs and TPUs. Common mistake: parallel is not always faster, because machines must exchange gradients.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>
+
+<h4>Describe recent trends in learning techniques. Give one example for each.</h4>
+<ol>
+<li>Name each trend with its landmark model and year (CNN and AlexNet 2012, Transformer 2017, BERT 2018, GPT-3 2020).</li>
+<li>Deep learning: CNN for images; RNN and LSTM for sequences; transformer, with attention, behind BERT and GPT models.</li>
+<li>Draw Fig 4.9 (vertical timeline of the landmark years).</li>
+<li>Transfer learning and fine-tuning: keep the early layers of a pre-trained model and retrain the last layers on a small dataset.</li>
+<li>Draw Fig 4.10 (pre-trained model, retrain last layers, new task).</li>
+<li>Self-supervised learning: labels made from the data, for example masked-word prediction (BERT, 2018).</li>
+<li>Generative models: GANs (2014), diffusion models (DDPM, Ho et al., 2020), large language models (GPT-3, 2020). Mnemonic G-D-L.</li>
+<li>Federated learning (McMahan et al., Google, 2017): only model updates leave the device.</li>
+<li>Explainable AI: LIME (2016) explains one prediction; SHAP (Lundberg and Lee, 2017) gives feature contributions. Also name AutoML, continual learning, edge ML and deep reinforcement learning in one line each.</li>
+<li>Conclusion: a trend is a tool; compare it with a simple baseline on your data.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>
+
+<h4>Explain modern classification methods. How do you handle an imbalanced dataset?</h4>
+<ol>
+<li>Define modern classification methods: stronger or newer ways to predict a class label.</li>
+<li>Gradient-boosted trees: XGBoost (2016), LightGBM (Microsoft, 2017), CatBoost (Yandex, 2017). Strong on tables.</li>
+<li>Deep classifiers: a CNN for images (slides: more than 10,000 labels); BERT (2018), fine-tuned, for text.</li>
+<li>Draw Fig 4.11 (tree: data type points to classifier family).</li>
+<li>Semi-supervised learning (label propagation, self-training) and active learning (the model asks for the labels it is least sure about).</li>
+<li>Extreme multi-label: one-vs-rest is too slow for 1 million labels (see 4.1), so share parameters or search a label tree.</li>
+<li>Imbalance: 1 fraud in 1000. A model that always says "not fraud" has $999/1000 = 99.9\%$ accuracy and 0 recall.</li>
+<li>Balanced weights: $w_{normal} = 0.5005$ and $w_{fraud} = 500$.</li>
+<li>SMOTE: $x_{new} = a + t(b - a)$. With $a = (2, 2)$, $b = (6, 4)$, $t = 0.5$ gives $(4, 3)$. Draw Fig 4.12 (SMOTE: dashed line, square at the midpoint).</li>
+<li>Draw the classic versus modern table; conclusion: judge the rare class by precision, recall and F1.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>

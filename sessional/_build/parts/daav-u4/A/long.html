@@ -1,0 +1,152 @@
+<h4>Explain the four types of analytics and differentiate supervised from unsupervised learning, with examples. (15 marks, topic 4.1)</h4>
+<ol>
+<li>Definition: data analysis inspects, cleans, models data and supports a decision.</li>
+<li>Five steps: acquire, prepare, analyse, report, act.</li>
+<li>Draw Fig 4.1 (technique map: supervised with classification and regression; unsupervised with clustering and association; recommendation; graph analysis).</li>
+<li>Descriptive: what happened; example, sales summary by city.</li>
+<li>Diagnostic: why it happened; example, sales fell where stock ran out.</li>
+<li>Predictive: what will happen; example, forecast of next month's demand.</li>
+<li>Prescriptive: what should be done; example, a restock plan for each city.</li>
+<li>Draw Fig 4.2 (four boxes in a row: descriptive, diagnostic, predictive, prescriptive, the last shaded).</li>
+<li>Supervised learning: labelled data; output is a category (classification) or a number (regression).</li>
+<li>Unsupervised learning: no labels; finds groups (clustering) or co-occurrence rules (association).</li>
+<li>Comparison table: input data, goal, examples, evaluation. Write it as a table with four rows.</li>
+<li>Conclusion: the question decides the analytics type; the data labels decide the learning type.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-8 (definition, the four analytics types, Fig 4.1 and 4.2); (b) = points 9-12 (learning types, comparison table, conclusion).</li>
+</ol>
+
+<h4>Briefly outline the major steps of decision tree classification. (5 marks, May 2025 Q5(a))</h4>
+<ol>
+<li>Decision tree classification learns a tree of tests from labelled records and classifies a new record by following the tests down to a leaf.</li>
+<li>Step 1, choose a variable for the root or an internal node: the variable with the highest information gain (or a lower Gini index).</li>
+<li>Give the formulas: entropy $H(S) = -\sum p_i \log_2 p_i$; gain $IG(S,A) = H(S) - \sum_v \frac{|S_v|}{|S|} H(S_v)$.</li>
+<li>Step 2, assign the data to the child nodes by the outcomes of the test; repeat on each child until its records are pure or no variable is left.</li>
+<li>Step 3, prune the tree: remove branches that do not improve accuracy on new data.</li>
+<li>Step 4, classify a new record: start at the root, follow the outcome of each test, read the class at the leaf.</li>
+<li>Example: the 9-day table (shampoo, raining, go to market); the root is shampoo (gain 0.379 against 0.252 for raining).</li>
+<li>Draw Fig 4.4 (the tree: root "Out of shampoo?", then "Is it raining?", leaves Do not go and Go).</li>
+<li>If asked as 5 marks: points 2-6 with the figure. Points 7-8 are for a longer answer.</li>
+</ol>
+
+<h4>How will you solve a classification problem using Naive Bayesian classification? (5 marks, May 2025 Q3(a))</h4>
+<ol>
+<li>Naive Bayes assumes the attributes are independent given the class.</li>
+<li>Step 1, from the training data, compute the prior $P(c) = \frac{\text{count of class } c}{N}$.</li>
+<li>Step 2, for each attribute value of the new record, compute $P(x_i \mid c)$ from the counts inside class c.</li>
+<li>Step 3, score each class: $P(c) \prod_i P(x_i \mid c)$.</li>
+<li>Step 4, choose the class with the largest score; divide by the sum of scores for probabilities.</li>
+<li>Example on the 9-day table, new day: shampoo Yes, raining No. Class Yes scores $\frac{3}{9} \cdot \frac{3}{3} \cdot \frac{3}{3} = 0.3333$; class No scores $\frac{6}{9} \cdot \frac{2}{6} \cdot \frac{3}{6} = 0.1111$.</li>
+<li>Normalised: $P(\text{Yes} \mid x) = 0.75$, $P(\text{No} \mid x) = 0.25$. Predicted class: Yes (go to the market).</li>
+<li>Zero counts: add 1 to each count (Laplace smoothing) or use the m-estimate.</li>
+</ol>
+
+<h4>Explain decision tree classification with the information gain measure, and describe the confusion matrix for checking the classifier. (15 marks, topic 4.2)</h4>
+<ol>
+<li>Definition: classification is supervised learning whose output is a category.</li>
+<li>Train and test: split 80% train and 20% test; train on the first, measure on the second.</li>
+<li>Draw Fig 4.3 (train and test flow of six boxes).</li>
+<li>Decision tree: nodes test variables, branches are outcomes, leaves give classes. Parts: root, internal nodes, branches, leaves.</li>
+<li>Entropy and information gain as the formulas; pure node has entropy 0.</li>
+<li>Worked example: 9 days, $H(S) = 0.9183$; $IG(\text{Shampoo}) = 0.3789$, $IG(\text{Raining}) = 0.2516$; shampoo is the root.</li>
+<li>Draw Fig 4.4 (the resulting tree).</li>
+<li>Pruning and its purpose.</li>
+<li>Confusion matrix: TP, FN, FP, TN; accuracy, precision, recall, F1.</li>
+<li>Illustrative example: TP 40, FN 10, FP 5, TN 45 gives accuracy 85%, precision 88.9%, recall 80%.</li>
+<li>Measure on test data, not training data.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 4-8 (tree and gain); (b) = points 1-3 and 9-11 (evaluation).</li>
+</ol>
+
+<h4>What do you mean by regression? Explain its types. Also differentiate between linear and logistic regression. (10 marks, May 2025 Q3(b))</h4>
+<ol>
+<li>Definition: regression is supervised learning with a numerical output; it fits a function that predicts y from x.</li>
+<li>Simple linear regression: $\hat{y} = \beta_0 + \beta_1 x$, least squares coefficients as in 4.3.</li>
+<li>Multiple linear regression: several predictors; an interaction effect means one predictor changes the effect of another.</li>
+<li>Non-linear regression: polynomial or spline when the points follow a curve.</li>
+<li>Penalised regression: ridge and lasso add a penalty on large coefficients.</li>
+<li>Component-based: principal component regression and partial least squares.</li>
+<li>Logistic regression: score $z = \beta_0 + \beta_1 x$ passed through the sigmoid $\sigma(z) = \frac{1}{1+e^{-z}}$.</li>
+<li>Draw Fig 4.6 (types of regression tree).</li>
+<li>Differences table: output (number against probability and class), function (line against sigmoid), task (regression against classification), example (marks against pass or fail), error measure (RMSE and adjusted R-squared against accuracy and confusion matrix).</li>
+<li>Note that logistic regression has "regression" in its name but is a classifier.</li>
+<li>If asked as 5 + 5: (a) = points 1-6; (b) = points 7-10.</li>
+</ol>
+
+<h4>Consider the data set D: T100 {A, C, D}, T200 {B, C, E}, T300 {A, B, C, E}, T400 {B, E}. Given minimum support 50% and minimum confidence 50%, apply the Apriori algorithm, find the frequent itemsets and generate the association rules. (10 marks, May 2025 Q4(a))</h4>
+<ol>
+<li>Support count needed: 50% of 4 transactions = 2.</li>
+<li>Step 1, 1-itemsets: A 2, B 3, C 3, D 1 (drop), E 3.</li>
+<li>Step 2, 2-itemsets from A, B, C, E: AC 2, BC 2, BE 3, CE 2 frequent; AB 1, AE 1 dropped.</li>
+<li>Step 3, 3-itemsets: prune ABC (AB infrequent), ABE (AB and AE infrequent) and ACE (AE infrequent) before counting; count BCE, whose pairs BC, BE, CE are all frequent: count 2, keep.</li>
+<li>Frequent itemsets: A, B, C, E, AC, BC, BE, CE, BCE.</li>
+<li>Rules: confidence = support(whole) divided by support(antecedent). For {A, C}: A gives C 2/2 = 100%, C gives A 2/3 = 66.7%.</li>
+<li>For {B, E}: B gives E 3/3 = 100%, E gives B 100%.</li>
+<li>For {B, C, E} (support 2): BC gives E 100%; CE gives B 100%; BE gives C, B gives CE, C gives BE, E gives BC each 66.7%.</li>
+<li>Remaining rules from {B, C} and {C, E}: B gives C, C gives B, C gives E, E gives C, each 66.7%.</li>
+<li>All 14 rules have confidence at least 50%, so all are strong.</li>
+<li>At min_conf 80%: only A gives C, B gives E, E gives B, BC gives E, CE gives B remain.</li>
+<li>Show the 14-row table with rule, support, confidence, and the Apriori steps as a short flow (Fig 4.11).</li>
+<li>If asked as 5 + 5: (a) = points 1-5; (b) = points 6-12.</li>
+</ol>
+
+<h4>For the given data, compute two clusters using K-means clustering where the initial cluster centres are (1.0, 1.0) and (5.0, 7.0). Execute for two iterations. Data: R1 (1, 1), R2 (1.5, 2), R3 (3, 4), R4 (5, 7), R5 (3.5, 5), R6 (4.5, 5), R7 (3.5, 4.5). (7 marks, May 2025 Q6(b))</h4>
+<ol>
+<li>k = 2 clusters; Euclidean distance to each centre.</li>
+<li>Iteration 1 distances: R1 to C1 0 and to C2 7.211; R2 1.118 and 6.103; R3 3.606 and 3.606 (tie, placed in C1); R4 7.211 and 0; R5 4.717 and 2.500; R6 5.315 and 2.062; R7 4.301 and 2.915.</li>
+<li>Iteration 1 clusters: C1 = {R1, R2, R3}, C2 = {R4, R5, R6, R7}.</li>
+<li>New centres after iteration 1: C1 = (1.83, 2.33), C2 = (4.125, 5.375).</li>
+<li>Iteration 2 distances: R1 1.572 and 5.376; R2 0.471 and 4.276; R3 2.034 and 1.777; R4 5.640 and 1.846; R5 3.145 and 0.729; R6 3.771 and 0.530; R7 2.734 and 1.075.</li>
+<li>Iteration 2 clusters: C1 = {R1, R2}, C2 = {R3, R4, R5, R6, R7}.</li>
+<li>New centres after iteration 2: C1 = (1.25, 1.5), C2 = (3.9, 5.1).</li>
+<li>Draw Fig 4.9 (the seven points with the two final centres).</li>
+<li>Note the tie rule used for R3.</li>
+<li>Algorithm steps in one line: assign, move centres to means, repeat.</li>
+<li>If asked as 7 marks: points 1-9 with the two distance tables.</li>
+</ol>
+
+<h4>Explain clustering. Describe the hierarchical clustering method and differentiate clustering from classification. (15 marks, topic 4.4)</h4>
+<ol>
+<li>Definition: clustering is unsupervised; it divides unlabelled records into groups that are similar inside.</li>
+<li>Hard and soft clustering.</li>
+<li>Draw Fig 4.7 (clustering methods tree: partitioning, hierarchical, density-based, distribution, fuzzy).</li>
+<li>k-means: definition, the objective WCSS, steps.</li>
+<li>Draw Fig 4.8 (k-means flowchart).</li>
+<li>Limitations of k-means: k must be given, initial centres matter, outliers, round groups only.</li>
+<li>Hierarchical clustering: each point starts as its own cluster, the two closest are merged, the result is a tree; cut the tree for the number of clusters.</li>
+<li>Draw Fig 4.10 (merge steps, then cut).</li>
+<li>Other methods: DBSCAN (density, any shape), EM with GMM, fuzzy c-means, affinity propagation.</li>
+<li>Applications: segmentation, cancer cell identification, search results, land use.</li>
+<li>Clustering against classification: labels, output, quality check, examples (table).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6; (b) = points 7-11 with the table.</li>
+</ol>
+
+<h4>Explain association rule mining with the measures support, confidence and lift, and explain collaborative filtering. (15 marks, topic 4.5)</h4>
+<ol>
+<li>Definition: association rule mining finds frequent patterns in transactions and writes rules "if A then B".</li>
+<li>Market basket example: the 5-transaction table of the notes.</li>
+<li>Support of X: count of transactions with X divided by N.</li>
+<li>Confidence of X gives Y: support of X and Y divided by support of X.</li>
+<li>Lift of X gives Y: confidence divided by support of Y; the three cases 1, above 1, below 1.</li>
+<li>Computed values: Bread gives Milk: support 0.60, confidence 0.75, lift 0.9375; Diapers gives Beer: lift 1.25.</li>
+<li>Apriori: count 1-itemsets, prune by support, build candidates, drop those with an infrequent subset, repeat, then rules.</li>
+<li>Draw Fig 4.11 (Apriori flow).</li>
+<li>Collaborative filtering: user-based and item-based, with the orange and apple idea.</li>
+<li>Draw Fig 4.12 (the two kinds side by side).</li>
+<li>Uses in marketing: store layout, catalogue design, cross marketing, add-on emails.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-8; (b) = points 9-11.</li>
+</ol>
+
+<h4>Explain graph analysis: degree centrality, shortest path and PageRank. Compute PageRank for two iterations on a 3-node graph with edges A to B, A to C, B to C and C to A (d = 0.85, start PR = 1). (15 marks, topic 4.6)</h4>
+<ol>
+<li>Definition: a graph has nodes and edges; graph analysis uses the link structure.</li>
+<li>Terms: directed and undirected edges, degree, in-degree, out-degree, path.</li>
+<li>Draw Fig 4.13 (the 3-node directed graph).</li>
+<li>Degree centrality: edges at a node; C has in-degree 2.</li>
+<li>Shortest path: fewest edges; from A to C it is one edge.</li>
+<li>PageRank formula: $PR(A) = (1-d) + d\sum \frac{PR(T_i)}{C(T_i)}$, d = 0.85.</li>
+<li>Iteration 1: PR(A) = 1.000, PR(B) = 0.575, PR(C) = 1.425.</li>
+<li>Iteration 2 from the iteration 1 values: PR(A) = 1.361, PR(B) = 0.575, PR(C) = 1.064.</li>
+<li>Interpretation: A ranks highest after two iterations because C, a high-scored node, links only to A.</li>
+<li>Community detection: groups of nodes densely linked inside; draw Fig 4.14 with the three questions.</li>
+<li>Tools: Pregel, Giraph, GraphX, Neo4j.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5; (b) = points 6-11.</li>
+</ol>

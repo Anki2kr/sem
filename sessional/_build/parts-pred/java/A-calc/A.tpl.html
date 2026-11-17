@@ -1,0 +1,351 @@
+<section class="topic" id="pred-evidence"><h3>Why these questions</h3>
+<p class="hook">Eight earlier papers of this subject were checked. Each predicted question is a topic that recurs in them.</p>
+<div class="tw"><table>
+<tr><th>Paper</th><th>Code</th><th>Paper ID</th><th>Evidence tier</th></tr>
+<tr><td>Dec 2025, BCA (General)</td><td>BCG-301-V / BCA-23-301</td><td>311501</td><td>GOLD (same code as this year)</td></tr>
+<tr><td>Dec 2022, BCA</td><td>Object Technologies &amp; Programming Using Java, BCA-17-301</td><td>311501</td><td>STRONG (same slot)</td></tr>
+<tr><td>Dec 2023, BCA</td><td>Object Technologies &amp; Programming Using Java, BCA-17-301</td><td>311501</td><td>STRONG (same slot)</td></tr>
+<tr><td>Dec 2024, BCA</td><td>Object Technologies &amp; Programming Using Java, BCA-17-301</td><td>311501</td><td>STRONG (same slot)</td></tr>
+<tr><td>Dec 2025, BCA</td><td>BCA-17-301</td><td>311508</td><td>STRONG</td></tr>
+<tr><td>Dec 2025, B.Sc (MAC)</td><td>same subject</td><td>326507</td><td>STRONG</td></tr>
+<tr><td>May 2023, BCA (DS)</td><td>Programming in Java, BCA-DS-212</td><td>not given</td><td>MEDIUM</td></tr>
+<tr><td>May 2024, BCA (DS)</td><td>Programming in Java, BCA-DS-212</td><td>not given</td><td>MEDIUM</td></tr>
+</table></div>
+<ul>
+<li>Asked in these papers but not in your syllabus, so not predicted: String class and String vs StringBuffer (5 papers).</li>
+<li>Also not in your syllabus: garbage collection and finalize (5 papers), autoboxing, volatile, and string programs (vowel count, sorting strings).</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Topic</th><th>Appearances (of 8 papers)</th></tr>
+<tr><td>inheritance types</td><td>8</td></tr>
+<tr><td>exception handling (keywords + program)</td><td>8</td></tr>
+<tr><td>packages (create / import / classpath)</td><td>8</td></tr>
+<tr><td>interface vs abstract class + multiple inheritance</td><td>8</td></tr>
+<tr><td>thread creation and life cycle</td><td>7</td></tr>
+<tr><td>constructors (types, overloading program, vs method)</td><td>7</td></tr>
+<tr><td>streams and file programs</td><td>7</td></tr>
+<tr><td>OOP pillars / OO vs procedure-oriented / features</td><td>7</td></tr>
+<tr><td>polymorphism: overloading vs overriding</td><td>6</td></tr>
+<tr><td>final keyword (Part A)</td><td>6</td></tr>
+<tr><td>JVM / bytecode / JDK-JRE</td><td>5</td></tr>
+<tr><td>this keyword</td><td>5</td></tr>
+<tr><td>thread synchronization / priority</td><td>5</td></tr>
+<tr><td>checked vs unchecked + user-defined exception</td><td>4</td></tr>
+<tr><td>access modifiers</td><td>3</td></tr>
+<tr><td>static methods</td><td>3</td></tr>
+<tr><td>data types</td><td>2</td></tr>
+<tr><td>command-line arguments</td><td>1</td></tr>
+<tr><td>serialization</td><td>1</td></tr>
+</table></div>
+<div class="recall"><b>How strong the evidence is</b> Topic frequency is solid: inheritance, exceptions, packages and interfaces each appear in all 8 papers. Wording is not: only one paper has this year's code, so the questions below are predictions from recurring topics, not copies of a paper.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="pred-paper"><h3>Predicted paper</h3>
+<p class="hook">Pattern: 3 hours, 75 marks. Q1 is 10 short parts of 1.5 marks. Attempt 4 of the 6 Part B questions, 15 marks each. Each Part B line ends with the important question below that answers it.</p>
+<p><b>Part A: 10 × 1.5 marks, answer in 3-5 lines each</b></p>
+<ol>
+<li>(a) Object-oriented vs procedure-oriented; is Java purely object oriented?</li>
+<li>(b) Class vs object.</li>
+<li>(c) Uses of the this keyword.</li>
+<li>(d) Three uses of the final keyword.</li>
+<li>(e) Abstract class vs interface.</li>
+<li>(f) Checked vs unchecked exceptions.</li>
+<li>(g) run() vs start(); extends Thread vs implements Runnable.</li>
+<li>(h) Thread synchronization; thread priority.</li>
+<li>(i) Byte streams vs character streams.</li>
+<li>(j) JVM and bytecode.</li>
+</ol>
+<p><b>Part B: attempt 4 of Q2 to Q7</b></p>
+<ul>
+<li>Q2: Four pillars of OOP with an example (15) → Q8</li>
+<li>Q3: (a) Types of inheritance (10); (b) constructor with a parameterized constructor program (5) → Q1, Q6</li>
+<li>Q4: Polymorphism: compile-time vs run-time; program with overloading and overriding (Shape area) (15) → Q9</li>
+<li>Q5: (a) Create a package and import it (5); (b) interface vs abstract class, multiple inheritance program (10) → Q3, Q4</li>
+<li>Q6: (a) Exception handling keywords program (10); (b) custom exception InvalidAgeException (5) → Q2, Q10</li>
+<li>Q7: (a) Thread life cycle and creation (8); (b) stream program: keyboard to file / read a file (7) → Q5, Q7</li>
+</ul>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq1"><h3>Q1. What is inheritance? Explain the different types of inheritance with examples. Write a program on multilevel inheritance with a parameterized constructor in each class.</h3>
+<p class="hook">Unit 2 · 15 marks · Very likely · inheritance types appear in 8 of 8 papers; predicted Q3 (a) for 10 marks, with a constructor program.</p>
+<div class="def"><b>Definition:</b> <mark>Inheritance</mark> is the way one class (the subclass or child) takes over the non-private fields and methods of another class (the superclass or parent) through the <code>extends</code> keyword. It is an <mark>IS-A</mark> relationship, and it gives code reuse.</div>
+{{FIG 2.17}}
+{{FIG 2.18}}
+{{FIG 2.19}}
+<ul>
+<li><mark>Syntax</mark>: <code>class Child extends Parent</code>. A class can extend only one class.</li>
+<li><mark>Single</mark>: one parent, one child, for example <code>Dog extends Animal</code>.</li>
+<li><mark>Multilevel</mark>: a chain of three or more classes, each extending the one above it (Fig 2.18). The lowest class receives the members of every class above it.</li>
+<li><mark>Hierarchical</mark>: one parent with several children, each extending the same class (Fig 2.19).</li>
+<li><mark>Multiple</mark> and <mark>hybrid</mark> inheritance are not supported with classes. Java achieves them through interfaces (Q4).</li>
+<li>A child receives every non-private member of its parent. Private members and constructors are not inherited.</li>
+<li>The <code>super</code> keyword reaches the parent's variable (<code>super.x</code>), method (<code>super.show()</code>) and constructor (<code>super(...)</code>, which must be the first line of the child constructor).</li>
+<li>A class that extends nothing extends <mark>Object</mark>, the root class of all classes.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Type</th><th>Shape</th><th>With classes?</th><th>Example</th></tr>
+<tr><td>Single</td><td>A &lt;- B</td><td>Yes</td><td>Dog extends Animal</td></tr>
+<tr><td>Multilevel</td><td>A &lt;- B &lt;- C</td><td>Yes</td><td>GraduateA extends StudentA extends PersonA</td></tr>
+<tr><td>Hierarchical</td><td>A &lt;- B and A &lt;- C</td><td>Yes</td><td>Savings and Current extend Account</td></tr>
+<tr><td>Multiple</td><td>A and B &lt;- C</td><td>No, interfaces only</td><td>Smartphone implements Camera and MusicPlayer</td></tr>
+<tr><td>Hybrid</td><td>Mix of the above</td><td>No, interfaces only</td><td>Hierarchical plus multiple</td></tr>
+</table></div>
+<p>Program: multilevel inheritance, with a parameterized constructor in each class. The parent constructor body runs before the child's body.</p>
+{{NEW MultilevelA.java}}
+<ul>
+<li>Output order: PersonA, then StudentA, then GraduateA. Each constructor passes its arguments up with <code>super(...)</code> on its first line.</li>
+<li><code>show()</code> in GraduateA uses <code>name</code> and <code>roll</code>, which come from the two parent classes, with no extra code.</li>
+</ul>
+<div class="note"><b>If asked for fewer marks:</b> 8 marks = definition, Fig 2.18 and the five-row type table. 5 marks = definition, and each type with one example (Dog extends Animal; the multilevel chain).</div>
+<div class="note"><b>Common mistake:</b> calling a multilevel chain "multiple inheritance". Multilevel has one parent per class; multiple inheritance has one class with two parents.</div>
+<div class="mn"><b>Mnemonic</b> <b>S-M-H</b> with classes: Single, Multilevel, Hierarchical. Multiple and Hybrid need interfaces.</div>
+<div class="recall"><b>Quick recall</b> extends means IS-A. Single: A to B. Multilevel: A to B to C. Hierarchical: one parent, many children. Multiple and hybrid need interfaces.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq2"><h3>Q2. Explain the exception handling mechanism with try, catch, finally, throw and throws. Explain one try with multiple catch blocks, and write a program using all five keywords.</h3>
+<p class="hook">Unit 3 · 15 marks · Very likely · exception handling (keywords and program) appears in 8 of 8 papers; predicted Q6 (a) for 10 marks.</p>
+<div class="def"><b>Definition:</b> An <mark>exception</mark> is an abnormal condition during execution that breaks the normal flow of instructions. <mark>Exception handling</mark> detects it, moves control to the code written for it, and lets the program recover or stop cleanly.</div>
+{{FIG 3.3}}
+{{FIG 3.4}}
+<ul>
+<li><mark>try</mark>: holds the code that may throw. It must be followed by a catch, a finally, or both.</li>
+<li><mark>catch</mark>: names one exception type. It runs only when that type, or a subclass of it, is thrown inside the try.</li>
+<li><mark>finally</mark>: runs after try and catch, whether or not an exception occurred. It is used for cleanup such as closing a file.</li>
+<li><mark>throw</mark>: creates an exception object and raises it inside a method. Control leaves that method at the throw.</li>
+<li><mark>throws</mark>: written in the method header. It declares the checked exceptions the method may pass on to its caller.</li>
+<li>Several catch blocks: the first matching one runs. Put the subclass first, so <code>catch (Exception e)</code> comes last.</li>
+<li>Multi-catch: <code>catch (A | B e)</code> handles unrelated types with one block.</li>
+<li>Nested try: the inner catch gets the exception first. An exception it does not match goes to the outer try.</li>
+<li>With no matching catch, the JVM default handler prints the exception and stack trace, and the program stops.</li>
+<li>Unchecked exceptions (for example ArithmeticException) need no throws clause. Checked exceptions (for example IOException) must be caught or declared.</li>
+</ul>
+{{FIG 3.5}}
+<div class="tw"><table>
+<tr><th>Keyword</th><th>Where it is written</th><th>Job</th></tr>
+<tr><td>try</td><td>Statement</td><td>Guards the risky code</td></tr>
+<tr><td>catch</td><td>After try</td><td>Handles one exception type</td></tr>
+<tr><td>finally</td><td>After catch</td><td>Always runs (cleanup)</td></tr>
+<tr><td>throw</td><td>Method body</td><td>Raises an exception object</td></tr>
+<tr><td>throws</td><td>Method header</td><td>Declares checked exceptions passed up</td></tr>
+</table></div>
+<p>Program 1: all five keywords. <code>withdraw()</code> declares and raises an exception when the amount is over 1000.</p>
+{{COPY FiveKeywordsDemo.java}}
+<p>Program 2: one try with several catch blocks, subclass first, superclass last.</p>
+{{COPY MultiCatchDemo.java}}
+<div class="mn"><b>Mnemonic</b> <b>T-C-F-T-T</b>: Try, Catch, Finally, Throw, Throws. Throw is a statement in the method body; throws is in the method header.</div>
+<div class="note"><b>If asked for fewer marks:</b> 8 marks = the five keywords with a definition each, Fig 3.4, and Program 1. 5 marks = the keyword table and the rule that the subclass catch comes first.</div>
+<div class="note"><b>Common mistake:</b> putting <code>catch (Exception e)</code> first. Every later catch becomes unreachable, and javac reports that the exception has already been caught.</div>
+<div class="recall"><b>Quick recall</b> try guards; catch handles its own type; finally always runs; throw raises; throws declares. Subclass catch before superclass catch.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq3"><h3>Q3. What is a package? Explain its types. Write the steps to create a user-defined package pack.Addition, import it in another class, and add a class to an existing package. Explain CLASSPATH and access modifiers across packages.</h3>
+<p class="hook">Unit 2 · 15 marks · Very likely · packages (create, import, classpath) appear in 8 of 8 papers; predicted Q5 (a) for 5 marks.</p>
+<div class="def"><b>Definition:</b> A <mark>package</mark> is a named group of related classes, interfaces and sub-packages. It gives a namespace that avoids name clashes, access protection, and easy reuse.</div>
+{{FIG 2.38}}
+<ul>
+<li><mark>Built-in</mark> packages come with the Java API: java.lang (String, Math, System; imported automatically), java.util (Scanner, ArrayList), java.io (File, IOException).</li>
+<li><mark>User-defined</mark> packages are written by the programmer, for example <code>pack</code> or <code>college.exam</code>.</li>
+</ul>
+<p><b>Steps to create and use a user-defined package</b></p>
+<ol>
+<li>Write <code>package pack;</code> as the first statement of the source file.</li>
+<li>The package name is a folder name: the package <code>pack</code> lives in folder <code>pack</code>.</li>
+<li>Declare the class <code>public</code> so that other packages can use it.</li>
+<li>Compile into the package folder with <code>javac -d . Addition.java</code>. The <code>-d</code> option creates the folder and places the class file in it.</li>
+<li>Import the class in another class with <code>import pack.Addition;</code>.</li>
+<li>Compile and run the class that has main(), from the folder that holds the package folder.</li>
+</ol>
+{{FIG 2.40}}
+<p><b>Add a class to an existing package:</b> write a new .java file that starts with the same <code>package pack;</code> line, save it in the same source folder, and compile it with <code>javac -d . NewClass.java</code>. The class file joins the same package folder.</p>
+<p>Program: the package class and a class outside it that imports it. A class inside a package cannot read a data file in this layout, so the code, the commands and the real output are shown directly.</p>
+{{PKG}}
+<p><b>Three ways to use a class from another package</b></p>
+<ul>
+<li>Fully qualified name: <code>pack.Addition obj = new pack.Addition();</code>. No import line is needed.</li>
+<li>Single-type import: <code>import pack.Addition;</code>, as in the program above.</li>
+<li>On-demand import: <code>import pack.*;</code> brings in every public class of <code>pack</code>, but never its sub-packages.</li>
+</ul>
+{{FIG 2.44}}
+<ul>
+<li><mark>CLASSPATH</mark> tells java and javac where to find class files that are not in the current folder. Example: <code>set classpath=C:\classes;.;</code>. The dot keeps the current folder searchable.</li>
+<li>Order inside a file: package statement first, then import statements, then class declarations.</li>
+</ul>
+<p><b>Access modifiers across packages</b> (Yes = accessible)</p>
+<div class="tw"><table>
+<tr><th>Accessed from</th><th>private</th><th>default</th><th>protected</th><th>public</th></tr>
+<tr><td>Same class</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Same package, subclass</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Same package, non-subclass</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Other package, subclass</td><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Other package, non-subclass</td><td>No</td><td>No</td><td>No</td><td>Yes</td></tr>
+</table></div>
+<div class="note"><b>If asked for fewer marks:</b> 8 marks = definition, the steps, and the pack.Addition program. 5 marks = definition and the steps with the javac -d command and the import line.</div>
+<div class="note"><b>Common mistake:</b> "one public class per package". The rule is one public class per source file, saved under its own name. A package can hold many public classes.</div>
+<div class="recall"><b>Quick recall</b> package = folder of classes; package line first; javac -d . creates the folder; run with java pkg.Class. Import one class, or pkg.* (never sub-packages). CLASSPATH points to class files stored elsewhere.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq4"><h3>Q4. Define an interface. How is it different from an abstract class? Write a program to demonstrate multiple inheritance using interfaces.</h3>
+<p class="hook">Unit 2 · 15 marks · Very likely · interface vs abstract class and multiple inheritance appear in 8 of 8 papers; predicted Q5 (b) for 10 marks.</p>
+<div class="def"><b>Definition:</b> An <mark>interface</mark> is a reference type declared with the <code>interface</code> keyword. It lists methods that a class must provide. A class accepts it with <code>implements</code>, and a class can implement many interfaces.</div>
+{{FIG 2.36}}
+<ul>
+<li><mark>Abstract class</mark>: declared with <code>abstract</code>; cannot be instantiated; can have abstract methods (no body) and concrete methods, fields and constructors.</li>
+<li><mark>Interface</mark>: methods are public and abstract by default; variables are public static final constants and must be initialised where they are declared.</li>
+<li>An interface has no constructors and cannot be instantiated.</li>
+<li>A class that implements an interface must give a body to every abstract method, and declare each one public.</li>
+<li>If a class leaves even one abstract method without a body, the class itself must be declared abstract.</li>
+<li>From Java 8, an interface can have default and static methods with bodies. From Java 9, it can have private methods.</li>
+<li>An interface can extend more than one interface. A class can extend one class and implement many interfaces.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Abstract class</th><th>Interface</th></tr>
+<tr><td>Keyword <code>abstract class</code></td><td>Keyword <code>interface</code></td></tr>
+<tr><td>Abstract and concrete methods</td><td>Abstract methods (plus default and static since Java 8)</td></tr>
+<tr><td>Any kind of variables</td><td>Only public static final constants</td></tr>
+<tr><td>Can have constructors</td><td>No constructors</td></tr>
+<tr><td>Child uses <code>extends</code>; only one</td><td>Class uses <code>implements</code>; many</td></tr>
+<tr><td>Partial abstraction</td><td>Full abstraction (before Java 8)</td></tr>
+<tr><td>Closely related classes (IS-A)</td><td>A capability many classes share (can-do)</td></tr>
+</table></div>
+<p>Why a class cannot extend two classes: with <code>class D extends B, C</code>, a call to a method that B and C both define would be ambiguous (the diamond problem). Interfaces avoid this, because the implementing class writes the method body itself.</p>
+{{FIG 2.20}}
+<p>Program: <code>Smartphone</code> implements two interfaces, so it gets the multiple inheritance that Java allows. <code>Camera</code> has an abstract method, and <code>MusicPlayer</code> has a default method.</p>
+{{COPY InterfaceDemo.java}}
+<div class="note"><b>If asked for fewer marks:</b> 10 marks = definition, the difference table and the program. 5 marks = definition and the difference table.</div>
+<div class="note"><b>Common mistake:</b> writing <code>void click()</code> without <code>public</code> in the implementing class. It reduces the access level, so the program does not compile.</div>
+<div class="recall"><b>Quick recall</b> Interface = contract of public abstract methods and public static final constants. A class implements many interfaces, so multiple inheritance is possible. An abstract class is extended by one class only.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq5"><h3>Q5. How do we create a thread in Java (Thread class and Runnable)? Explain the states of the thread life cycle. Write a program with two threads that print odd and even numbers with deterministic output. Explain run() vs start().</h3>
+<p class="hook">Unit 3 · 15 marks · Very likely · thread creation and life cycle appear in 7 of 8 papers; predicted Q7 (a) for 8 marks.</p>
+<div class="def"><b>Definition:</b> A <mark>thread</mark> is a path of execution inside a process. A class creates one by extending <code>Thread</code> and overriding <code>run()</code>, or by implementing <code>Runnable</code> and passing the object to a <code>Thread</code>. Either way the thread starts only when <code>start()</code> is called.</div>
+{{FIG 3.12}}
+{{FIG 3.15}}
+<ul>
+<li><mark>Process</mark>: a program in execution with its own memory. Threads of one process share its memory, and each has its own stack and program counter.</li>
+<li><mark>Way 1</mark>: extend Thread and override <code>run()</code>. Java allows only one superclass, so the class cannot extend anything else.</li>
+<li><mark>Way 2</mark>: implement Runnable, then <code>new Thread(task)</code>. The class stays free to extend another class, and one task object can serve several threads.</li>
+<li><mark>New</mark>: after <code>new Thread()</code>, before <code>start()</code>.</li>
+<li><mark>Runnable</mark>: after <code>start()</code>, waiting in the ready queue for the CPU.</li>
+<li><mark>Running</mark>: the scheduler gives the CPU to the thread, and <code>run()</code> executes.</li>
+<li><mark>Blocked</mark>: the thread called <code>sleep()</code> or <code>wait()</code>, is waiting for I/O, or waits for a lock.</li>
+<li><mark>Dead</mark>: <code>run()</code> has returned, or an uncaught exception ended it. A dead thread cannot be started again.</li>
+<li><mark>join()</mark>: the calling thread waits until the target thread is dead.</li>
+</ul>
+{{FIG 3.14}}
+<div class="tw"><table>
+<tr><th>Basis</th><th>extends Thread</th><th>implements Runnable</th></tr>
+<tr><td>Superclass</td><td>Uses the only superclass slot</td><td>Free to extend another class</td></tr>
+<tr><td>Task and thread</td><td>One object is both</td><td>Task is separate from the thread</td></tr>
+<tr><td>One task, many threads</td><td>Not possible</td><td>Possible</td></tr>
+</table></div>
+<p>Program 1: two threads print odd and even numbers. A shared lock with wait() and notifyAll() makes the threads take turns, so the output is always 1 to 10 in order.</p>
+{{NEW OddEvenA.java}}
+<p>Program 2: run() vs start(). <code>run()</code> is an ordinary call in main; <code>start()</code> creates a new thread.</p>
+{{COPY StartRunDemo.java}}
+{{FIG 3.17}}
+<div class="note"><b>If asked for fewer marks:</b> 8 marks = the two ways, the life cycle states with their events, and run() vs start(). 5 marks = the life cycle states and the run() vs start() difference.</div>
+<div class="note"><b>Common mistake:</b> calling <code>start()</code> twice on one thread object throws IllegalThreadStateException. Create a new object for each thread. Calling <code>run()</code> directly does not start a thread.</div>
+<div class="recall"><b>Quick recall</b> Extend Thread and override run(), or implement Runnable and pass it to new Thread(). Only start() creates a new thread. States: new, runnable, running, blocked, dead.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq6"><h3>Q6. What is a constructor? Why is it needed? Explain its types, how it differs from a method, and write a program that demonstrates constructor overloading with class Room (length, breadth and area).</h3>
+<p class="hook">Unit 2 · 15 marks · Very likely · constructors (types, overloading program, vs method) appear in 7 of 8 papers; predicted Q3 (b) for 5 marks.</p>
+<div class="def"><b>Definition:</b> A <mark>constructor</mark> is a special member of a class. It has the same name as the class, has no return type, and is called automatically by <code>new</code> to initialise the new object.</div>
+{{FIG 2.12}}
+<ul>
+<li><mark>Why it is needed</mark>: it sets up the object at the moment it is created, so every object starts in a valid state.</li>
+<li><mark>Default constructor</mark>: supplied by the compiler only when the class has no constructor. Fields get default values (0, null, false). It disappears once you write any constructor.</li>
+<li><mark>No-arg constructor</mark>: written by the programmer, with no parameters, to set fixed starting values.</li>
+<li><mark>Parameterized constructor</mark>: takes arguments, so each object can start with different values.</li>
+<li><mark>Copy constructor</mark>: takes an object of the same class and copies its fields. Java does not create one automatically.</li>
+<li><mark>Constructor overloading</mark>: several constructors in one class with different parameter lists. <code>new</code> picks the one that matches the arguments (Fig 2.14).</li>
+<li><mark>Chaining</mark>: <code>this(...)</code> calls another constructor of the same class; <code>super(...)</code> calls the parent constructor. Either must be the first statement.</li>
+</ul>
+{{FIG 2.14}}
+<div class="tw"><table>
+<tr><th>Constructor</th><th>Method</th></tr>
+<tr><td>Name is the class name</td><td>Any valid name</td></tr>
+<tr><td>No return type</td><td>Must have a return type (or void)</td></tr>
+<tr><td>Called automatically by <code>new</code></td><td>Called by the programmer</td></tr>
+<tr><td>Runs once per object</td><td>Can be called many times</td></tr>
+<tr><td>Not inherited</td><td>Inherited by subclasses</td></tr>
+</table></div>
+<p>Program 1: constructor overloading with class Room. Three constructors match the three calls by their arguments.</p>
+{{NEW RoomA.java}}
+<p>Program 2: the four types in one class, including a copy constructor.</p>
+{{COPY ConstructorTypes.java}}
+<div class="note"><b>If asked for fewer marks:</b> 5 marks = definition, the constructor vs method table, and Program 1. 8 marks = add the types list, Fig 2.12 and chaining.</div>
+<div class="note"><b>Common mistake:</b> thinking an overloaded constructor must set every field. An unassigned field keeps its default value, such as 0, and the program still compiles.</div>
+<div class="mn"><b>Mnemonic</b> <b>S-N-A</b>: Same name as the class, No return type, Automatically called by new.</div>
+<div class="recall"><b>Quick recall</b> Types: default, no-arg, parameterized, copy. Overload by parameters. Chain with this() or super() as the first line. Not inherited, but can be overloaded.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq7"><h3>Q7. What is a stream? Explain the types of streams (byte and character) and the stream classes. Write programs to read data from the keyboard and write it to myfile.txt, read and display a file, and count the words in a text file.</h3>
+<p class="hook">Unit 4 · 15 marks · Very likely · streams and file programs appear in 7 of 8 papers; predicted Q7 (b) for 7 marks.</p>
+<div class="def"><b>Definition:</b> A <mark>stream</mark> is a sequence of data that flows from a source to a destination in one direction. Java provides its stream classes in the <mark>java.io</mark> package.</div>
+{{FIG 4.1}}
+{{FIG 4.4}}
+<ul>
+<li><mark>Byte streams</mark> handle 8-bit data, such as images, audio and PDF. Base classes: InputStream and OutputStream.</li>
+<li><mark>Character streams</mark> handle 16-bit Unicode text. Base classes: Reader and Writer.</li>
+<li>Names ending in Stream are byte streams; names ending in Reader or Writer are character streams.</li>
+<li><mark>InputStreamReader</mark> and <mark>OutputStreamWriter</mark> are the bridges from bytes to characters and back.</li>
+<li><mark>FileReader</mark> and <mark>FileWriter</mark> read and write text files. <mark>FileWriter("name", true)</mark> appends instead of overwriting.</li>
+<li><mark>BufferedReader</mark> reads whole lines with <code>readLine()</code>, and returns null at the end of the file.</li>
+<li><mark>BufferedWriter</mark> keeps text in a buffer; <code>newLine()</code> writes a platform line break.</li>
+<li><mark>Close the stream</mark>: buffered text may never reach the file if close() is not called.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Basis</th><th>Byte streams</th><th>Character streams</th></tr>
+<tr><td>Data unit</td><td>Byte (8 bits)</td><td>Character (16-bit Unicode)</td></tr>
+<tr><td>Base classes</td><td>InputStream, OutputStream</td><td>Reader, Writer</td></tr>
+<tr><td>Typical use</td><td>Images, audio, PDF</td><td>Text documents</td></tr>
+<tr><td>Examples</td><td>FileInputStream, FileOutputStream</td><td>FileReader, FileWriter</td></tr>
+<tr><td>Buffered versions</td><td>BufferedInputStream</td><td>BufferedReader, BufferedWriter</td></tr>
+</table></div>
+{{FIG 4.19}}
+<p>Program 1: byte stream and character stream, both in memory.</p>
+{{COPY ByteCharDemo.java}}
+<p>Program 2: keyboard to file, then read the file back and display it. The two typed lines are fed as input (Amit, then 88).</p>
+{{COPY KeyboardToFileDemo.java}}
+<p>Program 3: count lines, words and characters of a text file. The program writes the file first.</p>
+{{COPY LineWordCharCount.java}}
+<div class="note"><b>If asked for fewer marks:</b> 7 marks = the byte vs character table and Program 2. 8 marks = add the stream classes list and Program 3.</div>
+<div class="note"><b>Common mistake:</b> printing <code>read()</code> without a cast. It returns an int, so cast it with <code>(char)</code> to see letters.</div>
+<div class="recall"><b>Quick recall</b> Byte streams move 8-bit binary data; character streams move 16-bit text. Buffered classes add a buffer; InputStreamReader bridges bytes to characters. Always close the stream.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq8"><h3>Q8. Explain the four pillars of object-oriented programming (encapsulation, abstraction, inheritance, polymorphism) with examples. Differentiate object-oriented and procedure-oriented programming, and list the features of Java.</h3>
+<p class="hook">Unit 1 · 15 marks · Very likely · OOP pillars, OO vs procedure-oriented and features appear in 7 of 8 papers; predicted Q2 for 15 marks.</p>
+<div class="def"><b>Definition:</b> <mark>Object-oriented programming</mark> organises a program as objects that hold data and behaviour together. Four pillars support it: encapsulation, abstraction, inheritance and polymorphism.</div>
+{{FIG 1.2}}
+<div class="tw"><table>
+<tr><th>Pillar</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><mark>Encapsulation</mark></td><td>Binding data and code together into one unit</td><td>Private fields and methods wrapped inside one class; <code>private</code> hides data from other classes</td></tr>
+<tr><td><mark>Abstraction</mark></td><td>Hiding internal details and showing only functionality</td><td>An abstract class Figure with abstract <code>area()</code>; the caller does not see how each shape computes it</td></tr>
+<tr><td><mark>Inheritance</mark></td><td>A class takes the properties and behaviour of a parent class</td><td><code>Dog extends Animal</code>: Dog IS-A Animal</td></tr>
+<tr><td><mark>Polymorphism</mark></td><td>One name, many forms</td><td>Overloading (same name, different parameters) and overriding (child redefines the parent method)</td></tr>
+</table></div>
+<ul>
+<li><mark>Encapsulation</mark>: the <code>private</code> modifier allows use only inside the same class, which hides the data.</li>
+<li><mark>Abstraction</mark>: an abstract class or an interface shows what an object does, not how. Abstraction is the general idea; abstract class and interface are Java's two tools for it.</li>
+<li><mark>Inheritance</mark>: write common code once in the parent and reuse it in children. Java supports single, multilevel and hierarchical inheritance with classes.</li>
+<li><mark>Polymorphism</mark>: overloading is decided at compile time; overriding is decided at run time by the actual object.</li>
+<li>Java is object-oriented, but not purely so: its 8 primitive types (section 1.4) are not objects.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Procedure-oriented (C)</th><th>Object-oriented (Java)</th></tr>
+<tr><td>Focuses on the process</td><td>Focuses on the data</td></tr>
+<tr><td>Top-down approach</td><td>Bottom-up approach</td></tr>
+<tr><td>Each function is a module</td><td>Each class is a module</td></tr>
+<tr><td>No security for data</td><td>Data is protected by encapsulation</td></tr>
+<tr><td>Less reusability</td><td>More reusability through inheritance</td></tr>
+<tr><td>Harder to debug and extend</td><td>Easier to debug and extend</td></tr>
+</table></div>
+{{FIG 1.3}}
+<div class="mn"><b>Mnemonic</b> The 12 Java features in three groups: <b>SOPS</b> (Simple, OOP, Platform-independent, Secured); <b>RAPD</b> (Robust, Architecture-neutral, Portable, Dynamic); <b>IHMD</b> (Interpreted, High-performance, Multithreaded, Distributed).</div>
+<div class="note"><b>If asked for fewer marks:</b> 8 marks = the four pillars with examples and the OO vs procedure table. 5 marks = the four pillars in one line each and the features mnemonic.</div>
+<div class="note"><b>Common mistake:</b> saying polymorphism means only overriding. Overloading is compile-time polymorphism; overriding is run-time polymorphism.</div>
+<div class="recall"><b>Quick recall</b> Encapsulation hides data; abstraction hides detail; inheritance reuses code (IS-A); polymorphism gives one name many forms. Java is object oriented, with 12 buzzwords.</div>
+<a class="top" href="#top">↑ top</a></section>

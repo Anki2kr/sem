@@ -1,0 +1,96 @@
+<h4>Explain the CELP speech production model. Why is its excitation better than that of the LPC vocoder? Draw the model and compute the bit rate of FS-1016.</h4>
+<ol>
+<li>Definition: CELP is an analysis-by-synthesis coder; the LPC synthesis filter $\frac{1}{A(z)}$ is excited by vectors taken from codebooks.</li>
+<li>LPC vocoder excitation: an impulse train for voiced frames, white noise for unvoiced frames, chosen by an explicit voiced/unvoiced flag; the hard switch gives buzzy, synthetic speech.</li>
+<li>CELP removes the switch: the excitation is whatever codevector the search picks, so mixed and noisy sounds are handled automatically.</li>
+<li>Draw Fig 4.1 (adaptive codebook scaled by $\beta$ and fixed codebook scaled by $g$, summed into $u[n]$, then $\frac{1}{A(z)}$, with a feedback arrow for the delay $T$).</li>
+<li>Excitation equation: $u[n] = \beta\, u[n-T] + g\, c_k[n]$; explain $\beta$, $T$, $g$, $c_k$ in one line each.</li>
+<li>Frame and subframe: LPC is sent once per 30 ms frame; the excitation is searched in four 7.5 ms subframes (Draw Fig 4.2, frame, subframe, codebook search as a chain).</li>
+<li>Numerical: 144 bits per frame, frame = 0.030 s, so the rate is $\frac{144}{0.030} = 4800$ bps $= 4.8$ kbps.</li>
+<li>Table: LPC vocoder vs CELP on excitation, voiced/unvoiced decision, pitch handling, encoder type and quality.</li>
+<li>Conclusion: CELP gives waveform-like speech at a low rate; the price is the encoder search cost.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-9.</li>
+</ol>
+
+<h4>What is analysis-by-synthesis? Differentiate open-loop and closed-loop coding and explain perceptual weighting with the weighting filter $W(z)$.</h4>
+<ol>
+<li>Definition: analysis-by-synthesis (AbS) is a closed-loop search; each candidate is synthesised and scored against the speech.</li>
+<li>Open loop (LPC vocoder): analysis of the speech only; the error is measured on the residual, and the decoded speech is never checked.</li>
+<li>Draw Fig 4.3 (speech, LPC analysis, residual, quantise, send, in a straight chain with no feedback).</li>
+<li>Closed loop (AbS): the decoder sits inside the encoder; the error is measured on the speech the decoder will output.</li>
+<li>Draw Fig 4.4 (candidate, $\frac{1}{A(z)}$, minus circle with the speech entering from below, $W(z)$, min error, feedback to the next candidate).</li>
+<li>Steps of one search: take a candidate, synthesise it, weight the difference, compute the weighted error, keep the least, send its index and gain.</li>
+<li>Weighted error: $E_k = \sum_n (e_{w,k}[n])^2$ with $e_{w,k} = W(z)\,(x[n] - \hat{x}_k[n])$.</li>
+<li>Perceptual weighting: the ear tolerates more noise under the formant peaks; $W(z) = \frac{A(z)}{A(z/\gamma)}$; $\gamma = 1$ gives $W(z) = 1$; classic $\gamma$ about 0.8-0.9.</li>
+<li>Numerical: $a_1 = 0.75$, $a_2 = -0.25$, $\gamma = 0.8$ gives $A(z/\gamma) = 1 - 0.6z^{-1} + 0.16z^{-2}$; $W(z)$ impulse response starts $1,\ -0.15,\ 0,\ 0.024$.</li>
+<li>Table: open loop vs closed loop on error domain, decoder inside encoder, search, and typical quality.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>
+
+<h4>Describe the generic CELP encoder. Explain its frame-level and subframe-level steps and compute the FS-1016 bit rate.</h4>
+<ol>
+<li>Definition: the encoder analyses each frame with LPC, quantises the LPC, and searches the codebooks for every subframe.</li>
+<li>Frame level: frame and window the speech, compute the LPC $a_k$, quantise the LSFs and send one LPC index per frame.</li>
+<li>Interpolation: the LPC is interpolated for each subframe so that the filter changes smoothly.</li>
+<li>Draw Fig 4.5 (nine blocks in a flow: the first four are the frame level, the next four the subframe level, the last is memory update and send bits).</li>
+<li>Subframe level: target = weighted speech minus the zero-input response; then the adaptive codebook search (lag $T$, gain $\beta$).</li>
+<li>Fixed codebook search (index $k$, gain $g$), gain quantisation, then the memory update for the next subframe.</li>
+<li>Why two loops: LPC changes slowly with the vocal tract; the excitation changes fast with the pitch and the noise-like detail.</li>
+<li>Numerical: $\frac{144}{0.030} = 4800$ bps $= 4.8$ kbps (Draw Fig 4.6, 144 bits, divide by 0.030 s, 4.8 kbps as a chain).</li>
+<li>Search cost: with $2^B$ fixed-codebook entries and 4 subframes, a frame needs $4 \times 2^B$ tests; for the toy $B = 4$ this is 64.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-9.</li>
+</ol>
+
+<h4>Describe the generic CELP decoder and the adaptive postfilter. Compute the output of the synthesis filter for a pulse excitation.</h4>
+<ol>
+<li>Definition: the decoder reads the indices, rebuilds the excitation from the codebooks, filters it through $\frac{1}{A(z)}$ and postfilters the result.</li>
+<li>Unpack the bits in the encoder's order, decode the LSFs into $a_k$ and interpolate them for each subframe.</li>
+<li>Draw Fig 4.7 (unpack, decode LPC, fetch vectors, scale and add, $\frac{1}{A(z)}$, postfilter, output, as a vertical flow).</li>
+<li>Excitation rebuild: $u[n] = \beta\, u[n-T] + g\, c_k[n]$; the adaptive part is read at lag $T$, the fixed part is entry $k$.</li>
+<li>Synthesis: $\hat{x}[n] = u[n] + \sum_{k=1}^{p} a_k\, \hat{x}[n-k]$.</li>
+<li>Short-term postfilter $\frac{A(z/\gamma_n)}{A(z/\gamma_d)}$: sharpens formant peaks and hides some noise between them.</li>
+<li>Long-term postfilter: emphasises the pitch harmonics; tilt compensation undoes the dull (low-pass) tilt (Draw Fig 4.8, the postfilter chain).</li>
+<li>Numerical: $a_1 = 0.75$, $a_2 = -0.25$, $g = 2$, pulse $u = [1,0,0,0,0,0]$ gives $\hat{x} = [2,\ 1.5,\ 0.625,\ 0.09375,\ -0.0859,\ -0.0879]$ (4 decimals).</li>
+<li>The decoder never runs the codebook search or the weighting filter $W(z)$.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-9.</li>
+</ol>
+
+<h4>Explain the excitation codebook search. Derive the optimal gain and the search criterion, and work a small example.</h4>
+<ol>
+<li>Definition: find the codevector $c_k$ and gain $g$ that minimise $E_k = \lVert x - g\,y_k \rVert^2$, where $y_k = Hc_k$.</li>
+<li>Draw Fig 4.10 (impulse response $h[n]$, lower-triangular matrix $H$, product $y_k = Hc_k$).</li>
+<li>Gain derivation: $E(g) = x^Tx - 2g\,x^Ty_k + g^2 y_k^Ty_k$; set $\frac{dE}{dg} = 0$.</li>
+<li>Optimal gain $g = \frac{x^Ty_k}{y_k^Ty_k}$ and minimum error $E_{min} = x^Tx - \frac{(x^Ty_k)^2}{y_k^Ty_k}$.</li>
+<li>Criterion: maximise $\frac{(x^Ty_k)^2}{y_k^Ty_k}$; if the gain must be positive, only $x^Ty_k \gt 0$ candidates are eligible.</li>
+<li>Draw Fig 4.9 (filter each candidate, two dot products, criterion, gain, send $k$ and $g$, with a loop to the next $k$).</li>
+<li>Numerical: $h = [1, 0.5, 0.25]$, $x = [1, 1, 0.5]$; $c_1$ gives criterion 2.0119 and $g = 1.2381$; $c_2$ gives 1.2500; $c_3$ gives 0.4224; so $c_1$ wins with error $0.2381$.</li>
+<li>Complexity: each candidate needs one filtering and two dot products; ways to cut it are overlapping, sparse, ternary and algebraic codebooks.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-8.</li>
+</ol>
+
+<h4>Explain the state-save method for the codebook search. Why must the filter state be restored for each candidate, and what does it cost?</h4>
+<ol>
+<li>Definition: the state-save method saves the synthesis filter memory once per subframe and runs every candidate from that saved state.</li>
+<li>The state is the last $p$ output samples of $\frac{1}{A(z)}$, the only past information the filter needs.</li>
+<li>Steps: save $s_0$; for each candidate restore $s_0$, filter it and compute $E_k$; keep the least $E_k$.</li>
+<li>Draw Fig 4.11 (flow: save, loop over candidates through a decision diamond, pick the least error, filter the winner, store the new state).</li>
+<li>Why restore: without restoring, each candidate would start where the previous one ended, so the errors would not be comparable.</li>
+<li>Advance the state once, with the winner only: run the filter on $g\,c_{winner}$ from $s_0$; its last output value is the new state (for the toy case, the filter on $1.0095\,c_1$ from $s_0 = 2$ gives $[2.0095,\ 1.0048,\ 0.5024]$, so the new state is $0.5024$).</li>
+<li>Numerical: $s_0 = 2$ with three candidates; $c_1$ wins with $g = 1.0095$, error $0.2095$, new state $0.5024$ (4 decimals).</li>
+<li>Cost: one $N$-sample filter pass per candidate plus a copy of $p$ state values; the history is never re-run.</li>
+<li>Common mistake: updating the memory after every candidate; only the winner advances the state.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4, (b) = points 5-9.</li>
+</ol>
+
+<h4>Explain the zero-input zero-state method. Show with a numerical example that the full output is the sum of ZIR and ZSR, and say how the codebook search uses this.</h4>
+<ol>
+<li>Definition: by superposition, $y[n] = y_{ZIR}[n] + y_{ZSR}[n]$.</li>
+<li>ZIR: input set to zero, only the memory acts; it is the same for all candidates, so it is computed once per subframe.</li>
+<li>ZSR: memory set to zero, only the input acts; for a codevector $c_k$ it is $y_{ZSR} = Hc_k$.</li>
+<li>Draw Fig 4.12 (memory into a filter giving ZIR, input into a filter giving ZSR, both into a plus circle, then full output).</li>
+<li>Numerical: $y[n] = 0.5\,y[n-1] + x[n]$, $y[-1] = 2$, $c = [1, 0, -1]$: $y_{ZIR} = [1,\ 0.5,\ 0.25]$, $y_{ZSR} = [1,\ 0.5,\ -0.75]$, sum $[2,\ 1,\ -0.5]$.</li>
+<li>Search use: the target becomes $x' = x - y_{ZIR}$; each candidate needs only $Hc_k$; the gain multiplies only the candidate part.</li>
+<li>Toy check: $x' = [0.5, 0.3, -0.45]$; $c_1$ gives $g = 0.5448$ and error $0.0045$ (4 decimals). In general both methods pick the same codevector and error (superposition); this method only computes it with fewer operations.</li>
+<li>Common mistake: multiplying the ZIR by the gain, or subtracting it from each candidate instead of from the target once.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-8.</li>
+</ol>

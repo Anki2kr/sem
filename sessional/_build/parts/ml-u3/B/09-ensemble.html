@@ -1,0 +1,72 @@
+<section class="topic" id="u3-ensemble">
+<h3>3.9 Ensemble methods and model combination</h3>
+<p class="hook">No single learner is always the most accurate. Take several imperfect learners, combine what they say, and the group is usually more accurate than any one member. <span class="hg">(panch imperfect logon ki samajhdaari ek se behtar)</span></p>
+<div class="def"><b>Definition:</b> An <mark>ensemble</mark> combines several <mark>base learners</mark> (weak learners) so that the combined model is more accurate and stable than any single member. A weak learner has high bias or high variance.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Model combination</span><ul>
+<li><span>Multi-expert<br>(parallel)</span><ul><li><span>Global: voting, stacking</span></li><li><span>Local: mixture of experts</span></li></ul></li>
+<li><span>Multistage<br>(serial)</span><ul><li><span>Cascading</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.45</b> · Model-combination schemes: parallel multi-expert methods (global fusion or local selection) and serial multistage methods</figcaption><p class="draw">✍ Draw it: root box, two children (Multi-expert, Multistage); Multi-expert has two sub-branches (Global, Local); Multistage has one (Cascading).</p></figure>
+<h4>Why combining helps: bias and variance</h4>
+<ul>
+<li><mark>High bias</mark> (underfitting): the model does not learn the data well, so it is wrong in the same way every time.</li>
+<li><mark>High variance</mark> (overfitting): the model learns the training data too closely, so its answer changes a lot with a new sample.</li>
+<li><mark>Ensemble targets</mark>: bagging reduces <b>variance</b>, boosting reduces <b>bias</b>, stacking improves the accuracy of strong learners.</li>
+<li><mark>Diversity</mark>: combining helps only when members are better than random and their errors are not identical. If all members make the same mistake, the vote keeps it.</li>
+<li><mark>Two ways to run</mark>: parallel ensembles (bagging, voting) train learners independently; sequential ensembles (boosting) train each one after the previous.</li>
+</ul>
+<h4>How the outputs are combined</h4>
+<ul>
+<li><mark>Linear combination</mark>: the ensemble output is a weighted sum of the learners' outputs. With equal weights it is a simple average (also called ensembles and linear opinion pools).</li>
+<li><mark>Combination rules</mark>: <mark>sum</mark> is the most intuitive and widely used; <mark>median</mark> is robust to outliers; <mark>minimum</mark> is pessimistic; <mark>maximum</mark> is optimistic; <mark>product</mark> gives every learner veto power, so one output of 0 makes the whole output 0.</li>
+<li><mark>Stacking</mark>: the base learners' outputs become the inputs of a second-level <mark>meta-learner</mark> that learns how to combine them.</li>
+<li><mark>Heterogeneous</mark> ensemble = different algorithms (e.g. KNN, random forest, regression); <mark>homogeneous</mark> = the same algorithm on different data or settings.</li>
+</ul>
+<div class="tw"><table><tr><th>Point</th><th>Hard voting</th><th>Soft voting</th></tr>
+<tr><td>Each model gives</td><td>A class label</td><td>A probability for each class</td></tr>
+<tr><td>Combined by</td><td>Mode (majority) of the labels</td><td>Average of the probabilities</td></tr>
+<tr><td>Final answer</td><td>Class with most votes</td><td>Class with highest average probability</td></tr>
+<tr><td>Weights</td><td>Weighted majority if weights given</td><td>Weighted average of probabilities</td></tr></table></div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 310" width="680">
+<rect x="250" y="8" width="180" height="34" rx="6"/><text x="340" y="30">Test record x</text>
+<path class="arr" d="M340 42 L115 70"/><path class="arr" d="M340 42 V70"/><path class="arr" d="M340 42 L565 70"/>
+<rect x="35" y="72" width="160" height="36" rx="6"/><text x="115" y="95">clf1</text>
+<rect x="260" y="72" width="160" height="36" rx="6"/><text x="340" y="95">clf2</text>
+<rect x="485" y="72" width="160" height="36" rx="6"/><text x="565" y="95">clf3</text>
+<path class="arr" d="M115 108 V128"/><path class="arr" d="M340 108 V128"/><path class="arr" d="M565 108 V128"/>
+<rect x="35" y="130" width="160" height="34" rx="6"/><text x="115" y="152">[0.2, 0.8]</text>
+<rect x="260" y="130" width="160" height="34" rx="6"/><text x="340" y="152">[0.1, 0.9]</text>
+<rect x="485" y="130" width="160" height="34" rx="6"/><text x="565" y="152">[0.8, 0.2]</text>
+<path class="arr" d="M115 164 L300 204"/><path class="arr" d="M340 164 V204"/><path class="arr" d="M565 164 L380 204"/>
+<rect class="hi" x="130" y="206" width="420" height="36" rx="6"/><text x="340" y="229">Average: [0.367, 0.633]</text>
+<path class="arr" d="M340 242 V262"/>
+<rect x="225" y="264" width="230" height="32" rx="6"/><text x="340" y="285">Argmax: class 1</text>
+</svg></div><figcaption><b>Fig 3.46</b> · Soft voting with equal weights (1/3 each), using the three probability outputs of the example; the highest average gives class 1</figcaption><p class="draw">✍ Draw it: input box on top, three classifier boxes with arrows, a probability box under each, arrows meeting in an "average" box, then an "argmax" box.</p></figure>
+<div class="ex"><b>Example: equal-weight soft vote</b> (three classifiers, recomputed in Python)
+<div class="step">clf1 = [0.2, 0.8], clf2 = [0.1, 0.9], clf3 = [0.8, 0.2]</div>
+<div class="step">Class 0: $\frac{0.2 + 0.1 + 0.8}{3} = \frac{1.1}{3} = 0.367$; Class 1: $\frac{0.8 + 0.9 + 0.2}{3} = \frac{1.9}{3} = 0.633$ (sum = 1)</div>
+<span class="ans">Ensemble probabilities $[0.367, 0.633]$ → class 1 (above the 0.5 threshold)</span></div>
+<div class="note"><b>Common mistake:</b> the notes use weight 0.33 and get 0.363 and 0.627, whose sum is 0.99, not 1. The exact weight is 1/3, which gives 0.367 and 0.633. The notes' figure rounds the class-0 average to 36.6%; the exact value is 36.7%.</div>
+<div class="ex"><b>Example: weighted soft vote, notes' [0.6, 0.4]</b> (checked in Python)
+<div class="step">Notes' working: class 0 = $0.6 \cdot 0.2 + 0.4 \cdot 0.6 = 0.36$; class 1 = $0.6 \cdot 0.8 + 0.4 \cdot 0.4 = 0.64$</div>
+<div class="step">The second term uses $[0.6, 0.4]$, which is not any of the three stated classifiers. Weighting the stated pairs by 0.6 and 0.4 gives $[0.16, 0.84]$ (clf1, clf2), $[0.44, 0.56]$ (clf1, clf3), $[0.38, 0.62]$ (clf2, clf3), and the reversed orders; none gives $[0.36, 0.64]$.</div>
+<span class="ans">Method is right: weights multiply probabilities, then sum. The notes' numbers need a second classifier that the text never states.</span></div>
+<div class="note"><b>Common mistake:</b> the notes say "two binary classifiers clf1, clf2 and clf3", then use only two. Write the example with the classifier list stated, or say which one holds [0.6, 0.4].</div>
+<div class="ex"><b>Example: five classifiers</b> (rows sum to 100%, recomputed)
+<div class="step">Class 1: $(90 + 10 + 1 + 25 + 5)/5 = 26.2\%$; class 2: $(8 + 80 + 85 + 65 + 90)/5 = 65.6\%$; class 3: $(2 + 10 + 14 + 10 + 5)/5 = 8.2\%$</div>
+<span class="ans">Average $[26.2\%, 65.6\%, 8.2\%]$ → final prediction class 2</span></div>
+<div class="ex"><b>Example: hard voting</b> (votes from three classifiers on one record)
+<div class="step">Votes [1, 1, 0], equal weights: mode = 1, so the answer is class 1</div>
+<div class="step">With weights 0.2, 0.2, 0.6 on the same votes give class 1 a score of 0.4 and class 0 a score of 0.6, so the answer flips to class 0</div>
+<span class="ans">Weighted majority: $\hat{y} = \arg\max_i \sum_j w_j\,[C_j(x) = i]$, the weights decide when they are unequal.</span></div>
+<h4>Types of ensemble, one line each</h4>
+<ul>
+<li><mark>Voting</mark>: combine finished models with no training step of its own.</li>
+<li><mark>Bagging</mark> (decrease variance): models on bootstrap samples, averaged or voted (topic 3.10).</li>
+<li><mark>Boosting</mark> (decrease bias): models in sequence, each focusing on earlier mistakes (topic 3.11).</li>
+<li><mark>Stacking</mark> (improve predictions): a meta-learner combines different base models.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>"Hard = Headcount, Soft = Score average"</b>: hard voting counts labels, soft voting averages probabilities. Bagging cuts variance, boosting cuts bias.</div>
+<div class="note"><b>Common mistake:</b> an ensemble is not automatically better. Members must be better than random and make different errors. Three copies of the same weak model give the same answer three times.</div>
+<div class="recall"><b>Quick recall</b> Ensemble = many weak learners combined. Voting: hard = majority label, soft = average of probabilities, weighted by w. Bagging cuts variance, boosting cuts bias, stacking uses a meta-learner. Unit II §2.12 gives the first look.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

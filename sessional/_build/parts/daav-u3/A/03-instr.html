@@ -1,0 +1,33 @@
+<section class="topic" id="u3-instr">
+<h3>3.3 Introduction to instrumentation systems</h3>
+<p class="hook">An instrumentation system is a chain of small jobs: sense, convert, manipulate, transmit, present. Each job has one element, and the chain ends with a reading a person or a machine can use. <span class="hg">(naapo, badlo, saaf karo, bhejo, dikhao)</span></p>
+<div class="def"><b>Definition:</b> An <mark>instrumentation system</mark> is an arrangement of functional elements that together sense a physical quantity, convert and condition it, transmit it, and present it in a usable form.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Primary sensing element<small>Pt100 senses temperature</small></div>
+<div class="n">Variable conversion<small>bridge: resistance to voltage</small></div>
+<div class="n">Variable manipulation<small>amplifier and scaling</small></div>
+<div class="n">Data transmission<small>cable or bus</small></div>
+<div class="n hi">Data presentation<small>display, recorder or PC</small></div>
+</div></div><figcaption><b>Fig 3.3</b> · Functional elements of a temperature instrument, with a Pt100 as the sensor</figcaption><p class="draw">✍ Draw it: five boxes in a row joined by arrows, each with its name and a small label; shade the last box.</p></figure>
+<ul>
+<li><mark>Primary sensing element</mark>: the first element, in contact with the measurand. It senses the quantity (a bulb, a diaphragm, a thermocouple junction, a strain gauge). This is the sensor (transducer) of 3.2: it senses the quantity and gives an electrical output. <span class="hg">(sabse pehle cheez ko chhoota hai)</span></li>
+<li><mark>Variable conversion element</mark>: converts the sensed quantity into a form that is easy to process, usually electrical. A bridge turns a resistance change into a small voltage change.</li>
+<li><mark>Variable manipulation element</mark>: changes the size or shape of the signal: amplifying, filtering, scaling or linearising. In a DAS this job is done by the signal conditioner (3.6).</li>
+<li><mark>Data transmission element</mark>: carries the signal to where it is needed, by cable, wireless link, or a bus to a controller.</li>
+<li><mark>Data presentation element</mark>: shows or records the result: a pointer meter, a digital display, a chart recorder, or a file on a computer.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>Some Cats Make Tasty Pizza</b> = Sensing, Conversion, Manipulation, Transmission, Presentation (the five elements in order).</div>
+<div class="ex"><b>Example: Pt100 temperature instrument at 100 °C</b><div class="step">Sensing: $R_T = R_0(1 + \alpha T) = 100 \times (1 + 0.00385 \times 100)$.</div><div class="step">Sensing result: $R_T = 138.5\ \Omega$.</div><div class="step">Conversion: the bridge turns the change from 100 Ω into a small voltage.</div><div class="step">Manipulation: the amplifier scales that voltage to a standard range.</div><div class="step">Transmission and presentation: the value is sent to a controller and shown as 100 °C.</div><span class="ans">Five elements, five jobs, one reading.</span></div>
+<h4>How the functional elements map to a DAS</h4>
+<div class="tw"><table>
+<tr><th>Functional element</th><th>Matching DAS block (3.6)</th></tr>
+<tr><td>Primary sensing</td><td>Transducer</td></tr>
+<tr><td>Variable conversion</td><td>Bridge or excitation part of the signal conditioner</td></tr>
+<tr><td>Variable manipulation</td><td>Amplifier, filter and linearisation in the signal conditioner</td></tr>
+<tr><td>Data transmission</td><td>Multiplexer and wiring to the ADC</td></tr>
+<tr><td>Data presentation</td><td>Processor, display and storage</td></tr>
+</table></div>
+<div class="note"><b>Common mistake:</b> writing "transducer" for every element. The transducer is only the first (sensing) element. The other four elements are separate jobs, even when they sit in one box.</div>
+<div class="recall"><b>Quick recall</b> Sense, convert, manipulate, transmit, present. The first element senses, the last element shows.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

@@ -1,0 +1,78 @@
+<h4>Explain matrix factorization for a recommender system. How are ratings predicted?</h4>
+<ol>
+<li>Define: $R \approx UV^T$, with k latent factors; one line on why k is much smaller than m and n.</li>
+<li>Draw Fig 3.40 (R is m x n, approximated by U (m x k) times Vᵀ (k x n)).</li>
+<li>Meaning of the factors: a row of U is a user's strength on each hidden feature; a row of V is an item's.</li>
+<li>Prediction: $\hat{r}_{ui} = p_u \cdot q_i = \sum_f p_{uf} q_{if}$; example $[2, 1] \cdot [1, 3] = 5$.</li>
+<li>Why it saves space: $m \cdot n$ cells against $(m + n)k$ numbers; 5 x 10 with k = 2 gives 50 against 30.</li>
+<li>Training on observed cells only: error $e = r - \hat{r}$, squared error, and the regularised loss with $\lambda$.</li>
+<li>Draw Fig 3.42 (gradient-descent training loop over the observed pairs).</li>
+<li>Update rules: $p \leftarrow p + \eta e q$ and $q \leftarrow q + \eta e p$, both with old values; one-step example $r = 5$, $p = 2$, $q = 1$, $\eta = 0.1$ gives 2 → 3.68.</li>
+<li>Types: SVD, NMF and the gradient-descent method (truncated SVD and ALS are further methods).</li>
+<li>Applications: recommendations, compression, noise reduction, missing values. If asked as 7.5 + 7.5: (a) = points 1-5 (idea, prediction, storage), (b) = points 6-10 (training, update, example, applications).</li>
+</ol>
+<h4>What is matrix completion? Explain the rank-1 method with an example.</h4>
+<ol>
+<li>Define: estimating missing entries from observed entries plus a structural assumption, usually low rank.</li>
+<li>Draw Fig 3.43 (partial matrix, assume low rank, fit factors, dot product, completed matrix).</li>
+<li>The problem: blanks can take any value, so it is underdetermined without an assumption; use the notes' 3 x 3 example with ?.</li>
+<li>Why needed: real data has gaps (users rate few items, sensors fail, pixels are corrupted).</li>
+<li>Low-rank meaning: rank 1 means every row is a multiple of one row; $\begin{bmatrix} 2 & 4 \\ 3 & 6 \end{bmatrix}$ has rank 1.</li>
+<li>2 x 2 test: rank 1 needs $\det = ad - bc = 0$; $\begin{bmatrix} 2 & 4 \\ 3 & x \end{bmatrix}$ gives $x = 6$.</li>
+<li>Proportional rows: row 2 = 2 x row 1 gives x = 8 in Numerical 9; a 2 x 2 minor gives x = 6 in Numerical 10.</li>
+<li>Draw Fig 3.44 (methods tree: algebraic, baseline, factorization, nuclear norm).</li>
+<li>Baselines: average of observed values (4); user + item − overall gives 4 + 3 − 3.5 = 3.5.</li>
+<li>Matrix factorization versus completion table; the notes' answer to Q4 is wrong (8/3 should be 8). If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10 (plus the table if time allows).</li>
+</ol>
+<h4>Explain ensemble learning and the voting schemes with a worked example.</h4>
+<ol>
+<li>Define ensemble learning and a weak learner (high bias or high variance).</li>
+<li>Bias and variance: underfitting (high bias) and overfitting (high variance); ensembles reduce either one.</li>
+<li>Draw Fig 3.45 (model-combination tree: multi-expert global and local, multistage cascading).</li>
+<li>Combining rules: sum (most used), median (robust), minimum (pessimistic), maximum (optimistic), product (veto).</li>
+<li>Hard voting: mode of labels; votes [1, 1, 0] give class 1.</li>
+<li>Draw Fig 3.46 (soft-voting diagram); equal weights give $[0.367, 0.633]$, so class 1; the notes' 0.363 and 0.627 sum to 0.99.</li>
+<li>Weighted vote: $\hat{y} = \arg\max_i \sum_j w_j [C_j(x) = i]$; the weights 0.2, 0.2, 0.6 flip the answer to class 0.</li>
+<li>Notes' [0.36, 0.64] needs a second classifier the notes never state; say so in the exam if asked to reproduce it.</li>
+<li>Stacking: base outputs go to a meta-learner; bagging, boosting and stacking, one line each.</li>
+<li>Condition: members must be better than random and make different errors. If asked as 7.5 + 7.5: (a) = points 1-4 (idea, bias, combining rules), (b) = points 5-10 (hard and soft voting, example, stacking).</li>
+</ol>
+<h4>Explain bagging. Why does it reduce variance, and what are out-of-bag samples?</h4>
+<ol>
+<li>Define bagging (bootstrap aggregating): same learner on bootstrap samples, then vote or average.</li>
+<li>Why: a single tree is unstable (high variance); averaging unstable predictions steadies them.</li>
+<li>Bootstrap: n rows drawn with replacement; some repeat, some are missing.</li>
+<li>Share left out: $(1 - 1/n)^n \to e^{-1} \approx 0.368$; for n = 10 the share left out is 0.349, so 65.1% of the rows appear (computed); as n grows this tends to 63.2%.</li>
+<li>Draw Fig 3.47 (training data, B samples, B trees in parallel, vote or average).</li>
+<li>Steps: for b = 1 to B draw with replacement, grow a tree, store it; then aggregate (mode for classes, mean for numbers).</li>
+<li>Draw Fig 3.48 (bagging flowchart with the diamond "all B trees built?").</li>
+<li>Example: 5 trees vote [1, 0, 1, 1, 0] gives counts 3 and 2, so class 1.</li>
+<li>Variance argument: averaging $B$ independent predictions with variance $\sigma^2$ gives $\sigma^2 / B$; bias is not reduced by averaging.</li>
+<li>Advantages and limits; correct the notes' "without replacement" and "repeat n times". If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10 (plus the correction).</li>
+</ol>
+<h4>Explain boosting and AdaBoost. Compute one round for eight points.</h4>
+<ol>
+<li>Define boosting: sequence of weak learners, each one focusing on the earlier mistakes; reduces bias.</li>
+<li>Draw Fig 3.49 (model 1, raise weight of errors, model 2, weighted vote, strong learner).</li>
+<li>AdaBoost start: equal weights $w_i = 1/n$; weak learner is a stump.</li>
+<li>Error: $\epsilon_t$ = sum of weights of wrong points; vote weight $\alpha_t = \tfrac{1}{2}\ln\frac{1-\epsilon_t}{\epsilon_t}$.</li>
+<li>Draw Fig 3.50 (AdaBoost flowchart with the round loop and the final sign of the weighted vote).</li>
+<li>Round 1 on $x = 1..8$: stump "+1 if $x \lt 2.5$" is wrong on $x = 6, 7$; $\epsilon = 0.25$, $\alpha = 0.5493$.</li>
+<li>Weight update: correct points times $e^{-\alpha}$ = 0.5774; wrong points times $e^{\alpha}$ = 1.7321; $Z = 0.866$.</li>
+<li>Normalised weights: correct 1/12, wrong 1/4; the two wrong points hold half the weight.</li>
+<li>Gradient boosting: fit residuals; $y = [2, 4, 6, 10]$ gives residuals $[-3.5, -1.5, 0.5, 4.5]$.</li>
+<li>Advantages, the outlier weakness, and the notes' overstatements on overfitting and scaling. If asked as 7.5 + 7.5: (a) = points 1-6 (idea, formulas, round 1), (b) = points 7-10 (update, gradient boosting, advantages).</li>
+</ol>
+<h4>Explain random forests. How do they differ from bagging and a single tree?</h4>
+<ol>
+<li>Define: bagging of trees plus a random subset of m of p features at every split.</li>
+<li>Draw Fig 3.51 (bootstrap rows, grow with m random features per node, store, B trees built?, vote or average).</li>
+<li>Two randomnesses: rows (bootstrap) and features (per split).</li>
+<li>Draw Fig 3.52 (two rows of four feature boxes; split 1 and split 2 use different pairs).</li>
+<li>Choosing m: $\sqrt{p}$ for classification (p = 13 gives 3); $p/3$ for regression (p = 13 gives 4); check your library.</li>
+<li>m = p means every split sees all features, and the forest equals bagging.</li>
+<li>Prediction: vote for classes, average for numbers; never the mean of tree accuracies (the common error).</li>
+<li>OOB error: each row is scored only by trees that did not see it; feature importance (impurity reduction or permutation).</li>
+<li>Table: single tree, bagging and forest compared on rows, features per split, variance and interpretability.</li>
+<li>Advantages, the interpretability cost, and the notes' wrong claim that forests are not used for regression. If asked as 7.5 + 7.5: (a) = points 1-6 (idea, figures, choosing m), (b) = points 7-10 (prediction, OOB, comparison, limits).</li>
+</ol>

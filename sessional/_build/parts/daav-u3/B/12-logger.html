@@ -1,0 +1,52 @@
+<section class="topic" id="u3-logger">
+<h3>3.12 Data logger</h3>
+<p class="hook">A data logger is a DAS that runs on its own. It records on a timer and you collect the file later. <span class="hg">(akela chalta hai, time par record karta hai, file baad mein nikalte hain)</span></p>
+<div class="def"><b>Definition:</b> A <mark>data logger</mark> is a stand-alone, usually battery-powered data acquisition device. It measures one or more sensor channels at set intervals, time-stamps each reading and stores it in internal memory for later download and analysis.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Sensors<small>channels</small></div><div class="n">Signal conditioning<small>amplify, filter</small></div><div class="n">MUX + ADC<small>one channel at a time</small></div><div class="n hi">Microprocessor<small>time stamp, record</small></div><div class="n">Memory<small>internal store</small></div>
+</div>
+<div class="boxes c4">
+<div class="b"><b>Real-time clock</b>gives the time stamp for each record</div>
+<div class="b"><b>Battery and power</b>runs the logger without mains</div>
+<div class="b"><b>Communication</b>USB, serial or network download</div>
+<div class="b"><b>Display (optional)</b>shows the latest reading</div>
+</div></div><figcaption><b>Fig 3.54</b> · Data logger blocks: the data path (top row) and the support blocks (below)</figcaption><p class="draw">✍ Draw it: five boxes in a row with arrows (sensors to memory); below it four cards, each joined to the microprocessor box above.</p></figure>
+<h4>Working steps</h4>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Clock signal at each sampling interval</div>
+<div class="n">Multiplexer selects channel 1; conditioning; ADC converts</div>
+<div class="n">Repeat for each channel in turn</div>
+<div class="n">Microprocessor adds time stamp and channel number</div>
+<div class="n">Record written to memory</div>
+<div class="n t">Sleep until next interval, then repeat</div>
+</div></div><figcaption><b>Fig 3.55</b> · Working cycle of a data logger, repeated at each sampling interval</figcaption><p class="draw">✍ Draw it: oval at the top, five process boxes, oval at the bottom; write "repeat" beside the arrow back to the top.</p></figure>
+<ul>
+<li><mark>Channels</mark>: the number of sensor inputs. The multiplexer and one ADC serve them in turn.</li>
+<li><mark>Sampling interval</mark>: the time between two records, set by the real-time clock (for example every 60 s).</li>
+<li><mark>Storage</mark>: records = memory size / bytes per record. The memory limits how long data can be kept before download.</li>
+<li><mark>Power</mark>: battery operation lets the device stand alone in the field. Between records the processor can sleep to save power.</li>
+<li><mark>Communication</mark>: data is downloaded by USB, serial or network, then exported (for example to CSV) for analysis.</li>
+</ul>
+<div class="ex"><b>Example: how long a 1 MB memory lasts (assumed record layout)</b>
+<div class="step">Record = 4 channels × 2 bytes + 4-byte time stamp = 12 bytes.</div>
+<div class="step">Records per day at one record per 60 s = 24 × 60 = 1440. Bytes per day = 1440 × 12 = 17,280 bytes (about 17.3 kB).</div>
+<div class="step">Records in 1 MB (1,048,576 bytes) = 1,048,576 / 12 = 87,381 (rounded down).</div>
+<div class="step">Days = 87,381 / 1440 = 60.7 days.</div>
+<span class="ans">About 60 days of data before the memory is full, with this layout.</span></div>
+<h4>Data logger and DAS compared</h4>
+<div class="tw"><table>
+<tr><th>Point</th><th>DAS (computer-based)</th><th>Data logger</th></tr>
+<tr><td>Operation</td><td>Usually connected to a computer</td><td>Stand-alone, runs without a PC</td></tr>
+<tr><td>Display and analysis</td><td>Real-time display and analysis on the PC</td><td>Little or no real-time display; analysis after download</td></tr>
+<tr><td>Storage</td><td>Hard disk or large storage on the PC</td><td>Internal memory, limited in size</td></tr>
+<tr><td>Power</td><td>Mains, with the computer</td><td>Battery, portable</td></tr>
+<tr><td>Processing</td><td>Full PC software</td><td>Small microprocessor with basic functions</td></tr>
+<tr><td>Typical use</td><td>Lab tests and process monitoring with an operator</td><td>Long-term or remote monitoring</td></tr>
+</table></div>
+<ul>
+<li>Applications of data loggers: weather stations, cold-chain monitoring (temperature of stored food or medicine), industrial and laboratory monitoring over long periods.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>C-I-S-B-D</b>: Channels, Interval, Storage, Battery, Download.</div>
+<div class="note"><b>Common mistake:</b> a data logger is not just a memory card. It has its own sensor inputs, conditioning, ADC and clock, so it digitises the signal itself.</div>
+<div class="recall"><b>Quick recall</b> Logger = sensors, conditioning, MUX, ADC, microprocessor, memory, real-time clock, battery, communication. It records on a timer; a DAS is usually tied to a PC for real-time work.</div>
+<a class="top" href="#top">↑ top</a></section>

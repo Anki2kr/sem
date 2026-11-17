@@ -1,0 +1,62 @@
+<section class="topic" id="u4-trends-classify">
+<h3>4.4 Recent trends in classification methods</h3>
+<p class="hook">One classifier does not fit all data: a table, a photo and a text message each need a different tool. <span class="hg">(sahi tool, sahi data)</span></p>
+<div class="def"><b>Definition:</b> <mark>Modern classification methods</mark> are stronger or newer ways to predict a class label: gradient-boosted trees for tables, deep networks for images and text, and methods built for few labels, very many labels and imbalanced classes.</div>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Choose a classifier</span><ul>
+<li><span>Tabular data<br>(rows and columns)</span><ul><li><span>Gradient-boosted trees<br>XGBoost, LightGBM, CatBoost</span></li></ul></li>
+<li><span>Images</span><ul><li><span>CNN</span></li></ul></li>
+<li><span>Text</span><ul><li><span>Transformer<br>e.g. BERT, fine-tuned</span></li></ul></li>
+<li><span>Very few labels</span><ul><li><span>Few-shot, semi-supervised, active learning</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 4.11</b> · Rough guide: the type of data points to the family of classifier</figcaption><p class="draw">✍ Draw it: root box, four children, one leaf under each child.</p></figure>
+
+<ul>
+<li><mark>Gradient-boosted trees</mark>: many small decision trees added one after another, each fixing the errors of the last (boosting, Unit III §3.11). <b>XGBoost</b> (2016) adds regularisation; <b>LightGBM</b> (Microsoft, 2017) grows trees leaf-wise for speed; <b>CatBoost</b> (Yandex, 2017) handles categorical columns directly. Strong on tabular data.</li>
+<li><mark>Deep neural classifiers</mark>: a <b>CNN</b> for images (the slides mention image classification with more than 10,000 labels); a <b>transformer</b> such as <b>BERT</b> (2018) for text, fine-tuned on a labelled set.</li>
+<li><mark>Ensembles and stacking</mark>: stacking trains a meta-model that learns how to combine the predictions of several base classifiers (Unit III §3.9 covers voting; bagging is §3.10).</li>
+<li><mark>Semi-supervised learning</mark>: uses a few labels plus many unlabelled points. Label propagation spreads labels over a similarity graph (its cost is the n × n graph of 4.1); self-training adds the model's confident predictions as new labels.</li>
+<li><mark>Active learning</mark>: the model asks a human to label the points it is least sure about, so a small labelling budget goes further.</li>
+<li><mark>Extreme multi-label classification</mark>: one item can have many labels out of millions (article tags, from 4.1). Training one binary model per label is too slow, so methods share parameters across labels or search a label tree, and rank the top-k labels.</li>
+<li><mark>Few-shot classification</mark>: learn a class from only a handful of labelled examples. <mark>Zero-shot classification</mark>: classify a class that was never in the training set, using a text description or a shared embedding space.</li>
+<li><mark>Explainability</mark>: LIME and SHAP (from 4.3) explain why a classifier chose a label; this matters in credit and medical decisions.</li>
+</ul>
+
+<h4>Imbalanced data</h4>
+<p>When one class is rare (fraud, disease), accuracy hides the failure. Three remedies:</p>
+<ul>
+<li><mark>SMOTE</mark> (Chawla et al., 2002): create synthetic minority samples by interpolating between a minority point $a$ and one of its minority neighbours $b$: $$x_{new} = a + t\,(b - a), \qquad 0 \le t \le 1$$</li>
+<li><mark>Class weights</mark>: make a mistake on a rare class cost more in the loss. A common "balanced" weight is $w_c = \dfrac{N}{K\,n_c}$ ($N$ samples, $K$ classes, $n_c$ samples in class $c$).</li>
+<li><mark>Better metrics</mark>: use precision, recall and F1 for the rare class instead of accuracy.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 600 350" width="600">
+<path class="arr" d="M60 300 H560"/><path class="arr" d="M60 300 V40"/>
+<text class="s" x="540" y="320">feature 1</text><text class="s l" x="66" y="44">feature 2</text>
+<circle cx="120" cy="100" r="6"/><circle cx="180" cy="120" r="6"/><circle cx="360" cy="260" r="6"/><circle cx="420" cy="280" r="6"/>
+<line class="dash" x1="180" y1="220" x2="420" y2="140"/>
+<circle class="dot" cx="180" cy="220" r="6"/><text x="180" y="204">A (2, 2)</text>
+<circle class="dot" cx="420" cy="140" r="6"/><text x="420" y="124">B (6, 4)</text>
+<rect class="hi" x="293" y="173" width="14" height="14"/><text class="l" x="312" y="212">synthetic (4, 3), t = 0.5</text>
+<text class="s" x="300" y="340">filled = minority, hollow = majority, square = synthetic</text>
+</svg></div><figcaption><b>Fig 4.12</b> · SMOTE: the synthetic point lies on the line between two minority points</figcaption><p class="draw">✍ Draw it: two axes, two filled dots (A and B), a dashed line between them, a square at the midpoint, four hollow dots around them.</p></figure>
+
+<div class="ex"><b>Example</b> · 1000 transactions, 1 fraud (Python, exact values)
+<div class="step">A model that always says "not fraud": accuracy $= \dfrac{999}{1000} = 99.9\%$. Its fraud recall $= \dfrac{0}{1} = 0$.</div>
+<div class="step">Balanced weights: $w_{normal} = \dfrac{1000}{2 \times 999} = 0.5005$, $w_{fraud} = \dfrac{1000}{2 \times 1} = 500$. A missed fraud now costs about 1000 times a missed normal case.</div>
+<div class="step">SMOTE with $a = (2, 2)$, $b = (6, 4)$: $t = 0.5$ gives $(4, 3)$; $t = 0.25$ gives $(3, 2.5)$.</div>
+<span class="ans">99.9% accuracy with zero fraud caught, so judge by recall. Balanced weight of fraud = 500.</span></div>
+
+<h4>Classic versus modern classifiers</h4>
+<div class="tw"><table><tr><th>Aspect</th><th>Classic (KNN, decision tree, naive Bayes, logistic regression, SVM)</th><th>Modern (gradient-boosted trees, deep networks, transformers)</th></tr>
+<tr><td>Features</td><td>Often hand-made</td><td>Deep networks learn them from raw data</td></tr>
+<tr><td>Data needed</td><td>Works on small data</td><td>Deep networks need a lot; boosting works on medium tables</td></tr>
+<tr><td>Interpretability</td><td>Easy to inspect (tree, linear weights)</td><td>Harder; needs LIME or SHAP</td></tr>
+<tr><td>Compute</td><td>Low</td><td>High for deep networks (GPUs)</td></tr>
+<tr><td>Typical role</td><td>Simple baseline, fast to try</td><td>Top accuracy on tables, images and text</td></tr></table></div>
+
+<div class="mn"><b>Mnemonic</b> <b>S-W-M</b> for imbalance: <b>S</b>MOTE or resampling, class <b>W</b>eights, judge by <b>M</b>etrics (precision, recall, F1), not accuracy.</div>
+
+<div class="note"><b>Common mistake:</b> a high accuracy on rare-event data is not a good model. The 99.9% accuracy above came from a model that never predicts fraud.</div>
+
+<div class="recall"><b>Quick recall</b> Tables: gradient boosting (XGBoost, LightGBM, CatBoost). Images: CNN. Text: transformer (BERT). Few labels: semi-supervised, active, few-shot. Imbalance: SMOTE, class weights, F1.</div>
+<a class="top" href="#top">↑ top</a></section>

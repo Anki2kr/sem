@@ -1,0 +1,696 @@
+<section class="topic" id="pred-evidence"><h3>Why these questions</h3>
+<p class="hook">The predicted questions for Machine Learning (BCG-321-V) are derived directly from an analysis of four university examination papers: two gold-standard BCA (General) / B.Sc (MAC) papers from the current scheme (December 2025), paired with two medium-standard B.Tech papers sharing identical syllabus topics.</p>
+<h4>Evidence ledger</h4>
+<div class="tw"><table>
+<tr><th>Examination paper</th><th>Subject code</th><th>Paper slot</th><th>Tier</th><th>Syllabus relevance</th></tr>
+<tr><td>Dec 2025 BCA (General) V Sem</td><td>BCG-321-V / BCA-DS-23-305</td><td>311504</td><td>GOLD</td><td>Exact current syllabus and scheme (75 marks, 3 hours).</td></tr>
+<tr><td>Dec 2025 B.Sc (MAC) V Sem</td><td>BCG-321-V / BCA-DS-23-305</td><td>326504</td><td>GOLD</td><td>Identical subject syllabus and parallel university examination slot.</td></tr>
+<tr><td>Dec 2024 B.Tech CE</td><td>PCC-CS-D-501</td><td>&mdash;</td><td>MEDIUM</td><td>Identical core topics (PCA, SVM, decision trees, naive Bayes).</td></tr>
+<tr><td>Dec 2021 B.Tech IT</td><td>PEC-ITD-702</td><td>&mdash;</td><td>MEDIUM</td><td>University degree paper covering regression, Bayesian inference, and clustering.</td></tr>
+</table></div>
+<h4>Topic frequency in analyzed papers</h4>
+<div class="tw"><table>
+<tr><th>Topic</th><th>Syllabus unit</th><th>Appearances (of 4)</th><th>Tier</th><th>Core recurring exam focus</th></tr>
+<tr><td>Support Vector Machines (SVM) &amp; Kernels</td><td>Unit II</td><td>4</td><td>Very likely</td><td>Hyperplane, margin derivation $2/\lVert w \rVert$, soft margin, slack variables $\xi_i$, kernel trick.</td></tr>
+<tr><td>Decision Trees (ID3, Entropy &amp; IG)</td><td>Unit II</td><td>4</td><td>Very likely</td><td>Tree construction steps, entropy, information gain numerical, continuous attributes, pruning.</td></tr>
+<tr><td>Naive Bayes &amp; Bayes' Theorem</td><td>Unit II</td><td>4</td><td>Very likely</td><td>Probabilistic classification, conditional independence, email spam / medical numericals, Laplace smoothing.</td></tr>
+<tr><td>Principal Component Analysis (PCA)</td><td>Unit III</td><td>3</td><td>Very likely</td><td>Asked in both Dec 2025 gold papers (15 marks each); covariance matrix, eigenvalues, 2D to 1D numerical.</td></tr>
+<tr><td>Bayesian Learning &amp; Inference</td><td>Unit IV</td><td>3</td><td>Very likely</td><td>MAP vs ML hypotheses, Bayes optimal classifier, Bayesian belief networks (DAG and CPT).</td></tr>
+<tr><td>Linear vs Logistic Regression &amp; Cost Function</td><td>Unit II</td><td>4</td><td>Very likely</td><td>Least-squares derivation, MSE cost function, gradient descent, sigmoid activation, log-loss.</td></tr>
+<tr><td>Matrix Factorization, Completion &amp; SVD</td><td>Unit III</td><td>4</td><td>Likely</td><td>Singular Value Decomposition (SVD), low-rank approximation, recommender systems.</td></tr>
+<tr><td>Model Evaluation &amp; Overfitting</td><td>Unit I / II</td><td>4</td><td>Likely</td><td>Confusion matrix (accuracy, precision, recall, F1), bias-variance trade-off, training vs test error.</td></tr>
+<tr><td>Scalability in Machine Learning</td><td>Unit IV</td><td>2</td><td>Likely</td><td>Challenges of large datasets, SGD vs mini-batch, data parallelism, model parallelism, MapReduce.</td></tr>
+<tr><td>Recent Trends in Machine Learning</td><td>Unit IV</td><td>3</td><td>Likely</td><td>Deep learning (CNN, RNN, Transformer), reinforcement learning, federated learning, transfer learning.</td></tr>
+<tr><td>Data Representation &amp; Preprocessing</td><td>Unit I</td><td>2</td><td>Likely</td><td>Numerical vectors, categorical encodings, graph adjacency, feature scaling, normalisation.</td></tr>
+<tr><td>K-Means &amp; Kernel K-Means</td><td>Unit III</td><td>2</td><td>Likely</td><td>Iterative assignment and re-centering algorithm, WCSS objective, non-linear cluster separation.</td></tr>
+<tr><td>K-Nearest Neighbours (KNN)</td><td>Unit II</td><td>2</td><td>Likely</td><td>Instance-based classification, Euclidean distance, odd k, voting, tie-breaking.</td></tr>
+<tr><td>Ensemble Methods</td><td>Unit III</td><td>1</td><td>Likely</td><td>Voting, bagging, boosting (AdaBoost), random forest vs decision trees.</td></tr>
+</table></div>
+<h4>Out-of-syllabus topics observed in past papers</h4>
+<ul>
+<li><mark>Self-organizing feature maps (SOFM)</mark>: asked in older engineering papers, not in the BCA syllabus.</li>
+<li><mark>Time-series models (AR, ARMA, ARIMA)</mark>: asked in B.Tech papers, outside the current curriculum.</li>
+<li><mark>Neural network backpropagation &amp; activation calculus</mark>: general deep learning concepts are tested in Unit IV, but manual multi-layer backpropagation derivations are out of scope.</li>
+<li><mark>RPL algorithm</mark>: both Dec 2025 papers ask about an "RPL algorithm". This name is not in the syllabus or the class notes. Ask your teacher what it refers to before the exam.</li>
+</ul>
+<p>The evidence is exceptionally strong: two gold papers from the current BCA scheme (December 2025) plus two matching degree papers confirm that PCA, SVM, decision trees, naive Bayes, Bayesian inference, and scalability form the core repeating spine of the end-semester examination.</p>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="pred-paper"><h3>Predicted paper</h3>
+<p class="hook">End-semester theory paper structure: Part A (Question 1) contains 10 compulsory short-answer questions (1.5 marks each = 15 marks) spanning the entire syllabus; Part B (Questions 2&ndash;7) contains 6 full-length questions (15 marks each), from which the student must attempt any 4 (60 marks). Total = 75 marks, 3 hours.</p>
+<h4>Part A &mdash; Compulsory short questions (10 &times; 1.5 = 15 marks)</h4>
+<ol type="a">
+<li>State the bias-variance trade-off and explain how model complexity affects both error components.</li>
+<li>Differentiate linear regression and logistic regression in terms of hypothesis function and output range.</li>
+<li>What is the central idea behind Singular Value Decomposition (SVD) in matrix factorization?</li>
+<li>Define overfitting with a concrete everyday machine learning example.</li>
+<li>Write the mathematical expressions for precision, recall, and accuracy given a binary confusion matrix.</li>
+<li>How does kernel K-means differ fundamentally from conventional K-means clustering?</li>
+<li>Differentiate Artificial Intelligence, Machine Learning, and Deep Learning in terms of scope and feature representation.</li>
+<li>Define reinforcement learning and identify its three fundamental elements: agent, environment, and reward.</li>
+<li>Distinguish entropy and information gain as used in decision tree induction.</li>
+<li>Differentiate training error and generalization error.</li>
+</ol>
+<h4>Part B &mdash; Long-answer choices (Attempt any 4 of 6 &times; 15 = 60 marks)</h4>
+<ul>
+<li><b>Q2.</b> (a) Explain soft-margin Support Vector Machines, the role of slack variables, and how outliers and overlapping classes are handled (10 marks) (b) Discuss how data is represented in machine learning: numerical vectors, categorical encodings, and graph representations (5 marks) &rarr; Q2, Q11</li>
+<li><b>Q3.</b> (a) Explain the kernel trick and its significance in transforming non-linear problems into linearly separable spaces, listing common kernel functions (10 marks) (b) Outline the decision tree learning algorithm using entropy and information gain (5 marks) &rarr; Q3, Q4</li>
+<li><b>Q4.</b> Principal Component Analysis (PCA): derive the covariance matrix, compute eigenvalues and eigenvectors, and reduce the data $X_1 = [4, 8, 13, 7]$ and $X_2 = [11, 4, 5, 14]$ from 2 to 1 dimension with full steps; explain the curse of dimensionality (15 marks) &rarr; Q1</li>
+<li><b>Q5.</b> (a) Discuss the challenges of applying traditional algorithms to large datasets and explain how scalability is achieved via SGD, mini-batch, data parallelism, and model parallelism (10 marks) (b) State Bayes' theorem and explain how the Naive Bayes classifier performs classification (5 marks) &rarr; Q7, Q5</li>
+<li><b>Q6.</b> (a) Discuss recent trends in machine learning: deep learning, reinforcement learning, federated learning, and transfer learning (10 marks) (b) Explain Bayesian learning, the MAP hypothesis, and the ML hypothesis (5 marks) &rarr; Q8, Q6</li>
+<li><b>Q7.</b> Write short notes on any three: (a) Matrix factorization and matrix completion in recommender systems (5 marks) (b) Model evaluation metrics and the confusion matrix (5 marks) (c) Federated learning and privacy-preserving ML (5 marks) &rarr; Q13, Q12, Q8</li>
+</ul>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq1"><h3>Q1. Principal Component Analysis (PCA) &amp; Dimensionality Reduction</h3>
+<p class="hook">Unit III · 15 marks · Very likely · Asked in both Dec 2025 BCA gold papers (15 marks each) and B.Tech papers; core numerical of Unit III.</p>
+<div class="def"><b>Definition:</b> <mark>Principal Component Analysis (PCA)</mark> is an orthogonal linear transformation that converts possibly correlated variables into a set of linearly uncorrelated variables called <mark>principal components</mark> (PCs). The first principal component (<mark>PC1</mark>) accounts for the largest possible variance in the data; each succeeding component accounts for the highest variance possible under the condition that it is orthogonal (perpendicular) to all preceding components.</div>
+<figure class="fig"><div class="canvas">
+<svg class="sv" viewBox="0 0 380 370" width="380">
+<path class="arr" d="M50 340 H360"/><path class="arr" d="M50 340 V20"/>
+<text class="s" x="366" y="344">X1</text><text class="l" x="56" y="24">X2</text>
+<text class="s" x="90.0" y="356">2</text>
+<text class="s" x="130.0" y="356">4</text>
+<text class="s" x="170.0" y="356">6</text>
+<text class="s" x="210.0" y="356">8</text>
+<text class="s" x="250.0" y="356">10</text>
+<text class="s" x="290.0" y="356">12</text>
+<text class="s" x="330.0" y="356">14</text>
+<text class="s" x="30" y="304.0">2</text>
+<text class="s" x="30" y="264.0">4</text>
+<text class="s" x="30" y="224.0">6</text>
+<text class="s" x="30" y="184.0">8</text>
+<text class="s" x="30" y="144.0">10</text>
+<text class="s" x="30" y="104.0">12</text>
+<text class="s" x="30" y="64.0">14</text>
+<text class="s" x="30" y="24.0">16</text>
+<line class="acc" x1="143.1" y1="70.4" x2="276.9" y2="269.6"/>
+<text class="l" x="289.8" y="286.9">PC1</text>
+<line class="dash" x1="110.4" y1="236.9" x2="309.6" y2="103.1"/>
+<text class="l" x="326.9" y="98.2">PC2</text>
+<circle class="dot" cx="130.0" cy="120.0" r="6"/>
+<text class="l" x="140.0" y="125.0">(4,11)</text>
+<circle class="dot" cx="210.0" cy="260.0" r="6"/>
+<text class="l" x="220.0" y="265.0">(8,4)</text>
+<circle class="dot" cx="310.0" cy="240.0" r="6"/>
+<text class="l" x="320.0" y="245.0">(13,5)</text>
+<circle class="dot" cx="190.0" cy="60.0" r="6"/>
+<text class="l" x="200.0" y="65.0">(7,14)</text>
+<circle class="none acc" cx="210.0" cy="170.0" r="5"/>
+<text class="l" x="160" y="160">mean</text>
+</svg></div><figcaption><b>Fig 3.11</b> · The four points of the numerical below, with the mean and the two PC directions through it</figcaption><p class="draw">✍ Draw it: axes 0 to 14 (X1) and 0 to 16 (X2); four dots; the mean in the middle; a solid line through the mean going down-right (PC1) and a dashed line going up-right (PC2), perpendicular to it.</p></figure>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Data matrix X (N examples, n features)</div>
+<div class="n">Standardise if units differ; compute means</div>
+<div class="n">Covariance matrix S (divisor N minus 1)</div>
+<div class="n">Eigenvalues from det(S minus lambda I) = 0</div>
+<div class="n">Eigenvectors, normalised; sort by eigenvalue</div>
+<div class="n d">Enough variance kept? (no: keep one more PC)</div>
+<div class="n hi">Project: X_new = F times (X minus mean)</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.12</b> · PCA steps as a flowchart</figcaption><p class="draw">✍ Draw it: oval, parallelogram, four process boxes, a diamond (no exit goes back up to the eigenvector box), highlighted projection box, oval.</p></figure>
+<ul>
+<li><mark>Dimensionality reduction</mark> transforms high-dimensional data into a lower-dimensional representation while preserving as much relevant information and structure as possible.</li>
+<li><mark>Curse of dimensionality</mark>: as the feature dimension $d$ grows, space volume increases exponentially, data points become sparse, and pairwise Euclidean distances converge to nearly identical values ($(\text{std}/\text{mean}) \to 0$). Distance-based learners (KNN, K-means) become ineffective.</li>
+<li><mark>Feature extraction vs selection</mark>: feature selection keeps a subset of the original variables; PCA is an unsupervised feature extraction method that synthesises completely new composite features from linear combinations of all original inputs.</li>
+<li><mark>Variance as information</mark>: directions with greater data spread contain higher discriminatory signal; axes with negligible variance often represent redundant noise and can be safely eliminated.</li>
+<li><mark>Sample covariance matrix ($S$)</mark>: quantifies linear relationships between feature pairs across $N$ observations, calculated with divisor $N-1$: $S_{jk} = \frac{1}{N-1}\sum_{i=1}^N (x_{ij} - \bar{x}_j)(x_{ik} - \bar{x}_k)$.</li>
+<li><mark>Eigenvalues ($\lambda$)</mark>: solving the characteristic equation $\det(S - \lambda I) = 0$ yields eigenvalues equal to the exact variance explained along each corresponding principal component axis.</li>
+<li><mark>Eigenvectors ($e$)</mark>: unit vectors solving $(S - \lambda I)u = 0$ define the orientation of each principal component axis in the original feature space.</li>
+<li><mark>Total variance conservation</mark>: the sum of the eigenvalues equals the sum of the original sample variances ($\sum \lambda_i = \text{tr}(S)$); PCA merely redistributes total variance onto uncorrelated axes.</li>
+<li><mark>Orthogonality and decorrelation</mark>: because $S$ is real and symmetric, all eigenvectors corresponding to distinct eigenvalues are mutually orthogonal ($e_j \cdot e_k = 0$), guaranteeing zero covariance between different principal components.</li>
+<li><mark>Scree and variance criteria</mark>: components are ranked in descending order of $\lambda_i$; the proportion of variance explained by component $i$ is $\lambda_i / \sum \lambda_j$. The analyst retains $p$ components whose cumulative variance exceeds a target threshold (such as 70% to 90%).</li>
+<li><mark>Data projection</mark>: given projection matrix $F$ whose rows are the top $p$ normalised eigenvectors, new coordinates are obtained by multiplying mean-centred vectors: $X_{\text{new}} = F\,(X - \bar{X})$.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Basis</th><th>Feature selection (e.g. Forward / Backward)</th><th>Feature extraction (PCA)</th></tr>
+<tr><td>Output features</td><td>A subset of the original $n$ features</td><td>$p$ new composite linear combinations ($p \ll n$)</td></tr>
+<tr><td>Interpretability</td><td>High; physical meaning of features is preserved</td><td>Low; principal axes mix multiple original inputs</td></tr>
+<tr><td>Information retention</td><td>Discards omitted attributes entirely</td><td>Retains contributions from all features along top variance axes</td></tr>
+<tr><td>Label dependency</td><td>Can be supervised (wrapper models) or filter-based</td><td>Strictly unsupervised; ignores class labels $y$</td></tr>
+<tr><td>Multicollinearity</td><td>Removes redundant attributes by selection</td><td>Completely eliminates correlation between retained components</td></tr>
+</table></div>
+<div class="ex"><b>Worked numerical</b> · Reduce 2D data to 1D using PCA (values rounded to 4 decimals)
+<div class="step">Given 4 observations ($N = 4$): $X_1 = [4, 8, 13, 7]$, $X_2 = [11, 4, 5, 14]$.</div>
+<div class="step"><b>Step 1 &mdash; Means:</b> $\bar{X}_1 = \frac{4+8+13+7}{4} = 8.0$, $\bar{X}_2 = \frac{11+4+5+14}{4} = 8.5$.</div>
+<div class="step"><b>Step 2 &mdash; Mean-centred deviations:</b>
+<br>$X_1 - \bar{X}_1 = [-4, 0, 5, -1]$
+<br>$X_2 - \bar{X}_2 = [2.5, -4.5, -3.5, 5.5]$</div>
+<div class="step"><b>Step 3 &mdash; Sample covariance matrix ($N - 1 = 3$):</b>
+<br>$\mathrm{Cov}(X_1, X_1) = \frac{(-4)^2 + 0^2 + 5^2 + (-1)^2}{3} = \frac{16 + 0 + 25 + 1}{3} = \frac{42}{3} = 14.0$
+<br>$\mathrm{Cov}(X_1, X_2) = \frac{(-4)(2.5) + (0)(-4.5) + (5)(-3.5) + (-1)(5.5)}{3} = \frac{-10 - 17.5 - 5.5}{3} = \frac{-33}{3} = -11.0$
+<br>$\mathrm{Cov}(X_2, X_2) = \frac{(2.5)^2 + (-4.5)^2 + (-3.5)^2 + (5.5)^2}{3} = \frac{6.25 + 20.25 + 12.25 + 30.25}{3} = \frac{69}{3} = 23.0$
+$$S = \begin{bmatrix} 14 & -11 \\ -11 & 23 \end{bmatrix}$$</div>
+<div class="step"><b>Step 4 &mdash; Eigenvalues:</b> solve $\det(S - \lambda I) = 0$:
+<br>$(14 - \lambda)(23 - \lambda) - (-11)^2 = \lambda^2 - 37\lambda + 322 - 121 = \lambda^2 - 37\lambda + 201 = 0$
+<br>$\lambda = \frac{37 \pm \sqrt{37^2 - 4(1)(201)}}{2} = \frac{37 \pm \sqrt{1369 - 804}}{2} = \frac{37 \pm \sqrt{565}}{2} = \frac{37 \pm 23.7697}{2}$
+<br>$\lambda_1 = 30.3849, \qquad \lambda_2 = 6.6151$
+<br>Total variance $= 14 + 23 = 37.0 = 30.3849 + 6.6151$.</div>
+<div class="step"><b>Step 5 &mdash; Eigenvector for $\lambda_1 = 30.3849$:</b>
+<br>$(S - \lambda_1 I)u = 0 \implies (14 - 30.3849)u_1 - 11u_2 = 0 \implies -16.3849u_1 - 11u_2 = 0$
+<br>Choosing $u_1 = 11$, we get $u_2 = -16.3849$. Vector $u = [11, -16.3849]^T$.
+<br>Norm $\lVert u \rVert = \sqrt{11^2 + (-16.3849)^2} = \sqrt{121 + 268.4650} = \sqrt{389.4650} = 19.7349$.
+<br>Normalised unit eigenvector $e_1 = \left[\frac{11}{19.7349}, \frac{-16.3849}{19.7349}\right]^T = \begin{bmatrix} 0.5574 \\ -0.8303 \end{bmatrix}$.</div>
+<div class="step"><b>Step 6 &mdash; Variance explained:</b>
+<br>$\text{PC1 share} = \frac{30.3849}{37.0} = 82.12\%$; $\text{PC2 share} = \frac{6.6151}{37.0} = 17.88\%$.
+<br>PC1 alone accounts for $82.12\%$ of total variance, which exceeds standard 70% threshold; hence keep $p = 1$ dimension.</div>
+<div class="step"><b>Step 7 &mdash; 1D projection scores:</b> $y_i = e_1^T(x_i - \bar{x}) = 0.5574(X_{i1} - 8) - 0.8303(X_{i2} - 8.5)$
+<br>Example 1 $(4, 11)$: $0.5574(-4) - 0.8303(2.5) = -2.2296 - 2.0758 = -4.3054$ (unrounded $e_1$ yields $-4.3052$)
+<br>Example 2 $(8, 4)$: $0.5574(0) - 0.8303(-4.5) = +3.7364$ (unrounded yields $+3.7361$)
+<br>Example 3 $(13, 5)$: $0.5574(5) - 0.8303(-3.5) = 2.7870 + 2.9061 = +5.6931$ (unrounded yields $+5.6928$)
+<br>Example 4 $(7, 14)$: $0.5574(-1) - 0.8303(5.5) = -0.5574 - 4.5667 = -5.1241$ (unrounded yields $-5.1238$)</div>
+<span class="ans">Reduced 1D coordinates: Ex 1 = -4.3052, Ex 2 = 3.7361, Ex 3 = 5.6928, Ex 4 = -5.1238. Total variance preserved = 82.12%.</span></div>
+<div class="mn"><b>Mnemonic</b> <b>S-C-E-S-P</b>: <b>S</b>tandardise, <b>C</b>ovariance matrix, <b>E</b>igenvalues &amp; eigenvectors, <b>S</b>ort by variance share, <b>P</b>roject data.</div>
+<div class="note"><b>If asked for fewer marks:</b> 8/7 marks = write definition, Fig 3.12, covariance and eigenvalue derivations, and 1D scores; 5 marks = write definition, Fig 3.11, curse of dimensionality explanation, and the SCESP mnemonic.</div>
+<div class="recall"><b>Quick recall</b> PCA rotates coordinate axes onto eigenvectors of the covariance matrix; eigenvalues equal variance explained along each axis; projecting mean-centred data onto the top eigenvector reduces 2D data to 1D while preserving 82.12% of variance.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq2"><h3>Q2. Support Vector Machines (SVM), Maximum-Margin Hyperplane &amp; Soft Margin</h3>
+<p class="hook">Unit II · 15 marks · Very likely · Asked in all 4 past papers; core linear classifier and margin derivation of Unit II.</p>
+<div class="def"><b>Definition:</b> A <mark>Support Vector Machine (SVM)</mark> is a supervised learning classifier that finds the optimal separating <mark>hyperplane</mark> $w^T x + b = 0$ between two linearly or non-linearly separable classes that maximizes the geometric distance (<mark>margin</mark>) to the closest training observations; these boundary-defining training instances are termed <mark>support vectors</mark>.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 540 440" width="540">
+<path class="dash" d="M60 360 L380 40"/><path class="acc" d="M80 400 L440 40"/><path class="dash" d="M140 400 L500 40"/>
+<text class="s" x="380" y="28">−1</text><text class="s" x="440" y="28">0</text><text class="s" x="500" y="28">+1</text>
+<circle cx="110" cy="190" r="7"/><circle cx="160" cy="130" r="7"/><circle cx="80" cy="260" r="7"/><circle cx="210" cy="110" r="7"/>
+<circle cx="180" cy="240" r="7"/><circle class="none" cx="180" cy="240" r="13"/>
+<circle cx="240" cy="180" r="7"/><circle class="none" cx="240" cy="180" r="13"/>
+<circle class="dot" cx="380" cy="260" r="7"/><circle class="dot" cx="330" cy="350" r="7"/><circle class="dot" cx="420" cy="190" r="7"/><circle class="dot" cx="430" cy="330" r="7"/>
+<circle class="dot" cx="300" cy="240" r="7"/><circle class="none" cx="300" cy="240" r="13"/>
+<circle class="dot" cx="240" cy="300" r="7"/><circle class="none" cx="240" cy="300" r="13"/>
+<path class="arr2" d="M213 207 L273 267"/>
+<text class="l s" x="300" y="292">margin = 2/‖w‖</text>
+<circle cx="400" cy="395" r="6"/><text class="l s" x="412" y="395">class −1</text>
+<circle class="dot" cx="400" cy="418" r="6"/><text class="l s" x="412" y="418">class +1</text>
+<text class="l s" x="24" y="425">line labels = value of w·x + b</text>
+</svg></div><figcaption><b>Fig 2.19</b> · SVM: hyperplane (solid), margin boundaries w·x + b = ±1 (dashed), support vectors ringed</figcaption><p class="draw">✍ Draw it: three parallel slanted lines (middle solid), hollow dots on one side, filled dots on the other, ring the dots touching the dashed lines, double arrow for margin.</p></figure>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Labelled data, yi in {−1, +1}</div>
+<div class="n">Choose kernel and C</div>
+<div class="n">Solve: maximise margin 2/‖w‖</div>
+<div class="n">subject to yi(w·xi + b) >= 1</div>
+<div class="n hi">Keep support vectors, get w, b</div>
+<div class="n io">Predict sign(w·x + b)</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 2.20</b> · SVM training and prediction flowchart</figcaption><p class="draw">✍ Draw it: oval, parallelogram, 4 boxes, parallelogram, oval.</p></figure>
+<ul>
+<li><mark>Decision boundary</mark>: in an $n$-dimensional space, the decision boundary is an $(n-1)$-dimensional affine hyperplane defined by the equation $w^T x + b = 0$, where $w$ is the normal weight vector perpendicular to the plane and $b$ is the bias offset.</li>
+<li><mark>Canonical hyperplanes</mark>: by scaling $w$ and $b$, the bounding margin planes passing through the closest data points of each class are defined as $w^T x + b = +1$ (for class $+1$) and $w^T x + b = -1$ (for class $-1$).</li>
+<li><mark>Margin definition</mark>: the perpendicular geometric width separating the two bounding planes is given by $\frac{2}{\lVert w \rVert}$. Maximising this width produces the <mark>maximum-margin hyperplane (MMH)</mark>.</li>
+<li><mark>Support vectors</mark>: the subset of training points satisfying $y_i(w^T x_i + b) = 1$. Only these points touch the margin and dictate the optimal position of the hyperplane; moving or removing any non-support vector leaves the boundary unchanged.</li>
+<li><mark>Convex quadratic optimisation</mark>: maximising $\frac{2}{\lVert w \rVert}$ is mathematically equivalent to minimising the convex quadratic objective function $\frac{1}{2}\lVert w \rVert^2$ subject to the linear separation constraints $y_i(w^T x_i + b) \ge 1$ for all $i = 1, \dots, m$.</li>
+<li><mark>Hard margin limitations</mark>: hard-margin SVM strictly prohibits any misclassifications or margin violations. It fails completely on non-linearly separable data and is vulnerable to severe distortion by even a single outlier.</li>
+<li><mark>Slack variables ($\xi_i$)</mark>: to accommodate overlapping classes and noisy points, soft-margin SVM introduces non-negative slack variables $\xi_i \ge 0$, relaxing the constraint to $y_i(w^T x_i + b) \ge 1 - \xi_i$.</li>
+<li><mark>Classification of slack points</mark>:
+<ol>
+<li>$\xi_i = 0$: point lies correctly on or outside the margin.</li>
+<li>$0 \lt \xi_i \le 1$: point lies inside the margin on the correct side of the hyperplane.</li>
+<li>$\xi_i \gt 1$: point lies on the wrong side of the decision boundary (misclassified).</li>
+</ol></li>
+<li><mark>Regularisation parameter $C$</mark>: the soft-margin objective function balances margin width against classification error: $\min_{w, b, \xi} \frac{1}{2}\lVert w \rVert^2 + C \sum_{i=1}^m \xi_i$.</li>
+<li><mark>Role of parameter $C$</mark>: a large $C$ heavily penalises slack, forcing a narrow margin with minimal training errors (risk of overfitting); a small $C$ tolerates greater slack, producing a wider margin that ignores isolated outliers and generalises better.</li>
+<li><mark>Inference / prediction</mark>: an unseen query vector $x$ is classified via the simple signum function: $\hat{y} = \text{sign}(w^T x + b)$.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Feature</th><th>Hard-margin SVM</th><th>Soft-margin SVM</th></tr>
+<tr><td>Constraint</td><td>$y_i(w^T x_i + b) \ge 1$ (strict)</td><td>$y_i(w^T x_i + b) \ge 1 - \xi_i$ with $\xi_i \ge 0$ (relaxed)</td></tr>
+<tr><td>Objective function</td><td>$\min \frac{1}{2}\lVert w \rVert^2$</td><td>$\min \frac{1}{2}\lVert w \rVert^2 + C \sum \xi_i$</td></tr>
+<tr><td>Data separability</td><td>Requires strictly linearly separable data</td><td>Handles noisy, non-separable, and overlapping distributions</td></tr>
+<tr><td>Outlier sensitivity</td><td>Extremely fragile; one outlier can collapse the margin</td><td>Robust; outliers contribute to slack sum governed by $C$</td></tr>
+<tr><td>Tuning parameters</td><td>None</td><td>Regularisation parameter $C$</td></tr>
+</table></div>
+<div class="ex"><b>Derivation</b> &mdash; Maximum-margin width $2/\lVert w \rVert$
+<div class="step">Let $x_+$ be a support vector on the positive boundary plane: $w^T x_+ + b = +1$.</div>
+<div class="step">Let $x_-$ be a support vector on the negative boundary plane: $w^T x_- + b = -1$.</div>
+<div class="step">The vector connecting these two boundary points is $(x_+ - x_-)$. The geometric margin $M$ is the orthogonal projection of this connecting vector onto the unit normal vector $\hat{w} = \frac{w}{\lVert w \rVert}$:
+$$M = (x_+ - x_-) \cdot \frac{w}{\lVert w \rVert} = \frac{w^T x_+ - w^T x_-}{\lVert w \rVert}$$</div>
+<div class="step">Substitute the boundary equations $w^T x_+ = 1 - b$ and $w^T x_- = -1 - b$:
+$$M = \frac{(1 - b) - (-1 - b)}{\lVert w \rVert} = \frac{1 - b + 1 + b}{\lVert w \rVert} = \frac{2}{\lVert w \rVert}$$</div>
+<span class="ans">$$\text{Geometric margin } M = \frac{2}{\lVert w \rVert}$$</span></div>
+<div class="ex"><b>Worked numerical</b> · Boundary evaluation with $w = [3, 4]^T$ and $b = -5$
+<div class="step"><b>Norm:</b> $\lVert w \rVert = \sqrt{3^2 + 4^2} = \sqrt{9 + 16} = \sqrt{25} = 5$.</div>
+<div class="step"><b>Margin width:</b> $M = \frac{2}{\lVert w \rVert} = \frac{2}{5} = 0.4$ (half-margin to each boundary plane is $\frac{1}{5} = 0.2$).</div>
+<div class="step"><b>Point $P_1(2, 0)$:</b> $w^T P_1 + b = 3(2) + 4(0) - 5 = 6 - 5 = +1 \implies$ lies exactly on positive margin boundary; support vector of class $+1$.</div>
+<div class="step"><b>Point $P_2(0, 1)$:</b> $w^T P_2 + b = 3(0) + 4(1) - 5 = 4 - 5 = -1 \implies$ lies exactly on negative margin boundary; support vector of class $-1$.</div>
+<div class="step"><b>Point $P_3(2, 1)$:</b> $w^T P_3 + b = 3(2) + 4(1) - 5 = 6 + 4 - 5 = +5 \implies$ correctly classified as class $+1$, located safely outside the margin.</div>
+<span class="ans">Margin width $= 0.4$; $P_1(2,0)$ and $P_2(0,1)$ are support vectors.</span></div>
+<div class="mn"><b>Mnemonic</b> <b>H-M-S</b>: <b>H</b>yperplane in the centre, <b>M</b>argin width $2/\lVert w \rVert$, <b>S</b>upport vectors on the bounding lines.</div>
+<div class="note"><b>If asked for fewer marks:</b> 8/7 marks = write definition, Fig 2.19, margin derivation $2/\lVert w \rVert$, and soft-margin slack formulation; 5 marks = write definition, Fig 2.19, hard vs soft margin table, and HMS mnemonic.</div>
+<div class="recall"><b>Quick recall</b> SVM finds the hyperplane minimising $\frac{1}{2}\lVert w \rVert^2$ to maximise margin $2/\lVert w \rVert$; support vectors satisfy $y_i(w^Tx_i+b)=1$; soft margin adds slack variables $\xi_i$ penalised by $C$ to tolerate outliers.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq3"><h3>Q3. Non-Linearity, The Kernel Trick &amp; Kernel K-Means</h3>
+<p class="hook">Unit II · 15 marks · Very likely · Asked in all 4 past papers; essential mechanism for non-linear classification and kernel K-means.</p>
+<div class="def"><b>Definition:</b> The <mark>kernel trick</mark> is a mathematical technique that maps non-linearly separable input data from an input space $\mathbb{R}^d$ into a higher-dimensional feature space $\mathcal{H}$ via an implicit mapping function $\phi(x)$, such that non-linear patterns become linearly separable. A <mark>kernel function</mark> $K(x, z) = \phi(x) \cdot \phi(z)$ computes the inner product directly in feature space without ever explicitly evaluating or storing the coordinates of $\phi(x)$.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 620 320" width="620">
+<text class="b" x="160" y="30">1D: no single cut works</text>
+<path d="M30 230 H290"/>
+<circle class="dot" cx="40" cy="230" r="7"/><circle class="dot" cx="80" cy="230" r="7"/>
+<circle cx="120" cy="230" r="7"/><circle cx="160" cy="230" r="7"/><circle cx="200" cy="230" r="7"/>
+<circle class="dot" cx="240" cy="230" r="7"/><circle class="dot" cx="280" cy="230" r="7"/>
+<text class="s" x="40" y="254">−3</text><text class="s" x="80" y="254">−2</text><text class="s" x="120" y="254">−1</text><text class="s" x="160" y="254">0</text><text class="s" x="200" y="254">1</text><text class="s" x="240" y="254">2</text><text class="s" x="280" y="254">3</text>
+<path class="arr" d="M300 200 H368"/><text class="s" x="335" y="170">φ(x) = (x, x²)</text>
+<text class="b" x="470" y="30">2D: a line separates</text>
+<path class="arr" d="M370 280 H590"/><path class="arr" d="M470 290 V46"/>
+<line class="acc dash" x1="370" y1="217.5" x2="580" y2="217.5"/><text class="l s" x="372" y="204">x² = 2.5</text>
+<circle class="dot" cx="380" cy="55" r="7"/><circle class="dot" cx="410" cy="180" r="7"/>
+<circle cx="440" cy="255" r="7"/><circle cx="470" cy="280" r="7"/><circle cx="500" cy="255" r="7"/>
+<circle class="dot" cx="530" cy="180" r="7"/><circle class="dot" cx="560" cy="55" r="7"/>
+<text class="s" x="160" y="290">filled: |x| ≥ 2 · hollow: |x| ≤ 1</text>
+</svg></div><figcaption><b>Fig 2.21</b> · Mapping 1D data x → (x, x²): inseparable on a line, separable by the line x² = 2.5 in 2D</figcaption><p class="draw">✍ Draw it: left, a number line with filled dots at both ends and hollow dots in the middle; arrow φ; right, a U-shaped set of dots with a horizontal dashed line between the groups.</p></figure>
+<figure class="fig"><div class="canvas">
+<svg class="sv" viewBox="0 0 320 320" width="320">
+<circle class="none dash" cx="160" cy="160" r="45"/>
+<circle class="none dash" cx="160" cy="160" r="135"/>
+<circle class="dot" cx="205.0" cy="160.0" r="5"/>
+<circle class="dot" cx="191.8" cy="128.2" r="5"/>
+<circle class="dot" cx="160.0" cy="115.0" r="5"/>
+<circle class="dot" cx="128.2" cy="128.2" r="5"/>
+<circle class="dot" cx="115.0" cy="160.0" r="5"/>
+<circle class="dot" cx="128.2" cy="191.8" r="5"/>
+<circle class="dot" cx="160.0" cy="205.0" r="5"/>
+<circle class="dot" cx="191.8" cy="191.8" r="5"/>
+<rect class="hi" x="290.0" y="155.0" width="10" height="10"/>
+<rect class="hi" x="250.5" y="59.5" width="10" height="10"/>
+<rect class="hi" x="155.0" y="20.0" width="10" height="10"/>
+<rect class="hi" x="59.5" y="59.5" width="10" height="10"/>
+<rect class="hi" x="20.0" y="155.0" width="10" height="10"/>
+<rect class="hi" x="59.5" y="250.5" width="10" height="10"/>
+<rect class="hi" x="155.0" y="290.0" width="10" height="10"/>
+<rect class="hi" x="250.5" y="250.5" width="10" height="10"/>
+<text class="s" x="160" y="312">inner ring (dots) and outer ring (squares)</text>
+</svg></div><figcaption><b>Fig 3.6</b> · Two concentric rings: a straight-line split (plain K-means) mixes them</figcaption><p class="draw">✍ Draw it: two concentric circles, 8 dots on the inner circle and 8 squares on the outer one; a straight line through the centre to show the wrong split.</p></figure>
+<ul>
+<li><mark>Linear separability breakdown</mark>: real-world data patterns (such as the XOR problem, concentric rings, or spirals) cannot be separated by any linear hyperplane in original input space $\mathbb{R}^d$.</li>
+<li><mark>Cover's theorem on separability</mark>: mapping a complex non-linear pattern into a sufficiently high-dimensional space makes it linearly separable with high probability.</li>
+<li><mark>Computational curse of explicit mapping</mark>: transforming inputs explicitly into high-dimensional space involves explosive memory and time complexity; for an RBF kernel, the corresponding feature space is infinite-dimensional.</li>
+<li><mark>The kernel trick insight</mark>: algorithms formulated in dual representation (such as SVM, kernel PCA, kernel ridge regression) access data points exclusively through pairwise dot products $x_i \cdot x_j$. Replacing this dot product with a kernel function $K(x_i, x_j)$ evaluates inner products in feature space implicitly at original input cost.</li>
+<li><mark>Mercer's theorem</mark>: any continuous, symmetric function $K(x, z)$ that satisfies Mercer's positive semi-definiteness condition ($\int \int K(x, z)g(x)g(z)\,dx\,dz \ge 0$) corresponds to a valid dot product in some reproducing kernel Hilbert space (RKHS).</li>
+<li><mark>Linear kernel</mark>: $K(x, z) = x \cdot z$; equivalent to standard linear algorithm, optimal when features are already high-dimensional (e.g. text classification with TF-IDF).</li>
+<li><mark>Polynomial kernel</mark>: $K(x, z) = (x \cdot z + c)^d$; models polynomial feature combinations and cross-product interactions up to degree $d$.</li>
+<li><mark>Radial Basis Function (RBF) / Gaussian kernel</mark>: $K(x, z) = \exp(-\gamma \lVert x - z \rVert^2)$, where $\gamma = \frac{1}{2\sigma^2}$. Maps inputs into an infinite-dimensional space; acts as a powerful non-linear default. Tuning $\gamma$ controls smoothness: large $\gamma$ overfits (narrow bells around each point), small $\gamma$ underfits.</li>
+<li><mark>Sigmoid / Hyperbolic tangent kernel</mark>: $K(x, z) = \tanh(\kappa\, x \cdot z + c)$; simulates the response of a two-layer multi-layer perceptron neural network.</li>
+<li><mark>Kernel K-Means</mark>: conventional K-means computes linear Voronoi partitions in input space, which fails on concentric rings or curved clusters. Kernel K-means maps points into feature space $\phi(x)$, computing squared distances using kernel evaluations only:
+$$\lVert \phi(x) - \mu_j^\phi \rVert^2 = K(x, x) - \frac{2}{|C_j|}\sum_{x_i \in C_j} K(x, x_i) + \frac{1}{|C_j|^2}\sum_{x_i \in C_j}\sum_{x_l \in C_j} K(x_i, x_l)$$</li>
+<li><mark>Implicit centroids in Kernel K-Means</mark>: the cluster centroid in feature space $\mu_j^\phi = \frac{1}{|C_j|}\sum_{x_i \in C_j}\phi(x_i)$ is never explicitly computed; cluster assignments rely entirely on the $N \times N$ kernel matrix.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Kernel function</th><th>Mathematical formula</th><th>Key parameters</th><th>Primary application domain</th></tr>
+<tr><td>Linear</td><td>$K(x, z) = x \cdot z$</td><td>None</td><td>Linearly separable tasks, high-dimensional text data, genomics.</td></tr>
+<tr><td>Polynomial</td><td>$K(x, z) = (x \cdot z + c)^d$</td><td>Degree $d$, constant $c \ge 0$</td><td>Image processing, digit recognition, feature cross-interactions.</td></tr>
+<tr><td>Gaussian (RBF)</td><td>$K(x, z) = \exp(-\gamma \lVert x - z \rVert^2)$</td><td>Spread $\gamma = 1/(2\sigma^2) \gt 0$</td><td>Universal general-purpose non-linear classification and clustering.</td></tr>
+<tr><td>Sigmoid</td><td>$K(x, z) = \tanh(\kappa\, x \cdot z + c)$</td><td>Scaling $\kappa$, bias $c$</td><td>Neural network emulation, neuromorphic and speech processing.</td></tr>
+</table></div>
+<div class="ex"><b>Worked verification</b> &mdash; Polynomial kernel vs explicit feature map
+<div class="step">Let 2D input vectors be $x = (1, 2)$ and $z = (3, 4)$ with polynomial kernel $d = 2$, $c = 0$: $K(x, z) = (x \cdot z)^2$.</div>
+<div class="step"><b>Method 1 &mdash; Kernel function:</b>
+<br>$x \cdot z = (1)(3) + (2)(4) = 3 + 8 = 11$
+<br>$K(x, z) = 11^2 = 121$.</div>
+<div class="step"><b>Method 2 &mdash; Explicit feature transformation $\phi(v) = (v_1^2, \sqrt{2}v_1 v_2, v_2^2)^T$:</b>
+<br>$\phi(x) = (1^2, \sqrt{2}(1)(2), 2^2) = (1, 2\sqrt{2}, 4) \approx (1, 2.8284, 4)$
+<br>$\phi(z) = (3^2, \sqrt{2}(3)(4), 4^2) = (9, 12\sqrt{2}, 16) \approx (9, 16.9706, 16)$</div>
+<div class="step"><b>Dot product in $\mathbb{R}^3$:</b>
+<br>$\phi(x) \cdot \phi(z) = (1)(9) + (2\sqrt{2})(12\sqrt{2}) + (4)(16) = 9 + (24 \times 2) + 64 = 9 + 48 + 64 = 121$.</div>
+<span class="ans">$$K(x, z) = \phi(x) \cdot \phi(z) = 121$$</span></div>
+<div class="mn"><b>Mnemonic</b> <b>L-P-R-S</b>: <b>L</b>inear, <b>P</b>olynomial, <b>R</b>BF, <b>S</b>igmoid ("Learn Pattern Recognition Safely").</div>
+<div class="note"><b>If asked for fewer marks:</b> 8/7 marks = write definition, Fig 2.21, standard kernels table, and the polynomial kernel verification; 5 marks = write definition, Fig 3.6, LPRS mnemonic, and the kernel K-means distance formula.</div>
+<div class="recall"><b>Quick recall</b> The kernel trick computes inner products in high-dimensional feature space as $K(x,z)=\phi(x)\cdot\phi(z)$ without explicit mapping; enables SVM and Kernel K-means to form non-linear boundaries.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq4"><h3>Q4. Decision Tree Induction (ID3), Entropy, Information Gain &amp; Key Issues</h3>
+<p class="hook">Unit II · 15 marks · Very likely · Asked in all 4 past papers; central tree-learning algorithm and numerical in Unit II.</p>
+<div class="def"><b>Definition:</b> A <mark>decision tree</mark> is a hierarchical, non-parametric supervised model where each <mark>internal node</mark> represents a test on a feature attribute, each <mark>branch</mark> represents the outcome of that test, and each <mark>leaf node</mark> holds a class label (in classification) or numerical target (in regression). Unseen instances are classified by tracing a root-to-leaf decision path.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 580 320" width="580">
+<rect class="hi" x="200" y="20" width="160" height="44" rx="4"/><text class="b" x="280" y="42">Outlook</text>
+<path class="arr" d="M280 64 L120 140"/><text class="r" x="190" y="92">Sunny</text>
+<path class="arr" d="M280 64 L400 140"/><text class="l" x="352" y="92">Rainy</text>
+<rect x="60" y="140" width="120" height="44" rx="22"/><text x="120" y="162">Yes (Play)</text>
+<rect class="hi" x="340" y="140" width="120" height="44" rx="4"/><text class="b" x="400" y="162">Wind</text>
+<path class="arr" d="M400 184 L325 250"/><text class="r" x="352" y="214">Strong</text>
+<path class="arr" d="M400 184 L485 250"/><text class="l" x="448" y="214">Weak</text>
+<rect x="270" y="250" width="110" height="44" rx="22"/><text x="325" y="272">No</text>
+<rect x="430" y="250" width="110" height="44" rx="22"/><text x="485" y="272">Yes (Play)</text>
+<text class="s" x="120" y="220">leaf</text><text class="s" x="120" y="236">(pure: 5 Yes)</text>
+<text class="s" x="470" y="42">root node</text>
+</svg></div><figcaption><b>Fig 2.5</b> · Decision tree built by ID3 from Table 2.3 (rectangles = attribute tests, rounded = leaves)</figcaption><p class="draw">✍ Draw it: root box "Outlook", two branches; Sunny → leaf Yes; Rainy → box "Wind" → Strong: No, Weak: Yes.</p></figure>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Training set S, attribute list</div>
+<div class="n">Compute entropy H(S)</div>
+<div class="n">Compute IG(S, A) for each attribute</div>
+<div class="n hi">Choose attribute with highest gain as node</div>
+<div class="n">Split S into subsets, one per value</div>
+<div class="n d">Subset pure or no attribute left?</div>
+<div class="n">Yes: make leaf (majority class). No: repeat for subset</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 2.6</b> · ID3 decision-tree construction flowchart (recursive)</figcaption><p class="draw">✍ Draw it: oval, parallelogram, 4 boxes, diamond "pure?", box "leaf / repeat", oval.</p></figure>
+<ul>
+<li><mark>Entropy ($H(S)$)</mark>: measures statistical impurity and uncertainty of dataset $S$:
+$$H(S) = -\sum_{i=1}^c p_i \log_2 p_i$$
+where $p_i$ is the probability/fraction of class $i$. $H(S) = 0$ for a perfectly pure set; $H(S) = 1$ for an evenly split two-class dataset.</li>
+<li><mark>Information Gain ($IG(S, A)$)</mark>: the expected reduction in entropy achieved by partitioning dataset $S$ along attribute $A$:
+$$IG(S, A) = H(S) - \sum_{v \in \text{Values}(A)} \frac{|S_v|}{|S|} H(S_v)$$</li>
+<li><mark>ID3 algorithm loop</mark>: calculates Information Gain for every unused attribute; selects the attribute with the maximum $IG$ as the decision split; partitions data recursively until stopping criteria are satisfied.</li>
+<li><mark>Gini impurity ($Gini(S)$)</mark>: alternative splitting criterion utilized by the CART algorithm:
+$$Gini(S) = 1 - \sum_{i=1}^c p_i^2$$
+Gini ranges from $0$ (pure) to $0.5$ (equal 50/50 binary split); CART picks the split with the lowest weighted Gini index.</li>
+<li><mark>Overfitting in decision trees</mark>: fully expanded trees partition data until every leaf is pure, fitting sample noise and outliers. This leads to high variance and poor generalization on unseen test data.</li>
+<li><mark>Pre-pruning (early stopping)</mark>: stops tree expansion before complete purity when a maximum depth limit, minimum sample threshold per leaf, or minimum information gain cutoff is reached.</li>
+<li><mark>Post-pruning</mark>: grows the decision tree to full depth, then replaces subtrees with majority-class leaf nodes if pruning does not worsen validation set accuracy (e.g. reduced-error pruning, cost-complexity pruning).</li>
+<li><mark>Continuous attributes handling</mark>: continuous attributes (e.g. temperature, age) cannot produce finite discrete branches directly. Algorithms (C4.5, CART) sort the unique numerical values, evaluate candidate midpoint thresholds $t = (v_i + v_{i+1})/2$, and select the threshold $t^*$ that maximizes information gain into binary splits ($x \le t^*$ vs $x \gt t^*$).</li>
+<li><mark>Missing attribute values</mark>: when training instances lack values for attribute $A$, algorithms either impute the most frequent value of $A$ in dataset $S$ (or within that instance's class), or distribute the instance across branches with fractional probability weights.</li>
+<li><mark>Multi-valued attribute bias &amp; Gain Ratio</mark>: raw Information Gain is heavily biased toward attributes with many distinct values (such as unique transaction IDs). C4.5 remedies this by normalizing gain using Split Information:
+$$\text{GainRatio}(S, A) = \frac{IG(S, A)}{\text{SplitInfo}(S, A)}, \qquad \text{SplitInfo}(S, A) = -\sum_{v} \frac{|S_v|}{|S|} \log_2 \frac{|S_v|}{|S|}$$</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Characteristic</th><th>ID3 (Quinlan)</th><th>C4.5 (Quinlan)</th><th>CART (Breiman)</th></tr>
+<tr><td>Splitting metric</td><td>Information Gain (Entropy)</td><td>Gain Ratio (Normalised IG)</td><td>Gini Impurity Index</td></tr>
+<tr><td>Tree structure</td><td>Multi-way branching per attribute value</td><td>Multi-way for discrete; binary for continuous</td><td>Strictly binary trees</td></tr>
+<tr><td>Feature types</td><td>Categorical attributes only</td><td>Categorical and continuous numericals</td><td>Categorical and continuous numericals</td></tr>
+<tr><td>Pruning method</td><td>No built-in pruning (overfits easily)</td><td>Post-pruning (pessimistic pruning)</td><td>Cost-complexity pruning</td></tr>
+<tr><td>Task applicability</td><td>Classification only</td><td>Classification only</td><td>Classification and Regression</td></tr>
+</table></div>
+<div class="ex"><b>Worked numerical</b> &mdash; ID3 induction on Play Cricket dataset (10 examples)
+<div class="step">Dataset: 10 days. 6 Yes, 4 No.
+<br>Attributes: Outlook (Rainy: 5, Sunny: 5), Wind (Strong: 6, Weak: 4), Humidity (High: 4, Normal: 6).</div>
+<div class="step"><b>Step 1 &mdash; Parent Entropy $H(S)$:</b>
+<br>$P(\text{Yes}) = 6/10 = 0.6, \quad P(\text{No}) = 4/10 = 0.4$
+<br>$H(S) = -0.6 \log_2(0.6) - 0.4 \log_2(0.4) = -0.6(-0.7370) - 0.4(-1.3219) = 0.4422 + 0.5288 = 0.9710$</div>
+<div class="step"><b>Step 2 &mdash; Attribute Outlook:</b>
+<br>Sunny (5 days: 5 Yes, 0 No) &rarr; pure: $H(S_{\text{Sunny}}) = 0.0$
+<br>Rainy (5 days: 1 Yes, 4 No):
+<br>$H(S_{\text{Rainy}}) = -\frac{1}{5}\log_2(0.2) - \frac{4}{5}\log_2(0.8) = -0.2(-2.3219) - 0.8(-0.3219) = 0.4644 + 0.2575 = 0.7219$
+<br>Weighted Entropy $= \frac{5}{10}(0.0) + \frac{5}{10}(0.7219) = 0.3610$
+<br>$IG(S, \text{Outlook}) = 0.9710 - 0.3610 = 0.6100$</div>
+<div class="step"><b>Step 3 &mdash; Attribute Wind:</b>
+<br>Strong (6 days: 2 Yes, 4 No): $H(S_{\text{Strong}}) = -\frac{2}{6}\log_2(1/3) - \frac{4}{6}\log_2(2/3) = 0.9183$
+<br>Weak (4 days: 4 Yes, 0 No): $H(S_{\text{Weak}}) = 0.0$
+<br>Weighted Entropy $= \frac{6}{10}(0.9183) + \frac{4}{10}(0.0) = 0.5510$
+<br>$IG(S, \text{Wind}) = 0.9710 - 0.5510 = 0.4200$</div>
+<div class="step"><b>Step 4 &mdash; Attribute Humidity:</b>
+<br>High (4 days: 3 Yes, 1 No): $H(S_{\text{High}}) = -\frac{3}{4}\log_2(0.75) - \frac{1}{4}\log_2(0.25) = 0.8113$
+<br>Normal (6 days: 3 Yes, 3 No): $H(S_{\text{Normal}}) = 1.0000$
+<br>Weighted Entropy $= \frac{4}{10}(0.8113) + \frac{6}{10}(1.0000) = 0.3245 + 0.6000 = 0.9245$
+<br>$IG(S, \text{Humidity}) = 0.9710 - 0.9245 = 0.0465$</div>
+<div class="step"><b>Step 5 &mdash; Root decision:</b>
+<br>Highest Information Gain is Outlook ($0.6100$). Hence <b>Outlook</b> is selected as the Root node.
+<br>The Sunny branch is completely pure ($5$ Yes, $0$ No) &rarr; leaf node <b>Yes</b>.
+<br>The Rainy branch ($1$ Yes, $4$ No, $H = 0.7219$) is tested on remaining attributes:
+<br>$IG(\text{Wind}) = 0.7219$, $IG(\text{Humidity}) = 0.3219$ &rarr; split on <b>Wind</b>.
+<br>Wind = Strong yields 4 No (pure leaf <b>No</b>); Wind = Weak yields 1 Yes (pure leaf <b>Yes</b>).</div>
+<span class="ans">Resulting tree: Root = Outlook. If Sunny &rarr; Play = Yes. If Rainy &rarr; check Wind: Strong &rarr; No, Weak &rarr; Yes. All leaves pure.</span></div>
+<div class="mn"><b>Mnemonic</b> <b>E-G-S-R</b>: <b>E</b>ntropy computation, <b>G</b>ain evaluation, <b>S</b>plit on maximum gain, <b>R</b>ecurse until leaf nodes pure.</div>
+<div class="note"><b>If asked for fewer marks:</b> 8/7 marks = write definition, Fig 2.5, ID3 algorithm steps, and the Play Cricket numerical; 5 marks = write definition, Fig 2.6, issues summary (overfitting, continuous features), and ID3 vs CART table.</div>
+<div class="recall"><b>Quick recall</b> ID3 recursively splits attributes maximizing Information Gain $IG(S,A)=H(S)-\sum\frac{|S_v|}{|S|}H(S_v)$; Gini impurity $1-\sum p_i^2$ is used by CART; continuous features are thresholded; pruning cures overfitting.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq5"><h3>Q5. Bayes' Theorem, Naive Bayes Classification &amp; Email Spam Numerical</h3>
+<p class="hook">Unit II · 15 marks · Very likely · Asked in all 4 past papers; probabilistic classification and Bayes theorem numerical.</p>
+<div class="def"><b>Definition:</b> The <mark>Naive Bayes classifier</mark> is a supervised probabilistic classification algorithm grounded in <mark>Bayes' theorem</mark> that operates under the fundamental assumption of <mark>class-conditional independence</mark>, meaning that the presence or value of any given feature attribute is completely independent of all other attributes given the target class label.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Prior<small>P(C)</small></div><div class="ar">×</div><div class="n">Likelihood<small>P(X | C)</small></div><div class="ar">÷ P(X)</div><div class="n hi">Posterior<small>P(C | X)</small></div>
+</div></div><figcaption><b>Fig 2.9</b> · Bayes' theorem as a pipeline: prior × likelihood, normalised by evidence</figcaption><p class="draw">✍ Draw it: three boxes, arrows labelled "×" and "÷ P(X)".</p></figure>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Training table + new sample X</div>
+<div class="n">Prior P(C) = class count / total</div>
+<div class="n">Likelihood P(xi | C) for each feature</div>
+<div class="n">Score = P(C) × Π P(xi | C)</div>
+<div class="n hi">Pick class with the largest score</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 2.10</b> · Naive Bayes classification flowchart</figcaption><p class="draw">✍ Draw it: oval, parallelogram, 3 process boxes, highlighted box, oval.</p></figure>
+<ul>
+<li><mark>Bayes' theorem formulation</mark>: provides the mathematical foundation for updating belief based on observed evidence:
+$$P(C \mid X) = \frac{P(X \mid C)\,P(C)}{P(X)}$$</li>
+<li><mark>Prior probability ($P(C)$)</mark>: baseline marginal probability of class $C$ observed in historical training data before inspecting sample features.</li>
+<li><mark>Likelihood ($P(X \mid C)$)</mark>: the conditional probability of observing feature vector $X = (x_1, \dots, x_n)$ given that the true class is $C$.</li>
+<li><mark>Evidence ($P(X)$)</mark>: total marginal probability of the feature vector across all classes: $P(X) = \sum_k P(X \mid C_k)P(C_k)$, serving as a normalising constant.</li>
+<li><mark>Posterior probability ($P(C \mid X)$)</mark>: the updated conditional probability that the instance belongs to class $C$ after observing feature evidence $X$.</li>
+<li><mark>Conditional independence assumption</mark>: assumes that conditioned on class $C$, attributes are statistically independent:
+$$P(x_1, x_2, \dots, x_n \mid C) = \prod_{i=1}^n P(x_i \mid C)$$
+Although rarely strictly true in practice, this assumption drastically reduces parameter estimation from exponential $O(2^n)$ to linear $O(n)$ parameters.</li>
+<li><mark>Classification decision rule (MAP rule)</mark>: because the evidence denominator $P(X)$ is identical for all candidate classes, classification selects the class maximising the numerator product:
+$$\hat{C} = \arg\max_{C \in \mathcal{C}} P(C) \prod_{i=1}^n P(x_i \mid C)$$</li>
+<li><mark>Log-space probability calculation</mark>: multiplying numerous small probabilities ($p \ll 1$) triggers numerical underflow on digital computers. Implementations sum logarithms of probabilities:
+$$\log P(C \mid X) \propto \log P(C) + \sum_{i=1}^n \log P(x_i \mid C)$$</li>
+<li><mark>Zero-frequency problem</mark>: if an attribute value $x_i$ never appears alongside class $C$ in the training set, sample frequency $P(x_i \mid C) = 0$. This single zero annihilates the entire multiplicative product, making it impossible for class $C$ to be predicted regardless of all other evidence.</li>
+<li><mark>Laplace (Add-1) smoothing</mark>: resolves the zero-frequency problem by adding a pseudo-count of $1$ to every numerator and the number of attribute categories $k$ to the denominator:
+$$P(x_i \mid C) = \frac{\text{count}(x_i, C) + 1}{\text{count}(C) + k}$$</li>
+<li><mark>Types of Naive Bayes models</mark>:
+<ol>
+<li><b>Gaussian Naive Bayes</b>: continuous features assumed to follow a normal distribution $P(x \mid C) = \frac{1}{\sqrt{2\pi\sigma_C^2}}\exp\left(-\frac{(x-\mu_C)^2}{2\sigma_C^2}\right)$.</li>
+<li><b>Multinomial Naive Bayes</b>: discrete integer count data, standard for text classification and document word counts.</li>
+<li><b>Bernoulli Naive Bayes</b>: binary indicator features (word presence/absence: $0$ or $1$).</li>
+</ol></li>
+</ul>
+<div class="tw"><table>
+<tr><th>Dimension</th><th>Naive Bayes</th><th>K-Nearest Neighbours (KNN)</th></tr>
+<tr><td>Paradigm</td><td>Probabilistic generative learner</td><td>Instance-based, lazy distance learner</td></tr>
+<tr><td>Training phase</td><td>Extremely fast; single-pass parameter counting</td><td>No training; stores all training observations</td></tr>
+<tr><td>Testing / Inference</td><td>$O(n)$ score evaluation per test query</td><td>$O(N \cdot d)$ distance calculations to every sample</td></tr>
+<tr><td>Feature scaling</td><td>Not required; features modeled independently</td><td>Crucial; unscaled features dominate Euclidean distance</td></tr>
+<tr><td>Data volume suitability</td><td>Scales efficiently to millions of training rows</td><td>Degrades severely on large datasets and high dimensions</td></tr>
+</table></div>
+<div class="ex"><b>Fully solved numerical</b> &mdash; Email spam classification using Bayes' theorem
+<div class="step"><b>Problem statement:</b> in an email dataset, 60% of emails are spam. The word "offer" appears in 80% of spam emails and in 10% of non-spam emails. A new email arrives containing the word "offer". Compute $P(\text{spam} \mid \text{offer})$ and classify the email.</div>
+<div class="step"><b>Identified probabilities:</b>
+<br>Prior probability of spam: $P(\text{spam}) = 0.60$
+<br>Prior probability of non-spam: $P(\text{not spam}) = 1 - 0.60 = 0.40$
+<br>Likelihood of "offer" given spam: $P(\text{offer} \mid \text{spam}) = 0.80$
+<br>Likelihood of "offer" given non-spam: $P(\text{offer} \mid \text{not spam}) = 0.10$</div>
+<div class="step"><b>Joint probabilities (numerator products):</b>
+<br>$P(\text{spam} \cap \text{offer}) = P(\text{offer} \mid \text{spam}) \times P(\text{spam}) = 0.80 \times 0.60 = 0.48$
+<br>$P(\text{not spam} \cap \text{offer}) = P(\text{offer} \mid \text{not spam}) \times P(\text{not spam}) = 0.10 \times 0.40 = 0.04$</div>
+<div class="step"><b>Total marginal evidence $P(\text{offer})$ (law of total probability):</b>
+<br>$P(\text{offer}) = P(\text{spam} \cap \text{offer}) + P(\text{not spam} \cap \text{offer}) = 0.48 + 0.04 = 0.52$</div>
+<div class="step"><b>Posterior probability $P(\text{spam} \mid \text{offer})$ via Bayes' theorem:</b>
+$$P(\text{spam} \mid \text{offer}) = \frac{P(\text{offer} \mid \text{spam}) \cdot P(\text{spam})}{P(\text{offer})} = \frac{0.48}{0.52} = \frac{12}{13} \approx 0.9231 \quad (92.31\%)$$</div>
+<div class="step"><b>Posterior probability $P(\text{not spam} \mid \text{offer})$:</b>
+$$P(\text{not spam} \mid \text{offer}) = \frac{P(\text{offer} \mid \text{not spam}) \cdot P(\text{not spam})}{P(\text{offer})} = \frac{0.04}{0.52} = \frac{1}{13} \approx 0.0769 \quad (7.69\%)$$</div>
+<span class="ans">$$P(\text{spam} \mid \text{offer}) = \frac{0.48}{0.52} \approx 0.9231 \text{ (92.31\%)} \implies \text{Email is classified as SPAM.}$$</span></div>
+<div class="mn"><b>Mnemonic</b> <b>P-L-P</b>: <b>P</b>rior $\times$ <b>L</b>ikelihood $\to$ <b>P</b>osterior ("Past Learning Predicts").</div>
+<div class="note"><b>If asked for fewer marks:</b> 8/7 marks = write definition, Fig 2.9, Bayes theorem formula, fully solved spam numerical, and Laplace smoothing; 5 marks = write definition, Fig 2.10, email spam numerical, and the PLP mnemonic.</div>
+<div class="recall"><b>Quick recall</b> Bayes' theorem updates priors with feature likelihoods; Naive Bayes assumes class-conditional independence: $\hat{C}=\arg\max P(C)\prod P(x_i|C)$; email with word "offer" yields $0.48/0.52\approx 92.31\%$ spam posterior.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq6"><h3>Q6. Bayesian Learning, Inference, MAP/ML Hypotheses &amp; Belief Networks</h3>
+<p class="hook">Unit IV · 15 marks · Very likely · Asked in 3 of 4 papers; core theoretical framework for probabilistic machine learning in Unit IV.</p>
+<div class="def"><b>Definition:</b> <mark>Bayesian learning</mark> is a rigorous statistical machine learning framework that calculates explicit conditional probabilities for candidate hypotheses given prior beliefs and observed empirical training data. <mark>Bayesian inference</mark> utilizes Bayes' theorem to systematically deduce posterior distributions, update beliefs in the presence of uncertainty, and make optimal expected-loss decisions.</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Hypothesis space H and training data D</div>
+<div class="n">For each h in H: compute P(D | h) × P(h)</div>
+<div class="n">Divide every score by P(D) (or simply compare them)</div>
+<div class="n hi">Output the h with the largest value: h_MAP</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.15</b> · Brute-force MAP learning: score every hypothesis, output the best</figcaption><p class="draw">✍ Draw it: oval, parallelogram, three process boxes, highlighted output box, oval.</p></figure>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 480 270" width="480">
+<line class="arr" x1="160" y1="55" x2="105" y2="115"/>
+<line class="arr" x1="200" y1="55" x2="300" y2="116"/>
+<line class="arr" x1="190" y1="58" x2="270" y2="212"/>
+<line class="arr" x1="370" y1="58" x2="345" y2="116"/>
+<line class="arr" x1="320" y1="150" x2="305" y2="212"/>
+<line class="arr" x1="90" y1="150" x2="90" y2="212"/>
+<line class="arr" x1="120" y1="145" x2="240" y2="222"/>
+<ellipse class="hi" cx="180" cy="40" rx="60" ry="20"/><text x="180" y="45">Storm</text>
+<ellipse class="hi" cx="380" cy="40" rx="60" ry="20"/><text x="380" y="45">BusTourGroup</text>
+<ellipse cx="90" cy="130" rx="60" ry="20"/><text x="90" y="135">Lightning</text>
+<ellipse class="acc" cx="330" cy="130" rx="60" ry="20"/><text x="330" y="135">Campfire</text>
+<ellipse cx="90" cy="230" rx="60" ry="20"/><text x="90" y="235">Thunder</text>
+<ellipse cx="300" cy="230" rx="60" ry="20"/><text x="300" y="235">ForestFire</text>
+<text class="s" x="240" y="262">arcs as drawn in the class-note figure (6 of the 6 nodes shown)</text>
+</svg></div><figcaption><b>Fig 4.19</b> · Bayesian network (Mitchell's storm example): Campfire's parents are Storm and BusTourGroup</figcaption><p class="draw">✍ Draw it: six ovals (two on top, two in the middle, two at the bottom), arrows from parents to children.</p></figure>
+<ul>
+<li><mark>Probabilistic inference role</mark>: provides calibrated confidence intervals rather than rigid heuristic thresholds, allowing principled reasoning in robotics, medical diagnosis, and risk evaluation.</li>
+<li><mark>Seamless prior incorporation</mark>: allows domain expertise and historical frequencies to be embedded naturally via prior distribution $P(h)$, which prevents extreme overfitting on sparse training sets.</li>
+<li><mark>Maximum A Posteriori (MAP) hypothesis</mark>: searches the hypothesis space $H$ to locate the specific hypothesis $h_{MAP}$ that maximizes the posterior probability given training data $D$:
+$$h_{MAP} = \arg\max_{h \in H} P(h \mid D) = \arg\max_{h \in H} \frac{P(D \mid h)\,P(h)}{P(D)} = \arg\max_{h \in H} P(D \mid h)\,P(h)$$</li>
+<li><mark>Maximum Likelihood (ML) hypothesis</mark>: assumes that all hypotheses in $H$ are equally likely a priori (uniform prior $P(h_i) = P(h_j)$). Under this assumption, $P(h)$ acts as an irrelevant constant:
+$$h_{ML} = \arg\max_{h \in H} P(D \mid h)$$</li>
+<li><mark>Equivalence condition</mark>: $h_{MAP} \equiv h_{ML}$ if and only if the prior distribution over hypotheses is completely uniform ($P(h) = \text{constant}$). When strong informative priors exist (e.g. rare medical disease), MAP and ML can select opposite hypotheses.</li>
+<li><mark>Bayes Optimal Classifier</mark>: instead of choosing the single most likely hypothesis $h_{MAP}$ to generate predictions, the Bayes Optimal Classifier takes a weighted ensemble vote across all hypotheses in $H$, weighted strictly by their posterior probabilities:
+$$v_{BO} = \arg\max_{v_j \in V} \sum_{h_i \in H} P(v_j \mid h_i)\,P(h_i \mid D)$$
+No other classification method using the same hypothesis space and prior knowledge can outperform the Bayes Optimal Classifier on average.</li>
+<li><mark>Gibbs algorithm</mark>: evaluating every hypothesis in $H$ for the Bayes Optimal Classifier is computationally intractable for continuous or large hypothesis spaces. The Gibbs algorithm provides an efficient approximation: it randomly samples a single hypothesis $h$ according to its posterior distribution $P(h \mid D)$ and predicts using $h$. Its expected error is bounded at less than twice that of the Bayes Optimal Classifier.</li>
+<li><mark>Bayesian Belief Networks (BBN)</mark>: a directed acyclic graph (DAG) representation of joint probability distributions over a set of random variables. Nodes represent random variables, while directed arcs represent direct causal or probabilistic dependencies.</li>
+<li><mark>Conditional independence semantics</mark>: in a BBN, each variable $X$ is conditionally independent of its non-descendants given its immediate parent nodes:
+$$P(X \mid \text{NonDescendants}(X), \text{Parents}(X)) = P(X \mid \text{Parents}(X))$$</li>
+<li><mark>Chain rule factorisation for BBN</mark>: the complete joint probability distribution over all $n$ network variables factorises cleanly into the product of local conditional probabilities:
+$$P(y_1, y_2, \dots, y_n) = \prod_{i=1}^n P(y_i \mid \text{Parents}(Y_i))$$
+This sparse factorisation shrinks parameter requirements from exponential ($2^n$) to small local tables.</li>
+<li><mark>Conditional Probability Tables (CPT)</mark>: each node maintains a local table specifying the conditional distribution of that node given every possible assignment of its parents.</li>
+<li><mark>Inference in BBN</mark>: computing exact query posteriors $P(Y \mid E)$ by summing over hidden unobserved variables is NP-hard for arbitrary topologies. Practical large networks rely on approximate inference algorithms (such as Markov Chain Monte Carlo, Gibbs sampling, and belief propagation).</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Method</th><th>Prior utilization</th><th>Prediction output mechanism</th><th>Computational complexity</th></tr>
+<tr><td>Maximum Likelihood (ML)</td><td>Ignored (assumes uniform prior)</td><td>Single winning hypothesis maximising $P(D \mid h)$</td><td>Moderate; evaluates likelihood $P(D \mid h)$</td></tr>
+<tr><td>Maximum A Posteriori (MAP)</td><td>Explicitly incorporated ($P(h)$)</td><td>Single winning hypothesis maximising $P(D \mid h)P(h)$</td><td>Moderate; scores hypotheses with prior weighting</td></tr>
+<tr><td>Bayes Optimal Classifier</td><td>Explicitly incorporated ($P(h)$)</td><td>Posterior-weighted vote over all $h \in H$</td><td>Very high; requires summing over entire hypothesis space</td></tr>
+<tr><td>Gibbs Algorithm</td><td>Explicitly incorporated ($P(h)$)</td><td>Randomly samples one hypothesis proportional to posterior</td><td>Low; linear sampling approximation</td></tr>
+</table></div>
+<div class="tw"><table>
+<tr><th>Storm (S)</th><th>BusTourGroup (B)</th><th>$P(\text{Campfire} = \text{True} \mid S, B)$</th><th>$P(\text{Campfire} = \text{False} \mid S, B)$</th></tr>
+<tr><td>True</td><td>True</td><td>0.40</td><td>0.60</td></tr>
+<tr><td>True</td><td>False</td><td>0.10</td><td>0.90</td></tr>
+<tr><td>False</td><td>True</td><td>0.80</td><td>0.20</td></tr>
+<tr><td>False</td><td>False</td><td>0.20</td><td>0.80</td></tr>
+</table></div>
+<div class="ex"><b>Worked verification</b> &mdash; Bayes Optimal Classifier vs MAP hypothesis
+<div class="step">Let hypothesis space contain 3 hypotheses with posteriors: $P(h_1 \mid D) = 0.40$, $P(h_2 \mid D) = 0.30$, $P(h_3 \mid D) = 0.30$.</div>
+<div class="step">For a query instance $x$, hypothesis predictions are: $h_1(x) = +$, $h_2(x) = -$, $h_3(x) = -$.</div>
+<div class="step"><b>MAP decision:</b> $h_{MAP} = \arg\max P(h_i \mid D) = h_1$ (since $0.40 \gt 0.30$). Thus MAP predicts <b>$+$</b>.</div>
+<div class="step"><b>Bayes Optimal decision:</b> calculate posterior-weighted ensemble sums:
+<br>$\text{Vote}(+) = P(h_1 \mid D) = 0.40$
+<br>$\text{Vote}(-) = P(h_2 \mid D) + P(h_3 \mid D) = 0.30 + 0.30 = 0.60$</div>
+<div class="step">Comparison: $\text{Vote}(-) = 0.60 \gt \text{Vote}(+) = 0.40$.</div>
+<span class="ans">Bayes Optimal prediction = <b>&minus;</b> (60% confidence), directly contradicting the single MAP winner $h_1$ (+).</span></div>
+<div class="mn"><b>Mnemonic</b> <b>M-A-P vs M-L</b>: <b>MAP</b> = <b>M</b>aximum <b>A</b> <b>P</b>osteriori (incorporates Prior); <b>ML</b> = <b>M</b>aximum <b>L</b>ikelihood (Lacks prior).</div>
+<div class="note"><b>If asked for fewer marks:</b> 8/7 marks = write definition, MAP vs ML derivation and comparison table, Fig 4.15, and BBN definition with joint probability product; 5 marks = write definition, MAP vs ML contrast, Fig 4.19 (BBN DAG), and the Campfire CPT table.</div>
+<div class="recall"><b>Quick recall</b> $h_{MAP}=\arg\max P(D|h)P(h)$ includes priors while $h_{ML}$ ignores them; Bayes optimal votes across all hypotheses; BBN factorises joint probability as $\prod P(X_i|\text{Parents}(X_i))$ using DAG conditional independencies.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq7"><h3>Q7. Scalable Machine Learning: Challenges, SGD &amp; Distributed Systems</h3>
+<p class="hook">Unit IV · 15 marks · Likely · Asked in 2 papers; key practical challenge and architectural solutions for big data ML.</p>
+<div class="def"><b>Definition:</b> <mark>Scalable machine learning</mark> encompasses the mathematical algorithms and distributed systems architectures that allow machine learning workflows to maintain acceptable training latency, numerical stability, and memory utilisation as dataset size grows by orders of magnitude across sample volume ($N$), feature dimensionality ($D$), and class label cardinality ($K$).</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Scalability challenges</span><ul>
+<li><span>Big data<br>(size)</span><ul><li><span>Many samples</span></li><li><span>Many features</span></li><li><span>Does not fit in memory</span></li></ul></li>
+<li><span>Many labels<br>(categories)</span><ul><li><span>Images: over 10,000 labels</span></li><li><span>Article tags: millions</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 4.1</b> · The challenges listed on the class slides, grouped by size and by number of labels</figcaption><p class="draw">✍ Draw it: root box, two children (Big data, Many labels), three leaves under Big data and two under Many labels.</p></figure>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 600 370" width="600">
+<text class="b" x="300" y="22">Data parallelism: split the rows</text>
+<rect x="20" y="40" width="170" height="44" rx="4"/><text x="105" y="66">Shard 1</text>
+<rect x="215" y="40" width="170" height="44" rx="4"/><text x="300" y="66">Shard 2</text>
+<rect x="410" y="40" width="170" height="44" rx="4"/><text x="495" y="66">Shard 3</text>
+<path class="arr" d="M105 84 L105 120"/><path class="arr" d="M300 84 L300 120"/><path class="arr" d="M495 84 L495 120"/>
+<rect class="hi" x="20" y="122" width="170" height="44" rx="4"/><text class="b" x="105" y="148">Worker 1</text>
+<rect class="hi" x="215" y="122" width="170" height="44" rx="4"/><text class="b" x="300" y="148">Worker 2</text>
+<rect class="hi" x="410" y="122" width="170" height="44" rx="4"/><text class="b" x="495" y="148">Worker 3</text>
+<path class="arr" d="M105 166 L240 200"/><path class="arr" d="M300 166 L300 200"/><path class="arr" d="M495 166 L360 200"/>
+<rect x="190" y="200" width="220" height="44" rx="4"/><text class="b" x="300" y="226">Sum gradients, update</text>
+<text class="s" x="300" y="262">each worker holds a full copy of the model</text>
+<text class="b" x="300" y="296">Model parallelism: split the model</text>
+<rect x="20" y="312" width="150" height="40" rx="4"/><text x="95" y="337">Data batch</text>
+<path class="arr" d="M170 332 L215 332"/>
+<rect class="hi" x="215" y="312" width="170" height="40" rx="4"/><text class="b" x="300" y="337">Layers 1-2 (A)</text>
+<path class="arr" d="M385 332 L410 332"/>
+<rect class="hi" x="410" y="312" width="170" height="40" rx="4"/><text class="b" x="495" y="337">Layers 3-4 (B)</text>
+</svg></div><figcaption><b>Fig 4.7</b> · Data parallelism (top) and model parallelism (bottom); A and B are two machines</figcaption><p class="draw">✍ Draw it: top block: three shards, three workers, one sum box; bottom block: data box, then two model parts side by side.</p></figure>
+<ul>
+<li><mark>Sample volume explosion ($N$ in millions)</mark>: traditional batch algorithms require full passes over data to compute a single parameter update. When $N$ reaches millions, a single epoch becomes bottlenecked by disk I/O and processor latency.</li>
+<li><mark>Massive feature dimensionality ($D$ in millions)</mark>: computing and storing covariance matrices ($D \times D$) or distance/kernel matrices ($N \times N$) causes out-of-memory crashes ($O(D^2)$ or $O(N^2)$ space complexity).</li>
+<li><mark>RAM capacity saturation</mark>: large datasets cannot fit into single-node main memory (out-of-core barrier), forcing slow virtual memory disk swapping.</li>
+<li><mark>Cardinality of label space ($K$ in millions)</mark>: multi-class tasks with extreme label counts (e.g. recommending article tags across $10^6$ categories) collapse one-vs-rest binary ensembles ($10^6$ binary models $\times$ 1 MB $= 1$ TB model size, requiring hundreds of training days).</li>
+<li><mark>Batch Gradient Descent (BGD)</mark>: computes the exact gradient over all $m$ training samples before executing one parameter update:
+$$\beta := \beta - \alpha \frac{1}{m}\sum_{i=1}^m \nabla J_i$$
+Stable and exact convergence, but unacceptably slow per step on large datasets.</li>
+<li><mark>Stochastic Gradient Descent (SGD)</mark>: computes gradient and updates parameters immediately using a single sample:
+$$\beta := \beta - \alpha \nabla J_i$$
+Extremely fast, memory efficient, and well-suited to online streaming data; individual gradient steps are noisy but unbiased in expectation.</li>
+<li><mark>Mini-batch Gradient Descent</mark>: updates parameters across a small subset (mini-batch) of $b$ samples ($b \in [32, 512]$):
+$$\beta := \beta - \alpha \frac{1}{b}\sum_{i \in B} \nabla J_i$$
+Combines the gradient stability of batch methods with the matrix vectorisation efficiency of modern GPUs and TPUs.</li>
+<li><mark>Data parallelism</mark>: partitions the dataset rows (shards) across multiple worker nodes. Each worker node maintains an identical copy of the full model, evaluates local gradients on its partition, and communicates gradient updates to synchronise weights.</li>
+<li><mark>Model parallelism</mark>: splits the layers or parameter matrices of an excessively large model across distinct physical machines (e.g. layers 1&ndash;4 on Machine A, layers 5&ndash;8 on Machine B) when the model architecture itself exceeds the memory capacity of a single GPU.</li>
+<li><mark>Parameter Server architecture</mark>: dedicated server nodes store global model weights; distributed worker machines pull latest parameters, compute gradients on local data shards, and push gradient updates back to the servers.</li>
+<li><mark>Synchronous vs Asynchronous distributed updates</mark>: synchronous systems wait for all worker machines to finish gradients before updating (robust but limited by slowest straggler node); asynchronous systems update parameters immediately upon receiving any worker gradient (no waiting, but susceptible to stale gradient updates).</li>
+<li><mark>MapReduce and Spark for ML</mark>: batch gradient computation decomposes naturally into MapReduce: the <b>Map</b> phase computes partial gradient sums on local shards; the <b>Reduce</b> phase aggregates partial sums to compute global gradient updates. Apache Spark improves on Hadoop by retaining intermediate datasets in-memory (RDDs), eliminating costly disk writes across iterative optimization loops.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Dimension</th><th>Batch Gradient Descent</th><th>Stochastic Gradient Descent (SGD)</th><th>Mini-batch Gradient Descent</th></tr>
+<tr><td>Samples per update</td><td>All $m$ samples in dataset</td><td>$1$ single sample</td><td>$b$ samples (e.g. $32$ to $512$)</td></tr>
+<tr><td>Update frequency</td><td>$1$ update per epoch</td><td>$m$ updates per epoch</td><td>$m/b$ updates per epoch</td></tr>
+<tr><td>Gradient path</td><td>Smooth, monotonic decrease in cost</td><td>Noisy, oscillatory trajectory</td><td>Relatively smooth with mild noise</td></tr>
+<tr><td>Memory requirement</td><td>High; processes full dataset matrix</td><td>Minimal; loads one instance at a time</td><td>Moderate; optimized for GPU RAM capacity</td></tr>
+<tr><td>Computational efficiency</td><td>Poor for large $N$ (redundant passes)</td><td>Fast initial progress; avoids local minima</td><td>Highest hardware throughput via vectorisation</td></tr>
+</table></div>
+<div class="ex"><b>Worked numerical</b> &mdash; Batch GD vs SGD vs MapReduce on 3 data points
+<div class="step">Data points: $(1, 2), (2, 3), (3, 5)$. Initial parameters: $\beta_0 = 0, \beta_1 = 0$, learning rate $\alpha = 0.1$.
+<br>Model hypothesis: $\hat{y} = \beta_0 + \beta_1 x$. Per-sample gradient: $\nabla J_i = (\hat{y}_i - y_i)[1, x_i]^T$.</div>
+<div class="step"><b>Scenario 1 &mdash; Two SGD updates (online one-by-one):</b>
+<br><i>Update 1 on sample $(1, 2)$:</i>
+<br>$\hat{y}_1 = 0 + 0(1) = 0 \implies \text{error} = 0 - 2 = -2$
+<br>$\nabla J_1 = (-2)[1, 1] = [-2, -2]$
+<br>$\beta_0 = 0 - 0.1(-2) = 0.20, \quad \beta_1 = 0 - 0.1(-2) = 0.20$
+<br><i>Update 2 on sample $(2, 3)$ with updated parameters $(0.20, 0.20)$:</i>
+<br>$\hat{y}_2 = 0.20 + 0.20(2) = 0.60 \implies \text{error} = 0.60 - 3 = -2.40$
+<br>$\nabla J_2 = (-2.40)[1, 2] = [-2.40, -4.80]$
+<br>$\beta_0 = 0.20 - 0.1(-2.40) = 0.20 + 0.24 = 0.44$
+<br>$\beta_1 = 0.20 - 0.1(-4.80) = 0.20 + 0.48 = 0.68$
+<br><b>Result after 2 SGD steps:</b> $\beta_0 = 0.44, \beta_1 = 0.68$.</div>
+<div class="step"><b>Scenario 2 &mdash; Single Batch update using all 3 points from $(0, 0)$:</b>
+<br>Errors at $(0, 0)$: $e_1 = -2, e_2 = -3, e_3 = -5 \implies \sum e_i = -10$
+<br>Errors $\times x_i$: $(-2)(1) + (-3)(2) + (-5)(3) = -2 - 6 - 15 = -23$
+<br>Mean gradient $= \frac{1}{3}[-10, -23] = [-3.3333, -7.6667]$
+<br>$\beta_0 = 0 - 0.1(-3.3333) = 0.3333, \quad \beta_1 = 0 - 0.1(-7.6667) = 0.7667$
+<br><b>Result after 1 Batch step:</b> $\beta_0 = 0.3333, \beta_1 = 0.7667$.</div>
+<div class="step"><b>Scenario 3 &mdash; MapReduce distributed execution (2 Mappers, 1 Reducer):</b>
+<br>Mapper 1 processes samples $(1, 2)$ and $(2, 3)$: partial sums $\sum e_i = -5, \sum e_i x_i = -8$
+<br>Mapper 2 processes sample $(3, 5)$: partial sums $\sum e_i = -5, \sum e_i x_i = -15$
+<br>Reducer aggregates partial sums: $\sum e_i = -5 + (-5) = -10$; $\sum e_i x_i = -8 + (-15) = -23$
+<br>Mean gradient divided by $m = 3$: $[-3.3333, -7.6667] \implies$ produces identical parameters $(0.3333, 0.7667)$.</div>
+<span class="ans">MapReduce parallelization achieves identical parameter convergence to batch gradient descent while distributing data partitions across independent nodes.</span></div>
+<div class="mn"><b>Mnemonic</b> <b>S-F-M-L</b> for challenges: <b>S</b>amples, <b>F</b>eatures, <b>M</b>emory exhaustion, <b>L</b>abel spaces. <b>F-A-P</b> for scaling: <b>F</b>aster algorithms, <b>A</b>pproximations, <b>P</b>arallel distributed systems.</div>
+<div class="note"><b>If asked for fewer marks:</b> 8/7 marks = write definition, Fig 4.7, Batch vs SGD vs Mini-batch table, and Data vs Model parallelism; 5 marks = write definition, Fig 4.1, SFML mnemonic, and the 3-point MapReduce gradient step summary.</div>
+<div class="recall"><b>Quick recall</b> Scalable ML addresses big $N, D, K$ using mini-batch/SGD for efficient gradient steps, data parallelism (splitting rows), model parallelism (splitting layers), and parameter servers or MapReduce for distributed aggregation.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="iq8"><h3>Q8. Recent Trends in Machine Learning &amp; AI vs ML vs Deep Learning</h3>
+<p class="hook">Unit IV · 15 marks · Likely · Asked in 3 papers; syllabus modern trends covering deep learning, reinforcement learning, and federated learning.</p>
+<div class="def"><b>Definition:</b> <mark>Recent trends in machine learning</mark> encompass modern structural paradigms that expand learning capability beyond isolated tabular classification: deep multi-layered representation learning, cross-domain knowledge reuse (transfer learning), autonomous sequential reward optimization (reinforcement learning), and privacy-preserving edge collaboration (federated learning).</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 520 300" width="520">
+<ellipse cx="260" cy="150" rx="240" ry="130"/>
+<ellipse class="hi" cx="260" cy="170" rx="165" ry="95"/>
+<ellipse cx="260" cy="195" rx="90" ry="50"/>
+<text class="b" x="260" y="40">Artificial Intelligence</text>
+<text class="s" x="260" y="58">machines acting smart</text>
+<text class="b" x="260" y="100">Machine Learning</text>
+<text class="s" x="260" y="120">learns from data</text>
+<text class="b" x="260" y="185">Deep Learning</text>
+<text class="s" x="260" y="207">many-layer neural nets</text>
+</svg></div><figcaption><b>Fig 1.2</b> · DL is a subset of ML, and ML is a subset of AI</figcaption><p class="draw">✍ Draw it: three nested ovals, outer AI, middle ML, inner DL, one label each.</p></figure>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Pre-trained model<small>trained on large data</small></div><div class="ar">keep early layers</div><div class="n">Retrain last layers<small>fine-tuning</small></div><div class="ar">small data</div><div class="n hi">New task<small>your own classes</small></div>
+</div></div><figcaption><b>Fig 4.10</b> · Transfer learning and fine-tuning as a pipeline</figcaption><p class="draw">✍ Draw it: three boxes left to right, labelled arrows "keep early layers" and "small data"; shade the last box.</p></figure>
+<ul>
+<li><mark>Artificial Intelligence (AI)</mark>: the broadest discipline in computer science aimed at developing hardware and software systems capable of simulating human cognitive functions, reasoning, problem solving, and autonomous decision making (encompassing symbolic reasoning, expert systems, and heuristics).</li>
+<li><mark>Machine Learning (ML)</mark>: a distinct subfield of AI focused on constructing statistical algorithms that automatically learn latent patterns, decision boundaries, and rules directly from empirical data without being explicitly programmed.</li>
+<li><mark>Deep Learning (DL)</mark>: a specialised branch of ML based on multi-layered artificial neural network architectures that automatically extract hierarchical representations directly from raw inputs (such as pixels, audio waveforms, or text characters).</li>
+<li><mark>Hierarchical feature representation</mark>: traditional ML depends on manual feature engineering; Deep Learning models learn successive levels of abstraction automatically (e.g. in image processing: edges in layer 1, textures in layer 2, object parts in layer 3, full objects in output layers).</li>
+<li><mark>Convolutional Neural Networks (CNN)</mark>: designed for grid-structured perceptual data (images, video). Features local receptive fields, shared convolutional weights, and spatial pooling, enabling translation-invariant feature extraction.</li>
+<li><mark>Recurrent Neural Networks (RNN &amp; LSTM)</mark>: designed for sequential and temporal data (speech, time-series, text). LSTMs introduce input, forget, and output gating mechanisms that preserve gradient flow across long temporal dependencies.</li>
+<li><mark>Transformers &amp; Self-Attention</mark>: replaces recurrence with multi-head self-attention mechanisms, allowing models to calculate contextual dependencies across all positions in a sequence in parallel. Forms the architectural foundation for modern large language models (BERT, GPT).</li>
+<li><mark>Transfer Learning &amp; Fine-tuning</mark>: reuses knowledge gained from training a large base model on a massive generic dataset (e.g. ImageNet with $1.2 \times 10^6$ images). The early feature-extraction layers are frozen, while the terminal classification layers are fine-tuned on a small target dataset, drastically cutting labeled data and compute requirements.</li>
+<li><mark>Reinforcement Learning (RL)</mark>: an autonomous computational agent interacts dynamically with an environment modeled as a Markov Decision Process (MDP). The agent observes state $s$, executes action $a$, receives scalar reward $r$, and updates its decision policy $\pi(a \mid s)$ through trial-and-error to maximize cumulative discounted return $\sum \gamma^t r_t$.</li>
+<li><mark>Federated Learning (FL)</mark>: a decentralized, privacy-preserving machine learning paradigm introduced by Google (McMahan et al., 2017). Local edge devices (such as smartphones, hospital databases, or IoT sensors) train models locally on private data. Raw user data never leaves the device; only local parameter weight updates or gradients are encrypted and transmitted to a central server for global aggregation (e.g. via Federated Averaging, FedAvg).</li>
+<li><mark>Self-Supervised Learning</mark>: eliminates the dependency on manual human annotations by autonomously formulating supervisory labels from the raw input data itself (e.g. predicting masked words in text, predicting future frames in video).</li>
+<li><mark>Explainable AI (XAI)</mark>: provides transparent interpretability for high-capacity black-box deep models in sensitive domains (finance, healthcare). Prominent frameworks include <b>LIME</b> (local linear approximations around individual predictions) and <b>SHAP</b> (Shapley value allocations from cooperative game theory).</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Dimension</th><th>Artificial Intelligence (AI)</th><th>Machine Learning (ML)</th><th>Deep Learning (DL)</th></tr>
+<tr><td>Definition</td><td>Broad field of building machines that simulate human intelligence</td><td>Algorithms that learn patterns and rules directly from empirical data</td><td>Subfield of ML utilizing artificial neural networks with multiple layers</td></tr>
+<tr><td>Scope &amp; Hierarchy</td><td>Superset encompassing ML, DL, and symbolic expert systems</td><td>Subset of AI; superset of Deep Learning</td><td>Specialised subset of Machine Learning ($\text{AI} \supset \text{ML} \supset \text{DL}$)</td></tr>
+<tr><td>Feature engineering</td><td>Manual logic, knowledge bases, or engineered heuristics</td><td>Manual human feature extraction (domain expert dependent)</td><td>Automatic hierarchical end-to-end feature learning from raw data</td></tr>
+<tr><td>Data &amp; Hardware needs</td><td>Varies; rule-based systems run on standard hardware</td><td>Operates effectively on small-to-medium datasets on CPUs</td><td>Requires massive labeled datasets and parallel GPU/TPU acceleration</td></tr>
+<tr><td>Representational form</td><td>If-then rules, logic trees, search graphs</td><td>Linear hyperplanes, decision trees, support vectors</td><td>Deep neural networks with millions/billions of weighted connections</td></tr>
+<tr><td>Example applications</td><td>Deep Blue chess engine, expert medical diagnosis systems</td><td>Spam filtering, house price prediction, customer churn</td><td>Face recognition, autonomous driving, real-time speech translation</td></tr>
+</table></div>
+<div class="tw"><table>
+<tr><th>Modern trend</th><th>Fundamental principle</th><th>Primary technical benefit</th><th>Real-world application</th></tr>
+<tr><td>Deep Learning</td><td>Multi-layered neural representation learning</td><td>Eliminates manual feature engineering; models complex non-linear patterns</td><td>Computer vision, autonomous navigation, NLP.</td></tr>
+<tr><td>Transfer Learning</td><td>Reuses pre-trained models on downstream target tasks</td><td>Requires orders of magnitude less labeled data and training compute</td><td>Medical imaging diagnosis with few available scans.</td></tr>
+<tr><td>Reinforcement Learning</td><td>Policy optimization via environmental rewards and trial-and-error</td><td>Solves complex sequential decision tasks without human demonstrations</td><td>Game playing (AlphaGo), robotics arm manipulation, traffic control.</td></tr>
+<tr><td>Federated Learning</td><td>Decentralized edge training with central parameter aggregation</td><td>Guarantees user data privacy, confidentiality, and bandwidth reduction</td><td>Next-word prediction on mobile keyboards (Google Gboard).</td></tr>
+</table></div>
+<div class="ex"><b>Concrete case studies</b> &mdash; Real-world implementations of modern ML paradigms
+<div class="step"><b>Case 1 &mdash; Transfer Learning in Medical Diagnostics:</b>
+<br>A hospital has only 500 labeled chest X-ray scans for a rare pulmonary condition. Training a 50-layer deep convolutional network from scratch causes severe overfitting.
+<br><i>Solution:</i> The hospital takes a ResNet-50 network pre-trained on ImageNet ($1.2 \times 10^6$ general images), freezes the first 48 convolutional layers that extract general edges and textures, and replaces the final 1000-class output layer with a 2-class softmax head. Training only the head on the 500 scans achieves over 94% diagnostic accuracy with minimal compute.</div>
+<div class="step"><b>Case 2 &mdash; Federated Learning on Mobile Devices (Google Gboard):</b>
+<br>Millions of users type sensitive personal messages daily on smartphone keyboards. Centralising raw keystrokes violates privacy regulations (GDPR).
+<br><i>Solution:</i> The mobile phone downloads the global next-word language model. As the user types, the model trains locally on the phone's private text cache while plugged in and connected to Wi-Fi. Only encrypted weight updates (deltas) are uploaded to the central server, where FedAvg averages updates from thousands of phones to update the global model. Raw private text never leaves the user's device.</div>
+<span class="ans">Modern trends combine deep representation learning with transferability and privacy-preserving distributed aggregation.</span></div>
+<div class="mn"><b>Mnemonic</b> <b>D-T-R-F</b>: <b>D</b>eep learning, <b>T</b>ransfer learning, <b>R</b>einforcement learning, <b>F</b>ederated learning ("Data Transforms Real Futures").</div>
+<div class="note"><b>If asked for fewer marks:</b> 8/7 marks = write definition, Fig 1.2, AI vs ML vs DL comparison table, and explain Transfer Learning and Federated Learning; 5 marks = write definition, Fig 1.2, AI vs ML vs DL table, and DTRF mnemonic.</div>
+<div class="recall"><b>Quick recall</b> $\text{AI} \supset \text{ML} \supset \text{DL}$; deep learning learns hierarchical representations from raw data; transfer learning fine-tunes pre-trained models; reinforcement learning optimizes policies via rewards; federated learning aggregates edge updates privately.</div>
+<a class="top" href="#top">↑ top</a></section>

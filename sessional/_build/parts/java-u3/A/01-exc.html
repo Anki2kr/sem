@@ -1,0 +1,88 @@
+<section class="topic" id="u3-exc">
+<h3>3.1 Exceptions and exception handling</h3>
+<p class="hook">An ATM that shows "Card not valid" and returns to the menu is better than one that shuts down in the middle of a cash withdrawal. <span class="hg">(galat hone par bhi system chalta rahe)</span></p>
+<div class="def"><b>Definition:</b> An <mark>exception</mark> is an abnormal condition that arises during program execution and breaks the normal flow of instructions. <mark>Exception handling</mark> is the mechanism that detects such a condition, transfers control to code written for it, and lets the program recover or stop cleanly.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Throwable<br>root of all errors and exceptions</span><ul>
+<li><span>Error<br>serious JVM or system problems</span><ul><li><span>OutOfMemoryError</span></li><li><span>StackOverflowError</span></li></ul></li>
+<li><span>Exception<br>problems the program can handle</span><ul><li><span>RuntimeException<br>unchecked</span></li><li><span>IOException<br>checked</span></li><li><span>InterruptedException<br>checked</span></li></ul></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 3.1</b> · Throwable splits into Error and Exception; RuntimeException is one kind of Exception</figcaption><p class="draw">✍ Draw it: one box on top (Throwable), two boxes under it (Error, Exception), then the leaves under each.</p></figure>
+<ul>
+<li><mark>Error</mark>: a serious problem of the JVM or the system, for example running out of memory or endless recursion. A program is not expected to catch it.</li>
+<li><mark>Exception</mark>: a problem the program can foresee and handle, for example wrong input, a missing file or an index beyond the end of an array.</li>
+<li>Exceptions happen at <mark>run time</mark>. A missing semicolon is a <mark>compile-time</mark> error: javac rejects the file, so no program runs and it is not an exception.</li>
+<li>A <mark>logical error</mark> gives a wrong answer without throwing anything (an average computed with the wrong formula). Exception handling cannot find it.</li>
+<li>Without a handler, the JVM's <mark>default exception handler</mark> prints the exception name, the message and the stack trace, then ends the program. The stack trace lists the method calls active at the moment of the error.</li>
+<li>With a handler, the program can show a clear message, close a file, retry, or continue with the next statement.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Program running</div>
+<div class="n">Statement throws an exception</div>
+<div class="n">No matching catch block found</div>
+<div class="n hi">JVM default handler prints the exception and stack trace</div>
+<div class="n t">Program stops</div>
+</div></div><figcaption><b>Fig 3.2</b> · What happens to an exception when the program has no handler</figcaption><p class="draw">✍ Draw it: vertical flowchart of five boxes, ovals at the start and the end, shade the default-handler box.</p></figure>
+<p>Program with no handler. The division by zero is not caught, so the default handler runs.</p>
+<pre class="code" data-file="DefaultHandlerDemo.java"><code><span class="k">public</span> <span class="k">class</span> DefaultHandlerDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        System.out.println("Start");
+        <span class="k">int</span> a = 10;
+        <span class="k">int</span> b = 0;
+        <span class="k">int</span> c = a / b;                  <span class="c">// ArithmeticException thrown here</span>
+        System.out.println("Result " + c);   <span class="c">// never reached</span>
+        System.out.println("End");           <span class="c">// never reached</span>
+    }
+}</code></pre>
+<pre class="out">Start
+Exception in thread "main" java.lang.ArithmeticException: / by zero
+&#9;at DefaultHandlerDemo.main(DefaultHandlerDemo.java:6)</pre>
+<div class="tw"><table>
+<tr><th></th><th>Error</th><th>Exception</th></tr>
+<tr><td>Cause</td><td>Serious JVM or system condition</td><td>Condition in the program or its environment</td></tr>
+<tr><td>Typical examples</td><td>OutOfMemoryError, StackOverflowError</td><td>ArithmeticException, IOException</td></tr>
+<tr><td>Can the program recover?</td><td>Usually no</td><td>Often yes, where the code can respond</td></tr>
+<tr><td>Should the program catch it?</td><td>Not normally</td><td>Yes, where it can help</td></tr>
+</table></div>
+<p>The five keywords of exception handling, shown in Fig 3.3.</p>
+<figure class="fig"><div class="canvas"><div class="boxes c3">
+<div class="b hi"><b>try</b>Block of code that may throw an exception.</div>
+<div class="b"><b>catch</b>Handler for one exception type. Runs when that type is thrown inside the try block.</div>
+<div class="b"><b>finally</b>Block that runs after try and catch, whether or not an exception occurred.</div>
+<div class="b"><b>throw</b>Raises one exception object, in the body of a method.</div>
+<div class="b"><b>throws</b>In a method header: declares the checked exceptions the method may pass on.</div>
+</div></div><figcaption><b>Fig 3.3</b> · The five exception keywords and what each one does</figcaption><p class="draw">✍ Draw it: five boxes in a grid, keyword as the bold title, one line of text under it.</p></figure>
+<div class="tw"><table>
+<tr><th></th><th>Checked exception</th><th>Unchecked exception</th></tr>
+<tr><td>Parent class</td><td>Exception (but not RuntimeException)</td><td>RuntimeException and its subclasses (Error and its subclasses are unchecked too)</td></tr>
+<tr><td>Checked by the compiler?</td><td>Yes: must be caught, or declared with <code>throws</code></td><td>No: the program compiles without a handler</td></tr>
+<tr><td>Examples</td><td>IOException, FileNotFoundException, ClassNotFoundException, InterruptedException</td><td>ArithmeticException, NullPointerException, ArrayIndexOutOfBoundsException, NumberFormatException</td></tr>
+<tr><td>Usual cause</td><td>Outside conditions: files, networks, sleeping threads</td><td>A programming slip or bad data</td></tr>
+</table></div>
+<p>Program using all five keywords. This is the pattern for the "explain the keywords and write a program" question.</p>
+<pre class="code" data-file="FiveKeywordsDemo.java"><code><span class="k">public</span> <span class="k">class</span> FiveKeywordsDemo {
+    <span class="k">static</span> <span class="k">void</span> withdraw(<span class="k">int</span> amount) <span class="k">throws</span> Exception {   <span class="c">// throws: declares it</span>
+        <span class="k">if</span> (amount &gt; 1000) {
+            <span class="k">throw</span> <span class="k">new</span> Exception("Limit exceeded");   <span class="c">// throw: raises it</span>
+        }
+        System.out.println("Withdrawn " + amount);
+    }
+
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        <span class="k">try</span> {                                  <span class="c">// try: guarded code</span>
+            withdraw(500);
+            withdraw(5000);
+            System.out.println("not printed");
+        } <span class="k">catch</span> (Exception e) {                 <span class="c">// catch: handles the exception</span>
+            System.out.println("Caught: " + e.getMessage());
+        } <span class="k">finally</span> {                            <span class="c">// finally: always runs</span>
+            System.out.println("Finally runs");
+        }
+    }
+}</code></pre>
+<pre class="out">Withdrawn 500
+Caught: Limit exceeded
+Finally runs</pre>
+<div class="mn"><b>Mnemonic</b> <b>T-C-F-T-T</b>: Try, Catch, Finally, Throw, Throws. Throw and throws differ by one letter: throw is a statement in the body, throws is in the method header.</div>
+<div class="note"><b>Common mistake:</b> calling a missing semicolon an exception. It is a compile-time error. Also, a catch block handles its own type and its subclasses only: <code>catch (IOException e)</code> does not catch an ArithmeticException.</div>
+<div class="recall"><b>Quick recall</b> Exception = run-time problem the program can handle. Error = serious JVM problem, not normally handled. Five keywords: try, catch, finally, throw, throws. No handler: the default handler prints the stack trace and the program stops.</div>
+<a class="top" href="#top">↑ top</a></section>

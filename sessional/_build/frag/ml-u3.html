@@ -1,0 +1,1385 @@
+<section class="unit" id="u3">
+<h2><span class="uno">Unit III</span>Unsupervised Learning</h2>
+<p class="unit-sub">Clustering with K-means and kernel K-means, dimensionality reduction with PCA and kernel PCA, matrix factorization and completion for recommender systems, and ensemble methods: voting, bagging, boosting and random forests.</p>
+
+<section class="topic" id="u3-unsup">
+<h3>3.1 Unsupervised learning and clustering</h3>
+<p class="hook">Teacher ne answer key nahi di, sirf data ka dher diya hai. Algorithm khud dekhta hai ki kaun se points ek jaise hain aur unhe groups mein rakhta hai. <span class="hg">(bina answer key ke groups banana)</span></p>
+<div class="def"><b>Definition:</b> <mark>Clustering</mark> (cluster analysis) is an unsupervised learning task that groups unlabelled data points so that points in the same group (a <mark>cluster</mark>) are more similar to each other than to points in other groups. Each cluster is given a <mark>cluster-ID</mark>.</div>
+
+<div class="tw"><table><tr><th>Point</th><th>Supervised learning</th><th>Unsupervised learning</th></tr>
+<tr><td>Data</td><td>Input x and known output y (labelled)</td><td>Only input x (unlabelled)</td></tr>
+<tr><td>Goal</td><td>Learn the mapping from x to y, predict y for new x</td><td>Find hidden structure or groups in x</td></tr>
+<tr><td>Teacher</td><td>Yes, the labels supervise learning</td><td>No, the algorithm finds the pattern itself</td></tr>
+<tr><td>Examples (class notes)</td><td>Linear regression, logistic regression</td><td>K-means clustering, PCA</td></tr></table></div>
+
+<ul>
+<li><mark>Unsupervised learning</mark> cannot directly solve regression or classification, because there is no correct output to compare with.</li>
+<li>Its two main problem types in the notes are <mark>clustering</mark> and <mark>association</mark> (association is outside this unit).</li>
+<li>Clustering is the same kind of grouping a shop does: t-shirts in one section, trousers in another, without anyone labelling the racks in advance. <span class="hg">(mall ka example)</span></li>
+<li>Clustering is useful for <mark>data exploration</mark> (understand the structure) and as a <mark>preprocessing step</mark> before a supervised learner, because unlabelled data is cheap and labels are costly.</li>
+</ul>
+
+<h4>Hard and soft clustering</h4>
+<ul>
+<li><mark>Hard clustering</mark>: each point belongs to exactly one cluster.</li>
+<li><mark>Soft clustering</mark>: the output is a probability of the point belonging to each cluster (for example 0.7 to cluster A and 0.3 to cluster B). <span class="hg">(fuzzy clustering bhi isi mein aata hai)</span></li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Clustering methods</span><ul>
+<li><span>Hard clustering<br>(one cluster per point)</span><ul><li><span>Partitioning<br>K-means, PAM, CLARA</span></li><li><span>Hierarchical</span></li><li><span>Density-based</span></li><li><span>Distribution / model-based</span></li><li><span>Grid-based</span></li></ul></li>
+<li><span>Soft clustering<br>(probability per cluster)</span><ul><li><span>Fuzzy clustering</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.1</b> · Types of clustering methods (hard vs soft, then the method families)</figcaption><p class="draw">✍ Draw it: root box at the top, two children (Hard, Soft), five leaves under Hard and one under Soft.</p></figure>
+
+<h4>Distance measures (used to decide "similar")</h4>
+<ul>
+<li><mark>Euclidean</mark> (straight line): $d = \sqrt{\sum_i (x_i - y_i)^2}$</li>
+<li><mark>Manhattan</mark> (city block): $d = \sum_i |x_i - y_i|$</li>
+<li><mark>Minkowski</mark>: $d = \left(\sum_i |x_i - y_i|^p\right)^{1/p}$; $p = 1$ gives Manhattan, $p = 2$ gives Euclidean.</li>
+<li><mark>Hamming</mark> (for categorical data): count of positions where the two values differ.</li>
+</ul>
+<div class="ex"><b>Example</b> · $P = (1, 2, 3)$, $Q = (4, 2, 7)$; differences $(-3, 0, -4)$
+<div class="step">Euclidean: $\sqrt{9 + 0 + 16} = \sqrt{25}$</div>
+<div class="step">Manhattan: $3 + 0 + 4$</div>
+<div class="step">Minkowski with $p = 3$: $(27 + 0 + 64)^{1/3} = 91^{1/3}$</div>
+<div class="step">Hamming: the values differ in 2 positions (1st and 3rd)</div>
+<span class="ans">Euclidean $= 5$, Manhattan $= 7$, Minkowski ($p=3$) $\approx 4.498$, Hamming $= 2$</span></div>
+
+<h4>Two approaches to a cluster</h4>
+<ul>
+<li><mark>Compactness</mark>: points lie close to the cluster centre. K-means uses this idea.</li>
+<li><mark>Connectivity</mark>: points are linked through neighbours, even if the two ends of a chain are far apart.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Unlabelled data<small>points only</small></div><div class="ar">cluster</div><div class="n hi">Groups<small>each with a cluster-ID</small></div><div class="ar">use</div><div class="n">Segments, labels, or input for a supervised model</div>
+</div></div><figcaption><b>Fig 3.2</b> · What clustering does with unlabelled data</figcaption><p class="draw">✍ Draw it: three boxes left to right, arrows labelled "cluster" and "use".</p></figure>
+
+<h4>Applications (from the class notes)</h4>
+<ul>
+<li><mark>Customer or market segmentation</mark>: group customers by demographics and purchases, then design a strategy per group (customer relationship management).</li>
+<li><mark>Image segmentation</mark> and <mark>colour quantization</mark>: a 24-bit image has $2^{24} = 16,777,216$ possible colours (the notes say "16 million"). A screen that shows only 256 colours ($2^{8}$) needs a palette of 256 cluster centres that looks close to the original.</li>
+<li><mark>Document grouping</mark> by topic, <mark>social network analysis</mark>, and <mark>anomaly detection</mark> (points that fall in no large group).</li>
+<li>Recommendation: the notes mention Amazon and Netflix suggestions based on past behaviour.</li>
+</ul>
+
+<div class="mn"><b>Mnemonic</b> PHDMG for the family names: <b>P</b>artitioning, <b>H</b>ierarchical, <b>D</b>ensity, <b>M</b>odel-based, <b>G</b>rid.</div>
+<div class="note"><b>Common mistake:</b> cluster-IDs are not class labels. Cluster 1 and cluster 2 are arbitrary names; nothing says cluster 1 means "good customers" until an expert checks the group.</div>
+<div class="recall"><b>Quick recall</b> Clustering = grouping unlabelled data by similarity; hard = one cluster per point, soft = probability per cluster; compactness (K-means) vs connectivity (linked neighbours).</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-kmeans">
+<h3>3.2 K-means clustering</h3>
+<p class="hook">Har point ko uske sabse nazdeek wale centre ko de do, phir centre ko apne group ke average par le jao, aur repeat karo jab tak koi point group nahi badalta. <span class="hg">(pehle baant, phir centre khiskao)</span></p>
+<div class="def"><b>Definition:</b> <mark>K-means</mark> partitions $n$ points into $k$ clusters (k fixed in advance) by minimising the <mark>within-cluster sum of squares</mark> (WCSS): $$J = \sum_{j=1}^{k} \sum_{x_i \in C_j} \lVert x_i - \mu_j \rVert^2$$ where each cluster centre (centroid) is the mean of its members: $$\mu_j = \frac{1}{|C_j|}\sum_{x_i \in C_j} x_i$$</div>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Data points and the value of k</div>
+<div class="n">Pick k initial centres</div>
+<div class="n">Assign each point to its nearest centre (Euclidean)</div>
+<div class="n">Recompute each centre as the mean of its cluster</div>
+<div class="n d">Did any point change cluster? (yes: go back to the assign box)</div>
+<div class="n hi">No: clusters are final</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.3</b> · K-means flowchart (assign, average, repeat)</figcaption><p class="draw">✍ Draw it: oval, parallelogram, four process boxes, a diamond with two exits (yes back up to "assign", no down to stop), oval.</p></figure>
+
+<h4>Algorithm (numbered, as in the notes)</h4>
+<ol>
+<li>Select k (the number of clusters).</li>
+<li>Choose k starting centres at random (they can be k of the data points).</li>
+<li>Assign each point to the closest centre using Euclidean distance $d = \sqrt{\sum (x_i - v_j)^2}$. The points near one centre form one cluster.</li>
+<li>Recompute each centre as the mean of the points assigned to it.</li>
+<li>Recompute the distances of all points to the new centres and reassign.</li>
+<li>If no point changed cluster, stop; otherwise go to step 4 (the notes number this loop as steps 4-6).</li>
+</ol>
+<ul>
+<li>Every step lowers WCSS or leaves it the same, so the loop always stops; but it stops at a <mark>local</mark> optimum, not always the global best.</li>
+<li><mark>Other starting choices</mark>: random data points; or the overall mean plus small random vectors; or split the first principal component into k equal ranges and use the group means.</li>
+<li><mark>k-means++</mark>: choose the first centre at random; choose each next centre with probability proportional to its squared distance from the nearest centre already chosen, so the starts are spread out.</li>
+</ul>
+
+<h4>Worked example: the class-notes numerical (k = 2)</h4>
+<p>Data (two features): x1 = 1, 2, 2, 3, 4, 5 and x2 = 1, 1, 3, 2, 3, 5. Initial centres $v_1 = (2, 1)$ and $v_2 = (2, 3)$. Distances are rounded to 3 decimals.</p>
+
+<div class="ex"><b>Pass 1</b> · distances from the initial centres
+<div class="tw"><table><tr><th>Point</th><th>d to $v_1 = (2,1)$</th><th>d to $v_2 = (2,3)$</th><th>Assigned</th></tr>
+<tr><td>x1 (1,1)</td><td>1.000</td><td>2.236</td><td>$v_1$</td></tr>
+<tr><td>x2 (2,1)</td><td>0.000</td><td>2.000</td><td>$v_1$</td></tr>
+<tr><td>x3 (2,3)</td><td>2.000</td><td>0.000</td><td>$v_2$</td></tr>
+<tr><td>x4 (3,2)</td><td>1.414</td><td>1.414</td><td>$v_1$ (tie, put in $v_1$)</td></tr>
+<tr><td>x5 (4,3)</td><td>2.828</td><td>2.000</td><td>$v_2$</td></tr>
+<tr><td>x6 (5,5)</td><td>5.000</td><td>3.606</td><td>$v_2$</td></tr></table></div>
+<div class="step">Cluster 1 = {x1, x2, x4}: $v_1 = \left(\frac{1+2+3}{3}, \frac{1+1+2}{3}\right) = (2.00, 1.33)$</div>
+<div class="step">Cluster 2 = {x3, x5, x6}: $v_2 = \left(\frac{2+4+5}{3}, \frac{3+3+5}{3}\right) = (3.67, 3.67)$</div></div>
+
+<div class="ex"><b>Pass 2</b> · centres $(2.00, 1.33)$ and $(3.67, 3.67)$
+<div class="tw"><table><tr><th>Point</th><th>d to $v_1$</th><th>d to $v_2$</th><th>Assigned</th></tr>
+<tr><td>x1 (1,1)</td><td>1.054</td><td>3.771</td><td>$v_1$</td></tr>
+<tr><td>x2 (2,1)</td><td>0.333</td><td>3.145</td><td>$v_1$</td></tr>
+<tr><td>x3 (2,3)</td><td>1.667</td><td>1.795</td><td>$v_1$ (moved from $v_2$)</td></tr>
+<tr><td>x4 (3,2)</td><td>1.202</td><td>1.795</td><td>$v_1$</td></tr>
+<tr><td>x5 (4,3)</td><td>2.603</td><td>0.745</td><td>$v_2$</td></tr>
+<tr><td>x6 (5,5)</td><td>4.738</td><td>1.886</td><td>$v_2$</td></tr></table></div>
+<div class="step">Cluster 1 = {x1, x2, x3, x4}: $v_1 = \left(\frac{1+2+2+3}{4}, \frac{1+1+3+2}{4}\right) = (2.00, 1.75)$</div>
+<div class="step">Cluster 2 = {x5, x6}: $v_2 = \left(\frac{4+5}{2}, \frac{3+5}{2}\right) = (4.50, 4.00)$</div></div>
+
+<div class="ex"><b>Pass 3</b> · centres $(2.00, 1.75)$ and $(4.50, 4.00)$
+<div class="tw"><table><tr><th>Point</th><th>d to $v_1$</th><th>d to $v_2$</th><th>Assigned</th></tr>
+<tr><td>x1 (1,1)</td><td>1.250</td><td>4.610</td><td>$v_1$</td></tr>
+<tr><td>x2 (2,1)</td><td>0.750</td><td>3.905</td><td>$v_1$</td></tr>
+<tr><td>x3 (2,3)</td><td>1.250</td><td>2.693</td><td>$v_1$</td></tr>
+<tr><td>x4 (3,2)</td><td>1.031</td><td>2.500</td><td>$v_1$</td></tr>
+<tr><td>x5 (4,3)</td><td>2.358</td><td>1.118</td><td>$v_2$</td></tr>
+<tr><td>x6 (5,5)</td><td>4.423</td><td>1.118</td><td>$v_2$</td></tr></table></div>
+<span class="ans">No point changed cluster, so the algorithm stops. Final: C1 = {(1,1), (2,1), (2,3), (3,2)} with centre (2.00, 1.75); C2 = {(4,3), (5,5)} with centre (4.50, 4.00).</span></div>
+
+<figure class="fig"><div class="canvas">
+<svg class="sv" viewBox="0 0 360 380" width="360">
+<path class="arr" d="M50 290 H330"/><path class="arr" d="M50 290 V25"/>
+<text class="s" x="336" y="294">x1</text><text class="s" x="34" y="26">x2</text>
+<text class="s" x="90.0" y="308">1</text>
+<text class="s" x="34" y="254.0">1</text>
+<text class="s" x="130.0" y="308">2</text>
+<text class="s" x="34" y="214.0">2</text>
+<text class="s" x="170.0" y="308">3</text>
+<text class="s" x="34" y="174.0">3</text>
+<text class="s" x="210.0" y="308">4</text>
+<text class="s" x="34" y="134.0">4</text>
+<text class="s" x="250.0" y="308">5</text>
+<text class="s" x="34" y="94.0">5</text>
+<circle class="dot" cx="90.0" cy="250.0" r="6"/>
+<circle class="dot" cx="130.0" cy="250.0" r="6"/>
+<circle class="dot" cx="130.0" cy="170.0" r="6"/>
+<circle class="dot" cx="170.0" cy="210.0" r="6"/>
+<rect class="hi" x="204.0" y="164.0" width="12" height="12"/>
+<rect class="hi" x="244.0" y="84.0" width="12" height="12"/>
+<circle class="none acc" cx="130.0" cy="220.0" r="11"/>
+<text class="l" x="145.0" y="225.0">v1 (2, 1.75)</text>
+<circle class="none acc" cx="230.0" cy="130.0" r="11"/>
+<text class="l" x="245.0" y="135.0">v2 (4.5, 4)</text>
+<text class="s" x="180" y="336">dot = cluster 1, square = cluster 2</text>
+<text class="s" x="180" y="356">ring = centroid</text>
+</svg></div><figcaption><b>Fig 3.4</b> · Final clusters of the class-notes data (k = 2), with computed centres</figcaption><p class="draw">✍ Draw it: axes 0 to 6 on both, four dots for cluster 1 at (1,1), (2,1), (2,3), (3,2), squares for (4,3) and (5,5), a ring at (2, 1.75) and (4.5, 4).</p></figure>
+
+<div class="note"><b>Common mistake (errors in the class notes' worked example):</b>
+<ul>
+<li>Step 6 prints $v_1 = \frac{1}{4}(x_1+x_2+x_3+x_4) = (2.00, 1.33)$. The correct centre is $(2.00, 1.75)$: the y-sum of x1 to x4 is 7, so the mean is $7/4 = 1.75$ (4/3 is the 3-point mean from pass 1).</li>
+<li>Step 6 also prints $v_2 = \frac{1}{2}(x_5+x_6) = (3.67, 3.67)$. With only x5 = (4,3) and x6 = (5,5) the centre is $(4.50, 4.00)$.</li>
+<li>Step 8 prints $v_2 = (4.00, 4.50)$. The correct centre is $(4.50, 4.00)$: x-mean $4.5$, y-mean $4.0$.</li>
+<li>The final conclusion prints $v_2 = (2.00, 4.75)$. Correct: $(4.50, 4.00)$.</li>
+<li>The distance-table headings in the pass-2 table say distances from $(2,1)$ and $(2,3)$, but the values were computed from the updated centres $(2.00, 1.33)$ and $(3.67, 3.67)$. The pass-3 headings have the same problem: they show $(2,1)$ and $(2,3)$ while the numbers use $(2.00, 1.75)$ and $(4.50, 4.00)$.</li>
+<li>"Figure ??" and "c1 = 2" (should be c2 = 2) are typos.</li>
+<li>These errors change the printed centres only. Cluster membership is the same with the correct centres, so the final partition stands.</li></ul></div>
+
+<h4>Measuring the result: WCSS</h4>
+<ul>
+<li>Cluster 1: $1.5625 + 0.5625 + 1.5625 + 1.0625 = 4.75$</li>
+<li>Cluster 2: $1.25 + 1.25 = 2.50$</li>
+<li><mark>Total WCSS</mark> $= 7.25$ for k = 2.</li>
+</ul>
+
+<h4>Choosing k: the elbow method</h4>
+<p>Run k-means for several values of k, record WCSS, and plot it. WCSS always falls as k rises (with k equal to the number of points it becomes 0), so look for the point where the curve bends sharply, the "elbow". For this small data set, the best WCSS over all runs (started from every choice of k points) is:</p>
+<div class="tw"><table><tr><th>k</th><th>Best WCSS</th><th>Drop from previous k</th></tr>
+<tr><td>1</td><td>22.33</td><td>-</td></tr>
+<tr><td>2</td><td>7.25</td><td>15.08</td></tr>
+<tr><td>3</td><td>3.17</td><td>4.08</td></tr>
+<tr><td>4</td><td>1.50</td><td>1.67</td></tr></table></div>
+<figure class="fig"><div class="canvas">
+<svg class="sv" viewBox="0 0 360 320" width="360">
+<path class="arr" d="M60 250 H345"/><path class="arr" d="M60 250 V25"/>
+<text class="s" x="34" y="30">WCSS</text>
+<text class="s" x="300" y="296">k</text>
+<polyline class="acc none" points="100.0,49.0 170.0,184.8 240.0,221.5 310.0,236.5"/>
+<circle class="dot" cx="100.0" cy="49.0" r="5"/>
+<text class="l" x="110.0" y="41.0">22.33</text>
+<text class="s" x="100.0" y="268">1</text>
+<circle class="dot" cx="170.0" cy="184.8" r="5"/>
+<text class="l" x="180.0" y="176.8">7.25</text>
+<text class="s" x="170.0" y="268">2</text>
+<circle class="dot" cx="240.0" cy="221.5" r="5"/>
+<text class="l" x="250.0" y="213.5">3.17</text>
+<text class="s" x="240.0" y="268">3</text>
+<circle class="dot" cx="310.0" cy="236.5" r="5"/>
+<text class="l" x="320.0" y="228.5">1.50</text>
+<text class="s" x="310.0" y="268">4</text>
+<text class="s" x="140" y="296">elbow: bend after k = 2</text>
+</svg></div><figcaption><b>Fig 3.5</b> · Elbow plot: WCSS against k for the class-notes data</figcaption><p class="draw">✍ Draw it: axes, four points at k = 1 to 4, join them with lines, mark the sharp bend at k = 2.</p></figure>
+<ul>
+<li>The sharpest bend is at <b>k = 2</b>, where the drop falls from 15.08 to 4.08.</li>
+<li>Other ways to choose k (class notes): the application may fix it (colour quantization needs 256); a PCA 2-D plot may show the groups; set a maximum allowed distance (incremental approach); check the groups by hand with an expert; or look for the elbow in the reconstruction error or log-likelihood.</li>
+</ul>
+
+<h4>Class important question 9 (notes p.23): 1-D data, m1 = 2, m2 = 4</h4>
+<p>Data {2, 4, 10, 12, 3, 20, 30, 11, 25}, Euclidean distance (for 1-D, $|x - m|$).</p>
+<div class="ex"><b>Tie rule used:</b> if a point is equally far from two centres, keep it in the first (lower-numbered) cluster. This matters only for x = 3 in iteration 1.
+<div class="step"><b>Iteration 1</b>, centres m1 = 2, m2 = 4</div>
+<div class="tw"><table><tr><th>Point x</th><th>|x - m1|</th><th>|x - m2|</th><th>Cluster</th></tr>
+<tr><td>2</td><td>0</td><td>2</td><td>1</td></tr>
+<tr><td>4</td><td>2</td><td>0</td><td>2</td></tr>
+<tr><td>10</td><td>8</td><td>6</td><td>2</td></tr>
+<tr><td>12</td><td>10</td><td>8</td><td>2</td></tr>
+<tr><td>3</td><td>1</td><td>1</td><td>1 (tie rule)</td></tr>
+<tr><td>20</td><td>18</td><td>16</td><td>2</td></tr>
+<tr><td>30</td><td>28</td><td>26</td><td>2</td></tr>
+<tr><td>11</td><td>9</td><td>7</td><td>2</td></tr>
+<tr><td>25</td><td>23</td><td>21</td><td>2</td></tr></table></div>
+<div class="step">Cluster 1 = {2, 3}, mean 2.5. Cluster 2 = {4, 10, 11, 12, 20, 25, 30}, mean 112/7 = 16. New means 2.5 and 16.</div>
+<div class="step"><b>Iteration 2</b>, centres 2.5 and 16</div>
+<div class="tw"><table><tr><th>Point x</th><th>|x - m1|</th><th>|x - m2|</th><th>Cluster</th></tr>
+<tr><td>2</td><td>0.5</td><td>14</td><td>1</td></tr>
+<tr><td>4</td><td>1.5</td><td>12</td><td>1</td></tr>
+<tr><td>10</td><td>7.5</td><td>6</td><td>2</td></tr>
+<tr><td>12</td><td>9.5</td><td>4</td><td>2</td></tr>
+<tr><td>3</td><td>0.5</td><td>13</td><td>1</td></tr>
+<tr><td>20</td><td>17.5</td><td>4</td><td>2</td></tr>
+<tr><td>30</td><td>27.5</td><td>14</td><td>2</td></tr>
+<tr><td>11</td><td>8.5</td><td>5</td><td>2</td></tr>
+<tr><td>25</td><td>22.5</td><td>9</td><td>2</td></tr></table></div>
+<div class="step">Cluster 1 = {2, 3, 4}, mean 3. Cluster 2 = {10, 11, 12, 20, 25, 30}, mean 108/6 = 18. New means 3 and 18.</div>
+<div class="step"><b>Iteration 3</b>, centres 3 and 18</div>
+<div class="tw"><table><tr><th>Point x</th><th>|x - m1|</th><th>|x - m2|</th><th>Cluster</th></tr>
+<tr><td>2</td><td>1</td><td>16</td><td>1</td></tr>
+<tr><td>4</td><td>1</td><td>14</td><td>1</td></tr>
+<tr><td>10</td><td>7</td><td>8</td><td>1</td></tr>
+<tr><td>12</td><td>9</td><td>6</td><td>2</td></tr>
+<tr><td>3</td><td>0</td><td>15</td><td>1</td></tr>
+<tr><td>20</td><td>17</td><td>2</td><td>2</td></tr>
+<tr><td>30</td><td>27</td><td>12</td><td>2</td></tr>
+<tr><td>11</td><td>8</td><td>7</td><td>2</td></tr>
+<tr><td>25</td><td>22</td><td>7</td><td>2</td></tr></table></div>
+<div class="step">Cluster 1 = {2, 3, 4, 10}, mean 19/4 = 4.75. Cluster 2 = {11, 12, 20, 25, 30}, mean 98/5 = 19.6. New means 4.75 and 19.6.</div>
+<div class="step"><b>Iteration 4</b>, centres 4.75 and 19.6</div>
+<div class="tw"><table><tr><th>Point x</th><th>|x - m1|</th><th>|x - m2|</th><th>Cluster</th></tr>
+<tr><td>2</td><td>2.75</td><td>17.6</td><td>1</td></tr>
+<tr><td>4</td><td>0.75</td><td>15.6</td><td>1</td></tr>
+<tr><td>10</td><td>5.25</td><td>9.6</td><td>1</td></tr>
+<tr><td>12</td><td>7.25</td><td>7.6</td><td>1</td></tr>
+<tr><td>3</td><td>1.75</td><td>16.6</td><td>1</td></tr>
+<tr><td>20</td><td>15.25</td><td>0.4</td><td>2</td></tr>
+<tr><td>30</td><td>25.25</td><td>10.4</td><td>2</td></tr>
+<tr><td>11</td><td>6.25</td><td>8.6</td><td>1</td></tr>
+<tr><td>25</td><td>20.25</td><td>5.4</td><td>2</td></tr></table></div>
+<div class="step">Cluster 1 = {2, 3, 4, 10, 11, 12}, mean 42/6 = 7. Cluster 2 = {20, 25, 30}, mean 75/3 = 25. New means 7 and 25.</div>
+<div class="step"><b>Iteration 5</b>, centres 7 and 25: every point gives the same cluster as in iteration 4 (for example x = 11: |11 - 7| = 4 against |11 - 25| = 14, cluster 1). No point changes, so stop.</div>
+<span class="ans">Final: cluster 1 = {2, 3, 4, 10, 11, 12} with mean 7; cluster 2 = {20, 25, 30} with mean 25. WCSS = (25+16+9+9+16+25) + (25+0+25) = 100 + 50 = 150.</span></div>
+
+<h4>Complexity, advantages, limitations</h4>
+<ul>
+<li><mark>Cost</mark>: about $n \times k \times d$ distance computations per iteration (n points, k clusters, d features); the number of iterations is usually small.</li>
+<li><mark>Advantages</mark>: simple, fast, easy to understand and to implement.</li>
+<li><mark>Needs k</mark> in advance; the final clusters depend on the starting centres (local optimum).</li>
+<li><mark>Outliers</mark> pull the mean; a robust variant is k-medoids (PAM, named in the notes), which uses real data points as centres.</li>
+<li><mark>Shape</mark>: it works well only for round (spherical) clusters of similar size. It cannot find rings or curved groups, which motivates kernel k-means (topic 3.3).</li>
+<li><mark>Data type</mark>: needs numeric features; categorical data needs another method.</li>
+</ul>
+<div class="ex"><b>Application</b> · colour quantization or compression: keep the k centres (the code-book) and store only one index per pixel or block, so the image needs much less storage. This lossy method is called vector quantization in the notes.</div>
+
+<div class="mn"><b>Mnemonic</b> AAR: <b>A</b>ssign each point to the nearest centre, <b>A</b>verage to get new centres, <b>R</b>epeat until nobody moves.</div>
+<div class="recall"><b>Quick recall</b> K-means minimises WCSS by alternating assign and average; choose k with the elbow; it fails on non-round clusters and depends on the starting centres.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-kernel-kmeans">
+<h3>3.3 Kernel K-means</h3>
+<p class="hook">Do ring ek ke andar ek, k-means ko dikhao: woh ek seedhi line se cut karega aur dono rings mix ho jaayengi. Kernel k-means data ko ek nayi jagah mein le jaata hai jahan rings alag ho jaate hain. <span class="hg">(seedhi line se rings nahi kaat sakte)</span></p>
+<div class="def"><b>Definition:</b> <mark>Kernel K-means</mark> is K-means carried out in a <mark>feature space</mark> $\phi(x)$ that is reached through a <mark>kernel function</mark> $K(x,z) = \phi(x) \cdot \phi(z)$. The feature map $\phi$ is never computed directly; only kernel values are used.</div>
+
+<figure class="fig"><div class="canvas">
+<svg class="sv" viewBox="0 0 320 320" width="320">
+<circle class="none dash" cx="160" cy="160" r="45"/>
+<circle class="none dash" cx="160" cy="160" r="135"/>
+<circle class="dot" cx="205.0" cy="160.0" r="5"/>
+<circle class="dot" cx="191.8" cy="128.2" r="5"/>
+<circle class="dot" cx="160.0" cy="115.0" r="5"/>
+<circle class="dot" cx="128.2" cy="128.2" r="5"/>
+<circle class="dot" cx="115.0" cy="160.0" r="5"/>
+<circle class="dot" cx="128.2" cy="191.8" r="5"/>
+<circle class="dot" cx="160.0" cy="205.0" r="5"/>
+<circle class="dot" cx="191.8" cy="191.8" r="5"/>
+<rect class="hi" x="290.0" y="155.0" width="10" height="10"/>
+<rect class="hi" x="250.5" y="59.5" width="10" height="10"/>
+<rect class="hi" x="155.0" y="20.0" width="10" height="10"/>
+<rect class="hi" x="59.5" y="59.5" width="10" height="10"/>
+<rect class="hi" x="20.0" y="155.0" width="10" height="10"/>
+<rect class="hi" x="59.5" y="250.5" width="10" height="10"/>
+<rect class="hi" x="155.0" y="290.0" width="10" height="10"/>
+<rect class="hi" x="250.5" y="250.5" width="10" height="10"/>
+<text class="s" x="160" y="312">inner ring (dots) and outer ring (squares)</text>
+</svg></div><figcaption><b>Fig 3.6</b> · Two concentric rings: a straight-line split (plain K-means) mixes them</figcaption><p class="draw">✍ Draw it: two concentric circles, 8 dots on the inner circle and 8 squares on the outer one; a straight line through the centre to show the wrong split.</p></figure>
+
+<h4>Why plain K-means fails here</h4>
+<ul>
+<li>K-means assigns each point to the nearest mean, so each boundary between clusters is a straight line (it cuts the plane into convex cells).</li>
+<li>K-means works well only for <mark>spherical</mark> clusters of similar size. Rings, moons and spirals break it.</li>
+<li>The fix is to change the geometry: map the points into a space where the groups become round and separable, but do it without computing that map.</li>
+</ul>
+
+<h4>The kernel trick</h4>
+<ul>
+<li>A <mark>kernel</mark> $K(x,z)$ returns the dot product of two points after the feature map: $K(x,z) = \phi(x) \cdot \phi(z)$.</li>
+<li>Kernels from Unit II: polynomial $K(x,z) = (x \cdot z + c)^d$, and Gaussian (RBF) $K(x,z) = e^{-\gamma \lVert x - z \rVert^2}$.</li>
+<li>Because only kernel values are needed, the feature space can even be infinite-dimensional (the RBF case).</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Input space<small>rings, not separable by a line</small></div><div class="ar">feature map φ (implicit)</div><div class="n hi">Feature space<small>groups become separable</small></div><div class="ar">k-means in feature space</div><div class="n">Clusters</div>
+</div></div><figcaption><b>Fig 3.7</b> · Kernel K-means idea: move the points to a space where the groups separate, then cluster there</figcaption><p class="draw">✍ Draw it: five boxes left to right, the middle one highlighted, the arrow label "feature map" in brackets.</p></figure>
+
+<h4>The distance in feature space (class notes)</h4>
+<p>For point $x$ and cluster $C_j$, the squared distance to the cluster mean in feature space needs kernel values only:</p>
+<div class="def">$$\lVert \phi(x) - \mu_j^{\phi} \rVert^2 = K(x,x) - \frac{2}{|C_j|}\sum_{x_i \in C_j} K(x, x_i) + \frac{1}{|C_j|^2}\sum_{x_i \in C_j}\sum_{x_l \in C_j} K(x_i, x_l)$$</div>
+<ul>
+<li>The first term depends only on $x$, so it does not change the choice of cluster; the other two terms come from the kernel matrix.</li>
+<li>In words: similarity of $x$ to the members, minus the average similarity inside the cluster, plus a constant.</li>
+</ul>
+
+<h4>Algorithm</h4>
+<ol>
+<li>Randomly initialise the $c$ clusters (the notes say "initialise c cluster centres"; in feature space the centres are implicit, so the start is a random partition).</li>
+<li>Compute the distance of every point to every cluster with the formula above.</li>
+<li>Assign each point to the nearest cluster.</li>
+<li>Repeat steps 2 and 3 until no point changes cluster.</li>
+</ol>
+
+<h4>Worked example: distance of one point to two small clusters</h4>
+<p>One-dimensional points, RBF kernel with $\gamma = 0.5$, so $K(a,b) = e^{-0.5(a-b)^2}$ (values rounded to 4 decimals). Cluster A = {0, 1}, cluster B = {4, 5}, query point $x = 2$.</p>
+<div class="ex"><b>Example</b>
+<div class="step">Kernel values: $K(x,x) = 1$; $K(2,0) = 0.1353$, $K(2,1) = 0.6065$, $K(2,4) = 0.1353$, $K(2,5) = 0.0111$; inside cluster $K(0,1) = K(4,5) = 0.6065$.</div>
+<div class="tw"><table><tr><th>Cluster</th><th>$K(x,x)$</th><th>$\frac{2}{|C|}\sum K(x,x_i)$</th><th>$\frac{1}{|C|^2}\sum\sum K(x_i,x_l)$</th><th>Squared feature distance</th></tr>
+<tr><td>A = {0, 1}</td><td>1</td><td>$1 \times 0.7419 = 0.7419$</td><td>$(1 + 1 + 2 \times 0.6065)/4 = 0.8033$</td><td>$1 - 0.7419 + 0.8033 = 1.0614$</td></tr>
+<tr><td>B = {4, 5}</td><td>1</td><td>$1 \times 0.1464 = 0.1464$</td><td>$0.8033$ (same as A)</td><td>$1 - 0.1464 + 0.8033 = 1.6569$ on rounded terms (exact value 1.6568)</td></tr></table></div>
+<span class="ans">$1.0614 < 1.6568$, so the query point goes to cluster A. Plain Euclidean distance would agree here, so the example shows the arithmetic, not a case where the kernel changes the answer.</span></div>
+
+<h4>Kernel K-means vs K-means</h4>
+<div class="tw"><table><tr><th>Point</th><th>K-means</th><th>Kernel K-means</th></tr>
+<tr><td>Space</td><td>Original input space</td><td>Feature space, reached through a kernel</td></tr>
+<tr><td>Cluster shape</td><td>Round / convex (straight boundaries)</td><td>Depends on the kernel: can separate rings</td></tr>
+<tr><td>Centre</td><td>Explicit mean vector</td><td>Implicit: never computed, only distances</td></tr>
+<tr><td>Input</td><td>Feature vectors</td><td>An n x n kernel (similarity) matrix</td></tr>
+<tr><td>Cost</td><td>About $n \times k \times d$ per pass</td><td>About $n^2$ per pass (kernel matrix), plus memory for it</td></tr>
+<tr><td>Starts</td><td>Random centres</td><td>Random partition</td></tr></table></div>
+
+<ul>
+<li><mark>Choice of kernel</mark> decides the shape found; an RBF width $\gamma$ that is too large makes every point look far from every other, so clusters break up. Tune it on the data.</li>
+<li>The kernel matrix needs $n^2$ memory, so kernel k-means is slow for very large $n$ (the scalability theme of Unit IV).</li>
+</ul>
+
+<div class="note"><b>Common mistake:</b> kernel K-means does not compute the cluster centres in feature space. It only needs the distances, and those come from kernel values alone.</div>
+<div class="recall"><b>Quick recall</b> Kernel K-means = K-means in feature space via a kernel; distance to a cluster = K(x,x) minus twice the average similarity to members plus the average similarity inside the cluster.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-dimred">
+<h3>3.4 Dimensionality reduction</h3>
+<p class="hook">Ek table mein 100 columns hain, par model ko shayad 10 hi kaafi hain. Ya toh 10 achhe columns chuno, ya 100 ko mila kar 10 naye columns bana do. <span class="hg">(kam columns, utna hi kaam)</span></p>
+<div class="def"><b>Definition:</b> <mark>Dimensionality reduction</mark> is the process of reducing the number of variables under consideration by obtaining a smaller set of principal variables. It is done either by <mark>feature selection</mark> (keep k of the n original features) or by <mark>feature extraction</mark> (build k new features from the n original ones).</div>
+
+<h4>The curse of dimensionality</h4>
+<ul>
+<li>As the number of dimensions grows, data becomes sparse and the distances between random points become almost equal. The class notes show this with 200 random points: the ratio of the standard deviation to the mean of the pairwise distances falls as the dimension rises.</li>
+<li>Distance-based methods (K-means, KNN) then cannot tell near points from far points well. This is the <mark>curse of dimensionality</mark>.</li>
+</ul>
+<div class="ex"><b>Example</b> · fraction of the cube $[-1,1]^d$ that lies inside the unit ball. $V_d = \dfrac{\pi^{d/2}}{\Gamma(d/2+1)}$ and the fraction is $V_d / 2^d$.
+<div class="step">$d = 2$: $\pi / 4 = 0.7854$ (78.54 %)</div>
+<div class="step">$d = 3$: $4.1888 / 8 = 0.5236$ (52.36 %)</div>
+<div class="step">$d = 4$: $4.9348 / 16 = 0.3084$ (30.84 %)</div>
+<div class="step">$d = 10$: $2.5502 / 1024 = 0.00249$ (0.25 %)</div>
+<span class="ans">In 10 dimensions almost all of the cube's volume lies in its corners, far from the centre. Points in high dimensions are mostly "far" from each other.</span></div>
+
+<h4>Why reduce the dimension (class notes)</h4>
+<ul>
+<li><mark>Complexity</mark>: the time and space needed by most learners depend on the number of inputs d, and so does the inference time at test time.</li>
+<li><mark>Cost</mark>: an input that is not needed is still expensive to measure and store.</li>
+<li><mark>Robustness</mark>: simpler models have less variance and vary less with noise, outliers or the particular sample, so they work better on small data sets.</li>
+<li><mark>Fewer examples and less overfitting</mark>: fewer features improve generalisation and need fewer training examples.</li>
+<li><mark>Speed</mark>: shorter training times and less memory.</li>
+<li><mark>Understanding</mark>: when data is explained by fewer features, the process behind it is easier to see.</li>
+<li><mark>Visualisation</mark>: data that fits in 2 or 3 dimensions can be plotted to spot structure and outliers.</li>
+</ul>
+
+<h4>Measures of error (class notes)</h4>
+<ul>
+<li>Regression: $\mathrm{MSE} = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2$ (RMSE is its square root).</li>
+<li>Classification: $\text{misclassification rate} = \dfrac{\text{no. of misclassified examples}}{\text{total no. of examples}}$.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Dimensionality reduction</span><ul>
+<li><span>Feature selection<br>keep k of n original features</span><ul><li><span>Forward selection</span></li><li><span>Backward selection</span></li><li><span>Filter / wrapper / embedded</span></li></ul></li>
+<li><span>Feature extraction<br>k new features from n</span><ul><li><span>PCA (unsupervised, linear)</span></li><li><span>LDA (supervised, linear)</span></li><li><span>Kernel PCA, autoencoders (non-linear)</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.8</b> · Two ways to reduce dimensions; the notes name forward, backward, PCA and LDA</figcaption><p class="draw">✍ Draw it: root box, two children (selection, extraction), three leaves under selection, three under extraction.</p></figure>
+
+<h4>Feature selection: subset selection</h4>
+<ul>
+<li>Premise: the data has features that are <mark>redundant</mark> or <mark>irrelevant</mark>, and they can be removed without losing much information.</li>
+<li>Four reasons to do it (notes): simpler models that are easier to interpret, shorter training times, avoiding the curse of dimensionality, and better generalisation by reducing overfitting.</li>
+<li><mark>Forward selection</mark> (greedy): start with no features and add the feature that lowers the validation error most, one at a time.</li>
+</ul>
+
+<ol>
+<li>Start with $F_0 = \varnothing$ and $E(F_0) = \infty$.</li>
+<li>For $i = 0, 1, \ldots$, repeat until $E(F_{i+1}) \ge E(F_i)$:
+<ol type="a"><li>for every unused input $x_j$, train with inputs $F_i \cup \{x_j\}$ and measure the error $E$ on a validation set;</li>
+<li>choose $m = \arg\min_j E(F_i \cup \{x_j\})$;</li>
+<li>set $F_{i+1} = F_i \cup \{x_m\}$.</li></ol></li>
+<li>Output $F_i$ as the best subset.</li>
+</ol>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">F = empty set, E = infinity</div>
+<div class="n">Try each unused feature: train on F plus that feature, measure validation error</div>
+<div class="n hi">Add the feature with the least error to F</div>
+<div class="n d">Does the error still fall?</div>
+<div class="n io">Output F (yes: go back to the try box)</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.9</b> · Forward selection flowchart (notes' procedure)</figcaption><p class="draw">✍ Draw it: oval, process box, process box, highlighted box, diamond with a loop back, parallelogram output, oval.</p></figure>
+<ul>
+<li>The procedure may stop earlier if the drop in error is smaller than a threshold set by the application.</li>
+<li><mark>Cost</mark> (notes): going from n features to k needs $n + (n-1) + \cdots + (n-k)$ trainings, which is $O(n^2)$. For n = 4 and k = 2 this is $4 + 3 + 2 = 9$ trainings.</li>
+<li><mark>Backward selection</mark>: start with all n features and at each step remove the feature whose removal causes the least error, $m = \arg\min_j E(F_i - \{x_j\})$, stopping when the error stops falling.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">F = all n features</div>
+<div class="n">Try removing each feature: train on F minus that feature, measure validation error</div>
+<div class="n hi">Remove the feature whose removal causes the least error</div>
+<div class="n d">Does the error still fall?</div>
+<div class="n io">Output F (yes: go back to the try box)</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.10</b> · Backward selection flowchart (notes' procedure)</figcaption><p class="draw">✍ Draw it: the same shape as Fig 3.9 but the first box says "all n features" and the middle box says "remove".</p></figure>
+<ul>
+<li><mark>Filter, wrapper, embedded</mark>: a filter scores each feature without training the model; a wrapper trains the model on candidate subsets (forward and backward are wrappers); an embedded method selects features while the model is trained (for example L1-regularised regression).</li>
+</ul>
+
+<h4>Feature extraction</h4>
+<ul>
+<li>New features are combinations of the original ones, so information is kept in fewer axes but the axes lose their original meaning.</li>
+<li><mark>PCA</mark>: linear, unsupervised; new axes of maximum variance (topic 3.5).</li>
+<li><mark>LDA</mark> (Linear Discriminant Analysis): linear, supervised; uses the labels to separate the classes. The notes say PCA and LDA are "unsupervised and supervised respectively".</li>
+<li><mark>Kernel PCA</mark> (topic 3.6) and <mark>autoencoders</mark> (neural networks): non-linear extraction.</li>
+</ul>
+
+<div class="tw"><table><tr><th>Point</th><th>Feature selection</th><th>Feature extraction</th></tr>
+<tr><td>Output</td><td>A subset of the original features</td><td>New features, each a combination of the originals</td></tr>
+<tr><td>Meaning of a feature</td><td>Kept exactly, easy to explain</td><td>A new axis mixing several inputs, harder to explain</td></tr>
+<tr><td>What is lost</td><td>Whole dropped features</td><td>Directions with small variance (PCA) or the non-kept part</td></tr>
+<tr><td>Uses labels?</td><td>Wrappers do (through the error); filters may not</td><td>PCA no; LDA yes</td></tr>
+<tr><td>Examples</td><td>Forward, backward</td><td>PCA, LDA, kernel PCA</td></tr></table></div>
+
+<div class="mn"><b>Mnemonic</b> SSCO for why reduce in feature selection: <b>S</b>impler models, <b>S</b>horter training, <b>C</b>urse of dimensionality avoided, <b>O</b>verfitting reduced.</div>
+<div class="note"><b>Common mistake:</b> PCA is <i>unsupervised</i>; it never looks at the labels y. Forward selection is greedy: it can miss the best subset because a feature that looks weak alone may be strong with another one. The notes' cost formula has a typo: "n + (n - l)" should read n + (n - 1).</div>
+<div class="recall"><b>Quick recall</b> Dimensionality reduction = fewer variables: select (keep original features, forward or backward) or extract (new combinations, PCA or LDA); the curse of dimensionality is why it helps.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-pca">
+<h3>3.5 Principal Component Analysis (PCA)</h3>
+<p class="hook">Data 10 dimensions mein ho sakta hai, par uska zyada tar "phailaav" 2 ya 3 seedhi directions mein hota hai. PCA woh directions dhoondhta hai, aur axes ko unpar ghuma deta hai. <span class="hg">(axes ghumao, phailaav pakdo)</span></p>
+<div class="def"><b>Definition:</b> <mark>Principal Component Analysis</mark> is an orthogonal (rotation-like) transformation that converts possibly correlated variables into a set of linearly uncorrelated variables called <mark>principal components</mark> (PCs). <mark>PC1</mark> has the largest possible variance; each next PC has the largest variance possible among directions perpendicular to the earlier ones.</div>
+
+<h4>Idea in plain words</h4>
+<ul>
+<li>Rotate the axes of the p-variable space to new axes (PCs) that are ordered by variance: PC1 captures the most information, PC2 the next most, and so on.</li>
+<li>PCs are <mark>orthogonal</mark>, so their correlation is zero. Keeping only the first p PCs gives a p-dimensional view of the data.</li>
+<li>Class slides (quoted): PC1 variance 9.88, PC2 variance 3.03, zero correlation between them. The slide's original variances were V1 = 6.67 and V2 = 6.24; their sum, 12.91, equals 9.88 + 3.03, so rotating the axes keeps the total variance.</li>
+</ul>
+<figure class="fig"><div class="canvas">
+<svg class="sv" viewBox="0 0 380 370" width="380">
+<path class="arr" d="M50 340 H360"/><path class="arr" d="M50 340 V20"/>
+<text class="s" x="366" y="344">X1</text><text class="l" x="56" y="24">X2</text>
+<text class="s" x="90.0" y="356">2</text>
+<text class="s" x="130.0" y="356">4</text>
+<text class="s" x="170.0" y="356">6</text>
+<text class="s" x="210.0" y="356">8</text>
+<text class="s" x="250.0" y="356">10</text>
+<text class="s" x="290.0" y="356">12</text>
+<text class="s" x="330.0" y="356">14</text>
+<text class="s" x="30" y="304.0">2</text>
+<text class="s" x="30" y="264.0">4</text>
+<text class="s" x="30" y="224.0">6</text>
+<text class="s" x="30" y="184.0">8</text>
+<text class="s" x="30" y="144.0">10</text>
+<text class="s" x="30" y="104.0">12</text>
+<text class="s" x="30" y="64.0">14</text>
+<text class="s" x="30" y="24.0">16</text>
+<line class="acc" x1="143.1" y1="70.4" x2="276.9" y2="269.6"/>
+<text class="l" x="289.8" y="286.9">PC1</text>
+<line class="dash" x1="110.4" y1="236.9" x2="309.6" y2="103.1"/>
+<text class="l" x="326.9" y="98.2">PC2</text>
+<circle class="dot" cx="130.0" cy="120.0" r="6"/>
+<text class="l" x="140.0" y="125.0">(4,11)</text>
+<circle class="dot" cx="210.0" cy="260.0" r="6"/>
+<text class="l" x="220.0" y="265.0">(8,4)</text>
+<circle class="dot" cx="310.0" cy="240.0" r="6"/>
+<text class="l" x="320.0" y="245.0">(13,5)</text>
+<circle class="dot" cx="190.0" cy="60.0" r="6"/>
+<text class="l" x="200.0" y="65.0">(7,14)</text>
+<circle class="none acc" cx="210.0" cy="170.0" r="5"/>
+<text class="l" x="160" y="160">mean</text>
+</svg></div><figcaption><b>Fig 3.11</b> · The four points of the numerical below, with the mean and the two PC directions through it</figcaption><p class="draw">✍ Draw it: axes 0 to 14 (X1) and 0 to 16 (X2); four dots; the mean in the middle; a solid line through the mean going down-right (PC1) and a dashed line going up-right (PC2), perpendicular to it.</p></figure>
+
+<h4>Eigenvalues and eigenvectors in plain words</h4>
+<ul>
+<li>An <mark>eigenvector</mark> is a special direction: when the matrix acts on it, it keeps its direction and is only stretched or squished. Class slides: "coefficients of the PC" (a PC is a line, and a line needs coefficients).</li>
+<li>The <mark>eigenvalue</mark> is the stretch factor. For a covariance matrix it is the <b>variance along that eigenvector</b>, so the largest eigenvalue belongs to PC1.</li>
+<li>The slides say eigenvalues are "% variation explained"; strictly, $\lambda_i$ is an amount of variance, and the percentage is $\lambda_i / \sum_j \lambda_j$.</li>
+</ul>
+
+<h4>Steps (numbered; slides and notes combined)</h4>
+<ol>
+<li><mark>Standardise</mark> if the variables have different units or spreads (slides: changing one variable from km to cm multiplies its variance and it can dominate PC1). Here all values are in one unit, so this step is skipped.</li>
+<li>Compute the means and the covariance matrix S (divisor $N - 1$).</li>
+<li>Solve $\det(S - \lambda I) = 0$ for the eigenvalues $\lambda$.</li>
+<li>For each $\lambda$, solve $(S - \lambda I)u = 0$ for $u$, then normalise: $e = u / \lVert u \rVert$.</li>
+<li>Sort the eigenvalues from largest to smallest; the unit eigenvector of the largest is PC1.</li>
+<li>Choose p by the explained variance $\lambda_i / \sum_j \lambda_j$ (the slides mention keeping, for example, 70 % of the total variance; no fixed rule exists).</li>
+<li>Build F with the p eigenvectors as rows and compute $X_{new} = F\,(X - \bar{X})$: each column is one example in p dimensions.</li>
+</ol>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Data matrix X (N examples, n features)</div>
+<div class="n">Standardise if units differ; compute means</div>
+<div class="n">Covariance matrix S (divisor N minus 1)</div>
+<div class="n">Eigenvalues from det(S minus lambda I) = 0</div>
+<div class="n">Eigenvectors, normalised; sort by eigenvalue</div>
+<div class="n d">Enough variance kept? (no: keep one more PC)</div>
+<div class="n hi">Project: X_new = F times (X minus mean)</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.12</b> · PCA steps as a flowchart</figcaption><p class="draw">✍ Draw it: oval, parallelogram, four process boxes, a diamond (no exit goes back up to the eigenvector box), highlighted projection box, oval.</p></figure>
+
+<h4>Full numerical (class notes): four points, reduce 2-D to 1-D</h4>
+<div class="tw"><table><tr><th>Example</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+<tr><td>X1</td><td>4</td><td>8</td><td>13</td><td>7</td></tr>
+<tr><td>X2</td><td>11</td><td>4</td><td>5</td><td>14</td></tr></table></div>
+
+<div class="ex"><b>Example</b> · values rounded to 4 decimals
+<div class="step"><b>Step 2, means:</b> $\bar{X}_1 = \frac{4+8+13+7}{4} = 8$, $\bar{X}_2 = \frac{11+4+5+14}{4} = 8.5$.</div>
+<div class="step"><b>Deviations:</b> $X_1 - 8 = (-4, 0, 5, -1)$ and $X_2 - 8.5 = (2.5, -4.5, -3.5, 5.5)$.</div>
+<div class="step"><b>Step 2, covariance</b> (divisor $N-1 = 3$): $\mathrm{Cov}(X_1,X_1) = \frac{16+0+25+1}{3} = 14$; $\mathrm{Cov}(X_1,X_2) = \frac{-10+0-17.5-5.5}{3} = -11$; $\mathrm{Cov}(X_2,X_2) = \frac{6.25+20.25+12.25+30.25}{3} = 23$.
+$$S = \begin{bmatrix} 14 & -11 \\ -11 & 23 \end{bmatrix}$$</div>
+<div class="step"><b>Step 3, eigenvalues:</b> $\det(S - \lambda I) = (14-\lambda)(23-\lambda) - 121 = \lambda^2 - 37\lambda + 201 = 0$, so $\lambda = \frac{37 \pm \sqrt{565}}{2}$, giving $\lambda_1 = 30.3849$ and $\lambda_2 = 6.6151$.</div>
+<div class="step"><b>Step 4, eigenvector of $\lambda_1$:</b> the first row gives $(14-\lambda_1)u_1 - 11u_2 = 0$, so $u = (11,\ 14-\lambda_1) = (11,\ -16.3849)$. Length $\lVert u \rVert = \sqrt{121 + 268.46} = 19.7348$.
+$$e_1 = \begin{bmatrix} 0.5574 \\ -0.8303 \end{bmatrix}, \qquad e_2 = \begin{bmatrix} 0.8303 \\ 0.5574 \end{bmatrix}$$
+(e2 is perpendicular to e1; its sign is a free choice.)</div>
+<div class="step"><b>Step 6, explained variance:</b> PC1 $= \dfrac{30.3849}{37} = 82.12\,\%$; PC2 $= \dfrac{6.6151}{37} = 17.88\,\%$. PC1 alone is above the 70 % example in the slides, so keep p = 1.</div>
+<div class="step"><b>Step 7, PC1 scores</b> $e_1^T(x - \bar{x})$ for each example: first example $0.5574(4-8) - 0.8303(11-8.5) = -4.3054$ with the rounded $e_1$; using the unrounded eigenvector gives $-4.3052$, which is the value in the table:</div>
+<div class="tw"><table><tr><th></th><th>Ex 1 (4,11)</th><th>Ex 2 (8,4)</th><th>Ex 3 (13,5)</th><th>Ex 4 (7,14)</th></tr>
+<tr><td>PC1 score</td><td>-4.3052</td><td>3.7361</td><td>5.6928</td><td>-5.1238</td></tr></table></div>
+<div class="step"><b>Check:</b> the sum of squares of the four PC1 scores is 91.15, and $91.15 / 3 = 30.38 \approx \lambda_1 = 30.3849$ (divisor $N - 1 = 3$).</div>
+<div class="step"><b>One-point reconstruction</b> from PC1 only: $\bar{x} + (-4.3052)\,e_1 = (5.60, 12.07)$, against the original $(4, 11)$. The loss is the PC2 part that was dropped.</div>
+<span class="ans">Reduced data: the four points become the single numbers -4.3052, 3.7361, 5.6928, -5.1238 on the PC1 axis.</span></div>
+
+<figure class="fig"><div class="canvas">
+<svg class="sv" viewBox="0 0 320 260" width="320">
+<path class="arr" d="M40 220 H300"/><path class="arr" d="M40 220 V25"/>
+<rect class="hi" x="90.0" y="68.1" width="60" height="151.9"/>
+<text x="120.0" y="58.1">30.38</text>
+<text class="s" x="120.0" y="42.1">82.1 %</text>
+<text class="s" x="120.0" y="240">PC1</text>
+<rect class="none acc" x="220.0" y="186.9" width="60" height="33.1"/>
+<text x="250.0" y="176.9">6.62</text>
+<text class="s" x="250.0" y="160.9">17.9 %</text>
+<text class="s" x="250.0" y="240">PC2</text>
+<text class="s" x="160" y="22">eigenvalue (variance) per PC</text>
+</svg></div><figcaption><b>Fig 3.13</b> · Scree plot of the numerical: bar height is the eigenvalue, the label gives the share of total variance</figcaption><p class="draw">✍ Draw it: a baseline, two bars (the first one about 4.6 times taller than the second), a label above each with its eigenvalue and percentage.</p></figure>
+
+<h4>Advantages and limitations</h4>
+<div class="tw"><table><tr><th>Advantages</th><th>Limitations</th></tr>
+<tr><td>Removes correlation between features (multicollinearity)</td><td>Linear only: curved structure is missed (topic 3.6)</td></tr>
+<tr><td>Reduces storage and training cost; can suppress noise in low-variance directions</td><td>Components are mixtures of the originals, hard to interpret</td></tr>
+<tr><td>Gives a 2-D or 3-D picture of high-dimensional data</td><td>Scale-dependent: standardise first</td></tr>
+<tr><td>Simple eigen-computation, no labels needed</td><td>Unsupervised: highest variance is not always the most useful direction for a classifier; no fixed rule for how many PCs (slides)</td></tr></table></div>
+
+<div class="mn"><b>Mnemonic</b> SCESP for the steps: <b>S</b>tandardise, <b>C</b>ovariance, <b>E</b>igen (values, then vectors), <b>S</b>ort, <b>P</b>roject.</div>
+<div class="note"><b>Common mistake:</b> the notes' graphical illustration measures spread by <i>range</i>, and the notes themselves warn that real PCA uses <i>variance</i> (the first PC is the direction of maximum variance). Also: the notes' covariance uses divisor $N-1$; the footnote's alternative divisor N gives the same eigenvectors with eigenvalues scaled by $(N-1)/N$.</div>
+<div class="recall"><b>Quick recall</b> PCA rotates the axes to directions of maximum variance; eigenvalues are variances, eigenvectors are the PCs; keep the PCs with the largest share of variance and project.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-kpca">
+<h3>3.6 Kernel PCA</h3>
+<p class="hook">Agar data ek curve ya ring ki shakal mein hai, toh koi bhi seedhi axis use achhi tarah summarise nahi karegi. Kernel PCA PCA ko feature space mein chalata hai, jahan wahi curve seedha ho sakta hai. <span class="hg">(curve ko seedha karke PCA)</span></p>
+<div class="def"><b>Definition:</b> <mark>Kernel PCA</mark> is PCA carried out in a feature space $\phi(x)$, reached through a kernel $K(x,z) = \phi(x) \cdot \phi(z)$, so that it can extract <mark>non-linear</mark> principal components. It uses only the $n \times n$ kernel matrix (Schölkopf, Smola and Müller, 1998).</div>
+
+<h4>Why PCA is not enough</h4>
+<ul>
+<li>PCA finds straight axes. If the data lies on a curve or ring, the variance is spread along a bent path, and no straight axis captures it well.</li>
+<li>Kernel PCA uses the kernel trick (topic 3.3): the feature map $\phi$ is never computed, only kernel values.</li>
+</ul>
+
+<h4>Kernels (from Unit II)</h4>
+<ul>
+<li>Linear: $K(x,z) = x \cdot z$ (gives back ordinary PCA).</li>
+<li>Polynomial: $K(x,z) = (x \cdot z + c)^d$.</li>
+<li>Gaussian (RBF): $K(x,z) = e^{-\gamma \lVert x - z \rVert^2}$; $\gamma$ controls the width.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Kernel choice</span><ul>
+<li><span>Linear<br>gives ordinary PCA</span></li>
+<li><span>Polynomial<br>(x·z + c)^d</span></li>
+<li><span>RBF / Gaussian<br>e^(−γ‖x−z‖²)</span></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.14</b> · The three kernels of Unit II and what each gives Kernel PCA</figcaption><p class="draw">✍ Draw it: one root box, three leaves; write the formula under each leaf name.</p></figure>
+
+<h4>Steps</h4>
+<ol>
+<li><mark>Kernel matrix</mark>: compute $K_{ij} = K(x_i, x_j)$ for all pairs (an $n \times n$ matrix).</li>
+<li><mark>Centre</mark> the kernel matrix (centres the features in feature space): $$\tilde{K} = K - 1_n K - K 1_n + 1_n K 1_n$$ where $1_n$ is the $n \times n$ matrix with every entry $1/n$.</li>
+<li><mark>Eigen</mark>: solve $\tilde{K} \alpha = \lambda \alpha$; sort the eigenvalues from largest to smallest.</li>
+<li><mark>Normalise</mark>: scale each eigenvector so that $\lambda_k (\alpha_k \cdot \alpha_k) = 1$, i.e. $\alpha_k \leftarrow \alpha_k / \sqrt{\lambda_k}$ (unit length of the feature-space axis).</li>
+<li><mark>Project</mark>: the k-th component of a point $x$ is $$y_k(x) = \sum_{i=1}^{n} \alpha_{ki}\, \tilde{K}(x_i, x)$$ where $\tilde{K}(x_i, x)$ is the centred kernel between a training point and the new point.</li>
+</ol>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Data points and a kernel K</div>
+<div class="n">Kernel matrix K (n by n)</div>
+<div class="n">Centre it: K-tilde</div>
+<div class="n">Eigen-decompose K-tilde; sort eigenvalues</div>
+<div class="n">Normalise each alpha by 1 over square root of its eigenvalue</div>
+<div class="n hi">Project: y_k(x) = sum of alpha times centred kernel</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.15</b> · Kernel PCA steps as a flowchart</figcaption><p class="draw">✍ Draw it: oval, parallelogram, five process boxes (the highlighted one last), oval.</p></figure>
+
+<h4>Worked example: three points, RBF kernel</h4>
+<p>Points $x = 0, 1, 2$ (one feature), RBF kernel with $\gamma = 0.5$, so $K(a,b) = e^{-0.5(a-b)^2}$. Values rounded to 4 decimals.</p>
+<div class="ex"><b>Example</b>
+<div class="step"><b>Step 1, kernel matrix:</b>
+$$K = \begin{bmatrix} 1 & 0.6065 & 0.1353 \\ 0.6065 & 1 & 0.6065 \\ 0.1353 & 0.6065 & 1 \end{bmatrix}$$</div>
+<div class="step"><b>Step 2, centred matrix</b> (every row and column sums to 0):
+$$\tilde{K} = \begin{bmatrix} 0.4717 & -0.0788 & -0.3929 \\ -0.0788 & 0.1576 & -0.0788 \\ -0.3929 & -0.0788 & 0.4717 \end{bmatrix}$$</div>
+<div class="step"><b>Step 3, eigenvalues:</b> $\lambda_1 = 0.8647$, $\lambda_2 = 0.2364$, $\lambda_3 = 0$. The third is 0 because centring removes one direction, so at most $n - 1 = 2$ components are non-zero. Check: the sum of eigenvalues $1.1011$ equals the trace of $\tilde{K}$.</div>
+<div class="step"><b>Step 3-4, first component:</b> unit eigenvector $u_1 = (0.7071, 0, -0.7071)$; $\alpha_1 = u_1 / \sqrt{0.8647} = (0.7604, 0, -0.7604)$.</div>
+<div class="step"><b>Step 5, training scores</b> $\tilde{K}\alpha_1 = \sqrt{\lambda_1}\, u_1 = (0.6575,\ 0,\ -0.6575)$: the first kernel component puts $x = 0$ and $x = 2$ at opposite ends and $x = 1$ at zero.</div>
+<div class="step"><b>Second component:</b> $u_2 = (-0.4082, 0.8165, -0.4082)$; $\alpha_2 = (-0.8396, 1.6793, -0.8396)$; training scores $(-0.1985, 0.3970, -0.1985)$.</div>
+<span class="ans">Share of the two non-zero eigenvalues: first component $78.53\,\%$, second $21.47\,\%$.</span></div>
+
+<h4>PCA vs kernel PCA</h4>
+<div class="tw"><table><tr><th>Point</th><th>PCA</th><th>Kernel PCA</th></tr>
+<tr><td>Works on</td><td>$d \times d$ covariance matrix</td><td>$n \times n$ centred kernel matrix</td></tr>
+<tr><td>Shape found</td><td>Straight axes only</td><td>Curved structure, depending on the kernel</td></tr>
+<tr><td>Components</td><td>Explicit weight vectors $e$ on the features</td><td>Implicit: weights $\alpha$ on the training points</td></tr>
+<tr><td>Cost</td><td>Eigen-decomposition of $d \times d$; cheap when d is small</td><td>Eigen-decomposition of $n \times n$; expensive when n is large</td></tr>
+<tr><td>New point</td><td>One dot product with $e$</td><td>Kernel values against all n training points</td></tr>
+<tr><td>Interpretation</td><td>Each PC is a weighted sum of original features</td><td>Hard to read off which feature matters</td></tr></table></div>
+
+<ul>
+<li><mark>Kernel and $\gamma$ must be chosen</mark>: a very large RBF width $\gamma$ makes $K$ close to the identity (every point looks unlike every other), so the components become noise.</li>
+<li><mark>Reconstruction</mark> (going back from components to the original space) is hard in general (the pre-image problem).</li>
+</ul>
+
+<div class="mn"><b>Mnemonic</b> KCENP for the steps: <b>K</b>ernel matrix, <b>C</b>entre, <b>E</b>igen, <b>N</b>ormalise, <b>P</b>roject.</div>
+<div class="note"><b>Common mistake:</b> skipping the centring step. Eigen-decomposing the raw K gives different components, because the features in feature space have not been given zero mean. Also, the eigenvectors $\alpha$ must be divided by $\sqrt{\lambda}$ before projecting, not used as they come from the eigen-solver.</div>
+<div class="recall"><b>Quick recall</b> Kernel PCA = centre the kernel matrix, eigen-decompose, normalise by the square root of the eigenvalue, project; it finds curved structure that linear PCA cannot.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-mf">
+<h3>3.7 Matrix factorization</h3>
+<p class="hook">A big rating table is mostly empty. Matrix factorization squeezes it into two small tables of hidden "taste" numbers, and the empty cells are filled by multiplying them back. <span class="hg">(bhari table ko do chhoti tables mein todna)</span></p>
+<div class="def"><b>Definition:</b> <mark>Matrix factorization</mark> writes a matrix $R$ of size $m \times n$ as the product of two smaller matrices, $R \approx UV^T$, where $U$ is $m \times k$, $V$ is $n \times k$, and $k$ (the number of <mark>latent factors</mark>) is much smaller than $m$ and $n$.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 230" width="680">
+<text x="110" y="24">U: users x factors</text>
+<text class="s" x="90" y="60">action</text>
+<text class="s" x="150" y="60">comedy</text>
+<text class="l" x="30" y="95">A</text>
+<text x="90" y="95">2.00</text>
+<text x="150" y="95">0.50</text>
+<text class="l" x="30" y="125">B</text>
+<text x="90" y="125">0.50</text>
+<text x="150" y="125">2.00</text>
+<text class="l" x="30" y="155">C</text>
+<text x="90" y="155">1.50</text>
+<text x="150" y="155">1.50</text>
+<text x="205" y="125">×</text>
+<text x="340" y="24">Vᵀ: factors x movies</text>
+<text class="s" x="310" y="60">M1</text>
+<text class="s" x="360" y="60">M2</text>
+<text class="s" x="410" y="60">M3</text>
+<text class="l" x="225" y="95">action</text>
+<text x="310" y="95">2.00</text>
+<text x="360" y="95">0.50</text>
+<text x="410" y="95">1.50</text>
+<text class="l" x="225" y="125">comedy</text>
+<text x="310" y="125">0.50</text>
+<text x="360" y="125">2.00</text>
+<text x="410" y="125">1.50</text>
+<text x="445" y="125">=</text>
+<text x="555" y="24">R&#770;: predicted</text>
+<text class="s" x="530" y="60">M1</text>
+<text class="s" x="585" y="60">M2</text>
+<text class="s" x="640" y="60">M3</text>
+<text class="l" x="470" y="95">A</text>
+<text x="530" y="95">4.25</text>
+<text x="585" y="95">2.00</text>
+<text x="640" y="95">3.75</text>
+<text class="l" x="470" y="125">B</text>
+<text x="530" y="125">2.00</text>
+<text x="585" y="125">4.25</text>
+<text x="640" y="125">3.75</text>
+<text class="l" x="470" y="155">C</text>
+<text x="530" y="155">3.75</text>
+<text x="585" y="155">3.75</text>
+<text x="640" y="155">4.50</text>
+<text class="l" x="20" y="200">A x M1 = 2.00 x 2.00 + 0.50 x 0.50 = 4.25</text>
+<text class="l" x="20" y="220">C likes both factors, so M3 gets the top prediction for C: 4.50</text>
+</svg></div><figcaption><b>Fig 3.16</b> · Latent factors on a 3-user, 3-movie example: two hidden factors (action, comedy) give U and Vᵀ; their product R&#770; holds a predicted rating for every user-movie cell</figcaption><p class="draw">✍ Draw it: three grids in a row, U (3 rows, 2 columns), Vᵀ (2 rows, 3 columns), R&#770; (3 by 3), with × and = between them; label the factor rows and the movie columns.</p></figure>
+<ul>
+<li><mark>Row of U</mark> = how strongly one user relates to each of the k hidden features; <mark>row of V</mark> = how strongly one item has each feature.</li>
+<li><mark>Prediction</mark> for user u and item i is the dot product: $\hat{r}_{ui} = p_u \cdot q_i = \sum_{f=1}^{k} p_{uf}\, q_{if}$ (here $p_u$ is row u of U and $q_i$ is row i of V).</li>
+<li><mark>Why it helps</mark>: $R$ has $m \cdot n$ cells, but the factors need only $m k + n k$ numbers. For 5 users and 10 items with $k = 2$: 50 cells against 30 numbers. For 1000 users and 1000 items with $k = 20$: 1,000,000 cells against 40,000 numbers.</li>
+<li><mark>Exact or approximate</mark>: if $R = UV^T$ exactly, the factorization is exact; in recommenders it is only approximate, and the goal is good predictions on the unseen cells, not a perfect copy of the observed ones.</li>
+<li><mark>Uses</mark>: dimensionality reduction, latent feature extraction, recommendations, data compression, noise reduction, filling missing values.</li>
+</ul>
+<h4>Types of matrix factorization</h4>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Matrix factorization</span><ul>
+<li><span>SVD<br>(exact, U Σ Vᵀ)</span><ul><li><span>needs a full matrix</span></li></ul></li>
+<li><span>NMF<br>(R ≈ WH)</span><ul><li><span>all entries ≥ 0</span></li></ul></li>
+<li><span>Gradient descent<br>(learn P, Q from observed ratings)</span><ul><li><span>used for ratings</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.17</b> · Types of matrix factorization: SVD, NMF, and gradient descent on observed ratings</figcaption><p class="draw">✍ Draw it: root box, three children (SVD, NMF, Gradient descent), one short note under each.</p></figure>
+<ul>
+<li><mark>SVD</mark> (Singular Value Decomposition): $R = U \Sigma V^T$, where $\Sigma$ is diagonal and holds the <mark>singular values</mark>; used for compression, noise reduction and low-rank approximation. It needs a matrix with no blanks.</li>
+<li><mark>NMF</mark> (Non-negative Matrix Factorization): $R \approx WH$ with every entry of W and H $\ge 0$; useful when negative factor values have no meaning (documents, images).</li>
+<li><mark>Truncated SVD</mark> (keep only the k largest singular values) and <mark>ALS</mark> (alternate least squares) are further standard methods.</li>
+</ul>
+<h4>Learning the factors: error, MSE, gradient descent</h4>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Observed ratings, k, learning rate η</div>
+<div class="n">Start P and Q with small random values</div>
+<div class="n">For each observed pair (u, i): predict, find error e = r − r̂</div>
+<div class="n">Move p_u and q_i a small step against the error</div>
+<div class="n d">Error small enough, or epochs done?</div>
+<div class="n io">Output P and Q; predict any missing cell</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.18</b> · Gradient-descent training loop for matrix factorization (repeat over all observed pairs until the error stops falling)</figcaption><p class="draw">✍ Draw it: oval, parallelogram, four process boxes, diamond "error small?" with a loop arrow back up, parallelogram, oval.</p></figure>
+<ul>
+<li><mark>Error</mark> for one pair: $e_{ui} = r_{ui} - \hat{r}_{ui}$; <mark>squared error</mark> $e_{ui}^2$ (squared, so positive and negative errors do not cancel).</li>
+<li><mark>MSE</mark> over n observed pairs: $MSE = \frac{1}{n}\sum e^2$. Smaller is better, measured on the same data.</li>
+<li><mark>Train on observed cells only</mark>: the loss adds $e_{ui}^2$ only for pairs that have a rating; the blanks are left alone and predicted later.</li>
+<li><mark>Regularised loss</mark>: $\sum_{\text{observed}} (r_{ui} - p_u \cdot q_i)^2 + \lambda(\lVert P \rVert^2 + \lVert Q \rVert^2)$; the $\lambda$ term penalises large factor values and reduces overfitting.</li>
+<li><mark>Gradient</mark>: $\partial e^2 / \partial p_{uf} = -2 e\, q_{if}$ and $\partial e^2 / \partial q_{if} = -2 e\, p_{uf}$.</li>
+</ul>
+<div class="ex"><b>Update rule (form of Numerical 7)</b>
+<div class="step">$p_u \leftarrow p_u + \eta\, e_{ui}\, q_i$ and $q_i \leftarrow q_i + \eta\, e_{ui}\, p_u$ (regularised: add $-\eta \lambda p_u$ and $-\eta \lambda q_i$)</div>
+<div class="step">Both updates use the old values of p and q (simultaneous update).</div>
+<span class="ans">Each factor moves in the direction of the other factor, scaled by the error.</span></div>
+<div class="mn"><b>Mnemonic</b> <b>"Error × doosra factor"</b>: p moves by error times q, q moves by error times p. Each one is pushed by the other.</div>
+<div class="note"><b>Common mistake:</b> the notes' derivation line $p' = p + \alpha\,\partial e^2/\partial p$ has the wrong sign. Gradient descent subtracts the gradient, so $p' = p - \alpha\,\partial e^2/\partial p$. With $\partial e^2/\partial p = -2eq$ this gives $p + 2\alpha e q$, which is the correct final update. Numerical 7 uses $\eta e q$ (the factor 2 absorbed into the step size). Both are the same idea with a different step size: with $\eta = 0.1$ and the factor 2, the same one-step update gives 5.72 instead of 3.68. Use the form the question states.</div>
+<h4>Worked numericals (Numericals 1 to 7, recomputed in Python)</h4>
+<div class="ex"><b>Numerical 1</b> · factorize $R = \begin{bmatrix} 4 & 8 \\ 6 & 12 \end{bmatrix}$
+<div class="step">Column 2 = 2 × column 1, so the rank is 1. Choose $U = \begin{bmatrix} 4 \\ 6 \end{bmatrix}$, $V = \begin{bmatrix} 1 \\ 2 \end{bmatrix}$, so $V^T = [1 \;\; 2]$.</div>
+<div class="step">$UV^T = \begin{bmatrix} 4 \cdot 1 & 4 \cdot 2 \\ 6 \cdot 1 & 6 \cdot 2 \end{bmatrix} = \begin{bmatrix} 4 & 8 \\ 6 & 12 \end{bmatrix}$ (checked: equal to R)</div>
+<span class="ans">Exact factorization with k = 1.</span></div>
+<div class="ex"><b>Numerical 2</b> · $U = \begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$, $V = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$; find $\hat{R} = UV^T$
+<div class="step">$V^T = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$ (V is symmetric here)</div>
+<div class="step">$\hat{R}_{11} = 1 \cdot 2 + 2 \cdot 1 = 4$, $\hat{R}_{12} = 1 \cdot 1 + 2 \cdot 1 = 3$, $\hat{R}_{21} = 2 \cdot 2 + 1 \cdot 1 = 5$, $\hat{R}_{22} = 2 \cdot 1 + 1 \cdot 1 = 3$</div>
+<span class="ans">$\hat{R} = \begin{bmatrix} 4 & 3 \\ 5 & 3 \end{bmatrix}$</span></div>
+<div class="ex"><b>Numericals 3 and 4</b> · user $u_A = [2, 1]$; items $v_X = [1, 3]$ and $v_Y = [2, 1]$
+<div class="step">$\hat{r}_{AX} = (2 \cdot 1) + (1 \cdot 3) = 5$</div>
+<div class="step">$\hat{r}_{AY} = (2 \cdot 2) + (1 \cdot 1) = 5$</div>
+<span class="ans">Both predicted ratings are 5.</span></div>
+<div class="ex"><b>Numericals 5 and 6</b> · actual 4, predicted 3.5; then three movies: actual 4, 5, 2; predicted 3, 4, 3
+<div class="step">$e = 4 - 3.5 = 0.5$, squared error $= 0.5^2 = 0.25$</div>
+<div class="step">Squared errors: $(4-3)^2 = 1$, $(5-4)^2 = 1$, $(2-3)^2 = 1$; $MSE = \frac{1 + 1 + 1}{3} = 1$</div>
+<span class="ans">Error 0.5, squared error 0.25; MSE = 1.</span></div>
+<div class="ex"><b>Numerical 7</b> · one gradient step: $r = 5$, $p = 2$, $q = 1$, $\eta = 0.1$, no regularization
+<div class="step">Prediction $\hat{r} = p q = 2$; error $e = 5 - 2 = 3$</div>
+<div class="step">$p' = p + \eta e q = 2 + 0.1 \cdot 3 \cdot 1 = 2.3$</div>
+<div class="step">$q' = q + \eta e p = 1 + 0.1 \cdot 3 \cdot 2 = 1.6$ (uses the OLD p = 2)</div>
+<div class="step">$\hat{r}' = p' q' = 2.3 \times 1.6 = 3.68$ (moved from 2 towards 5)</div>
+<span class="ans">New prediction 3.68.</span></div>
+<div class="note"><b>Common mistake:</b> in $q'$ use the old $p = 2$, not the new $p' = 2.3$. Using the new value gives $q' = 1.69$ and a prediction of 3.887, which is a different (wrong for this rule) answer.</div>
+<div class="tw"><table><tr><th>Idea</th><th>Symbol in notes</th><th>Meaning</th></tr>
+<tr><td>Latent factors</td><td>$k$</td><td>Hidden features, k ≪ m, n</td></tr>
+<tr><td>User factor</td><td>$p_u$ or row of U</td><td>How much user u likes each feature</td></tr>
+<tr><td>Item factor</td><td>$q_i$ or row of V</td><td>How much item i has each feature</td></tr>
+<tr><td>Error</td><td>$e_{ui} = r_{ui} - \hat{r}_{ui}$</td><td>Actual minus predicted</td></tr>
+<tr><td>Step size</td><td>$\eta$</td><td>Notes quote a small value, 0.0002</td></tr></table></div>
+<p><b>Applications:</b> recommenders (movies, products), compression of large tables, noise reduction, filling missing values, latent-feature discovery. Matrix completion (next topic) uses the same factors to fill blanks.</p>
+<div class="recall"><b>Quick recall</b> R ≈ UVᵀ with k latent factors. Predict r̂ = p · q. Error e = r − r̂. Train on observed cells only: p += η e q, q += η e p. MSE = (1/n) Σ e².</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-mc">
+<h3>3.8 Matrix completion</h3>
+<p class="hook">A rating table where most cells are blank. Matrix completion uses the cells that are filled, plus one assumption about the table's shape, to guess the blanks. <span class="hg">(khaali jagah ko samajh kar bharna)</span></p>
+<div class="def"><b>Definition:</b> <mark>Matrix completion</mark> estimates the missing entries of a partially observed matrix using the observed entries and an assumption about its structure, most often that the full matrix has <mark>low rank</mark>.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Partial matrix<small>blanks = ?</small></div><div class="ar">assume low rank</div>
+<div class="n">Fit factors<small>on observed cells</small></div><div class="ar">dot product</div>
+<div class="n hi">Completed matrix</div>
+</div></div><figcaption><b>Fig 3.19</b> · Matrix completion pipeline: observed cells and a low-rank assumption give the factors, and the factors fill the blanks</figcaption><p class="draw">✍ Draw it: five boxes left to right, arrows labelled "assume low rank" and "dot product".</p></figure>
+<ul>
+<li><mark>The problem</mark>: $R = \begin{bmatrix} 5 & 3 & ? \\ 4 & ? & 2 \\ ? & 4 & 5 \end{bmatrix}$. Without any restriction the blanks could take any values, so the problem is <mark>underdetermined</mark>.</li>
+<li><mark>Why it matters</mark>: real datasets have gaps; users rate only a few items; sensors fail; images have missing pixels; gaps reduce model accuracy.</li>
+<li><mark>Low-rank assumption</mark>: the full matrix can be written with few latent factors, $R \approx UV^T$. Rank 1 means every row is a multiple of one row. Example from the notes: $R = \begin{bmatrix} 2 & 4 \\ 3 & 6 \end{bmatrix}$ has rank 1 because column 2 is twice column 1.</li>
+<li><mark>Netflix problem</mark>: the rating matrix is expected to be low-rank, because user preferences can often be described by a few factors, such as genre and time of release.</li>
+<li><mark>Hard in general</mark>: the general completion problem is NP-hard, but tractable algorithms recover the exact matrix with high probability under suitable conditions.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Matrix completion methods</span><ul>
+<li><span>Algebraic (rank 1)</span><ul><li><span>determinant = 0</span></li><li><span>proportional rows</span></li></ul></li>
+<li><span>Baseline averages</span><ul><li><span>user, item, overall</span></li></ul></li>
+<li><span>Factorization</span><ul><li><span>learn P, Q; predict p · q</span></li></ul></li>
+<li><span>Nuclear norm</span><ul><li><span>convex, λ‖X‖*</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.20</b> · Methods of matrix completion: algebraic and baseline methods, factorization, and nuclear-norm minimisation</figcaption><p class="draw">✍ Draw it: root box, four children, two leaves under the first child, one leaf under each of the others.</p></figure>
+<h4>Method 1: rank-1 completion (algebra)</h4>
+<ul>
+<li><mark>2 × 2 test</mark>: for $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$, rank 1 needs $\det(A) = ad - bc = 0$. If one entry is missing, solve this equation for it.</li>
+<li><mark>Proportional rows</mark>: if one row is a multiple of another, copy the multiple to the blank.</li>
+<li><mark>Limit</mark>: the rule works only when the other entries fix the missing value uniquely.</li>
+</ul>
+<h4>Method 2: baseline estimates (averages)</h4>
+<ul>
+<li><mark>Simple average</mark>: predicted = sum of observed values ÷ number of observed values (Numerical 12).</li>
+<li><mark>User-item baseline</mark>: $\hat{r}_{ui} = \bar{r}_u + \bar{r}_i - \bar{r}$, using the user's average, the item's average and the overall average. It is a baseline, not a factorization.</li>
+</ul>
+<h4>Method 3 and 4 (one point each)</h4>
+<ul>
+<li><mark>Factorization</mark>: learn P and Q from observed ratings (topic 3.7), then fill each blank with $p_u \cdot q_i$.</li>
+<li><mark>Nuclear-norm minimisation</mark>: the penalty $R(X) = \lambda \lVert X \rVert_*$, where the nuclear norm is the sum of singular values, is a convex stand-in for rank.</li>
+</ul>
+<h4>Worked numericals (Numericals 8 to 13, recomputed in Python)</h4>
+<div class="ex"><b>Numerical 8</b> · $R = \begin{bmatrix} 2 & 4 \\ 3 & x \end{bmatrix}$ has rank 1; find $x$
+<div class="step">Rank 1 means $\det(R) = 0$: $(2 \cdot x) - (4 \cdot 3) = 0$</div>
+<div class="step">$2x - 12 = 0$, so $x = 6$</div>
+<span class="ans">$x = 6$; completed matrix $\begin{bmatrix} 2 & 4 \\ 3 & 6 \end{bmatrix}$ (rank checked = 1)</span></div>
+<div class="ex"><b>Numerical 9</b> · $R = \begin{bmatrix} 2 & 4 & 6 \\ 4 & x & 12 \\ 6 & 12 & 18 \end{bmatrix}$, rank 1
+<div class="step">Row 2 = 2 × row 1, so $[4, x, 12] = 2 \times [2, 4, 6] = [4, 8, 12]$</div>
+<span class="ans">$x = 8$ (rank checked = 1)</span></div>
+<div class="ex"><b>Numerical 10</b> · $R = \begin{bmatrix} 1 & 2 & 3 \\ 2 & 4 & x \\ 3 & 6 & 9 \end{bmatrix}$, rank 1
+<div class="step">Use the 2 × 2 minor from rows 1, 2 and columns 1, 3: $\begin{vmatrix} 1 & 3 \\ 2 & x \end{vmatrix} = 1 \cdot x - 3 \cdot 2 = 0$</div>
+<div class="step">$x - 6 = 0$, so $x = 6$</div>
+<span class="ans">$x = 6$ (completed matrix has rows 2, 4, 6 and 3, 6, 9)</span></div>
+<div class="ex"><b>Numerical 11</b> · $R = \begin{bmatrix} 2 & 4 & 6 \\ 4 & 8 & ? \\ 6 & 12 & 18 \end{bmatrix}$, rank 1
+<div class="step">Row 2 = 2 × row 1, so the blank is $2 \times 6 = 12$</div>
+<span class="ans">Missing value 12 (rank checked = 1)</span></div>
+<div class="ex"><b>Numerical 12</b> · a user rated 4, 5, 3, 4; estimate the fifth rating from the average
+<div class="step">$(4 + 5 + 3 + 4) \div 4 = 16 \div 4 = 4$</div>
+<span class="ans">Predicted rating 4 (baseline only; ignores other users and items)</span></div>
+<div class="ex"><b>Numerical 13</b> · user A average 4, movie X average 3, overall average 3.5
+<div class="step">$\hat{r}_{AX} = \bar{r}_A + \bar{r}_X - \bar{r} = 4 + 3 - 3.5 = 3.5$</div>
+<span class="ans">Predicted rating 3.5</span></div>
+<h4>Practice-question answers: recomputed</h4>
+<div class="tw"><table><tr><th>Question</th><th>Notes' key</th><th>Recomputed</th><th>Check</th></tr>
+<tr><td>Q1 factorize $\begin{bmatrix} 3 & 6 \\ 5 & 10 \end{bmatrix}$</td><td>$U = [3, 5]^T$, $V = [1, 2]^T$</td><td>same</td><td>$UV^T$ equals R</td></tr>
+<tr><td>Q2 $u = [3, 2]$, $v = [2, 1]$</td><td>8</td><td>8</td><td>$6 + 2$</td></tr>
+<tr><td>Q3 actual 4, predicted 3, squared error</td><td>1</td><td>1</td><td>$(4-3)^2$</td></tr>
+<tr><td>Q4 $\begin{bmatrix} 3 & 6 \\ 4 & x \end{bmatrix}$ rank 1</td><td><b>8/3</b></td><td><b>8</b></td><td>$3x - 24 = 0$ gives $x = 8$; with 8/3 the determinant is $-16$</td></tr>
+<tr><td>Q5 rows proportional, $x$ in row 2</td><td>10</td><td>10</td><td>row 2 = 2 × row 1</td></tr>
+<tr><td>Q6 actual 3, 4, 5; predicted 4, 4, 3</td><td>5/3 ≈ 1.667</td><td>5/3 ≈ 1.667</td><td>$(1 + 0 + 4)/3$</td></tr>
+<tr><td>Q7 $u = [1, 2]$, $v = [3, 2]$</td><td>7</td><td>7</td><td>$3 + 4$</td></tr></table></div>
+<div class="note"><b>Common mistake:</b> the notes' answer key gives $x = 8/3$ for Q4. The determinant condition is $3x - 6 \cdot 4 = 3x - 24 = 0$, so $x = 8$. Check: $\begin{bmatrix} 3 & 6 \\ 4 & 8 \end{bmatrix}$ has determinant 0; with $8/3$ it does not.</div>
+<h4>Factorization versus completion</h4>
+<div class="tw"><table><tr><th>Basis</th><th>Matrix factorization</th><th>Matrix completion</th></tr>
+<tr><td>Meaning</td><td>Split a matrix into smaller factor matrices</td><td>Estimate the missing entries</td></tr>
+<tr><td>Main objective</td><td>Discover latent structure</td><td>Recover unknown values</td></tr>
+<tr><td>Input</td><td>Complete or partial matrix</td><td>Usually a partial matrix</td></tr>
+<tr><td>Key assumption</td><td>Data has latent factors</td><td>Underlying matrix has low rank</td></tr>
+<tr><td>Applications</td><td>Feature extraction, recommendations, compression</td><td>Missing ratings, image recovery, incomplete data</td></tr></table></div>
+<p>The two are linked: factorization is often the tool that solves completion. Factors are learned from observed entries (topic 3.7), then used to predict the missing ones.</p>
+<div class="mn"><b>Mnemonic</b> <b>"Rank 1 = ek row, baaki uske gunaa"</b>: if rank is 1, every row is a multiple of one row, so every 2 × 2 minor has determinant 0.</div>
+<div class="recall"><b>Quick recall</b> Completion = fill blanks using observed cells and a low-rank assumption. Rank 1 test: det = ad − bc = 0 or proportional rows. Baseline: $r_u + r_i - r$. Factorization: predict $p \cdot q$.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-ensemble">
+<h3>3.9 Ensemble methods and model combination</h3>
+<p class="hook">No single learner is always the most accurate. Take several imperfect learners, combine what they say, and the group is usually more accurate than any one member. <span class="hg">(panch imperfect logon ki samajhdaari ek se behtar)</span></p>
+<div class="def"><b>Definition:</b> An <mark>ensemble</mark> combines several <mark>base learners</mark> (weak learners) so that the combined model is more accurate and stable than any single member. A weak learner has high bias or high variance.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Model combination</span><ul>
+<li><span>Multi-expert<br>(parallel)</span><ul><li><span>Global: voting, stacking</span></li><li><span>Local: mixture of experts</span></li></ul></li>
+<li><span>Multistage<br>(serial)</span><ul><li><span>Cascading</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.21</b> · Model-combination schemes: parallel multi-expert methods (global fusion or local selection) and serial multistage methods</figcaption><p class="draw">✍ Draw it: root box, two children (Multi-expert, Multistage); Multi-expert has two sub-branches (Global, Local); Multistage has one (Cascading).</p></figure>
+<h4>Why combining helps: bias and variance</h4>
+<ul>
+<li><mark>High bias</mark> (underfitting): the model does not learn the data well, so it is wrong in the same way every time.</li>
+<li><mark>High variance</mark> (overfitting): the model learns the training data too closely, so its answer changes a lot with a new sample.</li>
+<li><mark>Ensemble targets</mark>: bagging reduces <b>variance</b>, boosting reduces <b>bias</b>, stacking improves the accuracy of strong learners.</li>
+<li><mark>Diversity</mark>: combining helps only when members are better than random and their errors are not identical. If all members make the same mistake, the vote keeps it.</li>
+<li><mark>Two ways to run</mark>: parallel ensembles (bagging, voting) train learners independently; sequential ensembles (boosting) train each one after the previous.</li>
+</ul>
+<h4>How the outputs are combined</h4>
+<ul>
+<li><mark>Linear combination</mark>: the ensemble output is a weighted sum of the learners' outputs. With equal weights it is a simple average (also called ensembles and linear opinion pools).</li>
+<li><mark>Combination rules</mark>: <mark>sum</mark> is the most intuitive and widely used; <mark>median</mark> is robust to outliers; <mark>minimum</mark> is pessimistic; <mark>maximum</mark> is optimistic; <mark>product</mark> gives every learner veto power, so one output of 0 makes the whole output 0.</li>
+<li><mark>Stacking</mark>: the base learners' outputs become the inputs of a second-level <mark>meta-learner</mark> that learns how to combine them.</li>
+<li><mark>Heterogeneous</mark> ensemble = different algorithms (e.g. KNN, random forest, regression); <mark>homogeneous</mark> = the same algorithm on different data or settings.</li>
+</ul>
+<div class="tw"><table><tr><th>Point</th><th>Hard voting</th><th>Soft voting</th></tr>
+<tr><td>Each model gives</td><td>A class label</td><td>A probability for each class</td></tr>
+<tr><td>Combined by</td><td>Mode (majority) of the labels</td><td>Average of the probabilities</td></tr>
+<tr><td>Final answer</td><td>Class with most votes</td><td>Class with highest average probability</td></tr>
+<tr><td>Weights</td><td>Weighted majority if weights given</td><td>Weighted average of probabilities</td></tr></table></div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 310" width="680">
+<rect x="250" y="8" width="180" height="34" rx="6"/><text x="340" y="30">Test record x</text>
+<path class="arr" d="M340 42 L115 70"/><path class="arr" d="M340 42 V70"/><path class="arr" d="M340 42 L565 70"/>
+<rect x="35" y="72" width="160" height="36" rx="6"/><text x="115" y="95">clf1</text>
+<rect x="260" y="72" width="160" height="36" rx="6"/><text x="340" y="95">clf2</text>
+<rect x="485" y="72" width="160" height="36" rx="6"/><text x="565" y="95">clf3</text>
+<path class="arr" d="M115 108 V128"/><path class="arr" d="M340 108 V128"/><path class="arr" d="M565 108 V128"/>
+<rect x="35" y="130" width="160" height="34" rx="6"/><text x="115" y="152">[0.2, 0.8]</text>
+<rect x="260" y="130" width="160" height="34" rx="6"/><text x="340" y="152">[0.1, 0.9]</text>
+<rect x="485" y="130" width="160" height="34" rx="6"/><text x="565" y="152">[0.8, 0.2]</text>
+<path class="arr" d="M115 164 L300 204"/><path class="arr" d="M340 164 V204"/><path class="arr" d="M565 164 L380 204"/>
+<rect class="hi" x="130" y="206" width="420" height="36" rx="6"/><text x="340" y="229">Average: [0.367, 0.633]</text>
+<path class="arr" d="M340 242 V262"/>
+<rect x="225" y="264" width="230" height="32" rx="6"/><text x="340" y="285">Argmax: class 1</text>
+</svg></div><figcaption><b>Fig 3.22</b> · Soft voting with equal weights (1/3 each), using the three probability outputs of the example; the highest average gives class 1</figcaption><p class="draw">✍ Draw it: input box on top, three classifier boxes with arrows, a probability box under each, arrows meeting in an "average" box, then an "argmax" box.</p></figure>
+<div class="ex"><b>Example: equal-weight soft vote</b> (three classifiers, recomputed in Python)
+<div class="step">clf1 = [0.2, 0.8], clf2 = [0.1, 0.9], clf3 = [0.8, 0.2]</div>
+<div class="step">Class 0: $\frac{0.2 + 0.1 + 0.8}{3} = \frac{1.1}{3} = 0.367$; Class 1: $\frac{0.8 + 0.9 + 0.2}{3} = \frac{1.9}{3} = 0.633$ (sum = 1)</div>
+<span class="ans">Ensemble probabilities $[0.367, 0.633]$ → class 1 (above the 0.5 threshold)</span></div>
+<div class="note"><b>Common mistake:</b> the notes use weight 0.33 and get 0.363 and 0.627, whose sum is 0.99, not 1. The exact weight is 1/3, which gives 0.367 and 0.633. The notes' figure rounds the class-0 average to 36.6%; the exact value is 36.7%.</div>
+<div class="ex"><b>Example: weighted soft vote, notes' [0.6, 0.4]</b> (checked in Python)
+<div class="step">Notes' working: class 0 = $0.6 \cdot 0.2 + 0.4 \cdot 0.6 = 0.36$; class 1 = $0.6 \cdot 0.8 + 0.4 \cdot 0.4 = 0.64$</div>
+<div class="step">The second term uses $[0.6, 0.4]$, which is not any of the three stated classifiers. Weighting the stated pairs by 0.6 and 0.4 gives $[0.16, 0.84]$ (clf1, clf2), $[0.44, 0.56]$ (clf1, clf3), $[0.38, 0.62]$ (clf2, clf3), and the reversed orders; none gives $[0.36, 0.64]$.</div>
+<span class="ans">Method is right: weights multiply probabilities, then sum. The notes' numbers need a second classifier that the text never states.</span></div>
+<div class="note"><b>Common mistake:</b> the notes say "two binary classifiers clf1, clf2 and clf3", then use only two. Write the example with the classifier list stated, or say which one holds [0.6, 0.4].</div>
+<div class="ex"><b>Example: five classifiers</b> (rows sum to 100%, recomputed)
+<div class="step">Class 1: $(90 + 10 + 1 + 25 + 5)/5 = 26.2\%$; class 2: $(8 + 80 + 85 + 65 + 90)/5 = 65.6\%$; class 3: $(2 + 10 + 14 + 10 + 5)/5 = 8.2\%$</div>
+<span class="ans">Average $[26.2\%, 65.6\%, 8.2\%]$ → final prediction class 2</span></div>
+<div class="ex"><b>Example: hard voting</b> (votes from three classifiers on one record)
+<div class="step">Votes [1, 1, 0], equal weights: mode = 1, so the answer is class 1</div>
+<div class="step">With weights 0.2, 0.2, 0.6 on the same votes give class 1 a score of 0.4 and class 0 a score of 0.6, so the answer flips to class 0</div>
+<span class="ans">Weighted majority: $\hat{y} = \arg\max_i \sum_j w_j\,[C_j(x) = i]$, the weights decide when they are unequal.</span></div>
+<h4>Types of ensemble, one line each</h4>
+<ul>
+<li><mark>Voting</mark>: combine finished models with no training step of its own.</li>
+<li><mark>Bagging</mark> (decrease variance): models on bootstrap samples, averaged or voted (topic 3.10).</li>
+<li><mark>Boosting</mark> (decrease bias): models in sequence, each focusing on earlier mistakes (topic 3.11).</li>
+<li><mark>Stacking</mark> (improve predictions): a meta-learner combines different base models.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>"Hard = Headcount, Soft = Score average"</b>: hard voting counts labels, soft voting averages probabilities. Bagging cuts variance, boosting cuts bias.</div>
+<div class="note"><b>Common mistake:</b> an ensemble is not automatically better. Members must be better than random and make different errors. Three copies of the same weak model give the same answer three times.</div>
+<div class="recall"><b>Quick recall</b> Ensemble = many weak learners combined. Voting: hard = majority label, soft = average of probabilities, weighted by w. Bagging cuts variance, boosting cuts bias, stacking uses a meta-learner. Unit II §2.12 gives the first look.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-bagging">
+<h3>3.10 Bagging (bootstrap aggregating)</h3>
+<p class="hook">One training set gives one tree, and that tree changes a lot if the data changes a little. Bagging trains many trees on resampled copies of the data and averages them, so the wild swings cancel out. <span class="hg">(bahut saare pedon ki ausat raay)</span></p>
+<div class="def"><b>Definition:</b> <mark>Bagging</mark> (bootstrap aggregating) trains the same base learner on several <mark>bootstrap samples</mark>, each drawn from the training data <mark>with replacement</mark>, then combines the models by <mark>majority vote</mark> (classification) or <mark>averaging</mark> (regression).</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 290" width="680">
+<rect x="240" y="8" width="200" height="34" rx="6"/><text x="340" y="30">Training data (n rows)</text>
+<path class="arr" d="M340 42 L140 70"/><path class="arr" d="M340 42 V70"/><path class="arr" d="M340 42 L540 70"/>
+<rect class="hi" x="40" y="72" width="200" height="40" rx="6"/><text x="140" y="97">Sample 1</text>
+<rect class="hi" x="240" y="72" width="200" height="40" rx="6"/><text x="340" y="97">Sample 2</text>
+<rect class="hi" x="440" y="72" width="200" height="40" rx="6"/><text x="540" y="97">Sample B</text>
+<text class="s" x="340" y="136">each sample: n rows drawn WITH replacement</text>
+<path class="arr" d="M140 112 V152"/><path class="arr" d="M340 112 V152"/><path class="arr" d="M540 112 V152"/>
+<rect x="70" y="154" width="140" height="40" rx="6"/><text x="140" y="179">Tree 1</text>
+<rect x="270" y="154" width="140" height="40" rx="6"/><text x="340" y="179">Tree 2</text>
+<rect x="470" y="154" width="140" height="40" rx="6"/><text x="540" y="179">Tree B</text>
+<path class="arr" d="M140 194 L290 236"/><path class="arr" d="M340 194 V236"/><path class="arr" d="M540 194 L390 236"/>
+<rect x="110" y="238" width="460" height="40" rx="6"/><text x="340" y="262">Vote (classification) or average (regression)</text>
+</svg></div><figcaption><b>Fig 3.23</b> · Bagging: B bootstrap samples (drawn with replacement) each train one tree, in parallel; the trees' outputs are aggregated</figcaption><p class="draw">✍ Draw it: one training box on top, three sample boxes (the last one labelled B), a tree box under each, all arrows meeting in a wide "vote or average" box at the bottom.</p></figure>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Training data (n rows), number of trees B</div>
+<div class="n">Draw n rows with replacement (one bootstrap sample)</div>
+<div class="n">Grow one tree on that sample</div>
+<div class="n">Store the tree; keep the rows left out (out-of-bag)</div>
+<div class="n d">All B trees built? (if no, repeat the draw)</div>
+<div class="n hi">Aggregate: majority vote or average</div>
+<div class="n io">Output combined prediction</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.24</b> · Bagging algorithm flowchart: draw, grow, store, repeat B times, then aggregate</figcaption><p class="draw">✍ Draw it: oval, parallelogram, three process boxes, diamond "all B built?" with a loop arrow back to the draw box, a highlighted process box, parallelogram, oval.</p></figure>
+<h4>Bootstrap sampling</h4>
+<ul>
+<li><mark>Bootstrap</mark>: randomly create samples out of the data <mark>with replacement</mark>; each sample has n rows, but some rows repeat and some are missing.</li>
+<li><mark>Distinct rows</mark>: the chance a given row is never drawn in n draws is $(1 - \frac{1}{n})^n$. As $n$ grows this goes to $e^{-1} \approx 0.368$, so on average about 63.2% of the $n$ original rows appear in a bootstrap sample, for large $n$ (Unit II §2.12).</li>
+<li><mark>Out-of-bag (OOB) rows</mark>: the rows a tree never saw. They act as a free test set for that tree.</li>
+</ul>
+<div class="tw"><table><tr><th>n (rows)</th><th>$(1 - 1/n)^n$ = share left out</th><th>Distinct share</th></tr>
+<tr><td>5</td><td>0.3277</td><td>0.6723</td></tr>
+<tr><td>10</td><td>0.3487</td><td>0.6513</td></tr>
+<tr><td>100</td><td>0.3660</td><td>0.6340</td></tr>
+<tr><td>1000</td><td>0.3677</td><td>0.6323</td></tr>
+<tr><td>limit</td><td>$e^{-1} = 0.3679$</td><td>$1 - e^{-1} = 0.6321$</td></tr></table></div>
+<h4>Steps of bagging</h4>
+<ol>
+<li>For b = 1 to B: draw n rows <b>with replacement</b> from the n training rows.</li>
+<li>Grow a decision tree on that sample. Plain bagging uses all features at each split.</li>
+<li>Store the tree and keep its out-of-bag rows.</li>
+<li>Aggregate the B trees: majority vote for classes (mode), average for numbers.</li>
+</ol>
+<div class="note"><b>Common mistake:</b> the notes' step list says "select a random sample ... <b>without</b> replacement". Bootstrap sampling is <b>with</b> replacement; without it every sample is just a shuffle of the same rows.</div>
+<div class="note"><b>Common mistake:</b> the notes say "a subset of m features is chosen randomly" and "repeated n times". The random feature subset belongs to Random Forest (topic 3.12), not to plain bagging. And the repeat count is B, the number of trees, not n, the number of rows.</div>
+<h4>Why variance falls, and the aggregation step</h4>
+<ul>
+<li><mark>Idea</mark>: each tree is unstable (high variance). Averaging many unstable predictions gives a steadier one. If B predictions with variance $\sigma^2$ were independent, their average has variance $\sigma^2 / B$. Real trees are correlated, so the drop is smaller.</li>
+<li><mark>Bias</mark>: averaging does not remove a bias that every tree shares. That is why boosting, not bagging, is used to reduce bias.</li>
+<li><mark>Classification</mark>: the class with the most votes (mode). <mark>Regression</mark>: the mean of the predictions.</li>
+<li><mark>Base learner</mark>: any model works; if none is named, the default is a decision tree.</li>
+</ul>
+<div class="ex"><b>Worked example: bootstrap sample of 10 rows</b> (seeded draw, computed in Python)
+<div class="step">Indices drawn with replacement: 8, 0, 1, 2, 1, 8, 8, 5, 0, 0</div>
+<div class="step">Distinct rows used: {0, 1, 2, 5, 8} = 5 rows; rows left out (OOB): 3, 4, 6, 7, 9</div>
+<div class="step">Expected rows left out for n = 10: $(0.9)^{10} \times 10 = 3.49$; this draw left out 5, which is normal variation</div>
+<span class="ans">A bootstrap sample of 10 rows here has 5 distinct rows and 5 OOB rows.</span></div>
+<div class="ex"><b>Worked example: majority vote of 5 trees</b> (votes for one test record)
+<div class="step">Tree predictions: [1, 0, 1, 1, 0]</div>
+<div class="step">Count of 1 = 3, count of 0 = 2; the mode is 1</div>
+<span class="ans">Bagged prediction: class 1 (3 votes out of 5)</span></div>
+<h4>Advantages and disadvantages</h4>
+<div class="tw"><table><tr><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td>Minimises overfitting of the data</td><td>Harder to read than one tree (many trees)</td></tr>
+<tr><td>Improves accuracy over one tree</td><td>B times the training cost and memory</td></tr>
+<tr><td>Deals with high-dimensional data</td><td>Does not reduce bias much</td></tr>
+<tr><td>Works for classification and regression</td><td>Correlated trees limit the gain</td></tr></table></div>
+<div class="mn"><b>Mnemonic</b> <b>"B-B-A"</b>: <b>B</b>ootstrap (with replacement), <b>B</b>uild B trees, <b>A</b>ggregate by vote or average.</div>
+<div class="recall"><b>Quick recall</b> Bagging = bootstrap (with replacement) + one model per sample + vote/average. Cuts variance. Each sample leaves out about 36.8% of rows (OOB). Notes' steps: fix "without" to "with" replacement and "n times" to B times.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-boosting">
+<h3>3.11 Boosting and AdaBoost</h3>
+<p class="hook">The first model makes mistakes. The next model is told to focus on those exact mistakes, and so on. The final answer is a vote where the better models count more. <span class="hg">(galti par dhyaan, baar baar)</span></p>
+<div class="def"><b>Definition:</b> <mark>Boosting</mark> builds a <mark>strong learner</mark> from many <mark>weak learners</mark> trained <mark>in sequence</mark>; each new learner gives more weight to the examples the previous ones got wrong. A weak learner classifies slightly better than random guessing.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Model 1<small>equal weights</small></div><div class="ar">raise weight of errors</div>
+<div class="n">Model 2<small>focuses on errors</small></div><div class="ar">raise weight of errors</div>
+<div class="n">Model 3</div><div class="ar">weighted vote</div>
+<div class="n hi">Strong learner</div>
+</div></div><figcaption><b>Fig 3.25</b> · Boosting: weak learners in sequence, each one re-weighting the examples the previous ones misclassified</figcaption><p class="draw">✍ Draw it: four boxes left to right with arrows labelled "raise weight of errors" and "weighted vote".</p></figure>
+<ul>
+<li><mark>Weak learner</mark>: usually a decision stump (a tree with one split).</li>
+<li><mark>Bias, not variance</mark>: boosting mainly reduces bias (underfitting) by adding learners that fix what the earlier ones missed.</li>
+<li><mark>Sequence matters</mark>: unlike bagging, each model depends on the previous ones, so boosting cannot run all models in parallel.</li>
+<li><mark>AdaBoost</mark>: the first really successful boosting algorithm, built for binary classification; labels are $\pm 1$.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Data $(x_i, y_i)$, $y_i \in \{-1, +1\}$, rounds T</div>
+<div class="n">Set every weight $w_i = 1/n$</div>
+<div class="n">Fit a weak learner (stump) to the weighted data</div>
+<div class="n">Error $\epsilon_t$ = sum of weights of wrong points</div>
+<div class="n">Vote weight $\alpha_t = \tfrac{1}{2}\ln\frac{1-\epsilon_t}{\epsilon_t}$</div>
+<div class="n">Update weights, then divide by their sum</div>
+<div class="n d">t = T ? (if no, go to next round)</div>
+<div class="n hi">Final $H(x) = \text{sign}(\sum_t \alpha_t h_t(x))$</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.26</b> · AdaBoost flowchart: weighted stump, error, vote weight, weight update, repeat T rounds, then the signed weighted vote</figcaption><p class="draw">✍ Draw it: oval, parallelogram, four process boxes, diamond "t = T?" with a loop back, a highlighted box, oval.</p></figure>
+<h4>The AdaBoost formulas</h4>
+<div class="ex"><b>AdaBoost, round t</b>
+<div class="step">$$\epsilon_t = \sum_{i:\, h_t(x_i) \ne y_i} w_i \qquad \alpha_t = \tfrac{1}{2}\ln\frac{1-\epsilon_t}{\epsilon_t}$$</div>
+<div class="step">$$w_i \leftarrow w_i\, e^{-\alpha_t y_i h_t(x_i)} \quad \text{then divide every } w_i \text{ by } \sum_j w_j$$</div>
+<span class="ans">Final: $H(x) = \text{sign}\big(\sum_t \alpha_t h_t(x)\big)$</span></div>
+<ul>
+<li><mark>Small error, large vote</mark>: a learner with $\epsilon_t$ small gets a large $\alpha_t$. With $\epsilon_t = 0.25$, $\alpha_t = \frac{1}{2}\ln 3 = 0.5493$.</li>
+<li><mark>Correct point</mark>: $y_i h_t(x_i) = +1$, so its weight is multiplied by $e^{-\alpha_t}$ (smaller). <mark>Wrong point</mark>: multiplied by $e^{+\alpha_t}$ (bigger).</li>
+<li><mark>Normaliser</mark>: $Z = 2\sqrt{\epsilon_t(1-\epsilon_t)}$ equals the sum of the unnormalised weights, so the new weights sum to 1.</li>
+</ul>
+<h4>Worked example: round 1 on eight points</h4>
+<div class="ex"><b>Example</b> · $x = 1, \dots, 8$; $y = +1, +1, -1, -1, -1, +1, +1, -1$; stump $h_1$: predict $+1$ if $x \lt 2.5$, else $-1$ (computed in Python; this stump is the unique best)
+<div class="step">Start: $w_i = 1/8 = 0.125$ for all 8 points, so $\sum w = 1$.</div>
+<div class="step">Wrong points: $x = 6$ and $x = 7$ (labelled +1, predicted −1). $\epsilon_1 = 0.125 + 0.125 = 0.25$.</div>
+<div class="step">$\alpha_1 = \tfrac{1}{2}\ln\frac{0.75}{0.25} = \tfrac{1}{2}\ln 3 = 0.5493$; $e^{-\alpha_1} = 0.5774$; $e^{\alpha_1} = 1.7321$.</div>
+<div class="step">Unnormalised: correct $0.125 \times 0.5774 = 0.0722$; wrong $0.125 \times 1.7321 = 0.2165$. Sum $Z = 6(0.0722) + 2(0.2165) = 0.866 = 2\sqrt{0.25 \times 0.75}$.</div>
+<span class="ans">Normalised weights: correct points $0.0722 / 0.866 = 1/12 = 0.0833$; wrong points $0.2165 / 0.866 = 1/4 = 0.25$. Check: $6 \times \tfrac{1}{12} + 2 \times \tfrac{1}{4} = 1$.</span></div>
+<div class="tw"><table><tr><th>$x$</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+<tr><th>$y$</th><td>+1</td><td>+1</td><td>−1</td><td>−1</td><td>−1</td><td>+1</td><td>+1</td><td>−1</td></tr>
+<tr><th>$h_1$</th><td>+1</td><td>+1</td><td>−1</td><td>−1</td><td>−1</td><td>−1</td><td>−1</td><td>−1</td></tr>
+<tr><th>Right?</th><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td><b>no</b></td><td><b>no</b></td><td>yes</td></tr>
+<tr><th>$w_2$</th><td>1/12</td><td>1/12</td><td>1/12</td><td>1/12</td><td>1/12</td><td>1/4</td><td>1/4</td><td>1/12</td></tr></table></div>
+<p>Round 2 is not worked here: after round 1 the two misclassified points carry half the total weight, In round 2, two stumps tie for the best error on this toy set (round 1 has a unique best stump), so round 2 would need a tie-break rule that is not stated.</p>
+<h4>Gradient boosting (one line each)</h4>
+<ul>
+<li><mark>Start</mark> with a constant prediction $F_0$, the mean of y for squared-error loss.</li>
+<li><mark>Residuals</mark>: $r_i = y_i - F_{m-1}(x_i)$. Fit a new small tree $h_m$ to the residuals, not to y.</li>
+<li><mark>Update</mark>: $F_m = F_{m-1} + \nu\, h_m$ with learning rate $\nu$ (the notes' code uses $\nu = 1.0$). Example: $y = [2, 4, 6, 10]$, $F_0 = 5.5$, residuals $[-3.5, -1.5, 0.5, 4.5]$ (they sum to 0, as they should).</li>
+</ul>
+<h4>Bagging versus boosting (with the bias and variance split)</h4>
+<div class="tw"><table><tr><th>Point</th><th>Bagging</th><th>Boosting</th></tr>
+<tr><td>Training</td><td>Parallel, independent</td><td>Sequential, dependent</td></tr>
+<tr><td>Data for each model</td><td>Bootstrap samples</td><td>Same data, re-weighted</td></tr>
+<tr><td>Model weights</td><td>Equal</td><td>Based on accuracy (α)</td></tr>
+<tr><td>Mainly reduces</td><td>Variance (overfitting)</td><td>Bias (underfitting)</td></tr>
+<tr><td>Base learner</td><td>Deep trees</td><td>Stumps (weak)</td></tr>
+<tr><td>Noise and outliers</td><td>Robust</td><td>Sensitive</td></tr>
+<tr><td>Example</td><td>Random forest</td><td>AdaBoost, gradient boosting</td></tr></table></div>
+<h4>Advantages and disadvantages</h4>
+<ul>
+<li><mark>Advantages</mark>: resilient, versatile across problems, and "provably effective".</li>
+<li><mark>Disadvantages</mark>: sensitive to outliers, because each model is forced to fix the errors of the one before, including errors on bad points.</li>
+</ul>
+<div class="note"><b>Common mistake:</b> the notes say boosting "curbs over-fitting easily". Boosting can overfit noisy data, as the notes themselves say in the risk point of Unit II §2.12. Write both.</div>
+<div class="note"><b>Common mistake:</b> the notes say boosting is "almost impossible to scale up". This is overstated: boosting is sequential, so it is harder to parallelise across models, but libraries such as XGBoost and LightGBM are built for large data (check their documentation for current limits).</div>
+<div class="note"><b>Common mistake:</b> the notes call weak learners "prone to overfitting" (page 9) but also say they have high bias (page 1). A stump is too simple, so it underfits (high bias). Write "high bias" for weak learners.</div>
+<div class="mn"><b>Mnemonic</b> <b>"E-A-U-N"</b>: <b>E</b>rror of the weak learner (ε), <b>A</b>lpha (the vote weight), <b>U</b>pdate the weights, <b>N</b>ormalise them. Repeat T rounds.</div>
+<div class="recall"><b>Quick recall</b> Boosting = sequential weak learners that re-weight mistakes; cuts bias. AdaBoost: ε = sum of wrong weights; α = ½ ln((1−ε)/ε); wrong weights ×e^{α}, right ×e^{−α}; normalise; vote sign(Σ α h). Gradient boosting fits residuals.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-rf">
+<h3>3.12 Random forests</h3>
+<p class="hook">Bagging with one extra rule: at every split, a tree may look at only a few random features. No single strong feature can dominate every tree, so the trees disagree more and their vote is more reliable. <span class="hg">(har split par sirf kuch features dekho)</span></p>
+<div class="def"><b>Definition:</b> A <mark>random forest</mark> is bagging of decision trees with one extra rule: each tree is grown on a bootstrap sample, and at each split only a <mark>random subset of m features</mark> out of the p available is considered for the best split.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 230" width="680">
+<text class="l" x="20" y="66">split 1</text>
+<rect class="hi" x="130" y="40" width="100" height="40" rx="6"/><text x="180" y="65">x1</text>
+<rect x="260" y="40" width="100" height="40" rx="6"/><text x="310" y="65">x2</text>
+<rect class="hi" x="390" y="40" width="100" height="40" rx="6"/><text x="440" y="65">x3</text>
+<rect x="520" y="40" width="100" height="40" rx="6"/><text x="570" y="65">x4</text>
+<text class="l" x="20" y="146">split 2</text>
+<rect x="130" y="120" width="100" height="40" rx="6"/><text x="180" y="145">x1</text>
+<rect class="hi" x="260" y="120" width="100" height="40" rx="6"/><text x="310" y="145">x2</text>
+<rect x="390" y="120" width="100" height="40" rx="6"/><text x="440" y="145">x3</text>
+<rect class="hi" x="520" y="120" width="100" height="40" rx="6"/><text x="570" y="145">x4</text>
+<text class="s" x="340" y="200">p = 4 features, m = 2 tried per split; the highlighted pair is different at each split</text>
+</svg></div><figcaption><b>Fig 3.27</b> · Random forest feature sampling: each split gets a fresh random subset of m = 2 features out of p = 4</figcaption><p class="draw">✍ Draw it: two rows of four small boxes (x1 to x4); in row 1 shade x1 and x3, in row 2 shade x2 and x4; write "split 1" and "split 2" on the left.</p></figure>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Training data (n rows), B trees, m features per split</div>
+<div class="n">Draw a bootstrap sample (n rows, with replacement)</div>
+<div class="n">Grow the tree: at each node pick m random features, take the best split</div>
+<div class="n">Store the tree; keep its out-of-bag rows</div>
+<div class="n d">B trees built?</div>
+<div class="n hi">Aggregate: majority vote or average</div>
+<div class="n io">Output prediction</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.28</b> · Random forest algorithm: bootstrap rows, random features at every split, B trees, then vote or average</figcaption><p class="draw">✍ Draw it: oval, parallelogram, three process boxes, diamond "B trees built?" with a loop back, a highlighted box, parallelogram, oval.</p></figure>
+<ul>
+<li><mark>Two randomnesses</mark>: random <b>rows</b> (bootstrap, as in bagging) and random <b>features</b> (m of p at every split).</li>
+<li><mark>Typical m</mark> (a common rule of thumb): $\sqrt{p}$ for classification and $p/3$ for regression. Library defaults differ, so check the documentation of the version you use.</li>
+<li><mark>Special case</mark>: if m = p, every split sees all features, and the random forest becomes bagging.</li>
+<li><mark>Why the features help</mark>: one strong predictor would otherwise dominate every tree and make them similar. A fresh feature sample per split makes the trees less alike, so the vote gains more.</li>
+<li><mark>Prediction</mark>: classification by majority vote of the trees; regression by the average of the trees' numbers.</li>
+<li><mark>OOB error</mark>: predict each row only with the trees that did not see it (about 36.8% of trees), then score. This gives a test-like error without a separate test set.</li>
+<li><mark>Feature importance</mark>: measure how much splits on a feature reduce impurity across the forest, or how much accuracy falls when that feature is shuffled.</li>
+<li><mark>Advantages</mark>: large accuracy gains from many trees; handles high-dimensional data efficiently. <mark>Limitation</mark>: some loss of interpretability.</li>
+</ul>
+<h4>Worked arithmetic: features per split</h4>
+<div class="ex"><b>Example</b> · how many features each split may try (computed in Python)
+<div class="step">Classification with p = 13: $\sqrt{13} = 3.606$, so m = 3 (round down)</div>
+<div class="step">Regression with p = 13: $13 / 3 = 4.333$, so m = 4 (round down)</div>
+<div class="step">Iris (p = 4), classification: $\sqrt{4} = 2$, so each split tries 2 of the 4 features</div>
+<span class="ans">Iris bagging exercise used max_features = 3 of 4 (75%), not 2.</span></div>
+<h4>Decision tree versus bagging versus random forest</h4>
+<div class="tw"><table><tr><th>Point</th><th>One decision tree</th><th>Bagging</th><th>Random forest</th></tr>
+<tr><td>Rows per tree</td><td>All rows</td><td>Bootstrap sample</td><td>Bootstrap sample</td></tr>
+<tr><td>Features per split</td><td>All p</td><td>All p</td><td>Random m of p</td></tr>
+<tr><td>Trees' similarity</td><td>One tree</td><td>Trees can look alike</td><td>Less alike, so the vote gains more</td></tr>
+<tr><td>Combined by</td><td>Not needed</td><td>Vote or average</td><td>Vote or average</td></tr>
+<tr><td>Variance</td><td>High</td><td>Lower</td><td>Usually the lowest of the three</td></tr>
+<tr><td>Interpretability</td><td>Easy to read</td><td>Hard</td><td>Hardest</td></tr></table></div>
+<h4>The iris exercise: what can and cannot be concluded</h4>
+<ul>
+<li>Bagging: 100 trees, max_features = 3, random_state = 0. The notes report a test score of 0.9555555555555556. The test set has 0.3 × 150 = 45 flowers, and $43/45 = 0.9556$, so the bagged model got 2 of 45 wrong.</li>
+<li>Random forest: 100 trees, max_depth = 2. The notes show <b>no</b> output for this cell, and its train-test split has no fixed random_state, so its score changes from run to run.</li>
+<li>The notes conclude the two results are "the same". That is not shown: the trees differ in depth (2 versus unlimited) and in features per split (2 versus 3), and the notes report only the bagging score.</li>
+</ul>
+<div class="note"><b>Common mistake:</b> the notes say "the final accuracy values of the model are given by the means of accuracies of each individual decision tree". Wrong: a forest does not average the trees' accuracies. It takes a majority vote (classification) or averages the trees' predicted numbers (regression).</div>
+<div class="note"><b>Common mistake:</b> the notes say random forests are "generally not applied for regression problems". Wrong as a general claim: regression forests are common (the notes' own code imports RandomForestRegressor). Random forests can be less good than boosting in some cases, but that is not a reason to avoid them for regression.</div>
+<div class="mn"><b>Mnemonic</b> <b>"B-F-V"</b>: <b>B</b>ootstrap rows, <b>F</b>eature subset at every split, <b>V</b>ote (or average) the trees.</div>
+<div class="recall"><b>Quick recall</b> Random forest = bagging + m random features per split (√p for classification, p/3 for regression, check your library). Prediction: vote or average, never the mean of tree accuracies. m = p gives bagging. OOB rows give a free error estimate.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-short">
+<h3>3.13 Short answers (1.5 marks)</h3>
+<dl class="sa">
+<dt>1. What is clustering, and how does it differ from classification?</dt><dd>Clustering groups unlabelled data points so that points in one group are similar to each other. Classification needs labelled data and predicts a known class; clustering has no labels, so its groups get only arbitrary cluster-IDs.</dd>
+<dt>2. Hard vs soft clustering?</dt><dd>Hard clustering puts each point in exactly one cluster. Soft clustering (for example fuzzy clustering) gives each point a probability of belonging to each cluster.</dd>
+<dt>3. Name the main families of clustering methods.</dt><dd>Partitioning (K-means, PAM, CLARA), hierarchical, density-based, distribution / model-based, and fuzzy (soft). Grid-based is a further family.</dd>
+<dt>4. What does K-means minimise?</dt><dd>The within-cluster sum of squares, the sum over clusters of squared distances from each point to its centroid. Each centroid is the mean of its members.</dd>
+<dt>5. How does the elbow method choose k?</dt><dd>Run K-means for several k, plot WCSS against k, and pick the k where the curve bends sharply. WCSS always falls as k rises, so the bend, not the minimum, is the signal.</dd>
+<dt>6. Why does K-means fail on concentric rings?</dt><dd>It cuts the plane with straight boundaries (nearest-mean cells), so it mixes the rings. It suits only round, similar-size clusters.</dd>
+<dt>7. What is the kernel trick in kernel K-means?</dt><dd>Distances are computed in a feature space through a kernel K(x,z) = phi(x) . phi(z). Only kernel values are needed, so the feature map phi is never computed.</dd>
+<dt>8. What is the curse of dimensionality?</dt><dd>As the number of dimensions grows, data becomes sparse and pairwise distances become almost equal, so distance-based methods lose their power. In 10 dimensions only about 0.25 % of a cube's volume lies inside its inscribed ball.</dd>
+<dt>9. Feature selection vs feature extraction?</dt><dd>Selection keeps a subset of the original features unchanged. Extraction builds new features as combinations of all original features (PCA, LDA, kernel PCA).</dd>
+<dt>10. Forward vs backward selection?</dt><dd>Forward starts with no features and adds, one at a time, the feature that lowers the validation error most. Backward starts with all features and removes, one at a time, the feature whose removal raises the error least.</dd>
+<dt>11. What are principal components?</dt><dd>New orthogonal axes, ordered by variance: PC1 has the largest possible variance, PC2 the largest among directions perpendicular to PC1, and so on. The PCs are uncorrelated.</dd>
+<dt>12. What do eigenvalues and eigenvectors mean in PCA?</dt><dd>The eigenvectors of the covariance matrix are the PC directions. Each eigenvalue is the variance along its eigenvector; its share of the total, lambda_i / sum of lambdas, is the explained variance.</dd>
+<dt>13. How does kernel PCA differ from PCA?</dt><dd>PCA finds straight axes from the d x d covariance matrix. Kernel PCA works on the n x n centred kernel matrix, so it can extract curved, non-linear structure, depending on the kernel chosen.</dd>
+<dt>14. Can PCA be used for feature selection or classification?</dt><dd>Not as a selector: PCA is feature extraction, since each principal component mixes all the original features. It is unsupervised and ignores the labels, so it is not a classifier. It can still be a preprocessing step before a classifier.</dd>
+<dt>15. Define matrix factorization.</dt><dd>Writing a matrix R (m x n) as a product $R \approx UV^T$, with U (m x k) and V (n x k). k is the number of latent factors and is much smaller than m and n.</dd>
+<dt>16. How is a rating predicted from latent factors?</dt><dd>Dot product of the user vector and the item vector: $\hat{r}_{ui} = p_u \cdot q_i = \sum_{f} p_{uf} q_{if}$. For $[2, 1] \cdot [1, 3] = 2 + 3 = 5$.</dd>
+<dt>17. Write the gradient-descent update rules for matrix factorization, in the form used by Numerical 7.</dt><dd>$p_u \leftarrow p_u + \eta\, e_{ui} q_i$ and $q_i \leftarrow q_i + \eta\, e_{ui} p_u$, with $e_{ui} = r_{ui} - \hat{r}_{ui}$. Both use the old values. The regularised form adds $-\eta \lambda p_u$.</dd>
+<dt>18. Differentiate SVD and NMF.</dt><dd>SVD writes $R = U\Sigma V^T$ with singular values and vectors and needs a complete matrix. NMF writes $R \approx WH$ with every entry of W and H non-negative.</dd>
+<dt>19. What is matrix completion?</dt><dd>Estimating the missing entries of a partially observed matrix from the observed entries and an assumption about its structure, usually that the full matrix has low rank.</dd>
+<dt>20. State the rank-1 test for a 2 x 2 matrix.</dt><dd>$\begin{bmatrix} a & b \\ c & d \end{bmatrix}$ has rank 1 when $ad - bc = 0$. Solve this for a missing entry; for $\begin{bmatrix} 2 & 4 \\ 3 & x \end{bmatrix}$ this gives $x = 6$.</dd>
+<dt>21. Define ensemble learning.</dt><dd>Combining several base (weak) learners so the combined model is more accurate and stable than any one. A weak learner has high bias or high variance.</dd>
+<dt>22. Differentiate hard voting and soft voting.</dt><dd>Hard voting takes the majority (mode) of the predicted labels. Soft voting averages the predicted class probabilities and picks the largest average.</dd>
+<dt>23. Define bootstrap sampling.</dt><dd>Drawing n rows from n training rows with replacement, so some rows repeat and some are left out. The left-out rows are called out-of-bag.</dd>
+<dt>24. What share of rows does a bootstrap sample leave out?</dt><dd>$(1 - 1/n)^n$, which tends to $e^{-1} \approx 0.368$. So on average about 63.2% of the $n$ original rows appear in a bootstrap sample, for large $n$.</dd>
+<dt>25. Differentiate bagging and boosting.</dt><dd>Bagging trains models in parallel on bootstrap samples and cuts variance. Boosting trains models in sequence, re-weighting earlier mistakes, and cuts bias.</dd>
+<dt>26. Give the AdaBoost vote weight and the weight update.</dt><dd>$\alpha_t = \frac{1}{2}\ln\frac{1-\epsilon_t}{\epsilon_t}$; then $w_i \leftarrow w_i e^{-\alpha_t y_i h_t(x_i)}$ and divide by the sum of the weights.</dd>
+<dt>27. How does a random forest choose features?</dt><dd>At each split it considers only a random subset of m of the p features, drawn afresh for every split. A common default is $\sqrt{p}$ for classification and $p/3$ for regression (check your library).</dd>
+<dt>28. How does a random forest make its prediction?</dt><dd>Majority vote of the trees for classes, average of the trees' numbers for regression. Not the mean of the trees' accuracies.</dd>
+</dl>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-long">
+<h3>3.14 Long-answer frames (15 marks)</h3>
+
+<h4>Q1. Explain unsupervised learning and clustering. Describe the types of clustering methods with a diagram.</h4>
+<ol>
+<li>Define unsupervised learning: models trained on unlabelled data; the algorithm finds hidden structure by itself.</li>
+<li>Table: supervised vs unsupervised (data, goal, teacher, examples: linear and logistic regression vs K-means and PCA).</li>
+<li>Define clustering: grouping unlabelled points so that points in a group are more similar than points in other groups; cluster-IDs.</li>
+<li>Hard clustering (one cluster per point) vs soft clustering (probability per cluster, fuzzy).</li>
+<li>Draw Fig 3.1 (tree: hard clustering with partitioning, hierarchical, density-based, model-based and grid-based; soft clustering with fuzzy).</li>
+<li>Partitioning: K-means, PAM, CLARA; each needs the number of clusters in advance.</li>
+<li>Distance measures: Euclidean, Manhattan, Minkowski, Hamming, with the formulas.</li>
+<li>Compactness (K-means) vs connectivity (points linked through neighbours).</li>
+<li>Applications: customer segmentation, image segmentation and colour quantization (24-bit to 256 colours), document grouping, anomaly detection.</li>
+<li>Draw Fig 3.2 (unlabelled data, cluster, groups, use) and conclude: clustering is exploration or preprocessing.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (definition, table, types with Fig 3.1); (b) = points 6-10 (distance measures, approaches, applications, Fig 3.2).</li>
+</ol>
+
+<h4>Q2. Explain the K-means algorithm with a worked example and the elbow method.</h4>
+<ol>
+<li>Define K-means: partition n points into k clusters by minimising WCSS, with centroids as means.</li>
+<li>Write the WCSS formula and the centroid formula.</li>
+<li>Algorithm steps: choose k, pick initial centres, assign to nearest (Euclidean), recompute means, repeat until no change.</li>
+<li>Draw Fig 3.3 (flowchart: start, data and k, pick centres, assign, average, decision, stop).</li>
+<li>Worked example: data x1 = 1, 2, 2, 3, 4, 5 and x2 = 1, 1, 3, 2, 3, 5; initial centres (2,1) and (2,3).</li>
+<li>Pass 1 distance table; tie for x4 put in the first cluster; new centres (2.00, 1.33) and (3.67, 3.67).</li>
+<li>Pass 2 and pass 3 tables; the pass-3 assignments equal pass 2, so the algorithm stops.</li>
+<li>Final clusters with centres (2.00, 1.75) and (4.50, 4.00); total WCSS 7.25. Draw Fig 3.4 (scatter of the clusters).</li>
+<li>Elbow method: WCSS for k = 1 to 4 is 22.33, 7.25, 3.17, 1.50; draw Fig 3.5; the bend is at k = 2.</li>
+<li>Advantages, limitations (needs k, local optimum, outliers, round clusters only) and the mnemonic AAR.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 with Fig 3.3; (b) = points 5-11 with the worked example, Fig 3.4, Fig 3.5 and limitations.</li>
+</ol>
+
+<h4>Q3. Describe kernel K-means and show why it is needed. Use the rings example.</h4>
+<ol>
+<li>State the limitation of K-means: straight-line cells, only round clusters.</li>
+<li>Draw Fig 3.6 (two concentric rings with the wrong straight-line split).</li>
+<li>Define the kernel trick: K(x,z) = phi(x) . phi(z); the feature map is never computed.</li>
+<li>Give the kernels: polynomial (x . z + c)^d and RBF e^(-gamma ||x - z||^2).</li>
+<li>Draw Fig 3.7 (input space, feature map, feature space, k-means in feature space, clusters).</li>
+<li>Write the feature-space distance formula with its three terms and explain each term in words.</li>
+<li>Algorithm: random initial partition, distances by the formula, assign to nearest, repeat until no change.</li>
+<li>Worked example: one point 2 against clusters {0, 1} and {4, 5} with RBF gamma = 0.5 gives squared distances 1.0614 and 1.6568; the point goes to the first cluster.</li>
+<li>Table: K-means vs kernel K-means (space, shape, centre, input, cost, starts).</li>
+<li>Limitations: kernel choice, gamma, n squared memory.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (limitation, rings, trick, kernels, Fig 3.6, Fig 3.7); (b) = points 6-10 (formula, algorithm, example, table).</li>
+</ol>
+
+<h4>Q4. What is the curse of dimensionality? Explain dimensionality reduction by feature selection and feature extraction.</h4>
+<ol>
+<li>Define the curse of dimensionality; the notes' 200-point example: ratio of standard deviation to mean of distances falls with dimension.</li>
+<li>Worked example: inside-the-ball fractions 78.54 %, 52.36 %, 30.84 % and 0.25 % for d = 2, 3, 4, 10.</li>
+<li>Define dimensionality reduction (fewer variables, principal variables).</li>
+<li>List the reasons to reduce: complexity, cost, robustness, fewer examples, less overfitting, speed, understanding, visualisation.</li>
+<li>Draw Fig 3.8 (tree of selection and extraction methods).</li>
+<li>Feature selection premise: redundant or irrelevant features.</li>
+<li>Forward selection: steps, stopping rule, Fig 3.9, cost n + (n-1) + ... + (n-k), O(n squared).</li>
+<li>Backward selection: steps and Fig 3.10.</li>
+<li>Feature extraction: PCA (unsupervised), LDA (supervised), kernel PCA; table selection vs extraction.</li>
+<li>Error measures: MSE and misclassification rate (formulas).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (curse with the cube example, reasons); (b) = points 5-11 (selection, extraction, Fig 3.8 to 3.10, table).</li>
+</ol>
+
+<h4>Q5. Explain the principle of PCA with diagrams, and compute the first principal component of a 2-D data set.</h4>
+<ol>
+<li>Define PCA: orthogonal transformation to uncorrelated principal components ordered by variance.</li>
+<li>Explain the idea: rotate axes; PC1 has maximum variance; PCs are perpendicular; the notes' warning that real PCA uses variance, not range.</li>
+<li>Draw Fig 3.11 (four points, mean, PC1 and PC2 directions).</li>
+<li>Define eigenvector (direction kept under the matrix) and eigenvalue (variance along it).</li>
+<li>Steps: standardise, covariance (divisor N - 1), det(S - lambda I) = 0, eigenvectors normalised, sort, choose p, project. Draw Fig 3.12.</li>
+<li>Numerical: means 8 and 8.5; deviations; covariance matrix [[14, -11], [-11, 23]].</li>
+<li>Characteristic equation lambda squared minus 37 lambda plus 201; eigenvalues 30.3849 and 6.6151.</li>
+<li>Eigenvector for lambda1: (11, -16.3849), normalised to (0.5574, -0.8303); e2 = (0.8303, 0.5574).</li>
+<li>Explained variance 82.12 % and 17.88 %; keep PC1; draw Fig 3.13 (scree plot).</li>
+<li>PC1 scores -4.3052, 3.7361, 5.6928, -5.1238; check that their variance equals lambda1.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (idea, eigen meaning, steps, Fig 3.11 and 3.12); (b) = points 5-11 (numerical, scores, scree, advantages and limitations).</li>
+</ol>
+
+<h4>Q6. Explain kernel PCA and compare it with PCA. Work out the three-point example.</h4>
+<ol>
+<li>State why linear PCA fails on curved structure.</li>
+<li>Define kernel PCA: PCA in feature space through a kernel; Schölkopf, Smola and Müller (1998).</li>
+<li>List kernels from Unit II: linear, polynomial, RBF; draw Fig 3.14 (kernel tree).</li>
+<li>Steps: kernel matrix, centring with 1_n, eigen-decomposition of K-tilde, normalisation by 1 over root lambda, projection. Draw Fig 3.15.</li>
+<li>Example with x = 0, 1, 2 and gamma = 0.5: kernel matrix and centred matrix values.</li>
+<li>Eigenvalues 0.8647, 0.2364, 0; the zero eigenvalue explained by centring.</li>
+<li>First component alpha = (0.7604, 0, -0.7604); training scores (0.6575, 0, -0.6575).</li>
+<li>Table: PCA vs kernel PCA (matrix size, shape found, components, cost, new point, interpretation).</li>
+<li>Limitations: choice of kernel and gamma; eigen-decomposition of n by n; pre-image problem.</li>
+<li>Common mistake: skipping the centring step, and not dividing alpha by root lambda.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (why, definition, kernels, steps, Fig 3.14, 3.15); (b) = points 6-11 (computed example, table, limitations).</li>
+</ol>
+
+<h4>Q7. Explain matrix factorization for a recommender system. How are ratings predicted?</h4>
+<ol>
+<li>Define: $R \approx UV^T$, with k latent factors; one line on why k is much smaller than m and n.</li>
+<li>Draw Fig 3.16 (R is m x n, approximated by U (m x k) times Vᵀ (k x n)).</li>
+<li>Meaning of the factors: a row of U is a user's strength on each hidden feature; a row of V is an item's.</li>
+<li>Prediction: $\hat{r}_{ui} = p_u \cdot q_i = \sum_f p_{uf} q_{if}$; example $[2, 1] \cdot [1, 3] = 5$.</li>
+<li>Why it saves space: $m \cdot n$ cells against $(m + n)k$ numbers; 5 x 10 with k = 2 gives 50 against 30.</li>
+<li>Training on observed cells only: error $e = r - \hat{r}$, squared error, and the regularised loss with $\lambda$.</li>
+<li>Draw Fig 3.18 (gradient-descent training loop over the observed pairs).</li>
+<li>Update rules: $p \leftarrow p + \eta e q$ and $q \leftarrow q + \eta e p$, both with old values; one-step example $r = 5$, $p = 2$, $q = 1$, $\eta = 0.1$ gives 2 → 3.68.</li>
+<li>Types: SVD, NMF and the gradient-descent method (truncated SVD and ALS are further methods).</li>
+<li>Applications: recommendations, compression, noise reduction, missing values. If asked as 7.5 + 7.5: (a) = points 1-5 (idea, prediction, storage), (b) = points 6-10 (training, update, example, applications).</li>
+</ol>
+<h4>Q8. What is matrix completion? Explain the rank-1 method with an example.</h4>
+<ol>
+<li>Define: estimating missing entries from observed entries plus a structural assumption, usually low rank.</li>
+<li>Draw Fig 3.19 (partial matrix, assume low rank, fit factors, dot product, completed matrix).</li>
+<li>The problem: blanks can take any value, so it is underdetermined without an assumption; use the notes' 3 x 3 example with ?.</li>
+<li>Why needed: real data has gaps (users rate few items, sensors fail, pixels are corrupted).</li>
+<li>Low-rank meaning: rank 1 means every row is a multiple of one row; $\begin{bmatrix} 2 & 4 \\ 3 & 6 \end{bmatrix}$ has rank 1.</li>
+<li>2 x 2 test: rank 1 needs $\det = ad - bc = 0$; $\begin{bmatrix} 2 & 4 \\ 3 & x \end{bmatrix}$ gives $x = 6$.</li>
+<li>Proportional rows: row 2 = 2 x row 1 gives x = 8 in Numerical 9; a 2 x 2 minor gives x = 6 in Numerical 10.</li>
+<li>Draw Fig 3.20 (methods tree: algebraic, baseline, factorization, nuclear norm).</li>
+<li>Baselines: average of observed values (4); user + item − overall gives 4 + 3 − 3.5 = 3.5.</li>
+<li>Matrix factorization versus completion table; the notes' answer to Q4 is wrong (8/3 should be 8). If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10 (plus the table if time allows).</li>
+</ol>
+<h4>Q9. Explain ensemble learning and the voting schemes with a worked example.</h4>
+<ol>
+<li>Define ensemble learning and a weak learner (high bias or high variance).</li>
+<li>Bias and variance: underfitting (high bias) and overfitting (high variance); ensembles reduce either one.</li>
+<li>Draw Fig 3.21 (model-combination tree: multi-expert global and local, multistage cascading).</li>
+<li>Combining rules: sum (most used), median (robust), minimum (pessimistic), maximum (optimistic), product (veto).</li>
+<li>Hard voting: mode of labels; votes [1, 1, 0] give class 1.</li>
+<li>Draw Fig 3.22 (soft-voting diagram); equal weights give $[0.367, 0.633]$, so class 1; the notes' 0.363 and 0.627 sum to 0.99.</li>
+<li>Weighted vote: $\hat{y} = \arg\max_i \sum_j w_j [C_j(x) = i]$; the weights 0.2, 0.2, 0.6 flip the answer to class 0.</li>
+<li>Notes' [0.36, 0.64] needs a second classifier the notes never state; say so in the exam if asked to reproduce it.</li>
+<li>Stacking: base outputs go to a meta-learner; bagging, boosting and stacking, one line each.</li>
+<li>Condition: members must be better than random and make different errors. If asked as 7.5 + 7.5: (a) = points 1-4 (idea, bias, combining rules), (b) = points 5-10 (hard and soft voting, example, stacking).</li>
+</ol>
+<h4>Q10. Explain bagging. Why does it reduce variance, and what are out-of-bag samples?</h4>
+<ol>
+<li>Define bagging (bootstrap aggregating): same learner on bootstrap samples, then vote or average.</li>
+<li>Why: a single tree is unstable (high variance); averaging unstable predictions steadies them.</li>
+<li>Bootstrap: n rows drawn with replacement; some repeat, some are missing.</li>
+<li>Share left out: $(1 - 1/n)^n \to e^{-1} \approx 0.368$; for n = 10 the share left out is 0.349, so 65.1% of the rows appear (computed); as n grows this tends to 63.2%.</li>
+<li>Draw Fig 3.23 (training data, B samples, B trees in parallel, vote or average).</li>
+<li>Steps: for b = 1 to B draw with replacement, grow a tree, store it; then aggregate (mode for classes, mean for numbers).</li>
+<li>Draw Fig 3.24 (bagging flowchart with the diamond "all B trees built?").</li>
+<li>Example: 5 trees vote [1, 0, 1, 1, 0] gives counts 3 and 2, so class 1.</li>
+<li>Variance argument: averaging $B$ independent predictions with variance $\sigma^2$ gives $\sigma^2 / B$; bias is not reduced by averaging.</li>
+<li>Advantages and limits; correct the notes' "without replacement" and "repeat n times". If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10 (plus the correction).</li>
+</ol>
+<h4>Q11. Explain boosting and AdaBoost. Compute one round for eight points.</h4>
+<ol>
+<li>Define boosting: sequence of weak learners, each one focusing on the earlier mistakes; reduces bias.</li>
+<li>Draw Fig 3.25 (model 1, raise weight of errors, model 2, weighted vote, strong learner).</li>
+<li>AdaBoost start: equal weights $w_i = 1/n$; weak learner is a stump.</li>
+<li>Error: $\epsilon_t$ = sum of weights of wrong points; vote weight $\alpha_t = \tfrac{1}{2}\ln\frac{1-\epsilon_t}{\epsilon_t}$.</li>
+<li>Draw Fig 3.26 (AdaBoost flowchart with the round loop and the final sign of the weighted vote).</li>
+<li>Round 1 on $x = 1..8$: stump "+1 if $x \lt 2.5$" is wrong on $x = 6, 7$; $\epsilon = 0.25$, $\alpha = 0.5493$.</li>
+<li>Weight update: correct points times $e^{-\alpha}$ = 0.5774; wrong points times $e^{\alpha}$ = 1.7321; $Z = 0.866$.</li>
+<li>Normalised weights: correct 1/12, wrong 1/4; the two wrong points hold half the weight.</li>
+<li>Gradient boosting: fit residuals; $y = [2, 4, 6, 10]$ gives residuals $[-3.5, -1.5, 0.5, 4.5]$.</li>
+<li>Advantages, the outlier weakness, and the notes' overstatements on overfitting and scaling. If asked as 7.5 + 7.5: (a) = points 1-6 (idea, formulas, round 1), (b) = points 7-10 (update, gradient boosting, advantages).</li>
+</ol>
+<h4>Q12. Explain random forests. How do they differ from bagging and a single tree?</h4>
+<ol>
+<li>Define: bagging of trees plus a random subset of m of p features at every split.</li>
+<li>Draw Fig 3.28 (bootstrap rows, grow with m random features per node, store, B trees built?, vote or average).</li>
+<li>Two randomnesses: rows (bootstrap) and features (per split).</li>
+<li>Draw Fig 3.27 (two rows of four feature boxes; split 1 and split 2 use different pairs).</li>
+<li>Choosing m: $\sqrt{p}$ for classification (p = 13 gives 3); $p/3$ for regression (p = 13 gives 4); check your library.</li>
+<li>m = p means every split sees all features, and the forest equals bagging.</li>
+<li>Prediction: vote for classes, average for numbers; never the mean of tree accuracies (the common error).</li>
+<li>OOB error: each row is scored only by trees that did not see it; feature importance (impurity reduction or permutation).</li>
+<li>Table: single tree, bagging and forest compared on rows, features per split, variance and interpretability.</li>
+<li>Advantages, the interpretability cost, and the notes' wrong claim that forests are not used for regression. If asked as 7.5 + 7.5: (a) = points 1-6 (idea, figures, choosing m), (b) = points 7-10 (prediction, OOB, comparison, limits).</li>
+</ol>
+<a class="top" href="#top">↑ top</a></section>
+</section>

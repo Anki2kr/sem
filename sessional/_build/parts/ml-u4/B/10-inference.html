@@ -1,0 +1,47 @@
+<section class="topic" id="u4-inference">
+<h3>4.10 Bayesian inference</h3>
+<p class="hook">Bayesian inference never says "the answer is exactly this"; it keeps a whole range of possible values and sharpens it as data arrives. <span class="hg">(har naye data ke saath vishwaas ki range tang hoti jaati hai)</span></p>
+<div class="def"><b>Definition:</b> <mark>Bayesian inference</mark> updates a probability distribution over an unknown parameter $\theta$ using data $D$: $$P(\theta \mid D) \propto P(D \mid \theta)\,P(\theta)$$ The posterior is proportional to likelihood × prior; the constant of proportionality is the evidence $P(D)$, which makes the posterior sum to 1.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Prior<small>Beta(2, 2)</small></div><div class="ar">data 1<br>(7 H, 3 T)</div><div class="n hi">Posterior<small>Beta(9, 5)</small></div><div class="ar">more data</div><div class="n">New posterior<small>becomes the next prior</small></div>
+</div></div><figcaption><b>Fig 4.50</b> · Sequential updating: each posterior becomes the prior for the next batch of data</figcaption><p class="draw">✍ Draw it: three boxes in a row with labelled arrows; write the Beta parameters inside the boxes.</p></figure>
+<h4>Coin example (Beta prior, computed)</h4>
+<p>The coin's probability of heads is $\theta$. Prior belief: $\theta \sim \text{Beta}(2, 2)$ (symmetric, centred at 0.5). Data: 7 heads and 3 tails in 10 tosses.</p>
+<div class="ex"><b>Rule</b> (state it, do not derive it) · Beta prior $\text{Beta}(\alpha, \beta)$ with $h$ heads and $t$ tails gives the posterior $\text{Beta}(\alpha + h,\ \beta + t)$.
+<div class="step">Prior: $\text{Beta}(2, 2)$; prior mean $= 2/(2+2) = 0.5$</div>
+<div class="step">Posterior: $\text{Beta}(2 + 7,\ 2 + 3) = \text{Beta}(9, 5)$</div>
+<div class="step">Posterior mean (full Bayesian estimate): $\dfrac{9}{9 + 5} = \dfrac{9}{14} = 0.6429$</div>
+<div class="step">MAP (mode of the posterior): $\dfrac{\alpha - 1}{\alpha + \beta - 2} = \dfrac{8}{12} = 0.6667$</div>
+<div class="step">MLE (likelihood only, no prior): $\dfrac{7}{10} = 0.7000$</div>
+<span class="ans">Bayesian posterior mean $\approx 0.643$; MAP $\approx 0.667$; MLE $= 0.700$. The prior pulls the estimates towards 0.5.</span></div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 480 265" width="480">
+<line class="arr" x1="40" y1="230" x2="450" y2="230"/>
+<line class="dash" x1="240" y1="40" x2="240" y2="230"/>
+<text class="s" x="240" y="250">θ = 0.5 (prior mean)</text>
+<text class="s" x="40" y="250">0</text>
+<text class="s" x="440" y="250">1</text>
+<polyline class="dash" points="40.0,230.0 60.0,212.9 80.0,197.6 100.0,184.1 120.0,172.4 140.0,162.5 160.0,154.4 180.0,148.1 200.0,143.6 220.0,140.9 240.0,140.0 260.0,140.9 280.0,143.6 300.0,148.1 320.0,154.4 340.0,162.5 360.0,172.4 380.0,184.1 400.0,197.6 420.0,212.9 440.0,230.0"/>
+<polyline class="acc" points="40.0,230.0 60.0,230.0 80.0,230.0 100.0,229.9 120.0,229.6 140.0,228.1 160.0,223.9 180.0,214.5 200.0,197.2 220.0,170.6 240.0,135.7 260.0,97.4 280.0,64.0 300.0,45.4 320.0,49.7 340.0,79.0 360.0,126.4 380.0,176.7 400.0,213.4 420.0,228.4 440.0,230.0"/>
+<text class="l s" x="50" y="30">dashed = prior Beta(2, 2)</text>
+<text class="r s" x="450" y="30">solid = posterior Beta(9, 5)</text>
+</svg></div><figcaption><b>Fig 4.51</b> · Prior Beta(2, 2) and posterior Beta(9, 5) densities, plotted from computed points (peak of the posterior near θ = 0.67)</figcaption><p class="draw">✍ Draw it: axis from 0 to 1, a symmetric hump at 0.5 (dashed), a taller hump shifted right with its peak near 0.67 (solid).</p></figure>
+<div class="note"><b>Common mistake:</b> treating the MAP (0.667) as the posterior mean (0.643). They are different summaries of the same Beta(9, 5) posterior; the mode is at $(\alpha-1)/(\alpha+\beta-2)$, the mean at $\alpha/(\alpha+\beta)$.</div>
+<div class="tw"><table><tr><th>Estimator</th><th>Uses prior?</th><th>What it returns</th><th>Coin value</th></tr>
+<tr><td>MLE</td><td>No</td><td>Value that maximises $P(D \mid \theta)$</td><td>0.700</td></tr>
+<tr><td>MAP</td><td>Yes</td><td>Mode of the posterior</td><td>0.667</td></tr>
+<tr><td>Full Bayesian</td><td>Yes</td><td>Whole posterior; predictions use its mean</td><td>0.643 (mean); next toss P(heads) = 9/14</td></tr></table></div>
+<div class="tw"><table><tr><th>Point</th><th>Frequentist</th><th>Bayesian</th></tr>
+<tr><td>Unknown parameter $\theta$</td><td>A fixed (unknown) number</td><td>A random variable with a distribution</td></tr>
+<tr><td>Probability means</td><td>Long-run frequency of an event</td><td>Degree of belief, updated by data</td></tr>
+<tr><td>Prior knowledge</td><td>Not used in the basic method</td><td>Used explicitly as $P(\theta)$</td></tr>
+<tr><td>Output</td><td>Point estimate, confidence interval</td><td>Posterior distribution (and any summary of it)</td></tr></table></div>
+<h4>Where Bayesian inference is used</h4>
+<ul>
+<li><mark>Spam filtering</mark>: the probability that a message is spam is updated as words are seen (naive Bayes is the simple version).</li>
+<li><mark>Medical diagnosis</mark>: a test result updates the probability of a disease; the prior is the disease rate in the group.</li>
+<li><mark>A/B testing</mark>: a belief about which version converts better is updated as visitors arrive.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>MLE</b> = <b>L</b>ikelihood only; <b>MAP</b> = <b>M</b>ode of the posterior; <b>Bayes</b> = keep the whole posterior and use its <b>M</b>ean.</div>
+<div class="recall"><b>Quick recall</b> Posterior ∝ likelihood × prior; Beta(α, β) + h heads, t tails → Beta(α + h, β + t); MLE 0.70, MAP 0.667, posterior mean 0.643 in the coin example.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

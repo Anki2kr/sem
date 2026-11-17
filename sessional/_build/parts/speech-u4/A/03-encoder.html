@@ -1,0 +1,69 @@
+<section class="topic" id="u4-encoder">
+<h3>4.3 Generic CELP encoder</h3>
+<p class="hook">A CELP encoder works in two loops: a slow loop per frame (LPC shape of the vocal tract) and a fast loop per subframe (the excitation). <span class="hg">(frame ka LPC, subframe ka excitation)</span></p>
+<div class="def"><b>Definition:</b> A <mark>generic CELP encoder</mark> analyses each speech frame with LPC, quantises the LPC parameters, and then, for every subframe, searches the adaptive and fixed codebooks for the excitation that gives the smallest weighted error. It transmits the LPC index, the codebook indices and the gains.</div>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Speech input x[n]</div>
+<div class="n">Frame + window<small>30 ms frame (FS-1016)</small></div>
+<div class="n">LPC analysis<small>a_k for the frame</small></div>
+<div class="n">LSF quantisation<small>send LPC index</small></div>
+<div class="n">Interpolate per subframe<small>smooth change</small></div>
+<div class="n hi">Subframe target<small>weighted speech minus ZIR</small></div>
+<div class="n">Adaptive + fixed codebook search<small>pick T, β, k, g</small></div>
+<div class="n">Gain quantisation<small>send gain index</small></div>
+<div class="n t">Memory update, send bits</div>
+</div></div>
+<figcaption><b>Fig 4.5</b> · Generic CELP encoder: frame-level LPC analysis and quantisation, then the subframe search loop, ending with the memory update</figcaption>
+<p class="draw">✍ Draw it: nine boxes top to bottom with arrows; the first four form the frame block, the next four are the subframe block; the last box is a terminal oval labelled memory update and send bits.</p></figure>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">144 bits<small>per frame</small></div>
+<div class="ar">÷ 0.030 s</div>
+<div class="n hi">4.8 kbps<small>FS-1016</small></div>
+</div></div>
+<figcaption><b>Fig 4.6</b> · FS-1016 bit rate: bits per frame divided by frame duration</figcaption>
+<p class="draw">✍ Draw it: box 144 bits, arrow labelled divide by 0.030 s, box 4.8 kbps.</p></figure>
+
+<ul>
+<li><mark>Frame level (once per 30 ms)</mark>:
+  <ol>
+  <li><b>Frame and window</b>: cut the speech into frames and apply a window (as in Unit II).</li>
+  <li><b>LPC analysis</b>: find the LPC coefficients $a_k$ for the frame (autocorrelation and Levinson-Durbin, Unit II).</li>
+  <li><b>LSF quantisation</b>: convert to line spectral frequencies (Unit III, §3.5) and send one index for the frame.</li>
+  <li><b>Interpolation</b>: the decoded LPC is interpolated for each subframe, so the filter changes smoothly and not in jumps.</li>
+  </ol>
+</li>
+<li><mark>Subframe level (4 times per frame, 7.5 ms each)</mark>:
+  <ol>
+  <li><b>Target</b>: take the speech, weight it with $W(z)$, and subtract the zero-input response (ZIR) of the filter memory (§4.7). What is left is the target $x$ the codebooks must match.</li>
+  <li><b>Adaptive codebook search</b>: find the lag $T$ and gain $\beta$ (pitch).</li>
+  <li><b>Fixed codebook search</b>: find the index $k$ and gain $g$ that match what is left (§4.5).</li>
+  <li><b>Gain quantisation</b>: send the quantised $\beta$ and $g$ (gain index).</li>
+  <li><b>Memory update</b>: store the chosen excitation in the adaptive buffer and update the filter states for the next subframe (§4.6).</li>
+  </ol>
+</li>
+<li><mark>Bit packing</mark>: the LPC index, the lag and codebook indices, and the gain indices are packed into one frame of bits. The decoder reads them back in the same order.</li>
+<li><mark>Why two loops</mark>: LPC changes slowly (vocal tract), while the excitation changes fast (pitch and noise-like detail).</li>
+<li><mark>Why the encoder is heavy</mark>: the subframe search tries every fixed-codebook entry; with $2^B$ entries and 4 subframes, a frame needs $4 \times 2^B$ candidate tests (§4.5 for ways to cut this).</li>
+</ul>
+
+<div class="ex"><b>Worked Example: Bit rate of one FS-1016 frame</b>
+<div class="step">Bits per frame $= 144$; frame duration $= 30$ ms $= 0.030$ s.</div>
+<div class="step">Bit rate $R = \dfrac{\text{bits per frame}}{\text{frame duration}} = \dfrac{144}{0.030} = 4800$ bps.</div>
+<div class="step">In kbps: $R = 4800 / 1000 = 4.8$ kbps. Average per subframe: $\dfrac{144}{4} = 36$ bits on average.</div>
+<span class="ans">$R = 4.8$ kbps.</span>
+</div>
+
+<div class="ex"><b>Worked Example: Search cost (toy size $B = 4$)</b>
+<div class="step">Toy fixed codebook with $2^B = 2^4 = 16$ entries (a teaching size, not the real FS-1016 codebook).</div>
+<div class="step">Candidates tested per frame $= 4 \text{ subframes} \times 16 = 64$.</div>
+<span class="ans">64 candidate tests per 30 ms frame in this toy case.</span>
+</div>
+
+<div class="mn"><b>Mnemonic</b> "LSF once, Search four": LPC and LSF are sent once per frame; the search runs four times (once per subframe). Order: L (LPC), I (interpolate), T (target), A (adaptive), F (fixed), G (gain), M (memory).</div>
+
+<div class="note"><b>Common mistake:</b> searching the codebook once per frame. CELP searches per subframe (7.5 ms in FS-1016), so the excitation follows the speech more closely. The LPC is sent once per frame, not once per subframe.</div>
+
+<div class="recall"><b>Quick recall</b> Frame: window, LPC, LSF quantise, interpolate. Subframe (x4): target (weighted speech minus ZIR), adaptive search, fixed search, gain, memory update. FS-1016: 144 bits / 30 ms = 4.8 kbps.</div>
+<a class="top" href="#top">↑ top</a></section>

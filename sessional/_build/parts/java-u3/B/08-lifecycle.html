@@ -1,0 +1,101 @@
+<section class="topic" id="u3-lifecycle">
+<h3>3.8 Life cycle of a thread</h3>
+<p class="hook">A thread is created, waits for its turn on the CPU, runs, may go to sleep or wait, and finally ends. <span class="hg">(janam, intezaar, kaam, ruk jaana, khatam)</span></p>
+<div class="def"><b>Definition:</b> The <mark>life cycle of a thread</mark> is the sequence of states a thread passes through from its creation to its termination. The textbook states are <mark>newborn, runnable, running, blocked and dead</mark>.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 740 350" width="740">
+<rect x="10" y="130" width="130" height="56" rx="8"/>
+<text class="b" x="75" y="153">NEWBORN</text>
+<text class="s" x="75" y="173">new Thread()</text>
+<rect x="220" y="130" width="130" height="56" rx="8"/>
+<text class="b" x="285" y="153">RUNNABLE</text>
+<text class="s" x="285" y="173">ready queue</text>
+<rect class="hi" x="430" y="130" width="130" height="56" rx="8"/>
+<text class="b" x="495" y="153">RUNNING</text>
+<text class="s" x="495" y="173">on the CPU</text>
+<rect x="610" y="130" width="110" height="56" rx="8"/>
+<text class="b" x="665" y="153">DEAD</text>
+<text class="s" x="665" y="173">terminated</text>
+<rect x="430" y="260" width="130" height="56" rx="8"/>
+<text class="b" x="495" y="283">BLOCKED</text>
+<text class="s" x="495" y="303">waiting for event</text>
+<path class="arr" d="M140 158 H220"/>
+<text x="180" y="150">start()</text>
+<path class="arr" d="M350 158 H430"/>
+<text x="390" y="150">CPU given</text>
+<path class="arr" d="M470 130 C450 80 320 80 300 130"/>
+<text x="385" y="84">time slice over, yield()</text>
+<path class="arr" d="M495 186 V260"/>
+<text class="l" x="505" y="228">sleep(), wait(), I/O</text>
+<path class="arr" d="M560 158 H610"/>
+<text x="585" y="118">run() ends</text>
+<path class="arr" d="M430 288 H285 V188"/>
+<text class="l" x="296" y="304">sleep time over /</text>
+<text class="l" x="296" y="324">notify, I/O done</text>
+</svg></div><figcaption><b>Fig 3.42</b> · Life cycle of a thread: start, CPU, blocked and dead states with the events that move a thread between them</figcaption><p class="draw">✍ Draw it: four boxes in a row (NEWBORN, RUNNABLE, RUNNING, DEAD), one box BLOCKED under RUNNING, arrows with labels as shown, a curved arrow from RUNNING back to RUNNABLE.</p></figure>
+<p><b>The states</b></p>
+<ul>
+<li><mark>Newborn</mark>: the thread object exists (after <code>new Thread(...)</code>) but <code>start()</code> has not been called.</li>
+<li><mark>Runnable</mark>: <code>start()</code> has been called. The thread waits in the ready queue for the CPU.</li>
+<li><mark>Running</mark>: the scheduler has given the CPU to the thread, and <code>run()</code> is executing.</li>
+<li><mark>Blocked</mark>: the thread cannot run for now, because it called <code>sleep()</code> or <code>wait()</code>, is waiting for I/O, or is waiting for a lock.</li>
+<li><mark>Dead</mark>: <code>run()</code> has returned, or an uncaught exception ended it. A dead thread cannot be started again.</li>
+</ul>
+<p><b>Events that move a thread</b></p>
+<ol>
+<li><code>start()</code> moves it from newborn to runnable.</li>
+<li>The scheduler gives the CPU: runnable to running.</li>
+<li>The time slice ends, or the thread calls <code>yield()</code>: running back to runnable.</li>
+<li><code>sleep()</code>, <code>wait()</code> or an I/O request: running to blocked.</li>
+<li>The sleep time ends, <code>notify()</code> arrives, or the I/O finishes: blocked back to runnable.</li>
+<li><code>run()</code> ends: running to dead.</li>
+</ol>
+<div class="mn"><b>Mnemonic</b> <b>Never Run Right Before Dying</b>: New, Runnable, Running, Blocked, Dead, in that order.</div>
+<p><b>Java's own names for the states</b> are the constants of the enum <code>Thread.State</code>. The textbook states map to them like this:</p>
+<div class="tw"><table>
+<tr><th>Textbook state</th><th>Thread.State in Java</th><th>When it happens</th></tr>
+<tr><td>Newborn</td><td><code>NEW</code></td><td>After <code>new Thread()</code>, before <code>start()</code></td></tr>
+<tr><td>Runnable</td><td><code>RUNNABLE</code></td><td>After <code>start()</code>, waiting for the CPU</td></tr>
+<tr><td>Running</td><td><code>RUNNABLE</code></td><td>Executing on the CPU; Java does not show running and runnable separately</td></tr>
+<tr><td>Blocked, timed</td><td><code>TIMED_WAITING</code></td><td><code>sleep(ms)</code>, <code>wait(ms)</code>, <code>join(ms)</code></td></tr>
+<tr><td>Blocked, untimed</td><td><code>WAITING</code></td><td><code>wait()</code> or <code>join()</code> with no time limit</td></tr>
+<tr><td>Blocked for a lock</td><td><code>BLOCKED</code></td><td>Trying to enter a <code>synchronized</code> section held by another thread</td></tr>
+<tr><td>Dead</td><td><code>TERMINATED</code></td><td><code>run()</code> has finished</td></tr>
+</table></div>
+<p>Program: the state is printed at three fixed points. The thread sleeps for half a second, and <code>main</code> checks that it is asleep before printing.</p>
+<pre class="code" data-file="LifeCycleDemo.java"><code><span class="k">class</span> SleepyThread <span class="k">extends</span> Thread {
+    <span class="k">public</span> <span class="k">void</span> run() {
+        <span class="k">try</span> {
+            Thread.sleep(500);                   <span class="c">// enters TIMED_WAITING here</span>
+        } <span class="k">catch</span> (InterruptedException e) {
+            System.out.println("Interrupted");
+        }
+        System.out.println("Thread finished its work");
+    }
+}
+
+<span class="k">public</span> <span class="k">class</span> LifeCycleDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) <span class="k">throws</span> InterruptedException {
+        SleepyThread t = <span class="k">new</span> SleepyThread();
+        System.out.println("After new: " + t.getState());
+        t.start();
+        <span class="k">while</span> (t.getState() != Thread.State.TIMED_WAITING) {
+            <span class="c">// spin until the thread is asleep</span>
+        }
+        System.out.println("While asleep: " + t.getState());
+        t.join();                                <span class="c">// main waits until t is dead</span>
+        System.out.println("After join: " + t.getState());
+    }
+}</code></pre>
+<pre class="out">After new: NEW
+While asleep: TIMED_WAITING
+Thread finished its work
+After join: TERMINATED</pre>
+<div class="ex"><b>Example: trace of LifeCycleDemo</b>
+<div class="step">1. <code>new SleepyThread()</code>: the state is NEW.</div>
+<div class="step">2. <code>start()</code>: the thread becomes runnable, then calls <code>sleep(500)</code>, so it is TIMED_WAITING.</div>
+<div class="step">3. <code>main</code> spins until TIMED_WAITING, then prints it.</div>
+<div class="step">4. After about 500 ms the thread prints its message and ends. <code>join()</code> returns and the state is TERMINATED.</div>
+<span class="ans">Output: NEW, then TIMED_WAITING, then the thread message, then TERMINATED. RUNNABLE is not printed because the loop prints only when the state is TIMED_WAITING: it spins through RUNNABLE without printing anything.</span></div>
+<div class="note"><b>Common mistake:</b> calling <code>start()</code> twice on the same thread object throws <code>IllegalThreadStateException</code>. Create a new object for each new thread. Calling <code>run()</code> directly does not start a thread either (see 3.9).</div>
+<div class="recall"><b>Quick recall</b> New, runnable, running, blocked, dead. <code>start()</code> leaves newborn, <code>run()</code> ending leaves running for dead. Java names: NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED.</div>
+<a class="top" href="#top">↑ top</a></section>

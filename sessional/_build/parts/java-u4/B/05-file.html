@@ -1,0 +1,111 @@
+<section class="topic" id="u4-file">
+<h3>4.5 The File class</h3>
+<p class="hook">A File object is only a path name. Making the object does not make a file on disk. <span class="hg">(object = naam ka tag, file = disk par asli cheez)</span></p>
+<div class="def"><b>Definition:</b> The <mark>File</mark> class (package <code>java.io</code>) represents a file or a directory path. It gives information about that path and can create or delete the entry. It does not read or write the data inside the file; the stream classes do that.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">new File("notes.txt")<small>object in memory only</small></div><div class="ar">createNewFile()</div><div class="n hi">notes.txt<small>file on disk</small></div>
+</div></div><figcaption><b>Fig 4.40</b> · A File object is a path; the file appears on disk only when createNewFile() or an output stream creates it</figcaption><p class="draw">✍ Draw it: three boxes in a row, the first labelled "object in memory only", an arrow labelled createNewFile(), then the box "notes.txt on disk".</p></figure>
+<ul>
+<li><mark>Constructors</mark>: <code>File(String pathname)</code>, <code>File(String parent, String child)</code> and <code>File(File parent, String child)</code>. The path can be relative (<code>notes.txt</code>, taken from the folder where the program runs) or absolute (a full path from the root).</li>
+<li><mark>Creating the object creates nothing</mark>. <code>exists()</code> is false for a new object whose file was never made.</li>
+<li><mark>createNewFile()</mark> makes an empty file and returns <code>true</code>. If the file is already there it returns <code>false</code> and changes nothing, so it never overwrites data.</li>
+<li>Most methods return a <mark>boolean</mark> (true or false). <code>length()</code> returns a <code>long</code>, the size in bytes; it gives 0 for an empty or missing file.</li>
+<li><code>delete()</code> removes a file or an <mark>empty</mark> directory. A folder that still holds files cannot be deleted; <code>delete()</code> returns false.</li>
+<li><code>list()</code> returns a <code>String[]</code> with the names inside a directory. For a plain file it returns <code>null</code>.</li>
+<li><code>createNewFile()</code> throws the checked <code>IOException</code>, so the method using it must declare <code>throws IOException</code> or catch it.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="boxes c3">
+<div class="b hi"><b>Checks (true or false)</b>exists(), canRead(), canWrite(), isFile(), isDirectory()</div>
+<div class="b"><b>Information</b>getName(), getPath(), getAbsolutePath(), length(), list()</div>
+<div class="b"><b>Change the disk</b>createNewFile(), mkdir(), delete()</div>
+</div></div><figcaption><b>Fig 4.41</b> · The File methods grouped by what they do</figcaption><p class="draw">✍ Draw it: three side-by-side boxes with the titles Checks, Information, Change the disk; list the method names under each.</p></figure>
+<div class="tw"><table>
+<tr><th>Method</th><th>Returns</th><th>What it tells or does</th></tr>
+<tr><td><code>exists()</code></td><td>boolean</td><td>true if the file or directory exists</td></tr>
+<tr><td><code>canRead()</code></td><td>boolean</td><td>true if the program may read it</td></tr>
+<tr><td><code>canWrite()</code></td><td>boolean</td><td>true if the program may write to it</td></tr>
+<tr><td><code>isFile()</code></td><td>boolean</td><td>true for a normal file</td></tr>
+<tr><td><code>isDirectory()</code></td><td>boolean</td><td>true for a folder</td></tr>
+<tr><td><code>getName()</code></td><td>String</td><td>Name only, e.g. <code>notes.txt</code></td></tr>
+<tr><td><code>getPath()</code></td><td>String</td><td>Path as it was given to the constructor</td></tr>
+<tr><td><code>getAbsolutePath()</code></td><td>String</td><td>Full path from the root of the disk</td></tr>
+<tr><td><code>length()</code></td><td>long</td><td>Size in bytes; 0 if the file is missing or empty</td></tr>
+<tr><td><code>createNewFile()</code></td><td>boolean</td><td>Creates an empty file; false if it already exists</td></tr>
+<tr><td><code>mkdir()</code></td><td>boolean</td><td>Creates one directory</td></tr>
+<tr><td><code>delete()</code></td><td>boolean</td><td>Deletes a file or an empty directory</td></tr>
+<tr><td><code>list()</code></td><td>String[]</td><td>Names inside a directory; null if it is not a directory</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> <b>Every Reader Writes Files Daily</b>: exists(), canRead(), canWrite(), isFile(), isDirectory(), the five yes/no checks in that order.</div>
+<div class="tw"><table>
+<tr><th>File class</th><th>Stream classes (next topics)</th></tr>
+<tr><td>Path, name, size, permissions, create or delete the entry</td><td>Move the data: read bytes or characters in and out</td></tr>
+<tr><td>Works on the file as a whole</td><td>Works on the contents, one byte or character at a time</td></tr>
+<tr><td>Does not need the file to be open</td><td>The file must be opened (a stream object is created)</td></tr>
+</table></div>
+<p>Program 1: create, check and delete one file.</p>
+<pre class="code" data-file="FileMethodsDemo.java"><code><span class="c">// ready to run: needs no input and creates notes.txt itself</span>
+import java.io.*;
+
+public class FileMethodsDemo {
+    public static void main(String[] args) throws IOException {
+        File f = new File("notes.txt");           <span class="c">// only the object, no file yet</span>
+        System.out.println("Exists before: " + f.exists());
+        System.out.println("Created: " + f.createNewFile());
+        System.out.println("Created again: " + f.createNewFile());
+        System.out.println("Name: " + f.getName());
+        System.out.println("Is file: " + f.isFile());
+        System.out.println("Is directory: " + f.isDirectory());
+        System.out.println("Length: " + f.length() + " bytes");
+        System.out.println("Can read: " + f.canRead());
+        System.out.println("Can write: " + f.canWrite());
+        System.out.println("Deleted: " + f.delete());
+        System.out.println("Exists after: " + f.exists());
+    }
+}</code></pre>
+<pre class="out">Exists before: false
+Created: true
+Created again: false
+Name: notes.txt
+Is file: true
+Is directory: false
+Length: 0 bytes
+Can read: true
+Can write: true
+Deleted: true
+Exists after: false</pre>
+<div class="ex"><b>Example</b>
+<div class="step">Line 1 is false because the object was made but no file exists yet.</div>
+<div class="step">Line 3 is false because createNewFile() finds notes.txt already there and does nothing.</div>
+<div class="step">The length is 0 because the file was created empty and nothing was written.</div>
+<span class="ans">A File object describes a path; the disk changes only when a method such as createNewFile() or delete() runs.</span></div>
+<p>Program 2: a folder with one file. The file is listed, then removed before the folder, because a folder must be empty to be deleted.</p>
+<pre class="code" data-file="DirListDemo.java"><code><span class="c">// ready to run: creates the folder mydir and removes it again</span>
+import java.io.*;
+
+public class DirListDemo {
+    public static void main(String[] args) throws IOException {
+        File dir = new File("mydir");
+        System.out.println("Made folder: " + dir.mkdir());
+        System.out.println("Is directory: " + dir.isDirectory());
+        File f = new File(dir, "one.txt");          <span class="c">// path = mydir/one.txt</span>
+        f.createNewFile();
+        String[] names = dir.list();                <span class="c">// names inside the folder</span>
+        System.out.println("Entries: " + names.length);
+        for (String n : names) {
+            System.out.println("  " + n);
+        }
+        System.out.println("Delete folder while not empty: " + dir.delete());
+        System.out.println("Delete file: " + f.delete());
+        System.out.println("Delete folder: " + dir.delete());
+    }
+}</code></pre>
+<pre class="out">Made folder: true
+Is directory: true
+Entries: 1
+  one.txt
+Delete folder while not empty: false
+Delete file: true
+Delete folder: true</pre>
+<div class="note"><b>Common mistake:</b> thinking <code>new File("data.txt")</code> creates data.txt, or that <code>delete()</code> throws an error for a folder that is not empty. The object is only a path, and a failed delete returns false without an exception.</div>
+<div class="recall"><b>Quick recall</b> File = path plus file-system information (exists, length, list, delete). Creating the object creates nothing; createNewFile() makes an empty file; the data itself is read and written by streams.</div>
+<a class="top" href="#top">↑ top</a></section>

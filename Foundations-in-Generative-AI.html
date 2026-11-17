@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foundations in Generative AI — Study Guide</title>
+<meta name="description" content="Interactive study notes for IBM SkillsBuild: Foundations in Generative AI — Gen-AI process, LLMs, everyday applications, prompt refinement techniques.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08090c; --bg2:#0e1014; --panel:#14171d; --panel2:#191d25;
+    --line:#23272f; --line2:#343a46;
+    --ink:#eef1f6; --ink2:#aab2bf; --muted:#79828f;
+    --blue:#5b9bff; --blue-deep:#0f62fe; --cyan:#2dd4bf; --amber:#ffb86b; --magenta:#ff7eb6; --red:#fa4d56; --green:#42be65;
+    --r:16px; --r-sm:10px;
+    --shadow:0 24px 64px -30px rgba(0,0,0,.92);
+    --shadow-sm:0 10px 28px -16px rgba(0,0,0,.72);
+    --ease:cubic-bezier(.2,.8,.2,1);
+    --font-sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+    --font-serif:"IBM Plex Serif",Georgia,serif;
+    --font-display:"Fraunces","IBM Plex Serif",Georgia,serif;
+  }
+  html[data-theme="light"]{
+    --bg:#f4f5f7; --bg2:#eceef1; --panel:#ffffff; --panel2:#f7f8fa;
+    --line:#e0e3e8; --line2:#cdd2da;
+    --ink:#121620; --ink2:#3a424f; --muted:#69727f;
+    --shadow:0 18px 50px -26px rgba(20,30,60,.30);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--font-sans);
+    line-height:1.65; font-size:16px; -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(900px 500px at 88% -8%, rgba(69,137,255,.10), transparent 60%),
+      radial-gradient(700px 500px at -5% 12%, rgba(45,212,191,.07), transparent 55%),
+      linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+    background-size:auto,auto,42px 42px,42px 42px;
+    background-attachment:fixed;
+  }
+  ::selection{background:var(--blue);color:#fff}
+  #scrollbar{position:fixed;top:0;left:0;height:3px;width:0;z-index:120;
+    background:linear-gradient(90deg,var(--cyan),var(--blue),var(--magenta));box-shadow:0 0 12px rgba(69,137,255,.6)}
+  header.top{position:sticky;top:0;z-index:100;backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+  .top-inner{max-width:1280px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:16px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+  .brand .dot{width:13px;height:13px;border-radius:50%;background:conic-gradient(from 90deg,var(--blue),var(--cyan),var(--magenta),var(--blue));box-shadow:0 0 14px var(--blue)}
+  .brand small{display:block;font:500 10.5px/1 var(--font-mono);color:var(--muted);letter-spacing:.18em;text-transform:uppercase;margin-top:3px}
+  .search{margin-left:auto;position:relative}
+  .search input{background:var(--panel);border:1px solid var(--line2);color:var(--ink);
+    border-radius:40px;padding:9px 14px 9px 36px;width:210px;font:400 13.5px var(--font-sans);outline:none;transition:.2s}
+  .search input:focus{border-color:var(--blue);width:250px;box-shadow:0 0 0 3px rgba(69,137,255,.18)}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--muted)}
+  .iconbtn{background:var(--panel);border:1px solid var(--line2);color:var(--ink2);width:38px;height:38px;border-radius:10px;
+    cursor:pointer;display:grid;place-items:center;transition:.18s;flex:none}
+  .iconbtn:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-1px)}
+  .ring{display:flex;align-items:center;gap:9px;font:600 12px var(--font-mono);color:var(--ink2)}
+  .ring svg{transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:4}
+  .ring .bg{stroke:var(--line2)} .ring .fg{stroke:var(--cyan);stroke-linecap:round;transition:stroke-dashoffset .5s}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 22px;display:grid;grid-template-columns:248px 1fr;gap:38px;align-items:start}
+  aside{position:sticky;top:74px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;padding:22px 0 60px;scrollbar-width:thin}
+  aside::-webkit-scrollbar{width:7px} aside::-webkit-scrollbar-thumb{background:var(--line2);border-radius:9px}
+  .toc-h{font:600 10.5px var(--font-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:18px 0 9px;padding-left:13px}
+  .toc-h:first-child{margin-top:0}
+  nav a{display:flex;align-items:center;gap:9px;padding:7px 12px;border-radius:9px;color:var(--ink2);
+    text-decoration:none;font-size:13.5px;border-left:2px solid transparent;transition:.15s}
+  nav a:hover{background:var(--panel);color:var(--ink)}
+  nav a.active{background:var(--panel2);color:var(--blue);border-left-color:var(--blue);font-weight:600}
+  nav a .tick{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--line2);flex:none;display:grid;place-items:center;font-size:9px;color:transparent;transition:.18s}
+  nav a.done .tick{background:var(--green);border-color:var(--green);color:#04210d}
+  main{min-width:0;padding:34px 0 90px}
+  .hero{position:relative;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+    background:linear-gradient(135deg,#0d1830,#0a0e16 55%);box-shadow:var(--shadow);padding:42px 38px 38px}
+  .hero::before{content:"";position:absolute;inset:0;background:
+    radial-gradient(420px 220px at 85% 0%,rgba(69,137,255,.30),transparent 65%),
+    radial-gradient(360px 240px at 10% 110%,rgba(45,212,191,.20),transparent 60%);pointer-events:none}
+  .hero::after{content:"";position:absolute;inset:0;opacity:.5;mix-blend-mode:overlay;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:26px 26px}
+  .hero>*{position:relative}
+  .kicker{font:500 11px var(--font-mono);letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);margin-bottom:14px;display:flex;gap:10px;align-items:center}
+  .kicker span{height:1px;width:34px;background:var(--cyan);opacity:.6}
+  .hero h1{font-family:var(--font-display);font-optical-sizing:auto;font-size:clamp(34px,5.6vw,62px);line-height:1.0;letter-spacing:-.02em;font-weight:600;max-width:15ch}
+  .hero h1 em{font-family:var(--font-display);font-style:italic;font-weight:500;color:var(--blue)}
+  .hero p.lede{color:var(--ink2);max-width:60ch;margin-top:18px;font-size:17px;line-height:1.6}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+  .chip{font:500 12px var(--font-mono);background:rgba(255,255,255,.05);border:1px solid var(--line2);
+    color:var(--ink2);padding:6px 12px;border-radius:40px;display:flex;align-items:center;gap:7px}
+  .chip b{color:var(--ink)}
+  .chip .d{width:6px;height:6px;border-radius:50%;background:var(--cyan)}
+  .note{display:flex;gap:13px;background:color-mix(in srgb,var(--amber) 9%,var(--panel));border:1px solid color-mix(in srgb,var(--amber) 32%,var(--line));
+    border-radius:var(--r-sm);padding:15px 17px;margin:24px 0;font-size:14px;color:var(--ink2)}
+  .note svg{flex:none;width:19px;height:19px;stroke:var(--amber);margin-top:2px}
+  .note b{color:var(--ink)}
+  section{scroll-margin-top:82px;margin-top:46px}
+  .sec-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .sec-num{font:600 13px var(--font-mono);color:var(--blue);background:var(--panel2);border:1px solid var(--line2);
+    border-radius:9px;padding:6px 10px;flex:none;margin-top:3px}
+  .sec-head h2{font-family:var(--font-display);font-optical-sizing:auto;font-size:clamp(23px,3.3vw,33px);letter-spacing:-.012em;line-height:1.06;font-weight:600}
+  .sec-head .sub{color:var(--muted);font:500 12.5px var(--font-mono);margin-top:4px;letter-spacing:.04em}
+  .read-toggle{margin-left:auto;flex:none;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;
+    font:500 11.5px var(--font-mono);color:var(--muted);background:var(--panel);border:1px solid var(--line2);padding:7px 11px;border-radius:40px;transition:.18s}
+  .read-toggle:hover{color:var(--ink);border-color:var(--blue)}
+  .read-toggle .box{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:10px;color:transparent}
+  .read-toggle.on{color:var(--green);border-color:color-mix(in srgb,var(--green) 50%,var(--line2))}
+  .read-toggle.on .box{background:var(--green);border-color:var(--green);color:#04210d}
+  p{margin:13px 0;color:var(--ink2)}
+  main strong{color:var(--ink);font-weight:600}
+  .lead{font-size:17px;color:var(--ink)}
+  h3{font-size:18px;margin:26px 0 8px;letter-spacing:-.015em;color:var(--ink)}
+  h3 .mono{font:600 12px var(--font-mono);color:var(--cyan);margin-right:8px}
+  ul,ol{margin:12px 0 12px 4px;padding-left:22px;color:var(--ink2)}
+  li{margin:7px 0}
+  li::marker{color:var(--blue)}
+  code{font-family:var(--font-mono);font-size:.88em;background:var(--panel2);border:1px solid var(--line);padding:1.5px 6px;border-radius:6px;color:var(--cyan)}
+  .term{color:var(--blue);font-weight:600;border-bottom:1px dotted var(--line2);cursor:help}
+  .grid{display:grid;gap:16px;margin:18px 0}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 19px;transition:.2s;position:relative;overflow:hidden}
+  .card:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:var(--shadow)}
+  .card .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:rgba(69,137,255,.12);border:1px solid rgba(69,137,255,.3);margin-bottom:11px}
+  .card .ic svg{width:18px;height:18px;stroke:var(--blue)}
+  .card h4{font-size:15.5px;margin-bottom:5px;letter-spacing:-.01em}
+  .card p{font-size:13.5px;margin:4px 0 0}
+  .card.cyan .ic{background:rgba(45,212,191,.12);border-color:rgba(45,212,191,.3)} .card.cyan .ic svg{stroke:var(--cyan)}
+  .card.amber .ic{background:rgba(255,176,0,.12);border-color:rgba(255,176,0,.3)} .card.amber .ic svg{stroke:var(--amber)}
+  .card.mag .ic{background:rgba(255,126,182,.12);border-color:rgba(255,126,182,.3)} .card.mag .ic svg{stroke:var(--magenta)}
+  .card.green .ic{background:rgba(66,190,101,.12);border-color:rgba(66,190,101,.3)} .card.green .ic svg{stroke:var(--green)}
+  .box{border:1px solid var(--line);border-left:3px solid var(--blue);background:var(--panel);border-radius:var(--r-sm);padding:15px 18px;margin:18px 0}
+  .box.key{border-left-color:var(--cyan)} .box.warn{border-left-color:var(--amber)} .box.def{border-left-color:var(--magenta)}
+  .box .lbl{font:600 10.5px var(--font-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--blue);margin-bottom:7px;display:block}
+  .box.key .lbl{color:var(--cyan)} .box.warn .lbl{color:var(--amber)} .box.def .lbl{color:var(--magenta)}
+  .tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .tbl th{background:var(--panel2);text-align:left;padding:11px 14px;font:600 12px var(--font-mono);letter-spacing:.04em;color:var(--ink);border-bottom:1px solid var(--line)}
+  .tbl td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl tr:hover td{background:var(--panel)}
+  figure{margin:22px 0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;text-align:center;cursor:zoom-in;position:relative}
+  figure:hover{border-color:var(--blue)}
+  figure svg{max-width:100%;height:auto}
+  figcaption{font:500 12px var(--font-mono);color:var(--muted);margin-top:12px;letter-spacing:.03em}
+  figure .zoom{position:absolute;top:11px;right:11px;font:500 10px var(--font-mono);color:var(--muted);border:1px solid var(--line2);border-radius:30px;padding:3px 9px}
+  .steps{counter-reset:s;margin:22px 0}
+  .step{display:flex;gap:16px;margin:0 0 14px;counter-increment:s}
+  .step .n{width:34px;height:34px;border-radius:50%;background:var(--blue-deep);color:#fff;font:700 14px var(--font-mono);display:grid;place-items:center;flex:none;box-shadow:0 0 18px rgba(15,98,254,.4)}
+  .step .n::before{content:counter(s)}
+  .step .c h4{font-size:15px;margin-bottom:4px}
+  .step .c p{margin:0;font-size:13.5px}
+  .fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:18px 0}
+  .fc{perspective:1200px;height:150px;cursor:pointer}
+  .fc-in{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+  .fc.flip .fc-in{transform:rotateY(180deg)}
+  .fc-f,.fc-b{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);padding:16px;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+  .fc-f{background:var(--panel);align-items:flex-start}
+  .fc-f .t{font:600 11px var(--font-mono);color:var(--cyan);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+  .fc-f h4{font-size:17px}
+  .fc-f .hint{font:500 10.5px var(--font-mono);color:var(--muted);margin-top:auto}
+  .fc-b{background:linear-gradient(150deg,var(--panel2),var(--panel));transform:rotateY(180deg);font-size:13.5px;color:var(--ink2);overflow:auto}
+  .quiz{counter-reset:q}
+  .q{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin:16px 0}
+  .q .qn{counter-increment:q;font:600 13px var(--font-mono);color:var(--blue);margin-bottom:4px}
+  .q .qn::before{content:"Q" counter(q) " · "}
+  .q .qt{font-size:15.5px;font-weight:600;margin-bottom:13px;color:var(--ink)}
+  .opt{display:flex;align-items:flex-start;gap:11px;padding:10px 13px;border:1px solid var(--line2);border-radius:9px;margin:7px 0;cursor:pointer;transition:.15s;font-size:14px;color:var(--ink2)}
+  .opt:hover{border-color:var(--blue);background:var(--panel2)}
+  .opt .k{font:600 12px var(--font-mono);color:var(--muted);flex:none;width:18px}
+  .opt.correct{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,var(--panel))}
+  .opt.correct .k{color:var(--green)}
+  .opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 11%,var(--panel))}
+  .opt.wrong .k{color:var(--red)}
+  .opt.locked{cursor:default;pointer-events:none;opacity:.85}
+  .expl{display:none;margin-top:11px;padding:12px 14px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
+  .expl.show{display:block}
+  .expl b{color:var(--green)}
+  .quiz-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 4px}
+  .btn{font:600 13px var(--font-sans);background:var(--blue-deep);color:#fff;border:none;padding:10px 18px;border-radius:9px;cursor:pointer;transition:.18s}
+  .btn:hover{background:var(--blue);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--ink2)}
+  .btn.ghost:hover{border-color:var(--blue);color:var(--blue)}
+  #score{font:600 14px var(--font-mono);color:var(--cyan)}
+  .cheat{background:linear-gradient(150deg,#0d1320,var(--panel));border:1px solid var(--line2);border-radius:var(--r);padding:6px 4px}
+  details{border-bottom:1px solid var(--line);padding:4px 2px}
+  details:last-child{border-bottom:none}
+  details summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:15px;list-style:none;display:flex;align-items:center;gap:10px}
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"+";font-family:var(--font-mono);color:var(--blue);font-size:18px;transition:.2s}
+  details[open] summary::before{transform:rotate(45deg)}
+  details .body{padding:0 16px 16px 40px;color:var(--ink2);font-size:14px}
+  footer{max-width:1280px;margin:60px auto 0;padding:26px 22px 50px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  footer b{color:var(--ink2)}
+  #toTop{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;background:var(--blue-deep);color:#fff;border:none;cursor:pointer;
+    display:grid;place-items:center;opacity:0;transform:translateY(14px);transition:.25s;z-index:90;box-shadow:0 10px 30px -8px var(--blue-deep)}
+  #toTop.show{opacity:1;transform:none}
+  #modal{position:fixed;inset:0;background:rgba(4,6,10,.92);backdrop-filter:blur(6px);z-index:200;display:none;place-items:center;padding:30px;cursor:zoom-out}
+  #modal.show{display:grid}
+  #modal svg{max-width:95vw;max-height:90vh;width:auto}
+  #menuBtn{display:none}
+  @media(max-width:920px){
+    .wrap{grid-template-columns:1fr}
+    aside{position:fixed;inset:0 auto 0 0;width:280px;background:var(--bg2);border-right:1px solid var(--line);z-index:110;padding:22px;
+      transform:translateX(-100%);transition:.28s;max-height:none}
+    aside.open{transform:none;box-shadow:var(--shadow)}
+    #menuBtn{display:grid}
+    .g2,.g3,.g4{grid-template-columns:1fr}
+    .search input{width:140px} .search input:focus{width:160px}
+    .top-inner{padding:11px 16px;gap:10px}
+    .wrap{padding:0 16px}
+  }
+  @media print{
+    header.top,aside,#toTop,.read-toggle,.search,#menuBtn,.iconbtn{display:none!important}
+    .wrap{grid-template-columns:1fr;display:block}
+    body{background:#fff;color:#000} .expl{display:block!important}
+  }
+  .reveal{opacity:0;transform:translateY(18px)}
+  .reveal.in{opacity:1;transform:none;transition:opacity .7s var(--ease),transform .7s var(--ease)}
+  body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.04;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .wrap{position:relative;z-index:2}
+  a:focus-visible,button:focus-visible,input:focus-visible,.read-toggle:focus-visible,.fc:focus-visible,.opt:focus-visible,summary:focus-visible{
+    outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+  .card{transition:transform .25s var(--ease),border-color .25s var(--ease),box-shadow .25s var(--ease)}
+  .chip{transition:border-color .2s var(--ease),background .2s var(--ease)}
+  .chip:hover{border-color:var(--blue);background:rgba(91,155,255,.08)}
+  html{scrollbar-color:var(--line2) transparent}
+  ::-webkit-scrollbar{width:11px;height:11px}
+  ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:9px;border:3px solid var(--bg)}
+  ::-webkit-scrollbar-track{background:transparent}
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+    .reveal{opacity:1!important;transform:none!important}
+  }
+  /* technique badges */
+  .badge{display:inline-flex;align-items:center;gap:5px;font:600 11px var(--font-mono);padding:3px 9px;border-radius:20px;letter-spacing:.06em;text-transform:uppercase}
+  .badge.b1{background:rgba(69,137,255,.15);color:var(--blue);border:1px solid rgba(69,137,255,.35)}
+  .badge.b2{background:rgba(45,212,191,.15);color:var(--cyan);border:1px solid rgba(45,212,191,.35)}
+  .badge.b3{background:rgba(255,184,107,.15);color:var(--amber);border:1px solid rgba(255,184,107,.35)}
+  .badge.b4{background:rgba(255,126,182,.15);color:var(--magenta);border:1px solid rgba(255,126,182,.35)}
+  .badge.b5{background:rgba(66,190,101,.15);color:var(--green);border:1px solid rgba(66,190,101,.35)}
+</style>
+</head>
+<body>
+<div id="scrollbar"></div>
+
+<header class="top">
+  <div class="top-inner">
+    <button class="iconbtn" id="menuBtn" aria-label="Menu">
+      <svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <div class="brand"><span class="dot"></span><div>Foundations in Gen-AI<small>IBM SkillsBuild · Study Guide</small></div></div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input id="search" type="search" placeholder="Search notes…" autocomplete="off">
+    </div>
+    <div class="ring" title="Sections marked read">
+      <svg width="34" height="34" viewBox="0 0 34 34"><circle class="bg" cx="17" cy="17" r="14"/><circle class="fg" id="ring" cx="17" cy="17" r="14" stroke-dasharray="88" stroke-dashoffset="88"/></svg>
+      <span id="ringtxt">0%</span>
+    </div>
+    <button class="iconbtn" id="themeBtn" aria-label="Theme">
+      <svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- SIDEBAR -->
+  <aside id="aside">
+    <div class="toc-h">Overview</div>
+    <nav>
+      <a href="#about"><span class="tick">✓</span>About this module</a>
+      <a href="#objectives"><span class="tick">✓</span>Learning objectives</a>
+    </nav>
+    <div class="toc-h">Lesson 1 · Overview of Gen-AI</div>
+    <nav>
+      <a href="#what"><span class="tick">✓</span>What is generative AI?</a>
+      <a href="#process"><span class="tick">✓</span>The 3-step AI process</a>
+      <a href="#tools"><span class="tick">✓</span>Generative AI tools today</a>
+    </nav>
+    <div class="toc-h">Lesson 2 · How Models Learn</div>
+    <nav>
+      <a href="#llm"><span class="tick">✓</span>What is an LLM?</a>
+      <a href="#training"><span class="tick">✓</span>How LLMs are trained</a>
+      <a href="#llm-process"><span class="tick">✓</span>How LLMs generate text</a>
+    </nav>
+    <div class="toc-h">Lesson 3 · Gen-AI in Everyday Life</div>
+    <nav>
+      <a href="#tasks"><span class="tick">✓</span>4 core AI tasks</a>
+      <a href="#applications"><span class="tick">✓</span>Applications &amp; analytics</a>
+      <a href="#benefits"><span class="tick">✓</span>Benefits &amp; limitations</a>
+      <a href="#responsible"><span class="tick">✓</span>Responsible use</a>
+    </nav>
+    <div class="toc-h">Lesson 4 · Crafting Prompts</div>
+    <nav>
+      <a href="#prompt-qualities"><span class="tick">✓</span>Qualities of a good prompt</a>
+      <a href="#techniques"><span class="tick">✓</span>5 refinement techniques</a>
+    </nav>
+    <div class="toc-h">Revise</div>
+    <nav>
+      <a href="#glossary"><span class="tick">✓</span>Glossary</a>
+      <a href="#flash"><span class="tick">✓</span>Flashcards</a>
+      <a href="#quiz"><span class="tick">✓</span>Self-test quiz</a>
+      <a href="#cheat"><span class="tick">✓</span>Cheat sheet</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+    <div class="hero reveal">
+      <div class="kicker"><span></span>Course Notes · Generative AI</div>
+      <h1>Foundations in <em>Generative AI</em></h1>
+      <p class="lede">How generative AI works, how LLMs learn and generate text, how gen-AI shows up in everyday life, and how to craft precise prompts using five refinement techniques.</p>
+      <div class="meta">
+        <span class="chip"><span class="d"></span>Source: <b>IBM SkillsBuild</b></span>
+        <span class="chip"><span class="d"></span>Level: <b>Beginner</b></span>
+        <span class="chip"><span class="d"></span>4 lessons + quiz</span>
+        <span class="chip"><span class="d"></span>Pass: <b>80% (8/10)</b></span>
+      </div>
+    </div>
+
+    <div class="note reveal">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <div><b>How to use this guide.</b> Study notes aligned to the IBM SkillsBuild course, built from captured course content, video transcripts, and quiz questions. Mark each section <b>read</b> to track progress (saved in browser), flip flashcards for recall practice, and take the self-test to check exam-readiness. Quiz answers match the actual course quiz verified through two full attempts.</div>
+    </div>
+
+    <!-- ABOUT -->
+    <section id="about" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">00</div>
+        <div><h2>About this module</h2><div class="sub">module overview</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <p class="lead">Welcome to <em>Foundations in Generative AI</em>. This module builds practical understanding of what gen-AI is, how it works, where it's used, and how to guide it with well-crafted prompts.</p>
+      <div class="grid g3">
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 2a7 7 0 0 1 7 7c0 3-2 4-2 6H7c0-2-2-3-2-6a7 7 0 0 1 7-7zM9 21h6M10 18h4"/></svg></div><h4>Understand</h4><p>What generative AI is, how it creates content, and how LLMs process language.</p></div>
+        <div class="card cyan"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 19V5m0 14 6-6 4 4 6-8"/></svg></div><h4>Apply</h4><p>Recognise gen-AI use cases across industries and judge which tasks AI handles best.</p></div>
+        <div class="card amber"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M5 3v18l4-3 4 3 4-3V3zM9 8h6M9 12h6"/></svg></div><h4>Craft</h4><p>Write better prompts using the five refinement techniques from Lesson 4.</p></div>
+      </div>
+      <div class="box key"><span class="lbl">Exam radar</span>The quiz tests three areas equally: <em>the 3-step generative process</em>, <em>LLM steps (tokenization → prediction)</em>, and <em>the 5 prompt refinement techniques</em>. Get these solid and 8/10 is guaranteed.</div>
+    </section>
+
+    <!-- OBJECTIVES -->
+    <section id="objectives" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">01</div>
+        <div><h2>Learning objectives</h2><div class="sub">what you should be able to do</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <p>After completing this module you should be able to:</p>
+      <ul>
+        <li>Define <strong>generative AI</strong> and describe the three-step process by which it creates new content.</li>
+        <li>Explain what a <strong>large language model (LLM)</strong> is and describe how LLMs are trained.</li>
+        <li>Identify the four steps of the <strong>LLM generation process</strong>: tokenization, contextual understanding, prediction, and output generation.</li>
+        <li>Describe common <strong>applications and tasks</strong> generative AI performs across industries.</li>
+        <li>Distinguish between tasks that <strong>AI handles well vs. tasks that still require human judgment</strong>.</li>
+        <li>Identify the <strong>five prompt refinement techniques</strong> and choose the right one for a given scenario.</li>
+      </ul>
+    </section>
+
+    <!-- WHAT IS GEN AI -->
+    <section id="what" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">02</div>
+        <div><h2>What is generative AI?</h2><div class="sub">lesson 1 · definition</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <p class="lead"><strong>Generative AI (gen-AI)</strong> is artificial intelligence that can produce various types of content — including <strong>text, code, imagery, audio, and video</strong> — in response to a user's prompt or request.</p>
+      <p>Unlike traditional AI that classifies or predicts from existing data, gen-AI <em>creates</em> new content by learning the patterns and structure of vast training data, then generating fresh outputs that follow those patterns.</p>
+
+      <figure data-zoom>
+        <span class="zoom">⤢ zoom</span>
+        <svg viewBox="0 0 680 175" role="img" aria-label="Traditional AI vs Generative AI">
+          <defs><marker id="arr3" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M0 0l8 4.5L0 9z" fill="#7d8794"/></marker></defs>
+          <text x="20" y="28" fill="#79828f" font-family="IBM Plex Mono" font-size="10" font-weight="600">TRADITIONAL AI</text>
+          <rect x="20" y="38" width="150" height="46" rx="10" fill="#15181d" stroke="#7d8794"/>
+          <text x="95" y="58" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">existing data</text>
+          <text x="95" y="73" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10" text-anchor="middle">emails, images, rows</text>
+          <path d="M174 61h40" stroke="#7d8794" stroke-width="2" marker-end="url(#arr3)"/>
+          <rect x="218" y="38" width="130" height="46" rx="10" fill="#15181d" stroke="#7d8794"/>
+          <text x="283" y="58" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">classify / predict</text>
+          <text x="283" y="73" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10" text-anchor="middle">reports the past</text>
+          <path d="M352 61h40" stroke="#7d8794" stroke-width="2" marker-end="url(#arr3)"/>
+          <rect x="396" y="38" width="150" height="46" rx="10" fill="#15181d" stroke="#7d8794"/>
+          <text x="471" y="58" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">label / forecast</text>
+          <text x="471" y="73" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10" text-anchor="middle">"spam" · "sales ↑ 4%"</text>
+          <text x="20" y="112" fill="#2dd4bf" font-family="IBM Plex Mono" font-size="10" font-weight="600">GENERATIVE AI</text>
+          <rect x="20" y="122" width="150" height="46" rx="10" fill="#15181d" stroke="#2dd4bf" stroke-width="1.5"/>
+          <text x="95" y="142" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">your prompt</text>
+          <text x="95" y="157" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10" text-anchor="middle">"draft a summary…"</text>
+          <path d="M174 145h40" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arr3)"/>
+          <rect x="218" y="122" width="130" height="46" rx="10" fill="#15181d" stroke="#2dd4bf" stroke-width="1.5"/>
+          <text x="283" y="142" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">learned patterns</text>
+          <text x="283" y="157" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10" text-anchor="middle">of vast training data</text>
+          <path d="M352 145h40" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arr3)"/>
+          <rect x="396" y="122" width="150" height="46" rx="10" fill="#15181d" stroke="#ffb86b" stroke-width="1.5"/>
+          <text x="471" y="142" fill="#ffb86b" font-family="IBM Plex Sans" font-size="11" font-weight="600" text-anchor="middle">NEW content</text>
+          <text x="471" y="157" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10" text-anchor="middle">text · code · image · audio</text>
+        </svg>
+        <figcaption>Fig · Traditional AI reports on what exists — generative AI creates something that didn't</figcaption>
+      </figure>
+
+      <div class="box def"><span class="lbl">Definition</span><strong>Generative AI</strong> — AI that <strong>generates novel content</strong> by learning the distribution of its training data. It goes beyond reporting on the past to <em>collaborating in real time</em> — answering questions, drafting documents, writing code, and suggesting insights in plain language.</div>
+
+      <h3>From the video transcript (IBM SkillsBuild)</h3>
+      <p>Every day, trillions of digital data points pour in from social interactions, online purchases, browsing, and smart devices. In the past, data analysts struggled to <em>find</em> enough data. Now the challenge is <em>making sense</em> of massive, constantly changing datasets. Traditional analytics could spot patterns and flag anomalies — but <strong>gen-AI upends this</strong> by going further:</p>
+      <div class="grid g2">
+        <div class="card"><h4>Traditional analytics</h4><p>Spot patterns · make forecasts · flag anomalies in historical data. Reporting on <em>what happened</em>.</p></div>
+        <div class="card cyan"><h4>Generative AI analytics</h4><p>Generate summaries, reports, code · respond to natural language queries · simulate scenarios · suggest insights. Collaborating on <em>what to do next</em>.</p></div>
+      </div>
+      <p><strong>Example (Lucia the data analyst):</strong> Instead of pulling reports and manually highlighting patterns, she types <em>"Which content creators saw the fastest growth in the last two weeks, and why?"</em> — the system scans millions of interactions and returns a clear summary with charts, anomalies, and possible next steps.</p>
+    </section>
+
+    <!-- THE 3-STEP PROCESS -->
+    <section id="process" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">03</div>
+        <div><h2>The 3-step generative AI process</h2><div class="sub">lesson 1 · how gen-AI creates new content</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <p class="lead">The generative AI process follows <strong>three sequential steps</strong>. Understanding these is critical for the quiz — several questions test which step is being described.</p>
+
+      <figure data-zoom>
+        <span class="zoom">⤢ zoom</span>
+        <svg viewBox="0 0 680 160" role="img" aria-label="3-step generative AI process">
+          <defs><marker id="arr" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M0 0l8 4.5L0 9z" fill="#7d8794"/></marker></defs>
+          <!-- Step 1 -->
+          <rect x="20" y="40" width="170" height="80" rx="12" fill="#15181d" stroke="#4589ff" stroke-width="1.5"/>
+          <text x="105" y="68" fill="#4589ff" font-family="IBM Plex Mono" font-size="11" font-weight="600" text-anchor="middle">STEP 1</text>
+          <text x="105" y="88" fill="#eef1f6" font-family="IBM Plex Sans" font-size="12" text-anchor="middle">AI is fed a large</text>
+          <text x="105" y="104" fill="#eef1f6" font-family="IBM Plex Sans" font-size="12" text-anchor="middle">amount of data</text>
+          <!-- Arrow 1 -->
+          <path d="M194 80h38" stroke="#7d8794" stroke-width="2" marker-end="url(#arr)"/>
+          <!-- Step 2 -->
+          <rect x="236" y="40" width="200" height="80" rx="12" fill="#15181d" stroke="#2dd4bf" stroke-width="1.5"/>
+          <text x="336" y="68" fill="#2dd4bf" font-family="IBM Plex Mono" font-size="11" font-weight="600" text-anchor="middle">STEP 2</text>
+          <text x="336" y="88" fill="#eef1f6" font-family="IBM Plex Sans" font-size="12" text-anchor="middle">AI analyzes data, looking</text>
+          <text x="336" y="104" fill="#eef1f6" font-family="IBM Plex Sans" font-size="12" text-anchor="middle">for patterns &amp; relationships</text>
+          <!-- Arrow 2 -->
+          <path d="M440 80h38" stroke="#7d8794" stroke-width="2" marker-end="url(#arr)"/>
+          <!-- Step 3 -->
+          <rect x="482" y="40" width="180" height="80" rx="12" fill="#15181d" stroke="#ffb86b" stroke-width="1.5"/>
+          <text x="572" y="68" fill="#ffb86b" font-family="IBM Plex Mono" font-size="11" font-weight="600" text-anchor="middle">STEP 3</text>
+          <text x="572" y="88" fill="#eef1f6" font-family="IBM Plex Sans" font-size="12" text-anchor="middle">AI uses what it learned</text>
+          <text x="572" y="104" fill="#eef1f6" font-family="IBM Plex Sans" font-size="12" text-anchor="middle">to create something new</text>
+          <!-- Labels below -->
+          <text x="105" y="142" fill="#79828f" font-family="IBM Plex Sans" font-size="10" text-anchor="middle">images, sounds, text, numbers…</text>
+          <text x="336" y="142" fill="#79828f" font-family="IBM Plex Sans" font-size="10" text-anchor="middle">rhythm, melody, structure, meaning…</text>
+          <text x="572" y="142" fill="#79828f" font-family="IBM Plex Sans" font-size="10" text-anchor="middle">new music, text, images, code…</text>
+        </svg>
+        <figcaption>Fig 1 · The 3-step generative AI process — feed data → analyze patterns → create new content</figcaption>
+      </figure>
+
+      <div class="steps">
+        <div class="step"><div class="n"></div><div class="c"><h4>AI is fed a large amount of data</h4><p>This could be anything from <strong>images and sounds to text and numbers</strong>. The more diverse and large the dataset, the broader the AI's understanding.</p></div></div>
+        <div class="step"><div class="n"></div><div class="c"><h4>AI analyzes this data, looking for patterns and relationships</h4><p>The model learns <strong>structure, context, and relationships</strong> between different pieces of information — for example, learning the rhythm, melody, and structure of thousands of songs.</p></div></div>
+        <div class="step"><div class="n"></div><div class="c"><h4>AI uses what it has learned to create something new</h4><p>When given a prompt, the AI <strong>generates new content</strong> — a polished draft, a new piece of music, an image, or an answer — based on the patterns it learned during training.</p></div></div>
+      </div>
+
+      <div class="box warn"><span class="lbl">Quiz trap — which step is being described?</span>
+        <strong>Step 1</strong> = "inputting thousands of songs" or "feeding data" — the RAW data collection.<br>
+        <strong>Step 2</strong> = "AI <em>learns</em> rhythm, melody, structure" — ANALYZING patterns from that data.<br>
+        <strong>Step 3</strong> = "tool <em>produces</em> the draft" or "creates a new piece" — GENERATING new output.<br>
+        Watch for the word "learns/analyzes" (Step 2) vs "creates/produces/generates" (Step 3).
+      </div>
+    </section>
+
+    <!-- TOOLS TODAY -->
+    <section id="tools" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">04</div>
+        <div><h2>Generative AI tools used today</h2><div class="sub">lesson 1 · real-world tools</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <p>Gen-AI tools span many modalities and are embedded across industries:</p>
+      <table class="tbl">
+        <tr><th>Modality</th><th>What it generates</th><th>Examples</th></tr>
+        <tr><td><strong>Text / Language</strong></td><td>Articles, summaries, emails, Q&amp;A, code</td><td>ChatGPT, Claude, Gemini, IBM Granite</td></tr>
+        <tr><td><strong>Image</strong></td><td>Art, product images, illustrations from prompts</td><td>DALL·E 2, Midjourney, Stable Diffusion</td></tr>
+        <tr><td><strong>Code</strong></td><td>Functions, tests, documentation</td><td>GitHub Copilot, IBM Code Assistant</td></tr>
+        <tr><td><strong>Audio</strong></td><td>Music, speech synthesis, sound effects</td><td>Suno, ElevenLabs</td></tr>
+        <tr><td><strong>Data analytics</strong></td><td>Summaries, natural language queries, insights</td><td>LLM-powered BI tools, watsonx</td></tr>
+      </table>
+      <div class="box key"><span class="lbl">From the course video</span>IBM Research works on <strong>foundation models</strong> across language (Watson Assistant, Watson Discovery), vision (Maximo Visual Inspection), code (Project Wisdom with Red Hat), chemistry (MoLFormer — molecule discovery), and earth science (geospatial/climate models).</div>
+    </section>
+
+    <!-- LLM -->
+    <section id="llm" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">05</div>
+        <div><h2>What is a large language model?</h2><div class="sub">lesson 2 · the engine of gen-AI</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <p class="lead">A <strong>Large Language Model (LLM)</strong> is a type of <strong>foundation model</strong> that specializes in analyzing and generating human language. It is trained on a <strong>large quantity of text</strong> data.</p>
+
+      <h3>Foundation models — the bigger picture</h3>
+      <p>LLMs are part of a broader class called <strong>foundation models</strong>. The term was coined by Stanford researchers who saw AI converging toward a new paradigm: instead of training many task-specific models, one <strong>foundational model</strong> can be adapted to countless tasks.</p>
+      <div class="grid g2">
+        <div class="card"><h4>Traditional AI approach</h4><p>Build a <em>separate</em> model for each task, each trained on task-specific labeled data. High cost, low flexibility.</p></div>
+        <div class="card cyan"><h4>Foundation model approach</h4><p>One large model trained on <em>massive unlabeled data</em> — then adapted (via prompting or tuning) to many different tasks. Transfer to any use case.</p></div>
+      </div>
+
+      <figure data-zoom>
+        <span class="zoom">⤢ zoom</span>
+        <svg viewBox="0 0 680 200" role="img" aria-label="One foundation model adapts to many tasks">
+          <defs><marker id="arr4" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M0 0l8 4.5L0 9z" fill="#7d8794"/></marker></defs>
+          <rect x="20" y="70" width="160" height="60" rx="12" fill="#15181d" stroke="#7d8794"/>
+          <text x="100" y="95" fill="#eef1f6" font-family="IBM Plex Sans" font-size="12" text-anchor="middle">terabytes of</text>
+          <text x="100" y="111" fill="#eef1f6" font-family="IBM Plex Sans" font-size="12" text-anchor="middle">unlabeled text</text>
+          <path d="M184 100h46" stroke="#7d8794" stroke-width="2" marker-end="url(#arr4)"/>
+          <rect x="234" y="60" width="180" height="80" rx="12" fill="#15181d" stroke="#4589ff" stroke-width="1.5"/>
+          <text x="324" y="90" fill="#4589ff" font-family="IBM Plex Mono" font-size="11" font-weight="600" text-anchor="middle">FOUNDATION MODEL</text>
+          <text x="324" y="108" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">(LLM) — learns to predict</text>
+          <text x="324" y="123" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">the next word</text>
+          <path d="M418 78 L488 38" stroke="#2dd4bf" stroke-width="1.7" marker-end="url(#arr4)"/>
+          <path d="M418 94 L488 84" stroke="#2dd4bf" stroke-width="1.7" marker-end="url(#arr4)"/>
+          <path d="M418 110 L488 128" stroke="#2dd4bf" stroke-width="1.7" marker-end="url(#arr4)"/>
+          <path d="M418 126 L488 172" stroke="#2dd4bf" stroke-width="1.7" marker-end="url(#arr4)"/>
+          <rect x="494" y="18" width="166" height="34" rx="9" fill="#15181d" stroke="#2dd4bf"/>
+          <text x="577" y="39" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">classify sentiment</text>
+          <rect x="494" y="64" width="166" height="34" rx="9" fill="#15181d" stroke="#2dd4bf"/>
+          <text x="577" y="85" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">extract entities</text>
+          <rect x="494" y="110" width="166" height="34" rx="9" fill="#15181d" stroke="#2dd4bf"/>
+          <text x="577" y="131" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">answer questions</text>
+          <rect x="494" y="156" width="166" height="34" rx="9" fill="#15181d" stroke="#ffb86b"/>
+          <text x="577" y="177" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">generate text &amp; code</text>
+          <text x="453" y="196" fill="#79828f" font-family="IBM Plex Sans" font-size="10" text-anchor="middle">adapt via prompting or tuning — its "superpower" = transferability</text>
+        </svg>
+        <figcaption>Fig · One model, many tasks — train once on massive unlabeled data, adapt everywhere</figcaption>
+      </figure>
+
+      <div class="box key"><span class="lbl">Kate Soule, IBM Research — from the course video</span>A foundation model's "superpower" is <strong>transferability</strong>: trained in an unsupervised manner on terabytes of unstructured text, it learns to predict the next word ("No use crying over spilled…" → <em>milk</em>). This generative capability makes it part of <strong>generative AI</strong>. With a small amount of labeled data (<em>tuning</em>) or even no additional data (<em>prompting</em>), the same model can classify sentiment, extract entities, or answer complex questions.</div>
+
+      <h3>In analytics — what LLMs power</h3>
+      <p>In the data analytics context, LLMs power tools that can:</p>
+      <ul>
+        <li><strong>Answer natural language questions</strong> about data</li>
+        <li><strong>Summarize complex datasets</strong> in plain language</li>
+        <li><strong>Write scripts</strong> to automate data tasks</li>
+        <li><strong>Create narratives, dashboards, or documentation</strong></li>
+        <li>Enable <strong>more users</strong> — not just coders or data scientists — to explore and understand data</li>
+      </ul>
+    </section>
+
+    <!-- TRAINING -->
+    <section id="training" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">06</div>
+        <div><h2>How are LLMs trained?</h2><div class="sub">lesson 2 · pre-training &amp; self-supervised learning</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <p>LLMs use <strong>self-supervised learning</strong> during pre-training — a method that helps the model learn from the structure of <strong>unlabeled data</strong>. No human-labeled examples needed; the data labels itself.</p>
+
+      <h3>Self-supervised learning — how it works</h3>
+      <p>The model is given a sentence with a word hidden or removed. It must <strong>predict the missing word</strong> based on context — repeatedly, across terabytes of text. This trains the model to understand language patterns, grammar, context, and relationships without any human annotation.</p>
+
+      <div class="box def"><span class="lbl">Example</span>"No use crying over spilled ___" → the model predicts <strong>"milk"</strong>. Done billions of times, the model builds deep language understanding — then that capability transfers to any language task.</div>
+
+      <figure data-zoom>
+        <span class="zoom">⤢ zoom</span>
+        <svg viewBox="0 0 680 165" role="img" aria-label="Self-supervised learning loop">
+          <defs><marker id="arr5" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M0 0l8 4.5L0 9z" fill="#7d8794"/></marker></defs>
+          <rect x="20" y="40" width="180" height="60" rx="12" fill="#15181d" stroke="#4589ff" stroke-width="1.5"/>
+          <text x="110" y="63" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11.5" text-anchor="middle">hide a word</text>
+          <text x="110" y="81" fill="#aab2bf" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">"…spilled ___"</text>
+          <path d="M204 70h44" stroke="#7d8794" stroke-width="2" marker-end="url(#arr5)"/>
+          <rect x="252" y="40" width="170" height="60" rx="12" fill="#15181d" stroke="#2dd4bf" stroke-width="1.5"/>
+          <text x="337" y="63" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11.5" text-anchor="middle">model predicts</text>
+          <text x="337" y="81" fill="#2dd4bf" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">"milk" ?</text>
+          <path d="M426 70h44" stroke="#7d8794" stroke-width="2" marker-end="url(#arr5)"/>
+          <rect x="474" y="40" width="186" height="60" rx="12" fill="#15181d" stroke="#ffb86b" stroke-width="1.5"/>
+          <text x="567" y="63" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11.5" text-anchor="middle">check vs real word,</text>
+          <text x="567" y="81" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11.5" text-anchor="middle">adjust the model</text>
+          <path d="M567 104 v22 H110 v-22" stroke="#7d8794" stroke-width="1.7" fill="none" marker-end="url(#arr5)"/>
+          <text x="340" y="142" fill="#79828f" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">repeat billions of times — no human labels needed: the data labels itself</text>
+        </svg>
+        <figcaption>Fig · Self-supervised learning — mask a word, predict it, correct, repeat</figcaption>
+      </figure>
+
+      <h3>Advantages and disadvantages of foundation models</h3>
+      <div class="grid g2">
+        <div class="card cyan"><h4>Advantages</h4>
+          <ul style="font-size:13px;margin-top:8px">
+            <li><strong>Performance</strong> — trained on terabytes of data; drastically outperforms models trained on few data points</li>
+            <li><strong>Productivity</strong> — far less labeled data needed via prompting/tuning vs. building from scratch</li>
+            <li><strong>Transferability</strong> — one model, many tasks</li>
+          </ul>
+        </div>
+        <div class="card amber"><h4>Disadvantages</h4>
+          <ul style="font-size:13px;margin-top:8px">
+            <li><strong>Compute cost</strong> — expensive to train (difficult for small enterprises); may need multiple GPUs for inference</li>
+            <li><strong>Trustworthiness</strong> — trained on internet-scraped data that can't be fully vetted → risk of bias, hate speech, or toxicity</li>
+            <li><strong>Unknown data</strong> — exact training datasets often not disclosed</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- LLM PROCESS -->
+    <section id="llm-process" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">07</div>
+        <div><h2>How LLMs generate text — the 4-step process</h2><div class="sub">lesson 2 · tokenization → output</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <p class="lead">When you send a prompt to an LLM, it goes through <strong>four steps</strong> to produce the response. The quiz tests which step is happening in a given scenario.</p>
+
+      <figure data-zoom>
+        <span class="zoom">⤢ zoom</span>
+        <svg viewBox="0 0 700 130" role="img" aria-label="4-step LLM process">
+          <defs><marker id="arr2" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M0 0l8 4.5L0 9z" fill="#7d8794"/></marker></defs>
+          <rect x="10" y="30" width="140" height="70" rx="10" fill="#15181d" stroke="#4589ff"/>
+          <text x="80" y="57" fill="#4589ff" font-family="IBM Plex Mono" font-size="10" font-weight="600" text-anchor="middle">1. TOKENIZATION</text>
+          <text x="80" y="75" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">Breaks input into</text>
+          <text x="80" y="90" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">smaller parts (tokens)</text>
+          <path d="M154 65h20" stroke="#7d8794" stroke-width="2" marker-end="url(#arr2)"/>
+          <rect x="178" y="30" width="155" height="70" rx="10" fill="#15181d" stroke="#2dd4bf"/>
+          <text x="255" y="57" fill="#2dd4bf" font-family="IBM Plex Mono" font-size="10" font-weight="600" text-anchor="middle">2. CONTEXTUAL UNDERSTANDING</text>
+          <text x="255" y="75" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">Determines intent, tone,</text>
+          <text x="255" y="90" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">and meaning of prompt</text>
+          <path d="M337 65h20" stroke="#7d8794" stroke-width="2" marker-end="url(#arr2)"/>
+          <rect x="361" y="30" width="140" height="70" rx="10" fill="#15181d" stroke="#ffb86b"/>
+          <text x="431" y="57" fill="#ffb86b" font-family="IBM Plex Mono" font-size="10" font-weight="600" text-anchor="middle">3. PREDICTION</text>
+          <text x="431" y="75" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">Predicts next token,</text>
+          <text x="431" y="90" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">one word at a time</text>
+          <path d="M505 65h20" stroke="#7d8794" stroke-width="2" marker-end="url(#arr2)"/>
+          <rect x="529" y="30" width="160" height="70" rx="10" fill="#15181d" stroke="#ff7eb6"/>
+          <text x="609" y="57" fill="#ff7eb6" font-family="IBM Plex Mono" font-size="10" font-weight="600" text-anchor="middle">4. OUTPUT GENERATION</text>
+          <text x="609" y="75" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">Assembles the complete</text>
+          <text x="609" y="90" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">final response</text>
+        </svg>
+        <figcaption>Fig 2 · LLM process: Tokenization → Contextual Understanding → Prediction → Output Generation</figcaption>
+      </figure>
+
+      <table class="tbl">
+        <tr><th>Step</th><th>What happens</th><th>Quiz keyword to watch for</th></tr>
+        <tr><td><strong>1. Tokenization</strong></td><td>Input text is broken into smaller parts (tokens) and processed</td><td>"breaks input into smaller parts"</td></tr>
+        <tr><td><strong>2. Contextual Understanding</strong></td><td>The model determines the intent, tone, and meaning of the prompt</td><td>"determines intent and tone" / "interprets the meaning"</td></tr>
+        <tr><td><strong>3. Prediction</strong></td><td>The model predicts the next most likely token, word by word, until response is complete</td><td>"one word at a time" / "produces response word by word"</td></tr>
+        <tr><td><strong>4. Output Generation</strong></td><td>The assembled response is returned as the final output</td><td>"produces the final response" / "generates the complete answer"</td></tr>
+      </table>
+
+      <div class="box warn"><span class="lbl">Common confusion — Prediction vs Output Generation</span>
+        <strong>Prediction</strong> is the <em>iterative</em> step — the model keeps predicting <em>one word/token at a time</em> ("produces response word by word until response is complete").<br>
+        <strong>Output generation</strong> is the <em>final assembled</em> result. If a question says "word by word" → Prediction. If it says "final polished draft" → Output generation or Step 3 of the 3-step process.
+      </div>
+    </section>
+
+    <!-- 4 CORE TASKS -->
+    <section id="tasks" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">08</div>
+        <div><h2>4 core generative AI tasks</h2><div class="sub">lesson 3 · what gen-AI does best</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <p class="lead">Generative AI excels at <strong>four primary task types</strong>. Matching a scenario to the right task is a core quiz skill.</p>
+
+      <figure data-zoom>
+        <span class="zoom">⤢ zoom</span>
+        <svg viewBox="0 0 680 210" role="img" aria-label="Scenario keyword to task map">
+          <text x="340" y="24" fill="#79828f" font-family="IBM Plex Mono" font-size="10" font-weight="600" text-anchor="middle">READ THE SCENARIO KEYWORD → PICK THE TASK</text>
+          <rect x="20" y="40" width="315" height="72" rx="12" fill="#15181d" stroke="#4589ff" stroke-width="1.5"/>
+          <text x="177" y="64" fill="#4589ff" font-family="IBM Plex Mono" font-size="11" font-weight="600" text-anchor="middle">CONTENT CREATION</text>
+          <text x="177" y="82" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">"draft" · "write" · "100 descriptions quickly"</text>
+          <text x="177" y="98" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10" text-anchor="middle">producing text/code at scale</text>
+          <rect x="345" y="40" width="315" height="72" rx="12" fill="#15181d" stroke="#2dd4bf" stroke-width="1.5"/>
+          <text x="502" y="64" fill="#2dd4bf" font-family="IBM Plex Mono" font-size="11" font-weight="600" text-anchor="middle">IDEA GENERATION</text>
+          <text x="502" y="82" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">"brainstorm" · "catchy name" · "list of ideas"</text>
+          <text x="502" y="98" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10" text-anchor="middle">many creative options, human picks</text>
+          <rect x="20" y="124" width="315" height="72" rx="12" fill="#15181d" stroke="#ffb86b" stroke-width="1.5"/>
+          <text x="177" y="148" fill="#ffb86b" font-family="IBM Plex Mono" font-size="11" font-weight="600" text-anchor="middle">PROBLEM SOLVING</text>
+          <text x="177" y="166" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">"struggling" · "difficult" · "analyze thousands"</text>
+          <text x="177" y="182" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10" text-anchor="middle">hard analysis the team can't do alone</text>
+          <rect x="345" y="124" width="315" height="72" rx="12" fill="#15181d" stroke="#7d8794" stroke-width="1.5"/>
+          <text x="502" y="148" fill="#eef1f6" font-family="IBM Plex Mono" font-size="11" font-weight="600" text-anchor="middle">PERSONALIZATION</text>
+          <text x="502" y="166" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">"for different customers" · "tailored to…"</text>
+          <text x="502" y="182" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10" text-anchor="middle">same content, adapted per audience</text>
+        </svg>
+        <figcaption>Fig · The 4 gen-AI tasks with their quiz keywords — "struggling + big data" is Problem Solving, not Content Creation</figcaption>
+      </figure>
+
+      <div class="grid g2">
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+          <h4>Content Creation</h4>
+          <p>Drafting text, emails, summaries, descriptions, reports, product copy, code.</p>
+          <p style="margin-top:8px;font:500 12px var(--font-mono);color:var(--cyan)">Quiz clue: "100 product descriptions quickly" · "draft marketing content" · "write summaries"</p>
+        </div>
+        <div class="card cyan"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/></svg></div>
+          <h4>Idea Generation</h4>
+          <p>Brainstorming names, themes, concepts, creative solutions, titles.</p>
+          <p style="margin-top:8px;font:500 12px var(--font-mono);color:var(--cyan)">Quiz clue: "catchy name for a chatbot" · "list of possible names" · "generate ideas"</p>
+        </div>
+        <div class="card amber"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h4>Problem Solving</h4>
+          <p>Analyzing complex data, identifying patterns, answering difficult questions, processing large datasets.</p>
+          <p style="margin-top:8px;font:500 12px var(--font-mono);color:var(--amber)">Quiz clue: team <em>struggling</em> to analyze data · "difficult task" · large-scale data analysis</p>
+        </div>
+        <div class="card mag"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <h4>Personalization</h4>
+          <p>Creating customized content tailored to specific individuals, audiences, or customer segments.</p>
+          <p style="margin-top:8px;font:500 12px var(--font-mono);color:var(--magenta)">Quiz clue: "for different types of customers" · "personalized experience" · tailoring to audience</p>
+        </div>
+      </div>
+
+      <div class="box warn"><span class="lbl">Problem solving — the tricky one</span>Q2 from the course quiz: "A product development team is <strong>struggling</strong> to analyze thousands of customer feedback entries… they turn to generative AI to <strong>automatically summarize and categorize</strong> the data." Answer = <strong>Problem solving</strong>, NOT content creation. The hint: they were <em>having difficulty</em> — AI solves this hard analysis problem for them. "Struggling with" + "analyzing large data" = Problem solving.</div>
+    </section>
+
+    <!-- APPLICATIONS & ANALYTICS -->
+    <section id="applications" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">09</div>
+        <div><h2>Applications across industries</h2><div class="sub">lesson 3 · gen-AI in everyday life</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <p>Gen-AI is already reshaping multiple industries. From the course video transcript:</p>
+      <table class="tbl">
+        <tr><th>Industry</th><th>How gen-AI is used</th><th>AI does…</th><th>Humans do…</th></tr>
+        <tr><td><strong>Retail</strong></td><td>Detect shifting customer trends</td><td>Pattern analysis at scale</td><td>Strategy decisions</td></tr>
+        <tr><td><strong>Healthcare</strong></td><td>Summarize patient data in plain language</td><td>Natural language summaries</td><td>Clinical judgment</td></tr>
+        <tr><td><strong>Data analytics</strong></td><td>Answer natural language queries over data</td><td>Accelerates technical step</td><td>Validates assumptions</td></tr>
+        <tr><td><strong>Software dev</strong></td><td>Write code, fix bugs, generate tests, document</td><td>Routine coding tasks</td><td>Architecture &amp; correctness</td></tr>
+        <tr><td><strong>Project management</strong></td><td>Transform meeting transcripts into briefs</td><td>Organizes and structures</td><td>Priorities &amp; stakeholders</td></tr>
+        <tr><td><strong>Cybersecurity</strong></td><td>Prioritize thousands of system alerts</td><td>Detects patterns instantly</td><td>Evaluates true risk</td></tr>
+        <tr><td><strong>Education</strong></td><td>Generate content or identify learning patterns</td><td>Produces options</td><td>Shapes meaning &amp; relationships</td></tr>
+      </table>
+
+      <h3>Automation vs Augmentation</h3>
+      <p>AI supports professionals in two primary ways:</p>
+      <div class="grid g2">
+        <div class="card"><h4>Automation</h4><p>Handling <strong>repetitive, predictable tasks</strong> — sorting files, generating routine reports, scheduling meetings. Like a calendar app auto-scheduling recurring events.</p></div>
+        <div class="card cyan"><h4>Augmentation</h4><p><strong>Supporting your thinking</strong>, decisions, and creativity. Like a smart assistant helping you decide which meetings actually matter — AI enhances, not replaces, judgment.</p></div>
+      </div>
+      <div class="box key"><span class="lbl">One important rule — from the course</span>Automation and augmentation often happen simultaneously. And one rule applies to both: <strong>humans remain the ultimate authority</strong>. AI provides the speed, but <em>you</em> provide the direction. Using AI responsibly means never treating an AI output as a "final" product — it should always be reviewed and approved by a human.</div>
+    </section>
+
+    <!-- BENEFITS & LIMITATIONS -->
+    <section id="benefits" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">10</div>
+        <div><h2>Benefits &amp; limitations</h2><div class="sub">lesson 3 · what gen-AI can and can't do</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+
+      <figure data-zoom>
+        <span class="zoom">⤢ zoom</span>
+        <svg viewBox="0 0 680 170" role="img" aria-label="AI strengths vs human responsibilities">
+          <rect x="20" y="30" width="305" height="120" rx="12" fill="#15181d" stroke="#2dd4bf" stroke-width="1.5"/>
+          <text x="172" y="54" fill="#2dd4bf" font-family="IBM Plex Mono" font-size="11" font-weight="600" text-anchor="middle">AI IS BEST AT</text>
+          <text x="172" y="76" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">finding patterns in massive data</text>
+          <text x="172" y="94" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">generating outputs at scale</text>
+          <text x="172" y="112" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">organizing &amp; summarizing</text>
+          <text x="172" y="130" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">answering natural-language queries</text>
+          <text x="340" y="95" fill="#79828f" font-family="IBM Plex Mono" font-size="16" font-weight="600" text-anchor="middle">+</text>
+          <rect x="355" y="30" width="305" height="120" rx="12" fill="#15181d" stroke="#ffb86b" stroke-width="1.5"/>
+          <text x="507" y="54" fill="#ffb86b" font-family="IBM Plex Mono" font-size="11" font-weight="600" text-anchor="middle">HUMANS MUST STILL</text>
+          <text x="507" y="76" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">apply judgment &amp; context</text>
+          <text x="507" y="94" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">make ethical decisions</text>
+          <text x="507" y="112" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">verify complex logic</text>
+          <text x="507" y="130" fill="#eef1f6" font-family="IBM Plex Sans" font-size="11" text-anchor="middle">stay accountable for outputs</text>
+          <text x="340" y="166" fill="#79828f" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">AI provides speed — you provide direction</text>
+        </svg>
+        <figcaption>Fig · Split of labour — pattern-scale work goes to AI, judgment and accountability stay human</figcaption>
+      </figure>
+
+      <h3>Tasks gen-AI is best suited for</h3>
+      <ul>
+        <li><strong>Identifying patterns</strong> across massive datasets</li>
+        <li><strong>Generating outputs</strong> quickly at scale (e.g. 100 product descriptions)</li>
+        <li><strong>Organizing information</strong> and creating summaries</li>
+        <li><strong>Answering natural language queries</strong> over data</li>
+        <li><strong>Creating content drafts</strong> that humans then refine</li>
+      </ul>
+
+      <h3>Tasks that still require human judgment</h3>
+      <ul>
+        <li><strong>Applying judgment and context</strong> — knowing when output is wrong or inappropriate</li>
+        <li><strong>Ethical and values-based decisions</strong></li>
+        <li><strong>Building relationships</strong> and understanding human emotion</li>
+        <li><strong>Accountability</strong> — humans remain responsible for AI outputs</li>
+        <li><strong>Complex logic problems</strong> requiring deep domain expertise and verification</li>
+      </ul>
+
+      <div class="box warn"><span class="lbl">Quiz: which is NOT suited for gen-AI?</span>Q3 from the course: social media team needs 100 descriptions — that IS suited (content drafts at scale). The options include "Solving complex logic problems" — that is generally <em>less</em> suited and requires human oversight. Know the difference between tasks AI handles well vs. those needing human verification.</div>
+    </section>
+
+    <!-- RESPONSIBLE USE -->
+    <section id="responsible" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">11</div>
+        <div><h2>Responsible use of AI</h2><div class="sub">lesson 3 · human in the loop</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <p>From the IBM SkillsBuild "How AI shows up at work" video:</p>
+      <ul>
+        <li>AI excels at <strong>identifying patterns, generating outputs, and organizing information</strong></li>
+        <li>It is up to <em>people</em> to <strong>apply judgment, consider context, and remain accountable</strong></li>
+        <li><strong>Never treat AI output as "final"</strong> — always review and approve</li>
+        <li>The more you understand what AI can and can't do, the more effectively and responsibly you will use it</li>
+      </ul>
+
+      <figure data-zoom>
+        <span class="zoom">⤢ zoom</span>
+        <svg viewBox="0 0 680 150" role="img" aria-label="Human-in-the-loop review cycle">
+          <defs><marker id="arr6" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M0 0l8 4.5L0 9z" fill="#7d8794"/></marker></defs>
+          <rect x="20" y="40" width="170" height="56" rx="12" fill="#15181d" stroke="#4589ff" stroke-width="1.5"/>
+          <text x="105" y="63" fill="#4589ff" font-family="IBM Plex Mono" font-size="10.5" font-weight="600" text-anchor="middle">AI DRAFTS</text>
+          <text x="105" y="81" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">code · docs · summaries</text>
+          <path d="M194 68h46" stroke="#7d8794" stroke-width="2" marker-end="url(#arr6)"/>
+          <rect x="244" y="40" width="190" height="56" rx="12" fill="#15181d" stroke="#ffb86b" stroke-width="1.5"/>
+          <text x="339" y="63" fill="#ffb86b" font-family="IBM Plex Mono" font-size="10.5" font-weight="600" text-anchor="middle">HUMAN REVIEWS</text>
+          <text x="339" y="81" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">checks, corrects, questions</text>
+          <path d="M438 68h46" stroke="#7d8794" stroke-width="2" marker-end="url(#arr6)"/>
+          <rect x="488" y="40" width="172" height="56" rx="12" fill="#15181d" stroke="#2dd4bf" stroke-width="1.5"/>
+          <text x="574" y="63" fill="#2dd4bf" font-family="IBM Plex Mono" font-size="10.5" font-weight="600" text-anchor="middle">HUMAN APPROVES</text>
+          <text x="574" y="81" fill="#aab2bf" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">final call &amp; accountability</text>
+          <path d="M339 100 v20 H105 v-20" stroke="#7d8794" stroke-width="1.7" fill="none" marker-end="url(#arr6)"/>
+          <text x="340" y="140" fill="#79828f" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">not good enough? → send back for another AI pass — output is never "final" without a human</text>
+        </svg>
+        <figcaption>Fig · Human in the loop — AI accelerates, humans safeguard every step</figcaption>
+      </figure>
+      <div class="box def"><span class="lbl">IBM Bob example — from the course</span>An AI partner (IBM Bob) builds the foundation, solves problems, runs safety checks, writes documentation, and refines code. But <em>the developer</em> makes the final decisions at every step — checking drafts, investigating root causes, reviewing security, polishing notes, and deciding if Bob's approach actually works. <strong>AI accelerates; humans safeguard.</strong></div>
+    </section>
+
+    <!-- PROMPT QUALITIES -->
+    <section id="prompt-qualities" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">12</div>
+        <div><h2>Qualities of an effective prompt</h2><div class="sub">lesson 4 · what makes a good prompt</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <p class="lead">A <strong>prompt</strong> is the input you give a generative AI tool. The quality of the output depends heavily on the quality of the prompt.</p>
+      <p>Effective prompts tend to be:</p>
+      <div class="grid g3">
+        <div class="card"><h4>Specific</h4><p>Clearly state what you want — vague prompts produce vague outputs.</p></div>
+        <div class="card cyan"><h4>Contextual</h4><p>Provide relevant background so the AI understands your situation.</p></div>
+        <div class="card amber"><h4>Instructional</h4><p>Tell the AI <em>exactly</em> what task to perform and in what format.</p></div>
+      </div>
+      <p>When an AI output isn't satisfactory, the solution is almost always to <strong>refine the prompt</strong> — not to try again with the same prompt. The course covers five specific techniques for doing this.</p>
+    </section>
+
+    <!-- 5 REFINEMENT TECHNIQUES -->
+    <section id="techniques" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">13</div>
+        <div><h2>5 prompt refinement techniques</h2><div class="sub">lesson 4 · the most tested topic in the quiz</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <p class="lead">These five techniques are tested on <strong>4 out of 10 quiz questions</strong>. Learn the scenario → technique mapping cold.</p>
+
+      <figure data-zoom>
+        <span class="zoom">⤢ zoom</span>
+        <svg viewBox="0 0 680 190" role="img" aria-label="Anatomy of a fully refined prompt">
+          <text x="340" y="24" fill="#79828f" font-family="IBM Plex Mono" font-size="10" font-weight="600" text-anchor="middle">ONE PROMPT, FIVE REFINEMENTS</text>
+          <rect x="20" y="38" width="126" height="40" rx="8" fill="#15181d" stroke="#4589ff" stroke-width="1.5"/>
+          <text x="83" y="62" fill="#4589ff" font-family="IBM Plex Mono" font-size="10.5" font-weight="600" text-anchor="middle">ROLE</text>
+          <rect x="152" y="38" width="126" height="40" rx="8" fill="#15181d" stroke="#2dd4bf" stroke-width="1.5"/>
+          <text x="215" y="62" fill="#2dd4bf" font-family="IBM Plex Mono" font-size="10.5" font-weight="600" text-anchor="middle">CONTEXT</text>
+          <rect x="284" y="38" width="126" height="40" rx="8" fill="#15181d" stroke="#ffb86b" stroke-width="1.5"/>
+          <text x="347" y="62" fill="#ffb86b" font-family="IBM Plex Mono" font-size="10.5" font-weight="600" text-anchor="middle">TASK</text>
+          <rect x="416" y="38" width="126" height="40" rx="8" fill="#15181d" stroke="#eef1f6" stroke-width="1.2"/>
+          <text x="479" y="62" fill="#eef1f6" font-family="IBM Plex Mono" font-size="10.5" font-weight="600" text-anchor="middle">CONSTRAINT</text>
+          <rect x="548" y="38" width="112" height="40" rx="8" fill="#15181d" stroke="#7d8794" stroke-width="1.5"/>
+          <text x="604" y="62" fill="#aab2bf" font-family="IBM Plex Mono" font-size="10.5" font-weight="600" text-anchor="middle">FORMAT</text>
+          <text x="83" y="100" fill="#aab2bf" font-family="IBM Plex Sans" font-size="9.5" text-anchor="middle">"Act as a marketing</text>
+          <text x="83" y="113" fill="#aab2bf" font-family="IBM Plex Sans" font-size="9.5" text-anchor="middle">expert…"</text>
+          <text x="215" y="100" fill="#aab2bf" font-family="IBM Plex Sans" font-size="9.5" text-anchor="middle">"I'm a first-year</text>
+          <text x="215" y="113" fill="#aab2bf" font-family="IBM Plex Sans" font-size="9.5" text-anchor="middle">student writing…"</text>
+          <text x="347" y="100" fill="#aab2bf" font-family="IBM Plex Sans" font-size="9.5" text-anchor="middle">"explain benefits of</text>
+          <text x="347" y="113" fill="#aab2bf" font-family="IBM Plex Sans" font-size="9.5" text-anchor="middle">EVs for commuters"</text>
+          <text x="479" y="100" fill="#aab2bf" font-family="IBM Plex Sans" font-size="9.5" text-anchor="middle">"only benefits,</text>
+          <text x="479" y="113" fill="#aab2bf" font-family="IBM Plex Sans" font-size="9.5" text-anchor="middle">not drawbacks"</text>
+          <text x="604" y="100" fill="#aab2bf" font-family="IBM Plex Sans" font-size="9.5" text-anchor="middle">"as bullet</text>
+          <text x="604" y="113" fill="#aab2bf" font-family="IBM Plex Sans" font-size="9.5" text-anchor="middle">points"</text>
+          <text x="83" y="145" fill="#79828f" font-family="IBM Plex Sans" font-size="9.5" text-anchor="middle">wrong audience? → Role</text>
+          <text x="215" y="145" fill="#79828f" font-family="IBM Plex Sans" font-size="9.5" text-anchor="middle">no background? → Context</text>
+          <text x="347" y="145" fill="#79828f" font-family="IBM Plex Sans" font-size="9.5" text-anchor="middle">too vague? → Task</text>
+          <text x="479" y="145" fill="#79828f" font-family="IBM Plex Sans" font-size="9.5" text-anchor="middle">too broad? → Constraint</text>
+          <text x="604" y="145" fill="#79828f" font-family="IBM Plex Sans" font-size="9.5" text-anchor="middle">wants a list? → Format</text>
+          <text x="340" y="175" fill="#79828f" font-family="IBM Plex Sans" font-size="10.5" text-anchor="middle">diagnose what the output LACKS → that names the technique to apply</text>
+        </svg>
+        <figcaption>Fig · Anatomy of a refined prompt — each block is one of the 5 techniques; the bottom row maps quiz symptoms to the fix</figcaption>
+      </figure>
+
+      <div class="steps">
+        <div class="step">
+          <div class="n"></div>
+          <div class="c">
+            <h4>Adding background information to contextualize the request <span class="badge b1">Context</span></h4>
+            <p>Provide relevant context about yourself, your situation, or the purpose of the request. This helps the AI understand <em>why</em> you need the content.</p>
+            <p><strong>When to use:</strong> When output lacks context relevant to your specific role or situation.</p>
+            <p style="color:var(--muted);font-size:13px"><em>Example: "I am a first-year university student writing an essay about climate change. Explain how solar panels work."</em></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n"></div>
+          <div class="c">
+            <h4>Adding a constraint specifying the required content <span class="badge b2">Constraint</span></h4>
+            <p>Restrict or narrow what the AI should cover — limit the scope, focus only on certain aspects, or exclude irrelevant information.</p>
+            <p><strong>When to use:</strong> When the output covers too broad a topic or includes irrelevant content.</p>
+            <p style="color:var(--muted);font-size:13px"><em>Example: "Only discuss benefits, not drawbacks" · "Focus only on urban commuters" · "Keep to 3 bullet points"</em></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n"></div>
+          <div class="c">
+            <h4>Adding the role the AI should take and expertise to use <span class="badge b3">Role</span></h4>
+            <p>Tell the AI what persona or expert role to adopt. This shapes the <em>perspective</em> and depth of the response.</p>
+            <p><strong>When to use:</strong> When output lacks domain-specific relevance or doesn't reflect the right expertise for your audience.</p>
+            <p style="color:var(--muted);font-size:13px"><em>Example: "Act as a marketing expert who understands smartwatch buyers for young professionals." — Freyja's case (Q8)</em></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n"></div>
+          <div class="c">
+            <h4>Adding the format the output should take <span class="badge b4">Format</span></h4>
+            <p>Specify the <em>structure</em> of the output — bullets, numbered list, table, paragraph, email format, JSON, etc.</p>
+            <p><strong>When to use:</strong> When you want the output in a specific format or structure.</p>
+            <p style="color:var(--muted);font-size:13px"><em>Example: Ekon wants bullets (Q1) → "Provide the summary as a list of bullet points."</em></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n"></div>
+          <div class="c">
+            <h4>Adding information describing exactly what you want the AI to do <span class="badge b5">Task description</span></h4>
+            <p>Rewrite the task instruction with more specificity — be precise about the exact action, topic, and scope.</p>
+            <p><strong>When to use:</strong> When the prompt is too vague or generic and output is too broad.</p>
+            <p style="color:var(--muted);font-size:13px"><em>Example: Cory's "Tell me about electric cars" (Q5) → "Tell me specifically about the benefits of electric cars for urban commuters." Prompts with specific instructions help generative AI produce targeted outputs.</em></p>
+          </div>
+        </div>
+      </div>
+
+      <h3>Quick reference — scenario to technique mapping</h3>
+      <table class="tbl">
+        <tr><th>Scenario signal</th><th>Best technique</th><th>Quiz Q</th></tr>
+        <tr><td>"Wants it as a list of bullets" / specific structure</td><td><strong>Format</strong></td><td>Q1</td></tr>
+        <tr><td>Prompt "too broad" / response covers too much</td><td><strong>Task description</strong> (what you want AI to do)</td><td>Q5</td></tr>
+        <tr><td>Output "lacks details relevant to target audience" / wrong audience</td><td><strong>Role/expertise</strong> (AI takes the right expert role)</td><td>Q8</td></tr>
+        <tr><td>Need to restrict scope ("only cover X")</td><td><strong>Constraint</strong></td><td>—</td></tr>
+        <tr><td>AI needs your background / who you are / purpose</td><td><strong>Background information</strong></td><td>—</td></tr>
+      </table>
+
+      <div class="box warn"><span class="lbl">Q8 deep dive — why Role, not Background info?</span>
+        Freyja's output "lacks details relevant to the <em>target audience</em>." The hint says: "Consider what refinement helps the AI create content <strong>relevant to this customer</strong>."<br><br>
+        <strong>Background info</strong> = telling AI about <em>yourself</em> (e.g. "I'm a marketing manager").<br>
+        <strong>Role/expertise</strong> = telling AI what <em>expert</em> to be (e.g. "Act as a marketing expert for smartwatch buyers") → the AI then generates content that's relevant to <em>that audience</em>.<br>
+        When the problem is audience relevance, Role is the right answer.
+      </div>
+    </section>
+
+    <!-- GLOSSARY -->
+    <section id="glossary" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">GL</div>
+        <div><h2>Glossary</h2><div class="sub">key terms defined</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <table class="tbl">
+        <tr><th>Term</th><th>Definition</th></tr>
+        <tr><td><strong>Generative AI</strong></td><td>AI that produces new content (text, images, code, audio) in response to a prompt, by learning patterns from training data.</td></tr>
+        <tr><td><strong>Foundation model</strong></td><td>A large model pre-trained on massive unlabeled data using self-supervised learning, adaptable to many tasks via prompting or tuning.</td></tr>
+        <tr><td><strong>LLM (Large Language Model)</strong></td><td>A type of foundation model specializing in analyzing and generating human language, trained on large quantities of text.</td></tr>
+        <tr><td><strong>Self-supervised learning</strong></td><td>A training method where the model learns from the structure of unlabeled data — no human labels needed; the data labels itself.</td></tr>
+        <tr><td><strong>Tokenization</strong></td><td>The process of breaking input text into smaller parts (tokens) before the LLM processes it.</td></tr>
+        <tr><td><strong>Contextual understanding</strong></td><td>The LLM step where the model determines the intent, tone, and meaning of the input prompt.</td></tr>
+        <tr><td><strong>Prediction</strong></td><td>The LLM step where the model iteratively predicts the next most likely token/word until the response is complete.</td></tr>
+        <tr><td><strong>Output generation</strong></td><td>The final step where the complete assembled response is returned to the user.</td></tr>
+        <tr><td><strong>Content creation</strong></td><td>Gen-AI task: drafting text, emails, summaries, descriptions, code, reports at scale.</td></tr>
+        <tr><td><strong>Idea generation</strong></td><td>Gen-AI task: brainstorming names, themes, concepts, creative solutions.</td></tr>
+        <tr><td><strong>Problem solving</strong></td><td>Gen-AI task: analyzing complex or large-scale data to identify patterns and insights (especially for tasks humans find difficult).</td></tr>
+        <tr><td><strong>Personalization</strong></td><td>Gen-AI task: creating content tailored to specific individuals or audience segments.</td></tr>
+        <tr><td><strong>Automation</strong></td><td>AI handling repetitive, predictable tasks independently (e.g. sorting files, generating routine reports).</td></tr>
+        <tr><td><strong>Augmentation</strong></td><td>AI supporting human thinking, decisions, and creativity — enhancing rather than replacing human judgment.</td></tr>
+        <tr><td><strong>Prompt</strong></td><td>The input you give a generative AI tool to request a specific output.</td></tr>
+        <tr><td><strong>Prompt refinement</strong></td><td>Adjusting a prompt to improve the quality or relevance of the AI's response.</td></tr>
+        <tr><td><strong>Hallucination</strong></td><td>When an AI confidently produces factually incorrect information — a key limitation of generative models.</td></tr>
+      </table>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section id="flash" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">FC</div>
+        <div><h2>Flashcards</h2><div class="sub">click to flip</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <p>Click a card to reveal the answer. Great for recall practice before the quiz.</p>
+      <div class="fc-grid">
+        <div class="fc" tabindex="0"><div class="fc-in">
+          <div class="fc-f"><div class="t">Step 1</div><h4>What is Step 1 of the generative AI process?</h4><div class="hint">tap to flip</div></div>
+          <div class="fc-b">AI is fed a <strong>large amount of data</strong> — this could be anything from images and sounds to text and numbers.</div>
+        </div></div>
+        <div class="fc" tabindex="0"><div class="fc-in">
+          <div class="fc-f"><div class="t">Step 2</div><h4>What is Step 2 of the generative AI process?</h4><div class="hint">tap to flip</div></div>
+          <div class="fc-b">AI <strong>analyzes the data</strong>, looking for patterns and relationships between different pieces of information.</div>
+        </div></div>
+        <div class="fc" tabindex="0"><div class="fc-in">
+          <div class="fc-f"><div class="t">Step 3</div><h4>What is Step 3 of the generative AI process?</h4><div class="hint">tap to flip</div></div>
+          <div class="fc-b">AI <strong>uses what it has learned to create something new</strong> — a draft, image, piece of music, or answer.</div>
+        </div></div>
+        <div class="fc" tabindex="0"><div class="fc-in">
+          <div class="fc-f"><div class="t">LLM Steps</div><h4>Name the 4 steps of how an LLM generates text</h4><div class="hint">tap to flip</div></div>
+          <div class="fc-b"><strong>1. Tokenization</strong> → <strong>2. Contextual understanding</strong> → <strong>3. Prediction</strong> → <strong>4. Output generation</strong></div>
+        </div></div>
+        <div class="fc" tabindex="0"><div class="fc-in">
+          <div class="fc-f"><div class="t">LLM Process</div><h4>Which LLM step = "determines intent and tone"?</h4><div class="hint">tap to flip</div></div>
+          <div class="fc-b"><strong>Contextual understanding</strong> — the model interprets the meaning, intent, and tone of the prompt.</div>
+        </div></div>
+        <div class="fc" tabindex="0"><div class="fc-in">
+          <div class="fc-f"><div class="t">LLM Process</div><h4>Which LLM step = "one word at a time until response is complete"?</h4><div class="hint">tap to flip</div></div>
+          <div class="fc-b"><strong>Prediction</strong> — the model iteratively predicts the next most likely token, word by word.</div>
+        </div></div>
+        <div class="fc" tabindex="0"><div class="fc-in">
+          <div class="fc-f"><div class="t">Tasks</div><h4>Team generates a list of possible names for a chatbot. Which AI task?</h4><div class="hint">tap to flip</div></div>
+          <div class="fc-b"><strong>Idea generation</strong> — creating product names, titles, themes, or concepts is a core generative AI strength.</div>
+        </div></div>
+        <div class="fc" tabindex="0"><div class="fc-in">
+          <div class="fc-f"><div class="t">Tasks</div><h4>Team struggles to analyze thousands of customer feedback entries. Which AI task?</h4><div class="hint">tap to flip</div></div>
+          <div class="fc-b"><strong>Problem solving</strong> — when a team is <em>having difficulty</em> with a complex analysis task and uses AI to tackle it.</div>
+        </div></div>
+        <div class="fc" tabindex="0"><div class="fc-in">
+          <div class="fc-f"><div class="t">Prompting</div><h4>Prompt is too vague/broad. Which refinement technique?</h4><div class="hint">tap to flip</div></div>
+          <div class="fc-b"><strong>Adding information describing exactly what you want the AI to do</strong> — specific instructions help AI produce targeted, relevant output.</div>
+        </div></div>
+        <div class="fc" tabindex="0"><div class="fc-in">
+          <div class="fc-f"><div class="t">Prompting</div><h4>Output lacks details relevant to target audience. Which technique?</h4><div class="hint">tap to flip</div></div>
+          <div class="fc-b"><strong>Adding the role the AI should take and expertise to use</strong> — e.g. "Act as a marketing expert for [audience]" creates audience-relevant content.</div>
+        </div></div>
+        <div class="fc" tabindex="0"><div class="fc-in">
+          <div class="fc-f"><div class="t">Prompting</div><h4>User wants output in bullet format. Which technique?</h4><div class="hint">tap to flip</div></div>
+          <div class="fc-b"><strong>Adding the format the output should take</strong> — specify the structure (bullets, table, numbered list, email, etc.).</div>
+        </div></div>
+        <div class="fc" tabindex="0"><div class="fc-in">
+          <div class="fc-f"><div class="t">Foundation</div><h4>What is a foundation model's key "superpower"?</h4><div class="hint">tap to flip</div></div>
+          <div class="fc-b"><strong>Transferability</strong> — trained once on massive unlabeled data, it can be adapted (via prompting or tuning) to many different tasks without retraining from scratch.</div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">QZ</div>
+        <div><h2>Self-test quiz</h2><div class="sub">concept-based · 15 questions · IBM quiz randomizes — master concepts not questions</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <div class="note" style="margin-bottom:14px">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        <div><b>IBM quiz randomizes questions each attempt.</b> This self-test is concept-based — it covers every topic the course can test. Master these concepts and you'll handle any variant the IBM quiz throws at you.</div>
+      </div>
+      <div class="quiz-bar">
+        <button class="btn ghost" id="resetQ">Reset quiz</button>
+        <span id="score"></span>
+      </div>
+      <div class="quiz">
+
+        <div class="q">
+          <div class="qn"></div>
+          <div class="qt">A researcher inputs thousands of scientific papers into a generative AI system. The system then identifies recurring themes, citation patterns, and common methodologies across all the papers. Which step of the generative AI process is this?</div>
+          <div class="opt" data-q="0" data-v="0"><span class="k">A</span>AI uses what it has learned to create something new</div>
+          <div class="opt" data-q="0" data-v="1" data-correct><span class="k">B</span>AI analyzes this data, looking for patterns and relationships</div>
+          <div class="opt" data-q="0" data-v="2"><span class="k">C</span>AI is fed a large amount of data</div>
+          <div class="expl"><b>Correct: B — Step 2.</b> "Identifies recurring themes and patterns" = the AI is finding patterns and relationships. Step 1 = inputting the papers. Step 3 = generating new content from what it learned.</div>
+        </div>
+
+        <div class="q">
+          <div class="qn"></div>
+          <div class="qt">An LLM receives a user's question and immediately begins producing the answer one word at a time. Which LLM process step is occurring?</div>
+          <div class="opt" data-q="1" data-v="0"><span class="k">A</span>Tokenization</div>
+          <div class="opt" data-q="1" data-v="1"><span class="k">B</span>Contextual understanding</div>
+          <div class="opt" data-q="1" data-v="2" data-correct><span class="k">C</span>Prediction</div>
+          <div class="opt" data-q="1" data-v="3"><span class="k">D</span>Output generation</div>
+          <div class="expl"><b>Correct: C — Prediction.</b> "One word at a time" is the key phrase for Prediction — the model iteratively predicts the next most likely token until the response is complete.</div>
+        </div>
+
+        <div class="q">
+          <div class="qn"></div>
+          <div class="qt">A startup needs 50 personalized welcome emails — one for each type of customer segment (students, professionals, seniors). Which generative AI task describes this best?</div>
+          <div class="opt" data-q="2" data-v="0"><span class="k">A</span>Idea generation</div>
+          <div class="opt" data-q="2" data-v="1"><span class="k">B</span>Problem solving</div>
+          <div class="opt" data-q="2" data-v="2" data-correct><span class="k">C</span>Personalization</div>
+          <div class="opt" data-q="2" data-v="3"><span class="k">D</span>Content creation</div>
+          <div class="expl"><b>Correct: C — Personalization.</b> Creating content tailored to specific customer segments = personalization. If it were 50 identical emails quickly, that's content creation; but "one for each type of customer" = personalization.</div>
+        </div>
+
+        <div class="q">
+          <div class="qn"></div>
+          <div class="qt">A marketing team prompts an AI: "Write product copy." The output is vague and generic. The team wants the AI to write specifically about the eco-friendly features for environmentally conscious buyers. Which refinement technique should they apply?</div>
+          <div class="opt" data-q="3" data-v="0"><span class="k">A</span>Adding the format the output should take</div>
+          <div class="opt" data-q="3" data-v="1"><span class="k">B</span>Adding background information to contextualize the request</div>
+          <div class="opt" data-q="3" data-v="2" data-correct><span class="k">C</span>Adding information describing exactly what you want the AI to do</div>
+          <div class="opt" data-q="3" data-v="3"><span class="k">D</span>Adding a constraint specifying the required content</div>
+          <div class="expl"><b>Correct: C — Task description.</b> The prompt "Write product copy" is too vague. Telling AI exactly what you want — eco-friendly features, for environmentally conscious buyers — gives specific instructions that produce targeted output.</div>
+        </div>
+
+        <div class="q">
+          <div class="qn"></div>
+          <div class="qt">An LLM reads the prompt "Can you translate this formal letter into casual English?" and interprets that the user wants a more relaxed, friendly tone — not a literal word-for-word change. Which LLM step is this?</div>
+          <div class="opt" data-q="4" data-v="0"><span class="k">A</span>Prediction</div>
+          <div class="opt" data-q="4" data-v="1"><span class="k">B</span>Output generation</div>
+          <div class="opt" data-q="4" data-v="2"><span class="k">C</span>Tokenization</div>
+          <div class="opt" data-q="4" data-v="3" data-correct><span class="k">D</span>Contextual understanding</div>
+          <div class="expl"><b>Correct: D — Contextual understanding.</b> The model is interpreting the user's intent (casual tone) and meaning behind the request. Understanding what the user actually wants = contextual understanding.</div>
+        </div>
+
+        <div class="q">
+          <div class="qn"></div>
+          <div class="qt">A team is having difficulty making sense of 10,000 customer support tickets to find the top recurring problems. They use generative AI to automatically process and categorize the tickets. Which generative AI task are they performing?</div>
+          <div class="opt" data-q="5" data-v="0" data-correct><span class="k">A</span>Problem solving</div>
+          <div class="opt" data-q="5" data-v="1"><span class="k">B</span>Content creation</div>
+          <div class="opt" data-q="5" data-v="2"><span class="k">C</span>Personalization</div>
+          <div class="opt" data-q="5" data-v="3"><span class="k">D</span>Idea generation</div>
+          <div class="expl"><b>Correct: A — Problem solving.</b> Key signal: "having difficulty" + "large-scale data analysis" = problem solving. The team couldn't do this task efficiently themselves, so AI solves the hard analysis problem for them.</div>
+        </div>
+
+        <div class="q">
+          <div class="qn"></div>
+          <div class="qt">A user wants the AI to respond as if it were an experienced financial advisor helping a first-time investor. Which refinement technique are they using?</div>
+          <div class="opt" data-q="6" data-v="0"><span class="k">A</span>Adding a constraint specifying the required content</div>
+          <div class="opt" data-q="6" data-v="1"><span class="k">B</span>Adding background information to contextualize the request</div>
+          <div class="opt" data-q="6" data-v="2"><span class="k">C</span>Adding the format the output should take</div>
+          <div class="opt" data-q="6" data-v="3" data-correct><span class="k">D</span>Adding the role the AI should take and expertise that should be used</div>
+          <div class="expl"><b>Correct: D — Role/expertise.</b> Asking the AI to "act as an experienced financial advisor" = assigning a role and expertise. This shapes the perspective and depth of the response toward the target audience's needs.</div>
+        </div>
+
+        <div class="q">
+          <div class="qn"></div>
+          <div class="qt">Which step of the generative AI process is happening when a music AI tool generates a completely new song based on the patterns it learned from millions of existing songs?</div>
+          <div class="opt" data-q="7" data-v="0"><span class="k">A</span>AI is fed a large amount of data</div>
+          <div class="opt" data-q="7" data-v="1"><span class="k">B</span>AI analyzes this data, looking for patterns and relationships</div>
+          <div class="opt" data-q="7" data-v="2" data-correct><span class="k">C</span>AI uses what it has learned to create something new</div>
+          <div class="expl"><b>Correct: C — Step 3.</b> "Generates a completely new song" = creating something new from what it learned. Step 2 would be when it was learning the patterns; Step 3 is the actual generation.</div>
+        </div>
+
+        <div class="q">
+          <div class="qn"></div>
+          <div class="qt">A writer prompts an AI for help with her novel and adds: "I am a crime fiction author writing for adult mystery readers who enjoy fast-paced plots." Which refinement technique is she using?</div>
+          <div class="opt" data-q="8" data-v="0" data-correct><span class="k">A</span>Adding background information to contextualize the request</div>
+          <div class="opt" data-q="8" data-v="1"><span class="k">B</span>Adding the role the AI should take and expertise that should be used</div>
+          <div class="opt" data-q="8" data-v="2"><span class="k">C</span>Adding information describing exactly what you want the AI to do</div>
+          <div class="opt" data-q="8" data-v="3"><span class="k">D</span>Adding a constraint specifying the required content</div>
+          <div class="expl"><b>Correct: A — Background information.</b> She is providing context about <em>herself</em> — her genre, target readers, style preference. This is background info (who you are / what your situation is), not a role for the AI to adopt.</div>
+        </div>
+
+        <div class="q">
+          <div class="qn"></div>
+          <div class="qt">Before an LLM can process a sentence, it must first break the input text into smaller pieces. What is this step called?</div>
+          <div class="opt" data-q="9" data-v="0"><span class="k">A</span>Contextual understanding</div>
+          <div class="opt" data-q="9" data-v="1"><span class="k">B</span>Prediction</div>
+          <div class="opt" data-q="9" data-v="2"><span class="k">C</span>Output generation</div>
+          <div class="opt" data-q="9" data-v="3" data-correct><span class="k">D</span>Tokenization</div>
+          <div class="expl"><b>Correct: D — Tokenization.</b> Breaking input text into smaller parts (tokens) is always the first step of the LLM process. It's what enables the model to process language mathematically.</div>
+        </div>
+
+        <div class="q">
+          <div class="qn"></div>
+          <div class="qt">An HR team wants a brainstormed list of creative team-building activity ideas for a remote workforce. Which generative AI task is this?</div>
+          <div class="opt" data-q="10" data-v="0"><span class="k">A</span>Content creation</div>
+          <div class="opt" data-q="10" data-v="1" data-correct><span class="k">B</span>Idea generation</div>
+          <div class="opt" data-q="10" data-v="2"><span class="k">C</span>Problem solving</div>
+          <div class="opt" data-q="10" data-v="3"><span class="k">D</span>Personalization</div>
+          <div class="expl"><b>Correct: B — Idea generation.</b> Brainstorming a list of creative ideas (names, activities, concepts, themes) = idea generation. There's no "difficult problem" to solve and no individual tailoring needed.</div>
+        </div>
+
+        <div class="q">
+          <div class="qn"></div>
+          <div class="qt">A user prompts an AI for a report but asks that it only cover events from the past 12 months and exclude any political content. Which refinement technique is this?</div>
+          <div class="opt" data-q="11" data-v="0"><span class="k">A</span>Adding background information to contextualize the request</div>
+          <div class="opt" data-q="11" data-v="1"><span class="k">B</span>Adding the format the output should take</div>
+          <div class="opt" data-q="11" data-v="2" data-correct><span class="k">C</span>Adding a constraint specifying the required content</div>
+          <div class="opt" data-q="11" data-v="3"><span class="k">D</span>Adding the role the AI should take and expertise that should be used</div>
+          <div class="expl"><b>Correct: C — Constraint.</b> Limiting to "past 12 months" and "exclude political content" = restricting/constraining the scope. A constraint narrows what AI includes or focuses on.</div>
+        </div>
+
+        <div class="q">
+          <div class="qn"></div>
+          <div class="qt">Which of these best describes "augmentation" in the context of AI at work?</div>
+          <div class="opt" data-q="12" data-v="0"><span class="k">A</span>AI handles all tasks independently without human involvement</div>
+          <div class="opt" data-q="12" data-v="1"><span class="k">B</span>AI replaces repetitive and predictable tasks entirely</div>
+          <div class="opt" data-q="12" data-v="2" data-correct><span class="k">C</span>AI supports human thinking, decisions, and creativity</div>
+          <div class="opt" data-q="12" data-v="3"><span class="k">D</span>AI makes the final decisions on behalf of the organization</div>
+          <div class="expl"><b>Correct: C — Augmentation.</b> Augmentation = AI enhancing human capability (thinking, decisions, creativity). Automation = AI handling repetitive tasks independently. Humans always remain the ultimate authority in both cases.</div>
+        </div>
+
+        <div class="q">
+          <div class="qn"></div>
+          <div class="qt">A user wants the AI's output formatted as a numbered table with three columns. Which refinement technique should they use?</div>
+          <div class="opt" data-q="13" data-v="0"><span class="k">A</span>Adding a constraint specifying the required content</div>
+          <div class="opt" data-q="13" data-v="1"><span class="k">B</span>Adding background information to contextualize the request</div>
+          <div class="opt" data-q="13" data-v="2"><span class="k">C</span>Adding information describing exactly what you want the AI to do</div>
+          <div class="opt" data-q="13" data-v="3" data-correct><span class="k">D</span>Adding the format the output should take</div>
+          <div class="expl"><b>Correct: D — Format.</b> Specifying the structure of the output (numbered table, three columns, bullets, paragraphs) = the Format technique. Any time the prompt is about HOW the output should look, it's Format.</div>
+        </div>
+
+        <div class="q">
+          <div class="qn"></div>
+          <div class="qt">What is the correct order of the four steps in the LLM generation process?</div>
+          <div class="opt" data-q="14" data-v="0"><span class="k">A</span>Prediction → Tokenization → Contextual understanding → Output generation</div>
+          <div class="opt" data-q="14" data-v="1"><span class="k">B</span>Contextual understanding → Tokenization → Prediction → Output generation</div>
+          <div class="opt" data-q="14" data-v="2" data-correct><span class="k">C</span>Tokenization → Contextual understanding → Prediction → Output generation</div>
+          <div class="opt" data-q="14" data-v="3"><span class="k">D</span>Tokenization → Prediction → Contextual understanding → Output generation</div>
+          <div class="expl"><b>Correct: C.</b> Always: <strong>1. Tokenization</strong> (break input into tokens) → <strong>2. Contextual understanding</strong> (interpret intent/tone) → <strong>3. Prediction</strong> (generate word by word) → <strong>4. Output generation</strong> (deliver complete response).</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CHEAT SHEET -->
+    <section id="cheat" class="reveal">
+      <div class="sec-head">
+        <div class="sec-num">CS</div>
+        <div><h2>Cheat sheet</h2><div class="sub">everything at a glance</div></div>
+        <div class="read-toggle" tabindex="0"><span class="box">✓</span>Mark read</div>
+      </div>
+      <div class="cheat">
+        <details open><summary>3-Step Generative AI Process</summary>
+          <div class="body">
+            <p><strong>1. Feed data</strong> — AI is given a large amount of data (images, sounds, text, numbers)</p>
+            <p><strong>2. Analyze patterns</strong> — AI finds patterns and relationships between pieces of information</p>
+            <p><strong>3. Create new content</strong> — AI uses what it learned to generate something new</p>
+          </div>
+        </details>
+        <details><summary>4-Step LLM Generation Process</summary>
+          <div class="body">
+            <p><strong>1. Tokenization</strong> — breaks input into smaller parts (tokens)</p>
+            <p><strong>2. Contextual understanding</strong> — determines intent and tone of the prompt</p>
+            <p><strong>3. Prediction</strong> — predicts next token, word by word, until response is complete</p>
+            <p><strong>4. Output generation</strong> — assembles the complete final response</p>
+          </div>
+        </details>
+        <details><summary>4 Core Generative AI Tasks</summary>
+          <div class="body">
+            <p><strong>Content creation</strong> — drafts, descriptions, summaries, code (100 descriptions quickly)</p>
+            <p><strong>Idea generation</strong> — names, themes, concepts (chatbot names)</p>
+            <p><strong>Problem solving</strong> — analyzing difficult/complex data (team struggling with feedback analysis)</p>
+            <p><strong>Personalization</strong> — tailoring content to specific audiences or individuals</p>
+          </div>
+        </details>
+        <details><summary>5 Prompt Refinement Techniques</summary>
+          <div class="body">
+            <p><strong>1. Background info</strong> — context about yourself/situation</p>
+            <p><strong>2. Constraint</strong> — restrict scope, focus, or what to include/exclude</p>
+            <p><strong>3. Role/expertise</strong> — tell AI what expert to be (fixes audience-relevance issues)</p>
+            <p><strong>4. Format</strong> — specify output structure (bullets, table, email) — use for "wants bullets"</p>
+            <p><strong>5. Task description</strong> — exact specific instructions when prompt is too broad/vague</p>
+          </div>
+        </details>
+        <details><summary>Automation vs Augmentation</summary>
+          <div class="body">
+            <p><strong>Automation</strong> — repetitive, predictable tasks AI handles independently</p>
+            <p><strong>Augmentation</strong> — AI supports human thinking, decisions, and creativity</p>
+            <p><strong>Key rule</strong> — humans remain the ultimate authority; AI provides speed, humans provide direction</p>
+          </div>
+        </details>
+        <details><summary>Scenario → Technique quick map</summary>
+          <div class="body">
+            <p>"Wants output as bullets/table/list" → <strong>Format</strong></p>
+            <p>"Prompt too broad/vague, response not specific enough" → <strong>Task description (exactly what you want)</strong></p>
+            <p>"Output lacks details relevant to target audience" → <strong>Role/expertise</strong></p>
+            <p>"Need to limit scope / exclude certain content" → <strong>Constraint</strong></p>
+            <p>"AI needs context about who you are / your situation" → <strong>Background information</strong></p>
+            <p>"Team struggling with a hard analysis task" → <strong>Problem solving</strong> (not content creation)</p>
+            <p>"List of names / brainstorm ideas" → <strong>Idea generation</strong></p>
+            <p>"Content tailored per customer type" → <strong>Personalization</strong></p>
+            <p>"AI learns patterns from data" → <strong>Step 2 of gen-AI process</strong></p>
+            <p>"AI generates a new output / draft / song" → <strong>Step 3 of gen-AI process</strong></p>
+            <p>"Determines intent and tone" → <strong>Contextual understanding</strong> (LLM step 2)</p>
+            <p>"One word at a time until complete" → <strong>Prediction</strong> (LLM step 3)</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<button id="toTop" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
+</button>
+<div id="modal" role="dialog" aria-label="Zoomed diagram"></div>
+
+<footer>
+  <div style="max-width:1280px;margin:0 auto">
+    <b>Foundations in Generative AI</b> · IBM SkillsBuild Study Guide · Built from course content, video transcripts, and quiz verification · For personal study use.
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* ---- scroll progress ---- */
+  const bar = document.getElementById('scrollbar');
+  const toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', () => {
+    const max = document.body.scrollHeight - innerHeight;
+    bar.style.width = (scrollY / max * 100) + '%';
+    toTop.classList.toggle('show', scrollY > 400);
+    updateActive();
+  }, {passive: true});
+  toTop.onclick = () => scrollTo({top:0, behavior:'smooth'});
+
+  /* ---- active nav ---- */
+  const sections = [...document.querySelectorAll('section[id]')];
+  const links = [...document.querySelectorAll('nav a')];
+  function updateActive(){
+    let cur = '';
+    sections.forEach(s => { if (scrollY >= s.offsetTop - 100) cur = s.id; });
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#'+cur));
+  }
+
+  /* ---- read toggle + progress ring ---- */
+  const toggles = [...document.querySelectorAll('.read-toggle')];
+  const ring = document.getElementById('ring');
+  const ringTxt = document.getElementById('ringtxt');
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const STORE = 'fg-ai-read';
+  const read = new Set(JSON.parse(localStorage.getItem(STORE)||'[]'));
+  function saveRead(){ localStorage.setItem(STORE, JSON.stringify([...read])); }
+  function updateRing(){
+    const total = toggles.length;
+    const done = [...read].length;
+    const pct = Math.round(done / total * 100);
+    const circ = 88;
+    ring.style.strokeDashoffset = circ - (circ * done / total);
+    ringTxt.textContent = pct + '%';
+  }
+  function applyRead(){
+    toggles.forEach(t => {
+      const sec = t.closest('section')?.id;
+      const on = read.has(sec);
+      t.classList.toggle('on', on);
+      t.querySelector('.box').textContent = on ? '✓' : '';
+      const link = navLinks.find(a => a.getAttribute('href') === '#' + sec);
+      if (link) link.classList.toggle('done', on);
+    });
+    updateRing();
+  }
+  applyRead();
+  toggles.forEach(t => {
+    const act = () => {
+      const sec = t.closest('section')?.id;
+      if (!sec) return;
+      if (read.has(sec)) read.delete(sec); else read.add(sec);
+      saveRead(); applyRead();
+    };
+    t.addEventListener('click', act);
+    t.addEventListener('keydown', e => e.key === 'Enter' && act());
+  });
+
+  /* ---- theme toggle ---- */
+  const themeBtn = document.getElementById('themeBtn');
+  const stored = localStorage.getItem('fg-ai-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', stored);
+  themeBtn.onclick = () => {
+    const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem('fg-ai-theme', t);
+  };
+
+  /* ---- mobile menu ---- */
+  const aside = document.getElementById('aside');
+  document.getElementById('menuBtn').onclick = () => aside.classList.toggle('open');
+  aside.querySelectorAll('a').forEach(a => a.addEventListener('click', () => aside.classList.remove('open')));
+
+  /* ---- flashcards ---- */
+  document.querySelectorAll('.fc').forEach(fc => {
+    const act = () => fc.classList.toggle('flip');
+    fc.addEventListener('click', act);
+    fc.addEventListener('keydown', e => e.key === 'Enter' && act());
+  });
+
+  /* ---- quiz ---- */
+  const answers = {};
+  document.querySelectorAll('.opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const q = opt.dataset.q;
+      if (answers[q] !== undefined) return;
+      answers[q] = opt.dataset.v;
+      const opts = [...document.querySelectorAll(`.opt[data-q="${q}"]`)];
+      opts.forEach(o => {
+        o.classList.add('locked');
+        if (o.dataset.correct !== undefined) o.classList.add('correct');
+        else if (o === opt) o.classList.add('wrong');
+      });
+      const expl = opt.closest('.q').querySelector('.expl');
+      if (expl) expl.classList.add('show');
+      updateScore();
+    });
+  });
+  function updateScore(){
+    const total = document.querySelectorAll('.q').length;
+    const done = Object.keys(answers).length;
+    const correct = Object.entries(answers).filter(([q, v]) => {
+      const opt = document.querySelector(`.opt[data-q="${q}"][data-v="${v}"]`);
+      return opt && opt.dataset.correct !== undefined;
+    }).length;
+    if (done > 0) document.getElementById('score').textContent = `${correct}/${done} correct${done === total ? ' · ' + Math.round(correct/total*100) + '%' : ''}`;
+  }
+  document.getElementById('resetQ').onclick = () => {
+    Object.keys(answers).forEach(k => delete answers[k]);
+    document.querySelectorAll('.opt').forEach(o => o.classList.remove('correct','wrong','locked'));
+    document.querySelectorAll('.expl').forEach(e => e.classList.remove('show'));
+    document.getElementById('score').textContent = '';
+  };
+
+  /* ---- reveal on scroll ---- */
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); } });
+  }, {threshold: 0.08});
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  /* ---- zoom modal ---- */
+  const modal = document.getElementById('modal');
+  document.querySelectorAll('figure[data-zoom]').forEach(fig => {
+    fig.addEventListener('click', () => {
+      const svg = fig.querySelector('svg');
+      if (!svg) return;
+      modal.innerHTML = '';
+      modal.appendChild(svg.cloneNode(true));
+      modal.classList.add('show');
+    });
+  });
+  modal.addEventListener('click', () => modal.classList.remove('show'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('show'); });
+
+  /* ---- search ---- */
+  const searchInput = document.getElementById('search');
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    document.querySelectorAll('section').forEach(sec => {
+      sec.style.display = (!q || sec.textContent.toLowerCase().includes(q)) ? '' : 'none';
+    });
+  });
+})();
+</script>
+</body>
+</html>

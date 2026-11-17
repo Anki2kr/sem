@@ -1,0 +1,79 @@
+<section class="topic" id="u4-celpmodel">
+<h3>4.1 CELP speech production model</h3>
+<p class="hook">CELP does not guess the excitation as "buzz for voiced, hiss for unvoiced"; it picks the best-matching waveform from two stored lists of candidates. <span class="hg">(excitation ko guess nahi, codebook se choose karo)</span></p>
+<div class="def"><b>Definition:</b> <mark>CELP</mark> (Code-Excited Linear Prediction) is an <mark>analysis-by-synthesis</mark> speech coder. The LPC synthesis filter $\frac{1}{A(z)}$ is excited by a vector taken from an <mark>excitation codebook</mark> (an adaptive part for pitch plus a fixed part for the rest). The encoder sends the LPC parameters, the codebook indices and the gains.</div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 260" width="720">
+<rect class="hi" x="30" y="50" width="170" height="50" rx="6"/><text x="115" y="75">Adaptive codebook</text>
+<circle cx="250" cy="75" r="20"/><text x="250" y="75">β</text>
+<path class="arr" d="M200 75 H230"/>
+<path class="arr" d="M270 75 H340 V124"/>
+<rect class="hi" x="30" y="170" width="170" height="50" rx="6"/><text x="115" y="195">Fixed codebook c_k</text>
+<circle cx="250" cy="195" r="20"/><text x="250" y="195">g</text>
+<path class="arr" d="M200 195 H230"/>
+<path class="arr" d="M270 195 H340 V156"/>
+<circle cx="340" cy="140" r="15"/><text x="340" y="140">+</text>
+<path class="arr" d="M355 140 H400"/>
+<rect x="400" y="115" width="80" height="50" rx="6"/><text x="440" y="140">u[n]</text>
+<path class="arr" d="M480 140 H520"/>
+<rect class="hi" x="520" y="115" width="140" height="50" rx="6"/><text x="590" y="140">1 / A(z)</text>
+<text class="s" x="590" y="190">speech out</text>
+<path class="arr" d="M440 115 V40 H115 V50"/>
+<text class="s" x="280" y="34">delayed by T (pitch)</text>
+</svg></div>
+<figcaption><b>Fig 4.1</b> · CELP model: past excitation (adaptive part, scaled by β) plus codevector c_k (fixed part, scaled by g) gives u[n], which the LPC filter 1/A(z) turns into speech</figcaption>
+<p class="draw">✍ Draw it: two boxes on the left (adaptive, fixed) each into a gain circle (β, g); both into a + circle; output u[n] into the box 1/A(z); a feedback arrow from u[n] back up to the adaptive box labelled delay T.</p></figure>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Frame<small>30 ms (FS-1016)</small></div>
+<div class="n">Subframe<small>7.5 ms, 4 per frame</small></div>
+<div class="n hi">Codebook search<small>once per subframe</small></div>
+</div></div>
+<figcaption><b>Fig 4.2</b> · Frame and subframe: LPC is sent once per frame, the excitation is searched once per subframe</figcaption>
+<p class="draw">✍ Draw it: three boxes left to right with arrows: Frame, then Subframe, then Codebook search; write 4 x 7.5 ms under the frame.</p></figure>
+
+<ul>
+<li><mark>LPC vocoder (Unit III) excitation</mark>: a hard switch. Voiced frame = impulse train with pitch period T; unvoiced frame = white noise. The decision is made before coding, from simple tests (zero-crossing rate, energy). A wrong decision gives hoarse or buzzy speech. <span class="hg">(ek hi switch: voiced ya unvoiced)</span></li>
+<li><mark>CELP removes the switch</mark>: no voiced/unvoiced flag is needed. The excitation is whatever codevector wins the search, so mixed voicing and noisy speech are handled automatically.</li>
+<li><mark>Adaptive codebook</mark> (past excitation): models the pitch (periodicity). It is a buffer of past excitation samples, read at lag T.</li>
+<li><mark>Fixed codebook</mark> (stored vectors $c_k$): models what the adaptive part misses, such as noise-like detail. Sending the index $k$ of the best vector costs bits.</li>
+<li><mark>Excitation equation</mark>:
+  $$u[n] = \beta\, u[n-T] + g\, c_k[n]$$
+  where $\beta$ = adaptive gain, $T$ = pitch lag, $g$ = fixed gain, $c_k[n]$ = the $k$-th fixed codevector.</li>
+<li><mark>Synthesis</mark>: the decoder runs $u[n]$ through $\frac{1}{A(z)}$; so the LPC filter is the same all-pole model as in Unit III.</li>
+<li><mark>Frame vs subframe</mark>: LPC coefficients change slowly, so they are sent once per frame (30 ms in FS-1016). The adaptive and fixed codebook searches run per subframe (7.5 ms), which follows the pitch and the excitation more closely.</li>
+<li><mark>Why CELP sounds better</mark>: the encoder chooses the excitation that makes the decoded speech closest to the original (waveform matching). The price is a higher bit rate than LPC-10 (FS-1016 is 4.8 kbps against LPC-10's 2.4 kbps) and more encoder work.</li>
+<li><mark>Cost</mark>: the encoder must try many candidates; this is the search cost treated in §4.5.</li>
+</ul>
+
+<div class="tw"><table>
+<tr><th>Feature</th><th>LPC vocoder (Unit III)</th><th>CELP</th></tr>
+<tr><td><b>Excitation</b></td><td>Impulse train or white noise</td><td>Codevectors from adaptive and fixed codebooks</td></tr>
+<tr><td><b>Voiced / unvoiced decision</b></td><td>Explicit, sent as a flag</td><td>None; the search picks the excitation</td></tr>
+<tr><td><b>Pitch</b></td><td>Pitch period T sent as a number</td><td>Adaptive codebook lag and gain (T, β)</td></tr>
+<tr><td><b>Encoder</b></td><td>Open loop: analyse, then code</td><td>Analysis-by-synthesis: closed loop search</td></tr>
+<tr><td><b>Quality</b></td><td>Synthetic, buzzy</td><td>Natural, waveform-like</td></tr>
+<tr><td><b>Example rate</b></td><td>LPC-10, 2.4 kbps</td><td>FS-1016, 4.8 kbps</td></tr>
+</table></div>
+
+<div class="ex"><b>Worked Example: Bit rate of FS-1016</b>
+<div class="step">Bits per frame $= 144$; frame length $= 30$ ms $= 0.030$ s.</div>
+<div class="step">Bit rate $= \dfrac{144}{0.030} = 4800$ bps.</div>
+<div class="step">Check the subframes: $4 \times 7.5 = 30$ ms, so 4 subframes fill one frame. Average bits per subframe $= \dfrac{144}{4} = 36$ (average only; the split between parameters is not given here).</div>
+<div class="step">Compare with G.711 PCM at 64 kbps: $\dfrac{64}{4.8} \approx 13.3$ times fewer bits. (Rounded to 1 decimal.)</div>
+<span class="ans">FS-1016 = 4800 bps = 4.8 kbps; 4 subframes of 7.5 ms per 30 ms frame.</span>
+</div>
+
+<div class="ex"><b>Worked Example: Excitation from the two codebooks (toy numbers)</b>
+<div class="step">Given $\beta = 0.8$, $g = 1$, lag $T = 3$, empty past ($u[-3]=u[-2]=u[-1]=0$), fixed codevector $c = [1, 0, -1, 0, 0, 0]$.</div>
+<div class="step">$u[0] = \beta u[-3] + g\,c[0] = 0 + 1 = 1$; $u[1] = 0 + 0 = 0$; $u[2] = 0 + (-1) = -1$.</div>
+<div class="step">$u[3] = \beta u[0] + 0 = 0.8 \times 1 = 0.8$; $u[4] = \beta u[1] = 0$; $u[5] = \beta u[2] = 0.8 \times (-1) = -0.8$.</div>
+<span class="ans">$u = [1,\; 0,\; -1,\; 0.8,\; 0,\; -0.8]$. The repeat at lag 3 is the adaptive (pitch) part; the first three values are the fixed codevector.</span>
+</div>
+
+<div class="mn"><b>Mnemonic</b> "Adaptive = Ago (past excitation, pitch); Fixed = Fresh (new codevector)". Formula: $u = \beta \cdot \text{ago} + g \cdot \text{fresh}$.</div>
+
+<div class="note"><b>Common mistake:</b> writing "if voiced use pulse train, else noise" for CELP. That switch is the LPC-10 / LPC vocoder idea. In CELP the excitation is always chosen from codebooks; there is no voiced/unvoiced flag.</div>
+
+<div class="recall"><b>Quick recall</b> CELP: $u[n] = \beta u[n-T] + g\,c_k[n]$ fed to $\frac{1}{A(z)}$; LPC once per frame, codebook search once per subframe; no V/UV switch; FS-1016 = 4.8 kbps (144 bits / 30 ms).</div>
+<a class="top" href="#top">↑ top</a></section>

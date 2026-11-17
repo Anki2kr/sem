@@ -1,0 +1,119 @@
+<section class="topic" id="u4-serial">
+<h3>4.8 Object serialization</h3>
+<p class="hook">Serialization turns an object's current state into a stream of bytes, so the object can be stored in a file or sent over a network and rebuilt later. <span class="hg">(object ko bytes mein todna, phir wapas jodna)</span></p>
+<div class="def"><b>Definition:</b> <mark>Serialization</mark> is the process of converting the state of a Java object into a byte stream. <mark>Deserialization</mark> is the reverse: the byte stream is converted back into an object. A class takes part when it implements the marker interface <code>Serializable</code> (package <code>java.io</code>).</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Java object<small>state in memory</small></div><div class="n">Serializable<small>class allowed</small></div><div class="n">ObjectOutputStream<small>writeObject()</small></div><div class="n hi">byte stream<small>bytes</small></div><div class="n">File or network</div>
+</div></div><figcaption><b>Fig 4.51</b> · Serialization: the object passes through ObjectOutputStream and leaves as a byte stream</figcaption><p class="draw">✍ Draw it: five boxes in a row with arrows, the box names and small labels as shown; shade the byte stream box.</p></figure>
+<p>Uses of serialization (class notes, section 12.3):</p>
+<ol>
+<li>Saving object state permanently.</li>
+<li>Transferring objects across a network.</li>
+<li>Storing objects in files.</li>
+<li>Supporting caching.</li>
+<li>Sending objects between Java applications.</li>
+<li>Saving application sessions.</li>
+</ol>
+<ul>
+<li><mark>Serializable</mark> is a marker interface: it declares no methods. It only tells Java that the class may be saved.</li>
+<li>Every object reached through a field must also be serializable. String and the wrapper classes already are. If one is not, <code>writeObject()</code> throws <code>NotSerializableException</code>.</li>
+<li><mark>ObjectOutputStream(out)</mark> wraps a byte stream such as a FileOutputStream. <code>writeObject(obj)</code> writes the object and every object it refers to.</li>
+<li><mark>ObjectInputStream(in)</mark> wraps a FileInputStream. <code>readObject()</code> returns an <code>Object</code>, so the result must be cast to the class.</li>
+<li>The stream stores no names. Objects must be read back in the same order in which they were written.</li>
+<li>Reading needs the class at run time. A missing class throws <code>ClassNotFoundException</code>, which is a checked exception.</li>
+<li>The constructor of a serializable class does not run when an object is read back. The field values come from the file.</li>
+<li><mark>transient</mark> fields are not saved. After reading they get the default value (0, null or false).</li>
+<li><mark>static</mark> fields are not saved, because they belong to the class and not to the object. Reading shows the value the static field has at that moment.</li>
+<li><mark>serialVersionUID</mark> is a version number of the class, written as <code>private static final long serialVersionUID = 1L;</code>. If the class changes and the number no longer matches the file, reading throws <code>InvalidClassException</code>.</li>
+</ul>
+<p>Steps to serialize and deserialize:</p>
+<ol>
+<li>Make the class implement <code>Serializable</code>.</li>
+<li>Create the object with <code>new</code>.</li>
+<li>Open an <code>ObjectOutputStream</code> on a <code>FileOutputStream</code>.</li>
+<li>Call <code>writeObject(obj)</code> once for each object, then <code>close()</code>.</li>
+<li>Open an <code>ObjectInputStream</code> on a <code>FileInputStream</code>.</li>
+<li>Call <code>readObject()</code> in the same order, cast each result, then <code>close()</code>.</li>
+</ol>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">File or network</div><div class="n">byte stream</div><div class="n hi">ObjectInputStream<small>readObject()</small></div><div class="n">cast to the class</div><div class="n">object with fields restored</div>
+</div></div><figcaption><b>Fig 4.52</b> · Deserialization: the bytes are read back and rebuilt into an object of the same class</figcaption><p class="draw">✍ Draw it: five boxes in a row, the reverse of Fig 4.51, with arrows pointing right.</p></figure>
+<figure class="fig"><div class="canvas"><div class="boxes c3">
+<div class="b hi"><b>Saved</b>Instance fields such as rollNo, name, marks</div>
+<div class="b"><b>Not saved: transient</b>Field marked transient, e.g. password. Reads back as null or 0</div>
+<div class="b"><b>Not saved: static</b>Class-level field, e.g. college. Reads the current value of the class</div>
+</div></div><figcaption><b>Fig 4.53</b> · Which parts of an object reach the file</figcaption><p class="draw">✍ Draw it: three boxes side by side, left to right: Saved (shaded), Not saved: transient, Not saved: static; write the example field names inside each box.</p></figure>
+<div class="tw"><table>
+<tr><th>Point</th><th>Serialization</th><th>Deserialization</th></tr>
+<tr><td>Meaning</td><td>Object to bytes</td><td>Bytes to object</td></tr>
+<tr><td>Stream class</td><td><code>ObjectOutputStream</code></td><td><code>ObjectInputStream</code></td></tr>
+<tr><td>Method</td><td><code>writeObject(obj)</code></td><td><code>readObject()</code>, returns Object, needs a cast</td></tr>
+<tr><td>Checked exceptions</td><td>IOException</td><td>IOException and ClassNotFoundException</td></tr>
+<tr><td>Class needed</td><td>The class must be Serializable</td><td>The same class, with a matching serialVersionUID</td></tr>
+<tr><td>Transient and static fields</td><td>Not written</td><td>Transient gets a default value; static keeps the class value</td></tr>
+</table></div>
+<p>Program 1: serialize two Student objects into student.dat, then read them back in the same order. The class notes split this into two programs (12.6 writes, 13.4 reads); here both happen in one run.</p>
+<pre class="code" data-file="SerialDemo.java"><code><span class="c">// ready to run: creates student.dat itself, no input</span>
+import java.io.*;
+
+class StudentData implements Serializable {
+    int rollNo; String name; double marks;
+    StudentData(int r, String n, double m) { rollNo = r; name = n; marks = m; }
+}
+
+public class SerialDemo {
+    public static void main(String[] args) throws IOException, ClassNotFoundException {
+        ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("student.dat"));
+        out.writeObject(new StudentData(101, "Rahul", 90.5));   <span class="c">// object 1</span>
+        out.writeObject(new StudentData(102, "Riya", 78.0));    <span class="c">// object 2</span>
+        out.close();
+
+        ObjectInputStream in = new ObjectInputStream(new FileInputStream("student.dat"));
+        StudentData a = (StudentData) in.readObject();           <span class="c">// same order as written</span>
+        StudentData b = (StudentData) in.readObject();
+        in.close();
+        System.out.println(a.rollNo + " " + a.name + " " + a.marks);
+        System.out.println(b.rollNo + " " + b.name + " " + b.marks);
+    }
+}</code></pre>
+<pre class="out">101 Rahul 90.5
+102 Riya 78.0</pre>
+<p>Program 2: a transient field and a static field. The static value is changed before reading, which shows that it is not restored from the file.</p>
+<pre class="code" data-file="TransientStaticDemo.java"><code><span class="c">// ready to run: creates acc.dat itself, no input</span>
+import java.io.*;
+
+class BankAccount implements Serializable {
+    private static final long serialVersionUID = 1L;    <span class="c">// version of this class</span>
+    static String bank = "Old Bank";                    <span class="c">// static: not saved</span>
+    String user;
+    transient String pin;                               <span class="c">// transient: not saved</span>
+    BankAccount(String u, String p) { user = u; pin = p; }
+}
+
+public class TransientStaticDemo {
+    public static void main(String[] args) throws IOException, ClassNotFoundException {
+        ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("acc.dat"));
+        out.writeObject(new BankAccount("Asha", "4321"));
+        out.close();
+        BankAccount.bank = "New Bank";                      <span class="c">// change the static field</span>
+        ObjectInputStream in = new ObjectInputStream(new FileInputStream("acc.dat"));
+        BankAccount a = (BankAccount) in.readObject();
+        in.close();
+        System.out.println("User: " + a.user);
+        System.out.println("PIN: " + a.pin);                <span class="c">// transient: default value</span>
+        System.out.println("Bank: " + BankAccount.bank);    <span class="c">// static: current class value</span>
+    }
+}</code></pre>
+<pre class="out">User: Asha
+PIN: null
+Bank: New Bank</pre>
+<div class="ex"><b>Example</b>
+<div class="step">The constructor sets pin = "4321", but pin is transient, so the file holds only user = "Asha".</div>
+<div class="step">After readObject(), the pin field is not in the file, so it has the default value of a String, which is null.</div>
+<div class="step">bank is static, so it is not in the file; the program changed it to "New Bank" before reading, and that is the value printed.</div>
+<span class="ans">Output: User: Asha, PIN: null, Bank: New Bank.</span></div>
+<div class="mn"><b>Static stays, Transient skips</b>: static belongs to the class and transient is marked to skip. Neither is written to the file.</div>
+<div class="note"><b>Common mistake:</b> forgetting <code>implements Serializable</code>. The program compiles, but <code>writeObject()</code> throws NotSerializableException at run time.</div>
+<div class="note"><b>Common mistake:</b> expecting a transient password or a static counter to come back with the saved value. Transient fields come back as default values; static fields come back with the value the class has at that time.</div>
+<div class="recall"><b>Quick recall</b> Serialization = object to bytes with ObjectOutputStream.writeObject(); deserialization = bytes to object with ObjectInputStream.readObject() and a cast; class must implement Serializable; transient and static are not saved; serialVersionUID is the class version.</div>
+<a class="top" href="#top">↑ top</a></section>

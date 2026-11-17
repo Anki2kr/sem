@@ -1,0 +1,112 @@
+<h4>Write short notes on signal conditioning. (Past paper May 2025, Q7(c))</h4>
+<ol>
+<li>Define: circuits between the transducer and the ADC that amplify, filter, linearise, isolate and excite the signal.</li>
+<li>Why needed: sensor output is a few mV, noisy and often non-linear; the ADC needs volts inside its range.</li>
+<li>Draw Fig 3.40 (sensor, amplify, filter, linearise and isolate, ADC) as five boxes with arrows.</li>
+<li>Amplification: raises the signal to a usable level, for example 20 mV to 5 V with a gain of 250.</li>
+<li>Filtering: removes electrical noise; mains hum at 50 Hz is the usual case in India.</li>
+<li>Draw Fig 3.41 (the tree of the four filter types): low-pass, high-pass, band-pass, band-reject; cut-off is the 70.7 percent point.</li>
+<li>Linearisation: corrects the non-linear output of a thermocouple or thermistor.</li>
+<li>Isolation: separates the sensor from the computer; protects it and breaks ground loops.</li>
+<li>Excitation and scaling: a stable supply for passive sensors (bridge, RTD) and scaling to the ADC input range.</li>
+<li>Amplifier circuits: differential amplifier (one op-amp, gain R2/R1) and instrumentation amplifier (three op-amps, gain set by Rg); see the next frame.</li>
+<li>Conclusion: the conditioner makes the sensor signal clean, scaled and linear so that the ADC can digitise it.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 with Fig 3.40 and Fig 3.41, (b) = points 6-10 and the conclusion.</li>
+</ol>
+<h4>Differentiate between a differential amplifier and an instrumentation amplifier. Derive the output of each.</h4>
+<ol>
+<li>Define the differential amplifier: its output is proportional to the difference V2 minus V1, and it rejects a voltage common to both inputs.</li>
+<li>Draw Fig 3.42: one op-amp, inputs through R1 and R3, feedback R2, R4 to ground, with R1 = R3 and R2 = R4.</li>
+<li>Apply the ideal op-amp rules (no current into the inputs, the two inputs at the same voltage) to get Vo = (R2/R1)(V2 - V1).</li>
+<li>Define CMRR = Ad/Ac; in decibels 20 log10(Ad/Ac). Example: Ad = 10 (the gain R2/R1), Ac = 0.01 gives CMRR 1000, which is 60 dB.</li>
+<li>Limitations of the differential amplifier: low input impedance (the resistors load the sensor), and gain depends on matched resistors.</li>
+<li>Define the instrumentation amplifier: three op-amps, high input impedance, high CMRR.</li>
+<li>Draw Fig 3.43: two input stages joined by Rg, followed by a difference stage A3.</li>
+<li>State the IA gain: Vo = (1 + 2R1/Rg)(R3/R2)(V2 - V1). Rg alone changes the gain.</li>
+<li>Worked example: Rg = 1 kΩ, R1 = 12 kΩ, R2 = 10 kΩ, R3 = 100 kΩ gives 25 × 10 = 250; a 20 mV input gives 5.0 V.</li>
+<li>Table: op-amps (1 or 3), input impedance (low or high), gain set by (R2/R1 or Rg), CMRR, typical use (low-impedance differential signal or bridge and thermocouple).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 with Fig 3.42, (b) = points 6-11 with Fig 3.43 and the table.</li>
+</ol>
+<h4>Explain sampling, quantization and encoding in an ADC. A 10-bit ADC works on 0 to 5 V; find its LSB and the error for an input of 3.3 V.</h4>
+<ol>
+<li>Define the ADC: converts a continuous voltage into an n-bit binary number.</li>
+<li>Sampling: read the input at intervals 1/fs; fs in samples per second.</li>
+<li>Sampling theorem: fs at least 2 fmax; below this aliasing occurs.</li>
+<li>Quantization: round each sample to the nearest of 2^n levels; error at most ±½ LSB.</li>
+<li>Draw Fig 3.44: dashed sine and the solid staircase on the same axes, with the LSB marked.</li>
+<li>Encoding: write the level number in n-bit binary.</li>
+<li>Resolution: 10 bits give 1024 levels; LSB = 5 V / 1024 = 4.8828 mV; maximum error ±2.44 mV.</li>
+<li>Input 3.3 V: code = round(675.84) = 676 = 1010100100; quantized voltage 3.3008 V; error -0.78 mV.</li>
+<li>Multiplexed ADC: one ADC serves N channels, so each channel gets R/N samples per second.</li>
+<li>Conclusion: the ADC resolution sets the smallest voltage it can distinguish.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 with Fig 3.44, (b) = points 6-10 with the worked numbers.</li>
+</ol>
+<h4>Explain the working of flash, successive approximation, dual-slope and counter ADCs with diagrams. Compare them.</h4>
+<ol>
+<li>Common idea: each converter turns the input into a binary code; they differ in how many steps and how long they take.</li>
+<li>Flash: all 2^n - 1 comparators work at once, then a priority encoder gives the code. Draw Fig 3.45. Fastest; 3-bit needs 7 comparators, 8-bit needs 255.</li>
+<li>Successive approximation: a binary search, one bit at a time from the MSB, DAC output compared with Vin. Draw Fig 3.46 (comparator, SAR logic, SAR register, DAC).</li>
+<li>SAR example: 4-bit, Vfs = 5 V, Vin = 3.3 V: trials 2.5 (keep 1), 3.75 (clear), 3.125 (keep), 3.4375 (clear); code 1010 = 3.125 V in four clock cycles.</li>
+<li>Dual-slope: integrate Vin for fixed t1, then integrate the reference until zero; Vin = Vref t2/t1. Draw Fig 3.47 (rise then fall of the integrator output).</li>
+<li>Dual-slope example: Vref = 2.5 V, t1 = 1000 counts, t2 = 360 counts gives Vin = 0.9 V. Integration averages noise: if t1 is a whole number of 20 ms periods, mains hum at 50 Hz is rejected.</li>
+<li>Counter (ramp): counter increases until the DAC output reaches Vin. Draw Fig 3.48 (start, reset, increase, compare, stop).</li>
+<li>Counter example: 8-bit, Vfs = 5 V, Vin = 3.3 V stops at count 169 (DAC 3.3008 V); worst case 255 clock cycles.</li>
+<li>Comparison table: method, clock cycles, speed, hardware and typical use for the four types.</li>
+<li>Conclusion: flash is fastest and costliest; SAR is the common middle ground; dual-slope is slow and noise-tolerant; counter is simple and slow.</li>
+<li>If asked as 7.5 + 7.5: (a) = flash and SAR with Fig 3.45 and Fig 3.46, (b) = dual-slope and counter with Fig 3.47 and Fig 3.48 and the table.</li>
+</ol>
+<h4>What is a sample-and-hold circuit? Explain with a diagram, the terms used, and a droop calculation.</h4>
+<ol>
+<li>Define: a circuit that samples the analog input and holds it constant on a capacitor while the ADC converts.</li>
+<li>Why: the input moves during conversion. A 1 kHz, 5 V peak sine has a maximum slope of 31,416 V/s; in 12 µs it changes by 0.377 V (about 309 LSB of a 12-bit, 5 V ADC).</li>
+<li>Draw Fig 3.49: input buffer, switch, hold capacitor to ground, output buffer; label sample and hold.</li>
+<li>Modes: sample (switch closed, capacitor follows input); hold (switch open, capacitor keeps its voltage).</li>
+<li>Draw Fig 3.50: dashed input, solid output that follows during the track part and stays flat during hold.</li>
+<li>Terms: acquisition time (charge to within ½ LSB), aperture time (delay before the switch opens, jitter), droop rate (dV/dt = I_leak/C), hold step (pedestal), feedthrough.</li>
+<li>Droop example: C = 0.1 µF, I_leak = 2 nA gives 20 mV/s; 0.2 mV in 10 ms, below ½ LSB (0.6104 mV).</li>
+<li>Longest hold within ½ LSB: 0.6104 mV × 0.1 µF / 2 nA = 30.5 ms, much longer than the 12 µs conversion.</li>
+<li>With 10 nA leakage the droop in 10 ms is 1.0 mV, which is too large for a 12-bit conversion.</li>
+<li>Conclusion: the S/H keeps the input steady long enough for the ADC; the droop must stay below ½ LSB.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6 with Fig 3.49 and Fig 3.50, (b) = points 7-10 with the droop numbers.</li>
+</ol>
+<h4>Design a pressure measurement system using a DAS for a range of 0 to 10 bar.</h4>
+<ol>
+<li>Sensor: strain-gauge diaphragm; metal foil (gauge factor about 2) or piezoresistive (larger gauge factor, more temperature-sensitive).</li>
+<li>Bridge: full bridge with four active gauges; Vo = Vex × GF × strain. Draw Fig 3.52 (diamond with G1 to G4).</li>
+<li>Assumed specification: Vex = 5 V, GF = 2, strain 2000 µε at 10 bar, so Vo = 5 × 2 × 0.002 = 20 mV.</li>
+<li>Gain needed: 5 V / 20 mV = 250. Amplifier with Rg = 1 kΩ, R1 = 12 kΩ, R2 = 10 kΩ, R3 = 100 kΩ gives 25 × 10 = 250.</li>
+<li>Draw Fig 3.51 (pressure, bridge, IA, filter, S/H and ADC, processor).</li>
+<li>Sampling: pressure up to 20 Hz gives fs at least 40 Hz; choose 200 Hz; anti-alias cut-off above 20 Hz and below 100 Hz.</li>
+<li>ADC: 12-bit, 0 to 5 V; LSB = 1.2207 mV; 1 LSB = 10 bar / 4096 = 2.44 mbar.</li>
+<li>Codes: 3 bar gives 1229, 5 bar gives 2048, 8 bar gives 3277.</li>
+<li>Processor: pressure (bar) = code × 10 / 4096; calibrate with a known pressure; show and log with a time stamp.</li>
+<li>Note: code 4096 is outside a 12-bit ADC, so treat 10 bar as code 4095.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 with Fig 3.51 and Fig 3.52, (b) = points 6-11 with the codes and the processing rule.</li>
+</ol>
+<h4>Design a temperature measurement system using a DAS. Compare the sensors and compute the readings for a Pt100 at 100 °C and an LM35 at 25 °C.</h4>
+<ol>
+<li>Sensors: thermocouple (microvolts, non-linear, needs cold-junction compensation), RTD (ohms, close to linear), thermistor (steep, non-linear), LM35 (10 mV per °C, linear).</li>
+<li>Give the comparison table of output, linearity, conditioning and use.</li>
+<li>Draw Fig 3.53: sensor, bridge or cold-junction sensor, IA, linearise and filter, ADC, processor.</li>
+<li>Cold-junction compensation: measure the reference junction temperature and add its equivalent voltage; an uncompensated 25 °C cold junction reads about 25 °C low.</li>
+<li>Pt100: R = R0(1 + αT) = 100 × (1 + 0.00385 × 100) = 138.5 Ω at 100 °C; the change is 0.385 Ω per °C near 0 °C.</li>
+<li>LM35 with a 10-bit ADC on 0 to 5 V: LSB = 4.8828 mV = 0.4883 °C; at 25 °C output 250 mV, code 51, reads 24.90 °C.</li>
+<li>LM35 at 100 °C: output 1000 mV, code 205, reads 100.10 °C.</li>
+<li>Processor converts counts to °C, corrects the non-linear sensors with a table or formula, and logs the result.</li>
+<li>Note: the LM35 output is a voltage, not a temperature; scale it.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 with the table and Fig 3.53, (b) = points 5-9 with the computed readings.</li>
+</ol>
+<h4>Explain a data logger. How does a DAS differ from a data logger? (Past paper May 2025, Q5(b): the DAS versus data logger part only; for the DAS components part see §3.5)</h4>
+<ol>
+<li>Define: a stand-alone, usually battery-powered device that measures sensor channels at set intervals, time-stamps each reading and stores it in internal memory.</li>
+<li>Draw Fig 3.54: the data path (sensors, conditioning, MUX + ADC, microprocessor, memory) and the support blocks (real-time clock, battery, communication, display).</li>
+<li>Working cycle: the clock triggers the cycle; the multiplexer selects each channel; conditioning and ADC convert; the processor adds the time stamp; the record is stored. Draw Fig 3.55.</li>
+<li>Features: channels, sampling interval, storage (records = memory / bytes per record), battery, download.</li>
+<li>Storage example (assumed layout): 12-byte records, one per minute gives 17,280 bytes per day; 1 MB holds about 60.7 days.</li>
+<li>Difference, point by point: a DAS is usually tied to a computer for real-time display; a data logger runs alone on battery.</li>
+<li>Second difference: a DAS stores on a PC disk; a data logger stores in limited internal memory and is downloaded later.</li>
+<li>Third difference: a DAS has full PC processing; a data logger has a small microprocessor with basic functions.</li>
+<li>Applications of data loggers: weather stations, cold-chain monitoring, long-term industrial and laboratory monitoring.</li>
+<li>The components of a DAS, with the diagram asked in the same question, are in Unit 3 section 3.5 (not this section).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 with Fig 3.54 and Fig 3.55, (b) = points 5-9 with the table and applications.</li>
+</ol>

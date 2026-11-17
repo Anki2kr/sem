@@ -1,0 +1,87 @@
+<section class="topic" id="u3-lpcmodel">
+<h3>3.8 LPC model of speech production</h3>
+<p class="hook">The LPC model says that a speech sample is a weighted sum of the past samples plus a small leftover (the excitation) scaled by a gain. <span class="hg">(purane samples ka weighted sum + thoda sa bacha hua hissa = aaj ka sample)</span></p>
+<div class="def"><b>Definition:</b> The <mark>LPC model of speech production</mark> treats speech as the output of an <b>all-pole</b> linear filter (the vocal tract) driven by an <mark>excitation</mark> signal (vocal-cord pulses for voiced sounds, noise for unvoiced sounds):
+$$x[n] = \sum_{k=1}^{p} a_k\,x[n-k] + G\,u[n]$$
+where $u[n]$ is the excitation, $G$ the gain and $p$ the model order.</div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 215" width="720">
+<rect x="20" y="38" width="170" height="50" rx="6"/><text x="105" y="68">Pulses, period T</text>
+<rect x="20" y="132" width="170" height="50" rx="6"/><text x="105" y="162">White noise</text>
+<path class="arr" d="M190 63 H212 V100 H235"/>
+<path class="arr" d="M190 157 H212 V120 H235"/>
+<rect class="hi" x="235" y="85" width="110" height="50" rx="6"/><text x="290" y="115">V/UV switch</text>
+<path class="arr" d="M345 110 H375"/>
+<rect x="375" y="85" width="90" height="50" rx="6"/><text x="420" y="115">Gain G</text>
+<path class="arr" d="M465 110 H500"/>
+<rect class="hi" x="500" y="85" width="130" height="50" rx="6"/><text x="565" y="115">1 / A(z)</text>
+<path class="arr" d="M630 110 H655"/>
+<text class="b l" x="660" y="116">x[n]</text>
+<text class="s" x="290" y="205">voiced: pulses; unvoiced: noise</text>
+</svg></div>
+<figcaption><b>Fig 3.40</b> · LPC speech production model: excitation chosen by the voiced/unvoiced switch, scaled by the gain, then shaped by the all-pole vocal-tract filter</figcaption>
+<p class="draw">✍ Draw it: two source boxes (pulses, noise) feeding a switch box, then a gain box, then the 1/A(z) box, with an arrow out labelled x[n].</p></figure>
+
+<ul>
+<li><mark>Source-filter idea</mark>: the vocal cords (source) make the sound, the vocal tract (filter) shapes it. LPC keeps only the filter part as $1/A(z)$ and models the source as a simple excitation. <span class="hg">(source = awaaz ka srot, filter = mooh ka aakar)</span></li>
+<li><mark>Filter form</mark>:
+  $$H(z) = \frac{G}{A(z)}, \qquad A(z) = 1 - \sum_{k=1}^{p} a_k z^{-k}$$
+  The filter has only poles (no zeros), so it is an all-pole (IIR) model. Its peaks are the formants; they are sharp when the poles lie close to the unit circle.</li>
+<li><mark>Excitation switch</mark>: a frame is either voiced or unvoiced.
+  <ol>
+  <li><b>Voiced</b>: a pulse train with one pulse every pitch period $T$ (periodic, like the vocal folds opening and closing).</li>
+  <li><b>Unvoiced</b>: white noise (random, like air hissing through a narrow gap).</li>
+  </ol>
+</li>
+<li><mark>Pitch period</mark>: $T = f_s / F_0$ samples. Example: $F_0 = 125$ Hz at $f_s = 8$ kHz gives $T = 8000/125 = 64$ samples, which is $64/8000 = 8$ ms. <span class="hg">(pitch jitna chhota, pulses utne paas)</span></li>
+<li><mark>Gain $G$</mark>: sets the loudness. It is the RMS (root mean square) of the residual, so with $E_p$ = average squared residual from Levinson-Durbin, $G = \sqrt{E_p}$.</li>
+<li><mark>Parameters sent per frame</mark>: the $p$ coefficients, the gain, the voicing flag, and the pitch period (only if voiced). These are sent instead of the raw samples.</li>
+<li><mark>Assumptions</mark>: the vocal tract is linear; the source and the filter are independent; the vocal tract is stationary inside one 20-30 ms frame.</li>
+<li><mark>Applications</mark> (class notes): speech compression (CELP, GSM, G.729), speech synthesis from the parameters, speaker recognition (vocal-tract features), and noise reduction.</li>
+</ul>
+
+<div class="tw"><table>
+<tr><th>Parameter (per frame)</th><th>Symbol</th><th>What it describes</th></tr>
+<tr><td><b>LPC coefficients</b></td><td>$a_1, \dots, a_p$</td><td>Vocal-tract filter (formants)</td></tr>
+<tr><td><b>Gain</b></td><td>$G$</td><td>Energy of the excitation</td></tr>
+<tr><td><b>Voicing flag</b></td><td>V / UV</td><td>Which excitation to use (1 bit)</td></tr>
+<tr><td><b>Pitch period</b></td><td>$T$</td><td>Spacing of the pulses (voiced frames only)</td></tr>
+</table></div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 740 200" width="740">
+<path d="M30 130 H690"/>
+<path d="M60 130 V40"/><path d="M316 130 V40"/><path d="M572 130 V40"/>
+<circle class="dot" cx="60" cy="40" r="3"/><circle class="dot" cx="316" cy="40" r="3"/><circle class="dot" cx="572" cy="40" r="3"/>
+<path class="arr2" d="M60 75 H316"/>
+<text x="188" y="66">T = 64 samples = 8 ms</text>
+<text class="s" x="60" y="150">n = 0</text>
+<text class="s" x="316" y="150">n = 64</text>
+<text class="s" x="572" y="150">n = 128</text>
+<text class="s" x="380" y="182">one 20 ms frame = 160 samples at 8 kHz</text>
+</svg></div>
+<figcaption><b>Fig 3.41</b> · Voiced excitation: pulses every T = 64 samples inside one 160-sample frame</figcaption>
+<p class="draw">✍ Draw it: a baseline, three equally spaced upright spikes, and a double-headed arrow between the first two spikes labelled T.</p></figure>
+
+<div class="ex"><b>Worked Example: Gain from the order-2 Levinson result</b>
+<div class="step">From the Unit II order-2 example: $R(0) = 5$, $R(1) = 3$, $R(2) = 1$ gives $a_1 = 0.75$, $a_2 = -0.25$.</div>
+<div class="step">Residual energy $E_2 = R(0) - a_1 R(1) - a_2 R(2) = 5 - 0.75(3) - (-0.25)(1) = 3.0$</div>
+<div class="step">Gain $G = \sqrt{E_2} = \sqrt{3.0} = 1.732$ (3 decimal places)</div>
+<span class="ans">$G = 1.732$</span>
+</div>
+
+<div class="ex"><b>Worked Example: Impulse response of the all-pole filter (unit impulse as excitation)</b>
+<div class="step">Recursion from the model: $h[n] = 0.75\,h[n-1] - 0.25\,h[n-2] + G\,\delta[n]$, with $G = 1.732$</div>
+<div class="step">$h[0] = G = 1.732$; $h[1] = 0.75(1.732) = 1.299$</div>
+<div class="step">$h[2] = 0.75(1.299) - 0.25(1.732) = 0.974 - 0.433 = 0.541$</div>
+<div class="step">$h[3] = 0.75(0.541) - 0.25(1.299) = 0.406 - 0.325 = 0.081$; $h[4] = 0.75(0.081) - 0.25(0.541) = -0.074$ (values rounded to 3 decimals; computed in Python)</div>
+<span class="ans">The response is a decaying oscillation that is almost gone after about 7 samples ($h[7] = -0.0098$): the poles sit at radius 0.5, well inside the unit circle.</span>
+</div>
+
+<p>Sharpness check (same pole angle 0.7227 rad, about 920 Hz, same unit numerator, computed in Python): pole radius 0.5 gives a peak of 6.09 dB and a 3 dB bandwidth of about 1418 Hz (a broad bump, peaking near 452 Hz); pole radius 0.95 gives a peak of 23.81 dB and a bandwidth of about 131 Hz (a sharp peak at 918 Hz). A formant is sharp because its pole lies close to the unit circle; the closer $|z|$ is to 1, the narrower and taller the peak.</p>
+
+<div class="note"><b>Sign convention:</b> the class notes write $A(z) = 1 + \sum a_k z^{-k}$, so their residual is $e(n) = s(n) + \sum a_k s(n-k)$ and their $a_k$ equal minus ours. Both forms give the same filter. In the exam use one convention consistently; these notes use $A(z) = 1 - \sum a_k z^{-k}$, as in Units I-II.</div>
+
+<div class="mn"><b>Mnemonic</b> <b>AGVT</b>: <b>A</b> = $a_k$ (the filter), <b>G</b> = gain, <b>V</b> = voiced or unvoiced flag, <b>T</b> = pitch period. These four (with the coefficients) are everything the model sends.</div>
+
+<div class="recall"><b>Quick recall</b> $x[n] = \sum_{k=1}^{p} a_k x[n-k] + G\,u[n]$, $H(z) = G/A(z)$ with $A(z) = 1 - \sum a_k z^{-k}$. Voiced excitation = pulses every $T$ samples; unvoiced = white noise; $G = \sqrt{E_p}$.</div>
+<a class="top" href="#top">↑ top</a></section>

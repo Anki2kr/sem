@@ -1,0 +1,77 @@
+<section class="topic" id="u3-lsf">
+<h3>3.5 Line spectral frequencies (LSF)</h3>
+<p class="hook">LSFs are another way of writing the same LPC filter: the angles of the roots of two special polynomials that sit on the unit circle. They quantize well, keep the filter stable, and interpolate smoothly. <span class="hg">(LSF wahi filter hai, bas ek dusre tareeke se likha hua)</span></p>
+<div class="def"><b>Definition:</b> <mark>Line spectral frequencies</mark> are the angles $\omega_i$ (in radians, between 0 and $\pi$) of the roots on the unit circle of the two polynomials $P(z)$ and $Q(z)$ built from the LPC polynomial $A(z)$. The set of LSFs describes $A(z)$ exactly, so no information is lost.</div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 460 290" width="460">
+<circle class="none" cx="230" cy="140" r="100"/>
+<line class="dash" x1="100" y1="140" x2="360" y2="140"/>
+<circle class="dot" cx="330" cy="140" r="5"/>
+<circle class="dot acc" cx="305" cy="74" r="5"/>
+<circle class="dot" cx="230" cy="40" r="5"/>
+<circle class="dot acc" cx="130" cy="140" r="5"/>
+<circle class="dot acc" cx="305" cy="206" r="5"/>
+<circle class="dot" cx="230" cy="240" r="5"/>
+<text class="l" x="345" y="160">Q: ω = 0</text>
+<text class="l" x="318" y="60">P: ω = 0.7227</text>
+<text class="r" x="215" y="30">Q: ω = π/2</text>
+<text class="r" x="118" y="144">P: ω = π</text>
+<text class="s" x="230" y="278">upper half: ω from 0 to π (roots alternate Q, P, Q, P); lower half: complex conjugates</text>
+</svg></div><figcaption><b>Fig 3.10</b> · Roots of P(z) (filled, brand colour) and Q(z) (plain) on the unit circle for the order-2 example $A(z) = 1 - 0.75z^{-1} + 0.25z^{-2}$: they interlace</figcaption><p class="draw">✍ Draw it: a circle, a horizontal axis through its centre, then mark four points on the upper half at angles 0, 0.72 rad, $\pi/2$ and $\pi$, labelled Q, P, Q, P in turn; mirror them below.</p></figure>
+
+<ul>
+<li><mark>Why LSFs</mark> (notes): the filter stays stable after quantization ONLY if the quantized LSFs stay strictly increasing (and interlaced). That is easy to check and to restore (re-sort, minimum gap), unlike the $a_k$. They are also less sensitive to quantization noise, they allow perceptually meaningful bit allocation, and they interpolate smoothly between frames.</li>
+<li><mark>Polynomials</mark> (order $p$, from $A(z) = 1 - \sum_{k=1}^{p} a_k z^{-k}$):
+ $$P(z) = A(z) + z^{-(p+1)}A(z^{-1}), \qquad Q(z) = A(z) - z^{-(p+1)}A(z^{-1})$$
+ Together they give back the filter: $A(z) = \dfrac{P(z) + Q(z)}{2}$.</li>
+<li><mark>Trivial roots</mark>: for even $p$, $P(z)$ always has the root $z = -1$ (angle $\pi$) and $Q(z)$ always has $z = +1$ (angle 0). These are not LSFs and are removed before use (Topic 3.6).</li>
+<li><mark>Range and order</mark>: every LSF lies in $(0, \pi)$, and the ordered set $0 \lt \omega_1 \lt \omega_2 \lt \dots \lt \omega_p \lt \pi$ is what keeps the filter stable.</li>
+<li><mark>Interlacing</mark>: the roots of $P$ and $Q$ alternate around the circle, so the LSFs alternate between the two polynomials.</li>
+<li><mark>Stability test</mark>: if the LSFs are ordered, the synthesis filter $1/A(z)$ is stable. A quantizer that breaks the order must be fixed (Topic 3.7).</li>
+<li><mark>Formants</mark>: LSFs that are close together mark a formant (a resonance peak). Wide gaps mean a flat region of the envelope. The notes say each LSF is a resonance or anti-resonance; the sharper statement is the close-pair one.</li>
+<li><mark>Local sensitivity</mark>: moving one LSF changes the envelope mostly near its own frequency, which is why LSFs suit quantization better than raw $a_k$.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 760 240" width="760">
+<line x1="60" y1="140" x2="700" y2="140"/>
+<line x1="60" y1="134" x2="60" y2="146"/><line x1="380" y1="134" x2="380" y2="146"/><line x1="700" y1="134" x2="700" y2="146"/>
+<text class="s" x="60" y="164">0</text><text class="s" x="380" y="164">π/2</text><text class="s" x="700" y="164">π</text>
+<line class="acc" x1="207" y1="140" x2="207" y2="94"/><circle class="dot acc" cx="207" cy="140" r="5"/>
+<line class="acc" x1="380" y1="140" x2="380" y2="94"/><circle class="dot acc" cx="380" cy="140" r="5"/>
+<text class="b" x="207" y="80">ω1 = 0.7227 rad</text><text class="s" x="207" y="104">920 Hz at 8 kHz</text>
+<text class="b" x="380" y="60">ω2 = π/2 rad</text><text class="s" x="380" y="40">2000 Hz at 8 kHz</text>
+<text class="s" x="380" y="206">only the two LSFs of the example are shown; the trivial roots at 0 and π are removed</text>
+</svg></div><figcaption><b>Fig 3.11</b> · The two LSFs of the order-2 example on the frequency line from 0 to π</figcaption><p class="draw">✍ Draw it: a horizontal line from 0 to π; mark 0.72 rad (about one-quarter of the way from the left) and $\pi/2$ (the middle), each with its Hz value above or below.</p></figure>
+
+<div class="ex"><b>Worked Example: Interlacing check on the order-2 example</b>
+<div class="step">From Topic 3.6: $A(z) = 1 - 0.75z^{-1} + 0.25z^{-2}$. Roots: $Q$ at $\omega = 0$ (trivial), $P$ at $\omega = 0.7227$, $Q$ at $\omega = 1.5708$, $P$ at $\omega = \pi$ (trivial).</div>
+<div class="step">Order around the circle from 0 to $\pi$: $Q$, $P$, $Q$, $P$ $\Rightarrow$ the roots interlace.</div>
+<div class="step">Ordered LSFs: $0 \lt 0.7227 \lt 1.5708 \lt \pi$ $\Rightarrow$ stable.</div>
+<span class="ans">Two non-trivial LSFs: $\omega_1 = 0.7227$ rad (920.2 Hz) and $\omega_2 = 1.5708$ rad (2000 Hz at 8 kHz; $\omega f_s / 2\pi$).</span>
+</div>
+
+<div class="tw"><table>
+<tr><th>Feature</th><th>LPC coefficients $a_k$</th><th>LSFs $\omega_i$</th></tr>
+<tr><td>Stability after quantization</td><td>Not guaranteed</td><td>Guaranteed if ordered</td></tr>
+<tr><td>Sensitivity to quantization</td><td>High</td><td>Low</td></tr>
+<tr><td>Perceptual relevance</td><td>Moderate</td><td>High</td></tr>
+<tr><td>Interpolation between frames</td><td>Poor</td><td>Excellent</td></tr>
+<tr><td>Quantization complexity</td><td>Higher</td><td>Lower</td></tr>
+</table></div>
+<p>Table values are the class notes' comparison; the stability and interpolation claims also follow from the ordering and smoothness properties above.</p>
+
+<div class="tw"><table>
+<tr><th>Property</th><th>LSF $\omega_i$</th><th>RC $k_m$</th><th>LAR $g_m$</th></tr>
+<tr><td>Range</td><td>Inside $(0, \pi)$, ordered</td><td>Bounded $(-1, +1)$</td><td>Unbounded; clip to about [-2, +2]</td></tr>
+<tr><td>Stability check after quantization</td><td>Strictly increasing and interlaced; restore by re-sort plus minimum gap</td><td>Each $|k_m| \lt 1$; clip to the range</td><td>Stable through $k$ (inverse gives $|k| \lt 1$)</td></tr>
+<tr><td>Interpolation between frames</td><td>Excellent (notes)</td><td>Possible, less smooth</td><td>Possible, less smooth</td></tr>
+<tr><td>Sensitivity to quantization</td><td>Low (notes)</td><td>More robust than $a_k$ (notes)</td><td>Fine grid near $|k| \to 1$ (Topic 3.3)</td></tr>
+<tr><td>Use in codecs</td><td>GSM-EFR, AMR, G.729 (LSF or LSP)</td><td>Early vocoders</td><td>GSM full-rate</td></tr>
+</table></div>
+
+<div class="mn"><b>Mnemonic</b> "Q-P-Q-P from zero to pi": for even $p$ the roots of $Q$ and $P$ alternate, starting with $Q$ at angle 0 and ending with $P$ at angle $\pi$.</div>
+
+<div class="note"><b>Common mistake:</b> the class notes write $P(z) = A(z) + z^{-p}A(z^{-1})$ (exponent $p$). The correct exponent is $p+1$. Checked on $A(z) = 1 - 0.75z^{-1} + 0.25z^{-2}$: with $z^{-p}$, $P$ gives $\omega = 0.9273$ rad (1180.7 Hz), which is wrong, and $Q$ only gives the trivial roots 0 and $\pi$, so the second LSF is lost. The result still lies on the unit circle, so the error does not show up as an obvious failure. Use $z^{-(p+1)}$, which gives 0.7227 rad and $\pi/2$.</div>
+
+<div class="recall"><b>Quick recall</b> $P(z) = A(z) + z^{-(p+1)}A(z^{-1})$, $Q(z) = A(z) - z^{-(p+1)}A(z^{-1})$, $A = (P+Q)/2$; LSFs are root angles in $(0, \pi)$; ordered and interlaced means stable; close LSFs mark formants; example LSFs 0.7227 rad (920 Hz) and $\pi/2$ (2000 Hz).</div>
+<a class="top" href="#top">↑ top</a></section>

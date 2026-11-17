@@ -1,0 +1,98 @@
+<section class="topic" id="u3-userexc">
+<h3>3.6 User-defined exceptions</h3>
+<p class="hook">A bank has its own rules, such as "a withdrawal may not exceed the balance". The program gives that rule its own named error. <span class="hg">(apne rule ke liye apna error class)</span></p>
+<div class="def"><b>Definition:</b> A <mark>user-defined exception</mark> is a class written by the programmer to describe an error that is specific to the program's rules. It extends <code>Exception</code> (a checked exception) or <code>RuntimeException</code> (an unchecked exception).</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Write class InvalidAgeException extends Exception</div>
+<div class="n">Constructor takes a message and calls super(message)</div>
+<div class="n hi">Rule check does throw new InvalidAgeException(...)</div>
+<div class="n">Caller uses try and catch, or throws in its header</div>
+<div class="n t">Handler prints e.getMessage()</div>
+</div></div>
+<figcaption><b>Fig 3.10</b> · The four steps of a user-defined exception, from the class to the handler</figcaption><p class="draw">✍ Draw it: vertical flowchart of five boxes, ovals at the start and end, shade the throw box.</p></figure>
+<ol>
+<li>Extend <code>Exception</code> for a checked exception, or <code>RuntimeException</code> for an unchecked one. The class name should end with Exception.</li>
+<li>Write a constructor that takes a String and calls <code>super(message)</code>, so the message is stored.</li>
+<li>In the method that checks the rule, raise it with <code>throw new InvalidAgeException("...")</code>.</li>
+<li>Catch it by its type in the caller, or declare it with <code>throws</code> in the method header.</li>
+</ol>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">checkAge(15)<small>throw new InvalidAgeException</small></div>
+<div class="ar">throws in header</div>
+<div class="n">main<small>call inside try</small></div>
+<div class="ar">matched by type</div>
+<div class="n hi">catch block<small>prints getMessage()</small></div>
+</div></div>
+<figcaption><b>Fig 3.11</b> · A custom exception travels from the rule check to the catch block exactly like a built-in one</figcaption><p class="draw">✍ Draw it: three boxes in a row with two labelled arrows, shade the catch box.</p></figure>
+<ul>
+<li>A custom exception has the same behaviour as a built-in one: it is thrown, propagates up the call chain and is caught by type.</li>
+<li>If the class extends Exception, the method that throws it must declare <code>throws</code>, and the caller must catch it or declare it too.</li>
+<li>If the class extends RuntimeException, no throws clause is needed. Use it for programming mistakes that should not happen in correct code.</li>
+<li>The class can carry extra fields, such as the amount that was asked for, and its constructor can build the message from them.</li>
+<li>The class can be declared in the same source file as main. A source file may contain only one public class, and the file must be named after it; other classes in the file are non-public.</li>
+</ul>
+<div class="tw"><table>
+<tr><th></th><th>extends Exception</th><th>extends RuntimeException</th></tr>
+<tr><td>Compiler forces catch or throws</td><td>Yes</td><td>No</td></tr>
+<tr><td>throws needed in the method header</td><td>Yes</td><td>No</td></tr>
+<tr><td>Typical use</td><td>Rule violations the caller should handle, such as age or balance</td><td>Programming errors that correct code should never raise</td></tr>
+</table></div>
+<p>Program: a checked custom exception for an age rule.</p>
+<pre class="code" data-file="AgeCheckDemo.java"><code><span class="k">class</span> InvalidAgeException <span class="k">extends</span> Exception {
+    InvalidAgeException(String msg) {
+        <span class="k">super</span>(msg);                        <span class="c">// stores the message</span>
+    }
+}
+
+<span class="k">public</span> <span class="k">class</span> AgeCheckDemo {
+    <span class="k">static</span> <span class="k">void</span> checkAge(<span class="k">int</span> age) <span class="k">throws</span> InvalidAgeException {
+        <span class="k">if</span> (age &lt; 18) {
+            <span class="k">throw</span> <span class="k">new</span> InvalidAgeException("Age " + age + " is below 18");
+        }
+        System.out.println("Age " + age + " accepted");
+    }
+
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        <span class="k">try</span> {
+            checkAge(20);
+            checkAge(15);
+        } <span class="k">catch</span> (InvalidAgeException e) {
+            System.out.println("Caught: " + e.getMessage());
+        }
+    }
+}</code></pre>
+<pre class="out">Age 20 accepted
+Caught: Age 15 is below 18</pre>
+<p>Program: a custom exception with a field in its message, used as a bank rule.</p>
+<pre class="code" data-file="BankDemo.java"><code><span class="k">class</span> InsufficientBalanceException <span class="k">extends</span> Exception {
+    InsufficientBalanceException(String msg) {
+        <span class="k">super</span>(msg);
+    }
+}
+
+<span class="k">public</span> <span class="k">class</span> BankDemo {
+    <span class="k">static</span> <span class="k">int</span> balance = 5000;
+
+    <span class="k">static</span> <span class="k">void</span> withdraw(<span class="k">int</span> amount) <span class="k">throws</span> InsufficientBalanceException {
+        <span class="k">if</span> (amount &gt; balance) {
+            <span class="k">throw</span> <span class="k">new</span> InsufficientBalanceException("Requested " + amount + ", balance " + balance);
+        }
+        balance = balance - amount;
+        System.out.println("Withdrawn " + amount + ", balance now " + balance);
+    }
+
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        <span class="k">try</span> {
+            withdraw(2000);
+            withdraw(4000);
+        } <span class="k">catch</span> (InsufficientBalanceException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}</code></pre>
+<pre class="out">Withdrawn 2000, balance now 3000
+Error: Requested 4000, balance 3000</pre>
+<div class="mn"><b>Mnemonic</b> <b>E-S-T-C</b>: Extend the class, call Super(message), Throw it in the rule check, Catch it by type.</div>
+<div class="note"><b>Common mistake:</b> forgetting <code>super(msg)</code>. The exception still works, but <code>getMessage()</code> returns null. Another mistake: a checked custom exception thrown without <code>throws</code> in the header. javac then reports "unreported exception ...; must be caught or declared to be thrown".</div>
+<div class="recall"><b>Quick recall</b> Extend Exception (checked) or RuntimeException (unchecked). Constructor calls super(msg). Raise with throw new. Catch by type, or declare with throws.</div>
+<a class="top" href="#top">↑ top</a></section>

@@ -1,0 +1,2 @@
+Reading marks.txt
+Handled: Disk not ready for marks.txt

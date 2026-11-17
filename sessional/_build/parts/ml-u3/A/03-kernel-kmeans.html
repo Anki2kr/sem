@@ -1,0 +1,89 @@
+<section class="topic" id="u3-kernel-kmeans">
+<h3>3.3 Kernel K-means</h3>
+<p class="hook">Do ring ek ke andar ek, k-means ko dikhao: woh ek seedhi line se cut karega aur dono rings mix ho jaayengi. Kernel k-means data ko ek nayi jagah mein le jaata hai jahan rings alag ho jaate hain. <span class="hg">(seedhi line se rings nahi kaat sakte)</span></p>
+<div class="def"><b>Definition:</b> <mark>Kernel K-means</mark> is K-means carried out in a <mark>feature space</mark> $\phi(x)$ that is reached through a <mark>kernel function</mark> $K(x,z) = \phi(x) \cdot \phi(z)$. The feature map $\phi$ is never computed directly; only kernel values are used.</div>
+
+<figure class="fig"><div class="canvas">
+<svg class="sv" viewBox="0 0 320 320" width="320">
+<circle class="none dash" cx="160" cy="160" r="45"/>
+<circle class="none dash" cx="160" cy="160" r="135"/>
+<circle class="dot" cx="205.0" cy="160.0" r="5"/>
+<circle class="dot" cx="191.8" cy="128.2" r="5"/>
+<circle class="dot" cx="160.0" cy="115.0" r="5"/>
+<circle class="dot" cx="128.2" cy="128.2" r="5"/>
+<circle class="dot" cx="115.0" cy="160.0" r="5"/>
+<circle class="dot" cx="128.2" cy="191.8" r="5"/>
+<circle class="dot" cx="160.0" cy="205.0" r="5"/>
+<circle class="dot" cx="191.8" cy="191.8" r="5"/>
+<rect class="hi" x="290.0" y="155.0" width="10" height="10"/>
+<rect class="hi" x="250.5" y="59.5" width="10" height="10"/>
+<rect class="hi" x="155.0" y="20.0" width="10" height="10"/>
+<rect class="hi" x="59.5" y="59.5" width="10" height="10"/>
+<rect class="hi" x="20.0" y="155.0" width="10" height="10"/>
+<rect class="hi" x="59.5" y="250.5" width="10" height="10"/>
+<rect class="hi" x="155.0" y="290.0" width="10" height="10"/>
+<rect class="hi" x="250.5" y="250.5" width="10" height="10"/>
+<text class="s" x="160" y="312">inner ring (dots) and outer ring (squares)</text>
+</svg></div><figcaption><b>Fig 3.6</b> · Two concentric rings: a straight-line split (plain K-means) mixes them</figcaption><p class="draw">✍ Draw it: two concentric circles, 8 dots on the inner circle and 8 squares on the outer one; a straight line through the centre to show the wrong split.</p></figure>
+
+<h4>Why plain K-means fails here</h4>
+<ul>
+<li>K-means assigns each point to the nearest mean, so each boundary between clusters is a straight line (it cuts the plane into convex cells).</li>
+<li>K-means works well only for <mark>spherical</mark> clusters of similar size. Rings, moons and spirals break it.</li>
+<li>The fix is to change the geometry: map the points into a space where the groups become round and separable, but do it without computing that map.</li>
+</ul>
+
+<h4>The kernel trick</h4>
+<ul>
+<li>A <mark>kernel</mark> $K(x,z)$ returns the dot product of two points after the feature map: $K(x,z) = \phi(x) \cdot \phi(z)$.</li>
+<li>Kernels from Unit II: polynomial $K(x,z) = (x \cdot z + c)^d$, and Gaussian (RBF) $K(x,z) = e^{-\gamma \lVert x - z \rVert^2}$.</li>
+<li>Because only kernel values are needed, the feature space can even be infinite-dimensional (the RBF case).</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Input space<small>rings, not separable by a line</small></div><div class="ar">feature map φ (implicit)</div><div class="n hi">Feature space<small>groups become separable</small></div><div class="ar">k-means in feature space</div><div class="n">Clusters</div>
+</div></div><figcaption><b>Fig 3.7</b> · Kernel K-means idea: move the points to a space where the groups separate, then cluster there</figcaption><p class="draw">✍ Draw it: five boxes left to right, the middle one highlighted, the arrow label "feature map" in brackets.</p></figure>
+
+<h4>The distance in feature space (class notes)</h4>
+<p>For point $x$ and cluster $C_j$, the squared distance to the cluster mean in feature space needs kernel values only:</p>
+<div class="def">$$\lVert \phi(x) - \mu_j^{\phi} \rVert^2 = K(x,x) - \frac{2}{|C_j|}\sum_{x_i \in C_j} K(x, x_i) + \frac{1}{|C_j|^2}\sum_{x_i \in C_j}\sum_{x_l \in C_j} K(x_i, x_l)$$</div>
+<ul>
+<li>The first term depends only on $x$, so it does not change the choice of cluster; the other two terms come from the kernel matrix.</li>
+<li>In words: similarity of $x$ to the members, minus the average similarity inside the cluster, plus a constant.</li>
+</ul>
+
+<h4>Algorithm</h4>
+<ol>
+<li>Randomly initialise the $c$ clusters (the notes say "initialise c cluster centres"; in feature space the centres are implicit, so the start is a random partition).</li>
+<li>Compute the distance of every point to every cluster with the formula above.</li>
+<li>Assign each point to the nearest cluster.</li>
+<li>Repeat steps 2 and 3 until no point changes cluster.</li>
+</ol>
+
+<h4>Worked example: distance of one point to two small clusters</h4>
+<p>One-dimensional points, RBF kernel with $\gamma = 0.5$, so $K(a,b) = e^{-0.5(a-b)^2}$ (values rounded to 4 decimals). Cluster A = {0, 1}, cluster B = {4, 5}, query point $x = 2$.</p>
+<div class="ex"><b>Example</b>
+<div class="step">Kernel values: $K(x,x) = 1$; $K(2,0) = 0.1353$, $K(2,1) = 0.6065$, $K(2,4) = 0.1353$, $K(2,5) = 0.0111$; inside cluster $K(0,1) = K(4,5) = 0.6065$.</div>
+<div class="tw"><table><tr><th>Cluster</th><th>$K(x,x)$</th><th>$\frac{2}{|C|}\sum K(x,x_i)$</th><th>$\frac{1}{|C|^2}\sum\sum K(x_i,x_l)$</th><th>Squared feature distance</th></tr>
+<tr><td>A = {0, 1}</td><td>1</td><td>$1 \times 0.7419 = 0.7419$</td><td>$(1 + 1 + 2 \times 0.6065)/4 = 0.8033$</td><td>$1 - 0.7419 + 0.8033 = 1.0614$</td></tr>
+<tr><td>B = {4, 5}</td><td>1</td><td>$1 \times 0.1464 = 0.1464$</td><td>$0.8033$ (same as A)</td><td>$1 - 0.1464 + 0.8033 = 1.6569$ on rounded terms (exact value 1.6568)</td></tr></table></div>
+<span class="ans">$1.0614 < 1.6568$, so the query point goes to cluster A. Plain Euclidean distance would agree here, so the example shows the arithmetic, not a case where the kernel changes the answer.</span></div>
+
+<h4>Kernel K-means vs K-means</h4>
+<div class="tw"><table><tr><th>Point</th><th>K-means</th><th>Kernel K-means</th></tr>
+<tr><td>Space</td><td>Original input space</td><td>Feature space, reached through a kernel</td></tr>
+<tr><td>Cluster shape</td><td>Round / convex (straight boundaries)</td><td>Depends on the kernel: can separate rings</td></tr>
+<tr><td>Centre</td><td>Explicit mean vector</td><td>Implicit: never computed, only distances</td></tr>
+<tr><td>Input</td><td>Feature vectors</td><td>An n x n kernel (similarity) matrix</td></tr>
+<tr><td>Cost</td><td>About $n \times k \times d$ per pass</td><td>About $n^2$ per pass (kernel matrix), plus memory for it</td></tr>
+<tr><td>Starts</td><td>Random centres</td><td>Random partition</td></tr></table></div>
+
+<ul>
+<li><mark>Choice of kernel</mark> decides the shape found; an RBF width $\gamma$ that is too large makes every point look far from every other, so clusters break up. Tune it on the data.</li>
+<li>The kernel matrix needs $n^2$ memory, so kernel k-means is slow for very large $n$ (the scalability theme of Unit IV).</li>
+</ul>
+
+<div class="note"><b>Common mistake:</b> kernel K-means does not compute the cluster centres in feature space. It only needs the distances, and those come from kernel values alone.</div>
+<div class="recall"><b>Quick recall</b> Kernel K-means = K-means in feature space via a kernel; distance to a cluster = K(x,x) minus twice the average similarity to members plus the average similarity inside the cluster.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

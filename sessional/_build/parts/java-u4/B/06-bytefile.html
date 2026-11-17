@@ -1,0 +1,143 @@
+<section class="topic" id="u4-bytefile">
+<h3>4.6 Reading and writing files with byte streams</h3>
+<p class="hook">A byte stream moves the file one byte at a time, so the same code works for text, images or a PDF. <span class="hg">(byte = 8 bits, file ka kachcha data)</span></p>
+<div class="def"><b>Definition:</b> A <mark>byte stream</mark> reads or writes data as 8-bit bytes. For files the classes are <code>FileInputStream</code> (input) and <code>FileOutputStream</code> (output). The data streams <code>DataInputStream</code> and <code>DataOutputStream</code> add typed reading and writing of <code>int</code>, <code>double</code>, <code>boolean</code> and <code>String</code>.</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">Open FileOutputStream("name")<small>creates the file, or overwrites it</small></div>
+<div class="n hi">write(byte) or write(byte[])</div>
+<div class="n">close()</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.42</b> · Writing with a byte stream: open, write the bytes, close</figcaption><p class="draw">✍ Draw it: vertical flowchart, oval Start at the top, three boxes (Open, write, close), oval Stop at the bottom; shade the write box.</p></figure>
+<ul>
+<li><mark>FileOutputStream("name")</mark> creates the file, or overwrites it if it exists. <code>FileOutputStream("name", true)</code> appends instead.</li>
+<li><mark>write(int b)</mark> writes one byte. Only the low 8 bits of the int are used, so <code>write(65)</code> writes the byte of 'A'.</li>
+<li><mark>write(byte[] b)</mark> writes the whole array; <code>write(byte[] b, int off, int len)</code> writes <code>len</code> bytes from position <code>off</code>.</li>
+<li>A String must be turned into bytes first: <code>"text".getBytes()</code> returns a <code>byte[]</code>.</li>
+<li><mark>FileInputStream("name")</mark> opens a file for reading. A missing file throws <code>FileNotFoundException</code>, a subclass of <code>IOException</code>.</li>
+<li><mark>read()</mark> returns the next byte as an int from 0 to 255, and <mark>-1</mark> at the end of the file. The value -1 is outside 0 to 255, so it can never be real data.</li>
+<li><code>read(byte[] b)</code> fills the array and returns how many bytes it read, or -1 at the end.</li>
+<li><code>close()</code> releases the file. FileOutputStream does not buffer, so <code>flush()</code> does nothing useful on it; flush() matters for buffered streams such as BufferedOutputStream.</li>
+</ul>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 560 380" width="560">
+<rect class="hi" x="150" y="20" width="180" height="36" rx="18"/><text x="240" y="43">Start</text>
+<rect x="140" y="70" width="200" height="40" rx="4"/><text x="240" y="95">Open FileInputStream</text>
+<rect class="hi" x="140" y="120" width="200" height="40" rx="4"/><text x="240" y="145">ch = read()</text>
+<polygon points="240,170 330,200 240,230 150,200"/><text x="240" y="205">ch == -1 ?</text>
+<rect x="380" y="180" width="160" height="40" rx="4"/><text x="460" y="205">print (char) ch</text>
+<rect x="140" y="270" width="200" height="40" rx="4"/><text x="240" y="295">close()</text>
+<rect class="hi" x="150" y="330" width="180" height="36" rx="18"/><text x="240" y="353">Stop</text>
+<path class="arr" d="M240 56 V70"/>
+<path class="arr" d="M240 110 V120"/>
+<path class="arr" d="M240 160 V170"/>
+<path class="arr" d="M330 200 H380"/><text class="s" x="355" y="192">no</text>
+<path class="arr" d="M460 180 V140 H340"/>
+<path class="arr" d="M240 230 V270"/><text class="l" x="252" y="256">yes</text>
+<path class="arr" d="M240 310 V330"/>
+</svg></div><figcaption><b>Fig 4.43</b> · Reading loop: read() gives one byte per call; if the value is not -1, print it and read again; at -1 close the stream</figcaption><p class="draw">✍ Draw it: a column of Start, Open, read, a diamond for the -1 test, close and Stop; a box print (char) ch to the right of the diamond with a no arrow, and a loop arrow from it back up to the read box.</p></figure>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">source.txt<small>existing file</small></div><div class="n">FileInputStream<small>read(buffer)</small></div><div class="n hi">byte[1024] buffer</div><div class="n">FileOutputStream<small>write(buffer, 0, n)</small></div><div class="n">copy.txt<small>new file</small></div>
+</div></div><figcaption><b>Fig 4.44</b> · File copy: bytes flow from the source through a buffer array into the copy</figcaption><p class="draw">✍ Draw it: five boxes in a row, left to right, with arrows; mark the middle box as the buffer.</p></figure>
+<p>Program 1: write "Hi" and then one byte with <code>write(65)</code>, read the bytes back and show each value.</p>
+<pre class="code" data-file="ByteWriteReadDemo.java"><code><span class="c">// ready to run: creates bytes.txt itself, no input</span>
+import java.io.*;
+
+public class ByteWriteReadDemo {
+    public static void main(String[] args) throws IOException {
+        FileOutputStream fout = new FileOutputStream("bytes.txt");
+        fout.write("Hi".getBytes());          <span class="c">// 2 bytes: 72 and 105</span>
+        fout.write(65);                       <span class="c">// 1 byte: 65 is 'A'</span>
+        fout.close();
+
+        FileInputStream fin = new FileInputStream("bytes.txt");
+        int ch;
+        while ((ch = fin.read()) != -1) {     <span class="c">// -1 means end of file</span>
+            System.out.println((char) ch + " = " + ch);
+        }
+        fin.close();
+    }
+}</code></pre>
+<pre class="out">H = 72
+i = 105
+A = 65</pre>
+<figure class="fig"><div class="canvas"><div class="stack">
+<div class="l hi"><b>Program data</b><small>int, double, boolean, String</small></div>
+<div class="l"><b>DataOutputStream / DataInputStream</b><small>writeInt(), writeDouble(), writeBoolean(), writeUTF()</small></div>
+<div class="l"><b>FileOutputStream / FileInputStream</b><small>raw bytes, one at a time or as an array</small></div>
+<div class="l hi"><b>File on disk</b><small>binary bytes, not readable as plain text</small></div>
+</div></div><figcaption><b>Fig 4.45</b> · A data stream wraps a byte stream and turns typed values into bytes</figcaption><p class="draw">✍ Draw it: four stacked bars from top to bottom: Program data, DataOutputStream / DataInputStream, FileOutputStream / FileInputStream, File on disk.</p></figure>
+<p>Program 2: copy a file. The program creates the source file first, then copies it in blocks of up to 1024 bytes.</p>
+<pre class="code" data-file="ByteCopyDemo.java"><code><span class="c">// ready to run: creates source.txt itself, then copies it</span>
+import java.io.*;
+
+public class ByteCopyDemo {
+    public static void main(String[] args) throws IOException {
+        FileOutputStream out = new FileOutputStream("source.txt");
+        out.write("Byte streams copy any file.".getBytes());
+        out.close();
+
+        FileInputStream in = new FileInputStream("source.txt");
+        FileOutputStream copy = new FileOutputStream("copy.txt");
+        byte[] buffer = new byte[1024];
+        int n;
+        int total = 0;
+        while ((n = in.read(buffer)) != -1) {  <span class="c">// n = bytes actually read</span>
+            copy.write(buffer, 0, n);          <span class="c">// write only those n bytes</span>
+            total += n;
+        }
+        in.close();
+        copy.close();
+        System.out.println("Bytes copied: " + total);
+        System.out.println("Copy size: " + new File("copy.txt").length() + " bytes");
+    }
+}</code></pre>
+<pre class="out">Bytes copied: 27
+Copy size: 27 bytes</pre>
+<p>Program 3: a data stream writes an int, a double, a boolean and a String. The program reads them back in the same order.</p>
+<pre class="code" data-file="DataStreamDemo.java"><code><span class="c">// ready to run: creates data.bin itself, no input</span>
+import java.io.*;
+
+public class DataStreamDemo {
+    public static void main(String[] args) throws IOException {
+        DataOutputStream dout = new DataOutputStream(new FileOutputStream("data.bin"));
+        dout.writeInt(101);                    <span class="c">// 4 bytes</span>
+        dout.writeDouble(90.5);                <span class="c">// 8 bytes</span>
+        dout.writeBoolean(true);               <span class="c">// 1 byte</span>
+        dout.writeUTF("Rahul");                <span class="c">// 2-byte length + 5 bytes of text</span>
+        dout.close();
+
+        DataInputStream din = new DataInputStream(new FileInputStream("data.bin"));
+        int roll = din.readInt();              <span class="c">// same order as written</span>
+        double marks = din.readDouble();
+        boolean passed = din.readBoolean();
+        String name = din.readUTF();
+        din.close();
+        System.out.println("Roll: " + roll);
+        System.out.println("Marks: " + marks);
+        System.out.println("Passed: " + passed);
+        System.out.println("Name: " + name);
+        System.out.println("File size: " + new File("data.bin").length() + " bytes");
+    }
+}</code></pre>
+<pre class="out">Roll: 101
+Marks: 90.5
+Passed: true
+Name: Rahul
+File size: 20 bytes</pre>
+<div class="tw"><table>
+<tr><th>Method (output)</th><th>Bytes written</th><th>Matching read method</th></tr>
+<tr><td><code>writeInt()</code></td><td>4</td><td><code>readInt()</code></td></tr>
+<tr><td><code>writeDouble()</code></td><td>8</td><td><code>readDouble()</code></td></tr>
+<tr><td><code>writeBoolean()</code></td><td>1</td><td><code>readBoolean()</code></td></tr>
+<tr><td><code>writeUTF()</code></td><td>2 (length) + number of bytes of the text</td><td><code>readUTF()</code></td></tr>
+<tr><td>FileOutputStream <code>write(int)</code></td><td>1 (only the low 8 bits)</td><td>FileInputStream <code>read()</code></td></tr>
+</table></div>
+<div class="ex"><b>Example</b>
+<div class="step">Size of data.bin in Program 3: int 4 + double 8 + boolean 1 + writeUTF "Rahul" (2 + 5) = 4 + 8 + 1 + 7.</div>
+<div class="step">Total = 20 bytes.</div>
+<span class="ans">The file is 20 bytes long, and the program prints "File size: 20 bytes".</span></div>
+<div class="mn"><b>Mnemonic</b> <b>Four, Eight, One</b>: writeInt takes 4 bytes, writeDouble takes 8 bytes, writeBoolean takes 1 byte.</div>
+<div class="note"><b>Common mistake:</b> writing <code>byte b = (byte) fin.read();</code>. A real byte value of 255 becomes -1 after the cast, so the loop stops early. Keep the result in an <code>int</code>, as the program does.</div>
+<div class="note"><b>Common mistake:</b> reading data types in a different order from the writing order (for example readDouble before readInt). The values come out wrong, or an EOFException is thrown.</div>
+<div class="recall"><b>Quick recall</b> FileOutputStream.write sends bytes; FileInputStream.read returns 0 to 255 per call and -1 at end of file. DataOutputStream writes int (4), double (8), boolean (1), UTF (2 + length); read them back in the same order.</div>
+<a class="top" href="#top">↑ top</a></section>

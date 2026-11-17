@@ -1,0 +1,3 @@
+Inner catch: / by zero
+Outer catch: Index 5 out of bounds for length 2
+After both try blocks

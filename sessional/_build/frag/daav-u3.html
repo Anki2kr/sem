@@ -1,0 +1,1172 @@
+<section class="unit" id="u3">
+<h2><span class="uno">Unit III</span>Data Acquisition</h2>
+<p class="unit-sub">Real-time data acquisition: transducers, instrumentation systems, the data acquisition system (DAS) block by block, signal conditioners (DA, IA), ADC, sample and hold, pressure and temperature DAS designs, and the data logger.</p>
+
+<section class="topic" id="u3-rtda">
+<h3>3.1 Real-time data acquisition</h3>
+<p class="hook">Real-time acquisition means the reading, the processing and the response all happen while the event is still going on, not hours later. <span class="hg">(jab ho raha hai, usi waqt pakdo)</span></p>
+<div class="def"><b>Definition:</b> <mark>Real-time data acquisition</mark> is collecting sensor data and processing it within a fixed time limit, called the <mark>deadline</mark>, so that the result is available while the physical process is still running.</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Timer tick (fixed interval)</div>
+<div class="n">Read sensor (take a sample)</div>
+<div class="n">Convert with ADC</div>
+<div class="n">Process: scale, filter, check limits</div>
+<div class="n hi">Output: display, alarm or control action</div>
+<div class="n">Log the sample to memory</div>
+<div class="n t">Wait for next tick, then repeat</div>
+</div></div><figcaption><b>Fig 3.1</b> · One cycle of a real-time acquisition loop: every step must finish before the next tick</figcaption><p class="draw">✍ Draw it: oval at top, 5 process boxes in a column with arrows, a shaded box for the output step, oval at the bottom; arrow back up to the top oval for the loop.</p></figure>
+<ul>
+<li><mark>Deadline</mark>: the time allowed for one full cycle. With a sampling rate $f_s$ the sample period is $T_s = \frac{1}{f_s}$, and the whole loop must finish within $T_s$. <span class="hg">(agla sample kab aayega)</span></li>
+<li><mark>Hard real time</mark>: missing a deadline is a failure, for example a patient ventilator alarm or an airbag controller.</li>
+<li><mark>Soft real time</mark>: an occasional late result is tolerable, for example a live chart on a laptop screen.</li>
+<li><mark>Latency</mark>: the delay between the event and the output. It must be small enough for the use.</li>
+<li><mark>Sampling rate</mark>: samples per second. The sampling theorem gives the minimum: $f_s \ge 2 f_{max}$, where $f_{max}$ is the highest frequency in the signal.</li>
+<li><mark>Steady timing</mark>: the gap between samples must stay the same (small jitter). Uneven gaps distort any frequency measured from the data.</li>
+<li><mark>Buffer</mark>: data keeps arriving while the processor is busy, so samples wait in memory until they are handled.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Point</th><th>Real-time acquisition</th><th>Offline (batch) acquisition</th></tr>
+<tr><td>When the data is used</td><td>While the process runs</td><td>After the test, or later</td></tr>
+<tr><td>Deadline</td><td>Fixed and must be met</td><td>None</td></tr>
+<tr><td>Response</td><td>Can raise an alarm or drive a control output</td><td>Analysis only</td></tr>
+<tr><td>Main design concern</td><td>Timing and latency</td><td>Storage size and file format</td></tr>
+<tr><td>Example</td><td>ICU patient monitor</td><td>Weather readings downloaded next day</td></tr>
+</table></div>
+<p>Examples from practice:</p>
+<ul>
+<li><mark>Patient monitor</mark>: ECG and oxygen readings are drawn live, and an alarm sounds when a limit is crossed.</li>
+<li><mark>Industrial process</mark>: a furnace temperature loop reads a thermocouple and changes the heater power on every cycle.</li>
+<li><mark>Weather station</mark>: temperature, humidity and wind are sampled at regular intervals, shown live and also logged for later study.</li>
+</ul>
+<div class="ex"><b>Example: sampling rate for a vibration sensor</b><div class="step">Highest frequency in the signal: 2 kHz.</div><div class="step">Minimum sampling rate: $f_s \ge 2 \times 2\ \text{kHz} = 4\ \text{kS/s}$.</div><div class="step">Chosen rate: 10 kS/s (a safe margin above the minimum, a design choice).</div><div class="step">Sample period: $T_s = \frac{1}{10\,000} = 100\ \mu\text{s}$.</div><span class="ans">Each cycle of read, convert, process and output must take less than 100 µs.</span></div>
+<div class="note"><b>Common mistake:</b> real time does not mean fast. A very fast system that sometimes misses its deadline is not real-time. The test is "on time every time".</div>
+<div class="recall"><b>Quick recall</b> Real time = result before the deadline; deadline = $1/f_s$; minimum rate $f_s \ge 2 f_{max}$; hard real time = a miss is a failure, soft = a late result is tolerated.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-transducer">
+<h3>3.2 Review of transducers</h3>
+<p class="hook">Every measurement starts with a transducer, the device that touches the physical quantity and turns it into something electrical. <span class="hg">(pehli kadi: cheez ko bijli ke signal mein badlo)</span></p>
+<div class="def"><b>Definition:</b> A <mark>transducer</mark> is a device that converts one form of energy into another, usually into an electrical signal, so that a physical quantity (the <mark>measurand</mark>) can be measured, recorded or processed.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Transducers</span><ul>
+<li><span>Active (generates its own output)</span><ul><li><span>Thermocouple</span></li><li><span>Piezoelectric</span></li><li><span>Photovoltaic cell</span></li></ul></li>
+<li><span>Passive (needs external excitation)</span><ul><li><span>RTD</span></li><li><span>Thermistor</span></li><li><span>Strain gauge</span></li><li><span>LVDT</span></li><li><span>Potentiometer</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.2</b> · Active and passive transducers, with examples</figcaption><p class="draw">✍ Draw it: root box at top, two boxes below it (Active, Passive), then the examples under each as a row of small boxes.</p></figure>
+<ul>
+<li><mark>Sensor and transducer</mark>: the class notes treat the two words as the same input device ("a sensor is also called a transducer"). In a DAS, the primary sensing element senses the quantity and gives an electrical output. <span class="hg">(dono shabd class mein ek hi cheez ke liye)</span></li>
+<li><mark>Active transducer</mark>: its output comes from the measurand itself, with no external supply. The thermocouple produces an emf from a temperature difference (Seebeck effect); a piezoelectric element produces charge under force or pressure; a photovoltaic cell produces a voltage from light.</li>
+<li><mark>Passive transducer</mark>: its electrical property changes, and an external supply or excitation is needed to read the change. An RTD changes resistance with temperature; a strain gauge changes resistance with strain; an LVDT needs an AC excitation.</li>
+<li><mark>Analog or digital output</mark>: analog output is a continuous voltage, current or resistance; digital output is a coded or pulsed signal, such as an encoder.</li>
+<li><mark>Primary or secondary</mark> (textbook split): the primary element senses the measurand and moves or deforms; the secondary element converts that motion or deformation into an electrical signal. In a DAS the two together form the one sensing element described above.</li>
+<li><mark>By measurand</mark>: the quantities a DAS measures are temperature, voltage, current, strain and pressure, shock and vibration, distance and displacement, RPM, angle and discrete events, and weight. Other measurands include light and images, sound, mass, position and speed.</li>
+</ul>
+<h4>Static characteristics (steady input)</h4>
+<ul>
+<li><mark>Accuracy</mark>: closeness of the reading to the true value.</li>
+<li><mark>Precision</mark>: closeness of repeated readings to each other.</li>
+<li><mark>Sensitivity</mark>: change in output for a unit change in input, for example mV per °C.</li>
+<li><mark>Linearity</mark>: how close the output stays to a straight line through the input range.</li>
+<li><mark>Resolution</mark>: the smallest change in the input that gives a visible change in the output.</li>
+<li><mark>Hysteresis</mark>: the output for the same input differs when the input is approached from below and from above.</li>
+<li><mark>Drift</mark>: slow change of the output at a constant input, over time.</li>
+</ul>
+<p>Range (span) is also a static term: the range is the lowest to highest measurable input, and the span is the highest minus the lowest.</p>
+<div class="mn"><b>Mnemonic</b> <b>All Pupils Study Like Really Hard Daily</b> = Accuracy, Precision, Sensitivity, Linearity, Resolution, Hysteresis, Drift (static characteristics).</div>
+<h4>Dynamic characteristic</h4>
+<ul>
+<li><mark>Response time</mark>: how quickly the output follows a change in the input. A slow sensor smooths out fast changes and can miss them.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Measurand</th><th>Transducer</th><th>Principle</th><th>Output</th><th>Type</th></tr>
+<tr><td>Temperature</td><td>Thermocouple</td><td>Seebeck effect</td><td>Small voltage (mV)</td><td>Active</td></tr>
+<tr><td>Temperature</td><td>RTD (Pt100)</td><td>Resistance rises with temperature, $R_T = R_0(1+\alpha T)$</td><td>Resistance</td><td>Passive</td></tr>
+<tr><td>Temperature</td><td>Thermistor (NTC)</td><td>Resistance falls steeply as temperature rises</td><td>Resistance</td><td>Passive</td></tr>
+<tr><td>Force, pressure, load</td><td>Strain gauge (in a load cell)</td><td>Resistance changes with strain</td><td>Resistance, then voltage in a bridge</td><td>Passive</td></tr>
+<tr><td>Displacement</td><td>LVDT</td><td>Inductive coupling moves with the core</td><td>AC voltage proportional to position</td><td>Passive</td></tr>
+<tr><td>Displacement</td><td>Potentiometer</td><td>Slider moves along a resistance track</td><td>Voltage (divider)</td><td>Passive</td></tr>
+<tr><td>Vibration, shock</td><td>Accelerometer (piezoelectric type)</td><td>Crystal produces charge under acceleration</td><td>Charge, read as voltage</td><td>Active</td></tr>
+<tr><td>Light</td><td>Photovoltaic cell</td><td>Light creates a voltage</td><td>Voltage or current</td><td>Active</td></tr>
+<tr><td>Sound</td><td>Microphone</td><td>Diaphragm moves with sound pressure</td><td>Small voltage</td><td>Active (dynamic type); passive (condenser type, needs bias)</td></tr>
+<tr><td>Current (AC or DC)</td><td>Current transducer (shunt type)</td><td>Voltage across a precision resistor proportional to current</td><td>Voltage</td><td>Passive</td></tr>
+</table></div>
+<p>Selection criteria, in short:</p>
+<ul>
+<li>Range and span of the measurand.</li>
+<li>Accuracy, sensitivity and linearity needed.</li>
+<li>Response time for the fastest change expected.</li>
+<li>Working environment: temperature, humidity, vibration, corrosion.</li>
+<li>Output form, so the signal conditioner can take it directly.</li>
+<li>Size, mounting, cost and calibration effort.</li>
+</ul>
+<div class="ex"><b>Example: sensitivity of an illustrative sensor</b><div class="step">Output: 0 V at 0 °C and 1.0 V at 100 °C.</div><div class="step">Sensitivity $= \frac{\Delta V}{\Delta T} = \frac{1.0\ \text{V}}{100\ \text{°C}}$.</div><span class="ans">$= 0.01\ \text{V/°C} = 10\ \text{mV/°C}$. (Illustrative numbers, not a real device.)</span></div>
+<div class="note"><b>Common mistake:</b> do not write the sensor and the transducer as two separate blocks of the chain. In a DAS they are the same first element.</div>
+<div class="recall"><b>Quick recall</b> Transducer converts the measurand, usually to electrical; active makes its own output, passive needs excitation; static: accuracy, precision, sensitivity, linearity, resolution, hysteresis, drift; dynamic: response time.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-instr">
+<h3>3.3 Introduction to instrumentation systems</h3>
+<p class="hook">An instrumentation system is a chain of small jobs: sense, convert, manipulate, transmit, present. Each job has one element, and the chain ends with a reading a person or a machine can use. <span class="hg">(naapo, badlo, saaf karo, bhejo, dikhao)</span></p>
+<div class="def"><b>Definition:</b> An <mark>instrumentation system</mark> is an arrangement of functional elements that together sense a physical quantity, convert and condition it, transmit it, and present it in a usable form.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Primary sensing element<small>Pt100 senses temperature</small></div>
+<div class="n">Variable conversion<small>bridge: resistance to voltage</small></div>
+<div class="n">Variable manipulation<small>amplifier and scaling</small></div>
+<div class="n">Data transmission<small>cable or bus</small></div>
+<div class="n hi">Data presentation<small>display, recorder or PC</small></div>
+</div></div><figcaption><b>Fig 3.3</b> · Functional elements of a temperature instrument, with a Pt100 as the sensor</figcaption><p class="draw">✍ Draw it: five boxes in a row joined by arrows, each with its name and a small label; shade the last box.</p></figure>
+<ul>
+<li><mark>Primary sensing element</mark>: the first element, in contact with the measurand. It senses the quantity (a bulb, a diaphragm, a thermocouple junction, a strain gauge). This is the sensor (transducer) of 3.2: it senses the quantity and gives an electrical output. <span class="hg">(sabse pehle cheez ko chhoota hai)</span></li>
+<li><mark>Variable conversion element</mark>: converts the sensed quantity into a form that is easy to process, usually electrical. A bridge turns a resistance change into a small voltage change.</li>
+<li><mark>Variable manipulation element</mark>: changes the size or shape of the signal: amplifying, filtering, scaling or linearising. In a DAS this job is done by the signal conditioner (3.6).</li>
+<li><mark>Data transmission element</mark>: carries the signal to where it is needed, by cable, wireless link, or a bus to a controller.</li>
+<li><mark>Data presentation element</mark>: shows or records the result: a pointer meter, a digital display, a chart recorder, or a file on a computer.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>Some Cats Make Tasty Pizza</b> = Sensing, Conversion, Manipulation, Transmission, Presentation (the five elements in order).</div>
+<div class="ex"><b>Example: Pt100 temperature instrument at 100 °C</b><div class="step">Sensing: $R_T = R_0(1 + \alpha T) = 100 \times (1 + 0.00385 \times 100)$.</div><div class="step">Sensing result: $R_T = 138.5\ \Omega$.</div><div class="step">Conversion: the bridge turns the change from 100 Ω into a small voltage.</div><div class="step">Manipulation: the amplifier scales that voltage to a standard range.</div><div class="step">Transmission and presentation: the value is sent to a controller and shown as 100 °C.</div><span class="ans">Five elements, five jobs, one reading.</span></div>
+<h4>How the functional elements map to a DAS</h4>
+<div class="tw"><table>
+<tr><th>Functional element</th><th>Matching DAS block (3.6)</th></tr>
+<tr><td>Primary sensing</td><td>Transducer</td></tr>
+<tr><td>Variable conversion</td><td>Bridge or excitation part of the signal conditioner</td></tr>
+<tr><td>Variable manipulation</td><td>Amplifier, filter and linearisation in the signal conditioner</td></tr>
+<tr><td>Data transmission</td><td>Multiplexer and wiring to the ADC</td></tr>
+<tr><td>Data presentation</td><td>Processor, display and storage</td></tr>
+</table></div>
+<div class="note"><b>Common mistake:</b> writing "transducer" for every element. The transducer is only the first (sensing) element. The other four elements are separate jobs, even when they sit in one box.</div>
+<div class="recall"><b>Quick recall</b> Sense, convert, manipulate, transmit, present. The first element senses, the last element shows.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-instrtypes">
+<h3>3.4 Types of instrumentation systems</h3>
+<p class="hook">Instruments differ in two ways: the kind of signal they handle, and how much of the work the operator does by hand. <span class="hg">(signal kaisa hai, aur kaam kaun karta hai)</span></p>
+<div class="def"><b>Definition:</b> An <mark>analog instrument</mark> works on a continuous signal and shows its reading on a moving scale or pen; a <mark>digital instrument</mark> works on coded numbers and shows its reading as digits. The class notes use this analog and digital split for data acquisition systems.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Instrumentation systems</span><ul>
+<li><span>By signal</span><ul><li><span>Analog: continuous voltage or current; pointer meter, chart recorder</span></li><li><span>Digital: coded numbers; digital multimeter, digital DAS</span></li></ul></li>
+<li><span>By operation</span><ul><li><span>Manual: operator sets range, reads and writes the value</span></li><li><span>Automatic: runs a fixed sequence of readings without an operator</span></li><li><span>Intelligent: microprocessor with self-check and calibration</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.4</b> · Two ways to classify instrumentation systems</figcaption><p class="draw">✍ Draw it: root box at top, two boxes (By signal, By operation) below, then two or three leaf boxes under each.</p></figure>
+<h4>Analog or digital</h4>
+<ul>
+<li><mark>Analog</mark>: the signal is continuous, so the reading can take any value. A pointer on a scale moves smoothly.</li>
+<li><mark>Digital</mark>: the signal is a number. The ADC gives a code, and the display shows digits.</li>
+<li><mark>Resolution</mark>: an analog reading is limited by the scale marks and by reading by eye. A digital reading is limited by the number of bits or digits.</li>
+<li><mark>Noise</mark>: a digital signal is coded, so small noise on the line does not change the stored value, while analog signals pick up noise directly.</li>
+<li><mark>Copies</mark>: a digital record can be copied without loss; an analog record (tape, chart) loses quality with each copy.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Point</th><th>Analog instrument</th><th>Digital instrument</th></tr>
+<tr><td>Signal</td><td>Continuous voltage or current</td><td>Coded numbers</td></tr>
+<tr><td>Display</td><td>Pointer and scale</td><td>Digits or a screen</td></tr>
+<tr><td>Limit on reading</td><td>Scale marks, reading error</td><td>Number of bits or digits</td></tr>
+<tr><td>Storage and transfer</td><td>Chart or magnetic tape</td><td>Files, network, computer</td></tr>
+<tr><td>Example</td><td>Analog voltmeter, paper chart recorder</td><td>Digital multimeter, digital DAS</td></tr>
+</table></div>
+<h4>Manual, automatic or intelligent</h4>
+<p>Instruments are also grouped by how much of the work the operator does.</p>
+<ul>
+<li><mark>Manual</mark>: the operator selects the range, takes each reading and writes it down.</li>
+<li><mark>Automatic</mark>: the system takes a set of readings in a fixed sequence and records them, with no operator for each sample. A data logger is an example.</li>
+<li><mark>Intelligent</mark>: a microprocessor inside the instrument adds self-test, self-calibration, linearisation, auto-ranging and digital communication (see 3.5).</li>
+</ul>
+<div class="note"><b>Common mistake:</b> "automatic" does not mean "intelligent". An automatic instrument follows a fixed sequence. An intelligent instrument also checks itself and corrects its own readings.</div>
+<div class="recall"><b>Quick recall</b> Analog = continuous signal, pointer; digital = coded numbers, digits; manual = operator does each step; automatic = fixed sequence, no operator per sample; intelligent = microprocessor with self-check and calibration.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-das">
+<h3>3.5 Data acquisition system and its use in intelligent instrumentation</h3>
+<p class="hook">A data acquisition system (DAS) takes many sensor signals, turns them into numbers, and stores, shows and analyses them in a computer. <span class="hg">(bahut sensors, ek computer, ek record)</span></p>
+<div class="def"><b>Definition:</b> A <mark>data acquisition system</mark> is the set of hardware and software that measures physical phenomena with sensors, converts the signals to digital form, and performs conversion, storage, transmission and processing of the data.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Transducer<small>measures</small></div>
+<div class="n">Signal conditioner<small>amplify, filter</small></div>
+<div class="n">Multiplexer<small>one channel at a time</small></div>
+<div class="n">Sample and hold<small>holds the level</small></div>
+<div class="n">ADC<small>analog to digital</small></div>
+<div class="n hi">Computer<small>store, show, analyse</small></div>
+</div></div><figcaption><b>Fig 3.5</b> · Digital DAS: the measurement chain from sensor to computer</figcaption><p class="draw">✍ Draw it: six boxes in a row with arrows, the last box shaded; write one short label under each box.</p></figure>
+<ul>
+<li><mark>Four core parts</mark> (class notes): sensors, signal conditioning, analog-to-digital converter, and a computer with DAQ software for logging and analysis.</li>
+<li><mark>Compared with tape and paper</mark> (class notes): data acquisition is distinct from earlier recording to tape or paper charts. The signals are converted from analog to digital and then recorded to a digital medium such as ROM, flash media or hard disk drives.</li>
+<li><mark>Multi-channel signal conditioning</mark>: a typical DAS has several channels of conditioning circuitry between the sensors and the A/D subsystem, one channel per sensor.</li>
+<li><mark>Multiplexer</mark>: connects one of many channel inputs to the shared path at a time, so one ADC can serve many channels.</li>
+<li><mark>Sample and hold</mark>: a circuit between the multiplexer and the ADC that keeps the level steady during conversion. Fig 3.5 shows it as a block; its job is set out in 3.6.</li>
+<li><mark>What the computer does</mark>: stores the stream, scales the codes into engineering units, draws the waveform, and produces reports.</li>
+</ul>
+<h4>Single-channel and multi-channel</h4>
+<ul>
+<li><mark>Single-channel DAS</mark>: one sensor, one conditioner and one converter path. Used when one quantity is measured.</li>
+<li><mark>Multi-channel DAS</mark>: many sensors share the same ADC through a multiplexer, or each has its own conditioner. Used in testing a vehicle or a machine, where many points are measured together.</li>
+</ul>
+<div class="ex"><b>Example: data rate of an 8-channel DAS</b><div class="step">8 channels, each at 1 000 samples per second, each sample 12 bits.</div><div class="step">Bit rate: 8 × 1 000 × 12 = 96 000 bit/s = 96 kbit/s.</div><div class="step">Byte rate: 96 000 ÷ 8 = 12 000 B/s = 12 kB/s.</div><span class="ans">In one hour: 12 000 × 3 600 = 43.2 MB (rough; headers and timestamps not counted).</span></div>
+<h4>Analog DAS and digital DAS</h4>
+<p>The class notes divide DAS into analog and digital systems. The analog one has no ADC, so its output goes straight to display and recorders.</p>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 760 260" width="760">
+<rect x="20" y="95" width="120" height="60"/><text x="80" y="131">Transducer</text>
+<rect x="180" y="95" width="130" height="60"/><text x="245" y="121">Signal</text><text x="245" y="141">conditioner</text>
+<rect x="350" y="95" width="130" height="60"/><text x="415" y="131">Multiplexer</text>
+<rect class="hi" x="560" y="20" width="170" height="50"/><text x="645" y="50">Visual display</text>
+<rect x="560" y="105" width="170" height="50"/><text x="645" y="135">Graphic recorder</text>
+<rect x="560" y="190" width="170" height="50"/><text x="645" y="220">Magnetic recorder</text>
+<line class="arr" x1="140" y1="125" x2="180" y2="125"/>
+<line class="arr" x1="310" y1="125" x2="350" y2="125"/>
+<line class="arr" x1="480" y1="125" x2="560" y2="45"/>
+<line class="arr" x1="480" y1="125" x2="560" y2="130"/>
+<line class="arr" x1="480" y1="125" x2="560" y2="215"/>
+</svg></div><figcaption><b>Fig 3.6</b> · Analog DAS: no converter, the conditioned signal goes to three outputs</figcaption><p class="draw">✍ Draw it: three boxes in a row, one arrow between each pair, then a branch from the Multiplexer to three boxes stacked on the right.</p></figure>
+<div class="tw"><table>
+<tr><th>Point</th><th>Analog DAS</th><th>Digital DAS</th></tr>
+<tr><td>Conversion</td><td>None; the signal stays analog</td><td>ADC converts the signal to numbers</td></tr>
+<tr><td>Output</td><td>Visual display, graphic recorder, magnetic tape</td><td>Digital recorder, files on SSD or HDD, network</td></tr>
+<tr><td>Processing</td><td>Limited, by hand or by a separate instrument</td><td>By computer, any formula or filter</td></tr>
+<tr><td>Copies</td><td>Lose quality with each copy</td><td>Copied without loss</td></tr>
+<tr><td>Typical example</td><td>Paper chart recorder</td><td>PC with a DAQ card</td></tr>
+</table></div>
+<p>A digital DAS performs three operations (class notes): acquisition of the analog signals, conversion of the analog signals into digital data, and processing of the digital data.</p>
+<h4>What makes an instrument intelligent</h4>
+<ul>
+<li><mark>Self-calibration</mark>: the instrument checks its zero and gain against a reference and corrects them.</li>
+<li><mark>Linearisation</mark>: the instrument corrects a non-linear sensor output, using a stored table or a formula.</li>
+<li><mark>Auto-ranging</mark>: the instrument chooses the gain or measurement range by itself.</li>
+<li><mark>Diagnostics</mark>: the instrument detects faults such as a broken sensor wire.</li>
+<li><mark>Communication</mark>: the instrument sends its readings over a bus or network.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>Smart Lines Are Dependable, Connected</b> = Self-calibration, Linearisation, Auto-ranging, Diagnostics, Communication.</div>
+<h4>Uses</h4>
+<ul>
+<li>Product testing: automobiles, aircraft, medical devices, large machinery (class notes). Measured data replaced subjective opinions, such as a test driver's view of a suspension.</li>
+<li>Biomedical and aerospace applications (class notes).</li>
+<li>Six capabilities, present in different proportions: data recording, data storing, real-time visualisation, post-recording review, data analysis, and report generation.</li>
+</ul>
+<p>A data logger is a stand-alone DAS with its own memory and battery; the full comparison is in 3.12.</p>
+<div class="note"><b>Common mistake:</b> an analog DAS is not "a DAS with no sensor". The analog DAS also has a transducer; only the ADC is missing.</div>
+<div class="recall"><b>Quick recall</b> DAS = sensors, conditioning, multiplexer, ADC, computer; analog DAS has no ADC; intelligent instrument = self-calibration, linearisation, auto-ranging, diagnostics, communication.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-dasblocks">
+<h3>3.6 Blocks of a DAS in detail</h3>
+<p class="hook">Each block of a DAS has one job and leaves the signal in a known form for the next block. Learn the job and the output form of each block, and the whole chain can be drawn from memory. <span class="hg">(har block ka ek kaam, aur output ka roop yaad rakho)</span></p>
+<div class="def"><b>Definition:</b> The <mark>blocks of a DAS</mark> are the stages that carry a physical signal from the transducer to digital storage or display. Each stage amplifies, selects, holds, converts, stores or shows the signal in one defined way.</div>
+<h4>Stage 1: from the quantity to a clean signal</h4>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Physical quantity<small>temperature, force</small></div>
+<div class="ar">mV or mA, small</div>
+<div class="n">Transducer<small>converts to electrical</small></div>
+<div class="ar">noisy, weak</div>
+<div class="n hi">Signal conditioner<small>clean, scaled voltage</small></div>
+</div></div><figcaption><b>Fig 3.7</b> · Stage 1: transducer and signal conditioner</figcaption><p class="draw">✍ Draw it: three boxes in a row with two labelled arrows between them; shade the conditioner box.</p></figure>
+<ul>
+<li><mark>Transducer</mark>: converts the measurand to an electrical signal. Its output may be a few millivolts, a current, or a resistance.</li>
+<li><mark>Signal conditioner</mark>: prepares the sensor output for digitising. Its tasks are:
+<ul>
+<li><mark>Amplification</mark>: raises a small signal, for example a few millivolts, to a nominal level such as 0 to 5 V.</li>
+<li><mark>Filtering</mark>: removes electrical interference and noise. The four basic filters are low-pass (rolls off above a frequency), high-pass (passes frequencies above a value), band-pass (passes a band) and band-reject (stops a band).</li>
+<li><mark>Isolation</mark>: separates the sensor circuit electrically from the rest of the system, for safety and to avoid ground loops.</li>
+<li><mark>Linearisation</mark>: corrects a non-linear sensor such as a thermocouple so that the output is proportional to the measurand.</li>
+<li><mark>Excitation</mark>: supplies the voltage or current that a bridge or RTD needs.</li>
+</ul></li>
+</ul>
+<h4>Stage 2: select, hold and convert</h4>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Multiplexer<small>one channel</small></div>
+<div class="ar">one at a time</div>
+<div class="n">Sample and hold<small>freezes the level</small></div>
+<div class="ar">held voltage</div>
+<div class="n">ADC<small>n-bit code</small></div>
+<div class="ar">digital word</div>
+<div class="n hi">Digital code</div>
+</div></div><figcaption><b>Fig 3.8</b> · Stage 2: channel select, hold and convert</figcaption><p class="draw">✍ Draw it: four boxes in a row with three labelled arrows; shade the last box.</p></figure>
+<ul>
+<li><mark>Multiplexer</mark>: selects one of the channel inputs and passes it on. It only switches; it does not convert.</li>
+<li><mark>Sample and hold</mark>: takes a snapshot of the voltage and holds it steady while the ADC works. Its terms (acquisition, hold, droop) are in 3.9.</li>
+<li><mark>ADC</mark>: converts the held voltage into an n-bit code. Its resolution is set by the number of bits $n$.</li>
+</ul>
+<div class="def"><b>ADC resolution:</b> the smallest voltage step, one LSB, is $\text{LSB} = \frac{V_{FS}}{2^{n}}$, where $V_{FS}$ is the full-scale input range and $n$ the number of bits. A rounding converter has a quantization error of $\pm \frac{1}{2}\,\text{LSB}$. A truncating converter has an error between 0 and 1 LSB.</div>
+<div class="ex"><b>Example: 10-bit ADC on a 0 to 5 V input</b><div class="step">Levels: $2^{10} = 1024$.</div><div class="step">$\text{LSB} = \frac{5}{1024} = 0.0048828125\ \text{V} = 4.883\ \text{mV}$.</div><div class="step">Rounding error limit: $\pm \frac{1}{2} \times 4.883 = \pm 2.441\ \text{mV}$.</div><div class="step">Input 2.5 V: code $= 2.5 / 0.0048828 = 512$, binary 1000000000.</div><div class="step">Input 3.3 V (truncating): $3.3 / 0.0048828 = 675.84$, code 675, binary 1010100011. Decoded value $675 \times 0.0048828\ \text{V} = 3.2959\ \text{V}$, error $3.3 - 3.2959 = 0.0041\ \text{V} = 4.1\ \text{mV}$ (less than one LSB).</div><div class="step">Same input with a rounding converter: code 676, decoded 3.3008 V, error $-0.78$ mV.</div><span class="ans">Resolution 4.883 mV per step; the code for 3.3 V is 675 (truncating) or 676 (rounding).</span></div>
+<h4>Stage 3: the sampling rate</h4>
+<ul>
+<li><mark>Sampling rate</mark> $f_s$ is how often the ADC takes a value. It is not the resolution, which is the number of bits.</li>
+<li><mark>Minimum</mark>: for a 1 kHz signal, $f_s \ge 2\ \text{kHz}$. At 2 kHz there are 2 samples per cycle, the theoretical minimum with no margin. In practice the signal is sampled several times faster, for example 5 to 10 times the signal frequency (a design choice, not a fixed standard).</li>
+<li>At 8 kHz there are 8 samples per cycle, one every 125 µs. At 10 kHz there are 10 samples per cycle, one every 100 µs (10 kHz is an illustrative choice).</li>
+</ul>
+<div class="ex"><b>Example: multiplexed ADC throughput</b><div class="step">One ADC at 100 kS/s, shared by 8 channels.</div><div class="step">Per-channel rate: $100\ \text{kS/s} \div 8 = 12.5\ \text{kS/s}$.</div><span class="ans">Each channel gets a new sample every 80 µs (8 slots of 10 µs each).</span></div>
+<p>The ADC slots of 10 µs are the same 100 kS/s shared among channels. The sample-and-hold keeps each value steady for the duration of one conversion.</p>
+<h4>Stage 4: process, store, display</h4>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 760 300" width="760">
+<rect x="150" y="120" width="160" height="60"/><text x="230" y="146">Processor</text><text x="230" y="166">(MCU or PC)</text>
+<text x="60" y="136">From ADC</text>
+<line class="arr" x1="100" y1="150" x2="150" y2="150"/>
+<rect x="390" y="20" width="180" height="50"/><text x="480" y="40">Storage</text><text x="480" y="58">SSD / HDD</text>
+<rect x="390" y="120" width="180" height="50"/><text x="480" y="140">Display</text><text x="480" y="158">or recorder</text>
+<rect x="390" y="220" width="180" height="50"/><text x="480" y="240">DAC</text><text x="480" y="258">digital to analog</text>
+<rect x="610" y="220" width="130" height="50"/><text x="675" y="240">Actuator</text><text x="675" y="258">valve, motor</text>
+<line class="arr" x1="310" y1="135" x2="390" y2="45"/>
+<line class="arr" x1="310" y1="150" x2="390" y2="145"/>
+<line class="arr" x1="310" y1="165" x2="390" y2="245"/>
+<line class="arr" x1="570" y1="245" x2="610" y2="245"/>
+</svg></div><figcaption><b>Fig 3.9</b> · Stage 4: processor feeds storage and display; DAC drives an actuator for control</figcaption><p class="draw">✍ Draw it: a central box (Processor) with an input arrow from the left; three arrows from its right side to Storage, Display and DAC stacked on the right; an arrow from DAC to a last box, Actuator.</p></figure>
+<ul>
+<li><mark>Processor</mark>: a microcontroller or PC that scales codes into engineering units, applies calibration, averages readings, checks alarm limits and computes FFT graphs.</li>
+<li><mark>Storage</mark>: an SSD or HDD streams the data from the ADC to permanent storage, so it can be analysed after the test. Files are exported as CSV or UNV (class notes).</li>
+<li><mark>Display</mark>: waveforms are drawn as Y/T graphs against a grid, with numeric readouts, bar-graph meters and FFT frequency graphs (class notes).</li>
+<li><mark>DAC</mark>: the digital-to-analog converter runs the other way. It turns a digital control value back into an analog voltage or current for a valve, motor or heater.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>Tom Can Make Some Awesome Pictures Stored Digitally</b> = Transducer, Conditioner, Multiplexer, Sample-hold, ADC, Processor, Storage, Display (the measurement chain in order; the DAC is the return path for control).</div>
+<div class="note"><b>Common mistake:</b> the multiplexer is not a converter, and sampling rate is not resolution. The ADC converts. The sampling rate sets how often; the number of bits sets how finely each value is measured.</div>
+<div class="recall"><b>Quick recall</b> Transducer, conditioner (amplify, filter, isolate, linearise), multiplexer (select one), sample and hold (freeze), ADC (code), processor, storage and display; DAC goes back to analog for control. LSB = $V_{FS}/2^n$.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u3-conditioners">
+<h3>3.7 Signal conditioners: differential and instrumentation amplifiers</h3>
+<p class="hook">The sensor output is only a few millivolts, noisy and often non-linear. The conditioner fixes it before the ADC sees it. <span class="hg">(sensor ka signal kamzor, shor wala aur tedha hota hai)</span></p>
+<div class="def"><b>Definition:</b> <mark>Signal conditioning</mark> is the set of circuits that take the raw output of a transducer and <mark>amplify, filter, linearise, isolate and excite</mark> it, so that it becomes a clean voltage in the range the ADC can digitise.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Sensor<small>mV, noisy</small></div><div class="n">Amplify<small>small to volts</small></div><div class="n">Filter<small>remove noise</small></div><div class="n">Linearise and isolate<small>clean signal</small></div><div class="n hi">ADC<small>volts to number</small></div>
+</div></div><figcaption><b>Fig 3.10</b> · Signal conditioning chain between sensor and ADC</figcaption><p class="draw">✍ Draw it: five boxes in one row with arrows; shade the ADC box at the end.</p></figure>
+<ul>
+<li><mark>Amplification</mark>: raises the millivolt signal to a usable level, for example 20 mV to 5 V.</li>
+<li><mark>Filtering</mark>: removes electrical noise and unwanted frequencies. Mains pickup at 50 Hz is the usual case in India. <span class="hg">(bijli ki hum)</span></li>
+<li><mark>Linearisation</mark>: corrects the non-linear output of sensors such as thermocouples and thermistors.</li>
+<li><mark>Isolation</mark>: separates the sensor circuit electrically from the computer. It protects the computer and breaks ground loops.</li>
+<li><mark>Excitation</mark>: supplies a stable voltage or current to passive sensors such as bridges and RTDs. <span class="hg">(sensor ko bijli dena)</span></li>
+<li><mark>Scaling and offset</mark>: maps the sensor range onto the input range of the ADC.</li>
+</ul>
+<h4>Four basic filter types</h4>
+<p class="hook">A filter is named by the band it passes. <span class="hg">(kaunsi frequency pass hogi)</span></p>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Signal filters</span><ul>
+<li><span>Low-pass: passes below cut-off fc, rolls off above</span></li>
+<li><span>High-pass: passes above fc, blocks below</span></li>
+<li><span>Band-pass: passes one band between two cut-offs</span></li>
+<li><span>Band-reject (notch): blocks one band between two cut-offs</span></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.11</b> · The four basic filter types</figcaption><p class="draw">✍ Draw it: root box "Signal filters", four leaf boxes below it, one per type.</p></figure>
+<ul>
+<li>Cut-off frequency fc is the point where the output falls to 70.7 percent of the input amplitude (the -3 dB point).</li>
+<li>Low-pass is the usual choice before an ADC: it keeps the signal and removes noise above the signal band.</li>
+</ul>
+<h4>Differential amplifier (DA)</h4>
+<ul>
+<li><mark>Two inputs, one output</mark>: the output is proportional to the difference V2 - V1.</li>
+<li><mark>Common-mode rejection</mark>: a voltage that appears equally on both inputs (noise, ground shift) is largely cancelled.</li>
+<li><mark>One op-amp and four matched resistors</mark>: R1 = R3 and R2 = R4. Mismatch spoils the rejection.</li>
+</ul>
+<div class="def"><b>Output:</b> $$V_o = \frac{R_2}{R_1}\,(V_2 - V_1)$$ with R1 = R3 and R2 = R4.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 640 350" width="640">
+<line x1="60" y1="140" x2="130" y2="140"/>
+<rect x="130" y="130" width="50" height="20"/>
+<text x="155" y="122">R1</text>
+<line x1="180" y1="140" x2="300" y2="140"/>
+<line x1="300" y1="140" x2="380" y2="140"/>
+<text class="l" x="36" y="146">V1</text>
+<polygon points="380,110 380,250 460,180"/>
+<text x="390" y="145">-</text>
+<text x="390" y="225">+</text>
+<line x1="460" y1="180" x2="500" y2="180"/>
+<line class="arr" x1="500" y1="180" x2="560" y2="180"/>
+<text class="l" x="576" y="185">Vo</text>
+<line x1="500" y1="180" x2="500" y2="60"/>
+<line x1="500" y1="60" x2="420" y2="60"/>
+<rect x="380" y="50" width="40" height="20"/>
+<text x="400" y="44">R2</text>
+<line x1="380" y1="60" x2="300" y2="60"/>
+<line x1="300" y1="60" x2="300" y2="140"/>
+<circle class="dot" cx="300" cy="140" r="3"/>
+<line x1="60" y1="220" x2="130" y2="220"/>
+<rect x="130" y="210" width="50" height="20"/>
+<text x="155" y="202">R3</text>
+<line x1="180" y1="220" x2="300" y2="220"/>
+<line x1="300" y1="220" x2="380" y2="220"/>
+<text class="l" x="36" y="226">V2</text>
+<circle class="dot" cx="300" cy="220" r="3"/>
+<line x1="300" y1="220" x2="300" y2="242"/>
+<rect x="288" y="242" width="24" height="20"/>
+<text class="l" x="324" y="256">R4</text>
+<line x1="300" y1="262" x2="300" y2="285"/>
+<line x1="280" y1="285" x2="320" y2="285"/>
+<line x1="286" y1="291" x2="314" y2="291"/>
+<line x1="292" y1="297" x2="308" y2="297"/>
+<text class="s" x="320" y="326">Matched pairs: R1 = R3, R2 = R4</text>
+</svg></div><figcaption><b>Fig 3.12</b> · Differential amplifier: one op-amp, four matched resistors, output (R2/R1)(V2 - V1)</figcaption><p class="draw">✍ Draw it: op-amp triangle; V1 to the minus input through R1; V2 to the plus input through R3; feedback R2 from output to minus input; R4 from plus input to ground; write R1 = R3 and R2 = R4.</p></figure>
+<ul>
+<li><mark>CMRR</mark> (common-mode rejection ratio) = $\frac{A_d}{A_c}$, where Ad is the differential gain and Ac the common-mode gain.</li>
+<li>In decibels: $20\log_{10}\frac{A_d}{A_c}$ dB. A larger value means better rejection.</li>
+<li><mark>Limits</mark>: the input resistors load the sensor (low input impedance), and any mismatch lowers CMRR.</li>
+</ul>
+<div class="ex"><b>Example</b>
+<div class="step">R1 = R3 = 10 kΩ, R2 = R4 = 100 kΩ, V1 = 1.00 V, V2 = 1.25 V.</div>
+<div class="step">Gain $\frac{R_2}{R_1} = \frac{100}{10} = 10$, so $V_o = 10 \times (1.25 - 1.00) = 2.5$ V.</div>
+<div class="step">Ad = 10 (the gain R2/R1 = 10) and Ac = 0.01 give CMRR $= \frac{10}{0.01} = 1000$.</div>
+<div class="step">In decibels: $20\log_{10}(1000) = 60$ dB.</div>
+<span class="ans">Vo = 2.5 V; CMRR = 1000, which is 60 dB.</span></div>
+<h4>Instrumentation amplifier (IA)</h4>
+<ul>
+<li><mark>Three op-amps</mark>: two input buffers (A1, A2) joined by a gain resistor Rg, followed by a difference stage (A3).</li>
+<li><mark>High input impedance</mark>: the inputs go straight into the plus pins of the first stage, so the sensor is not loaded.</li>
+<li><mark>One resistor sets the gain</mark>: Rg alone changes the gain. R1, R2 and R3 stay fixed, so matching is not disturbed.</li>
+<li><mark>High CMRR</mark>: used for weak signals from bridges and thermocouples.</li>
+</ul>
+<div class="def"><b>Output:</b> $$V_o = \left(1 + \frac{2R_1}{R_g}\right)\frac{R_3}{R_2}\,(V_2 - V_1)$$</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 780 360" width="780">
+<polygon points="300,60 300,140 370,100"/>
+<text x="307" y="90">+</text>
+<text x="307" y="126">-</text>
+<polygon points="300,240 300,320 370,280"/>
+<text x="307" y="258">-</text>
+<text x="307" y="306">+</text>
+<text class="l" x="30" y="84">V1</text>
+<line x1="60" y1="80" x2="300" y2="80"/>
+<text class="l" x="30" y="300">V2</text>
+<line x1="60" y1="300" x2="300" y2="300"/>
+<line x1="300" y1="120" x2="270" y2="120"/>
+<circle class="dot" cx="285" cy="120" r="3"/>
+<line x1="270" y1="120" x2="270" y2="170"/>
+<rect x="260" y="170" width="20" height="40"/>
+<text class="r" x="250" y="196">Rg</text>
+<line x1="270" y1="210" x2="270" y2="260"/>
+<line x1="270" y1="260" x2="300" y2="260"/>
+<circle class="dot" cx="285" cy="260" r="3"/>
+<line x1="370" y1="100" x2="400" y2="100"/>
+<circle class="dot" cx="400" cy="100" r="3"/>
+<line x1="400" y1="100" x2="400" y2="190"/>
+<line x1="400" y1="190" x2="350" y2="190"/>
+<rect x="320" y="182" width="30" height="16"/>
+<line x1="320" y1="190" x2="285" y2="190"/>
+<line x1="285" y1="190" x2="285" y2="120"/>
+<text x="335" y="176">R1</text>
+<line x1="370" y1="280" x2="410" y2="280"/>
+<circle class="dot" cx="410" cy="280" r="3"/>
+<line x1="410" y1="280" x2="410" y2="210"/>
+<line x1="410" y1="210" x2="395" y2="210"/>
+<rect x="365" y="202" width="30" height="16"/>
+<line x1="365" y1="210" x2="285" y2="210"/>
+<line x1="285" y1="210" x2="285" y2="260"/>
+<text x="380" y="232">R1</text>
+<line x1="400" y1="100" x2="520" y2="100"/>
+<line x1="520" y1="100" x2="520" y2="150"/>
+<line x1="520" y1="150" x2="530" y2="150"/>
+<rect x="530" y="142" width="40" height="16"/>
+<text x="550" y="136">R2</text>
+<line x1="570" y1="150" x2="585" y2="150"/>
+<circle class="dot" cx="585" cy="150" r="3"/>
+<line x1="585" y1="150" x2="600" y2="150"/>
+<line x1="410" y1="280" x2="500" y2="280"/>
+<line x1="500" y1="280" x2="500" y2="210"/>
+<line x1="500" y1="210" x2="530" y2="210"/>
+<rect x="530" y="202" width="40" height="16"/>
+<text x="550" y="196">R2</text>
+<line x1="570" y1="210" x2="585" y2="210"/>
+<circle class="dot" cx="585" cy="210" r="3"/>
+<line x1="585" y1="210" x2="600" y2="210"/>
+<line x1="585" y1="210" x2="585" y2="236"/>
+<rect x="575" y="236" width="20" height="20"/>
+<text class="r" x="566" y="250">R3</text>
+<line x1="585" y1="256" x2="585" y2="280"/>
+<line x1="570" y1="280" x2="600" y2="280"/>
+<line x1="576" y1="286" x2="594" y2="286"/>
+<line x1="582" y1="292" x2="588" y2="292"/>
+<polygon points="600,120 600,240 660,180"/>
+<text x="612" y="154">-</text>
+<text x="612" y="214">+</text>
+<line x1="585" y1="150" x2="585" y2="70"/>
+<line x1="585" y1="70" x2="625" y2="70"/>
+<rect x="625" y="62" width="30" height="16"/>
+<text x="640" y="56">R3</text>
+<line x1="655" y1="70" x2="690" y2="70"/>
+<line x1="690" y1="70" x2="690" y2="180"/>
+<line x1="660" y1="180" x2="690" y2="180"/>
+<circle class="dot" cx="690" cy="180" r="3"/>
+<line class="arr" x1="690" y1="180" x2="725" y2="180"/>
+<text class="l" x="733" y="185">Vo</text>
+<text class="l" x="330" y="36">Stage 1: 1 + 2R1/Rg</text>
+<text class="l" x="600" y="36">Stage 2: R3/R2</text>
+</svg></div><figcaption><b>Fig 3.13</b> · Three-op-amp instrumentation amplifier: stage 1 sets the gain with Rg, stage 2 is a difference amplifier</figcaption><p class="draw">✍ Draw it: two input triangles with Rg joining their minus inputs, a third triangle on the right; R2 inputs and R3 feedback in stage 2; label stage 1 and stage 2.</p></figure>
+<div class="ex"><b>Example</b>
+<div class="step">Rg = 1 kΩ, R1 = 12 kΩ, R2 = 10 kΩ, R3 = 100 kΩ.</div>
+<div class="step">Stage 1 gain: $1 + \frac{2 \times 12}{1} = 25$.</div>
+<div class="step">Stage 2 gain: $\frac{R_3}{R_2} = \frac{100}{10} = 10$.</div>
+<div class="step">Total gain: $25 \times 10 = 250$.</div>
+<div class="step">Bridge output 20 mV: $V_o = 250 \times 0.020 = 5.0$ V, the full 0 to 5 V range of the ADC.</div>
+<div class="step">Change only Rg to 2 kΩ: stage 1 gain $1 + \frac{24}{2} = 13$, total gain 130.</div>
+<span class="ans">Gain 250 with Rg = 1 kΩ; output 5.0 V for a 20 mV input.</span></div>
+<div class="tw"><table>
+<tr><th>Point</th><th>Differential amplifier</th><th>Instrumentation amplifier</th></tr>
+<tr><td>Op-amps</td><td>1</td><td>3</td></tr>
+<tr><td>Input impedance</td><td>Low (input resistors load the source)</td><td>High (inputs go to the plus pins)</td></tr>
+<tr><td>Gain set by</td><td>R2/R1, matched pairs must change together</td><td>One resistor Rg</td></tr>
+<tr><td>CMRR</td><td>Depends on resistor matching</td><td>High</td></tr>
+<tr><td>Typical use</td><td>Differential signal from a low-impedance source</td><td>Weak sensor signals: bridge, thermocouple</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> DA = 1 op-amp, 4 matched resistors. IA = 3 op-amps, 1 gain resistor (Rg). "One for DA, three for IA."</div>
+<div class="note"><b>Common mistake:</b> writing the DA output as V1 - V2, or taking the gain as R3/R1. The output is (R2/R1)(V2 - V1): gain is R2 over R1 and the difference is V2 minus V1.</div>
+<div class="recall"><b>Quick recall</b> Conditioning = amplify, filter, linearise, isolate, excite. DA: one op-amp, four matched resistors, low input impedance. IA: three op-amps, high input impedance, gain set by Rg.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-adc">
+<h3>3.8 Signal converters: ADC</h3>
+<p class="hook">An ADC turns a voltage into a number. Resolution is how many steps the input range is split into. <span class="hg">(voltage ko number mein badalna)</span></p>
+<div class="def"><b>Definition:</b> An <mark>analog-to-digital converter (ADC)</mark> takes a continuous voltage, <mark>samples</mark> it at regular instants, <mark>quantizes</mark> each sample to the nearest of 2^n levels, and <mark>encodes</mark> the level as an n-bit binary code.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 320" width="680">
+<line x1="50" y1="40" x2="50" y2="260"/>
+<line x1="50" y1="260" x2="650" y2="260"/>
+<text class="l" x="24" y="64">5 V</text>
+<text class="l" x="24" y="264">0 V</text>
+<text class="r" x="640" y="290">time</text>
+<text class="l" x="60" y="34">dashed: analog input   solid: 3-bit output</text>
+<text class="l" x="500" y="34">LSB = 0.625 V</text>
+<polyline class="none dash" points="60.0,160.0 69.7,150.0 79.3,140.0 89.0,130.3 98.7,121.0 108.3,112.0 118.0,103.6 127.7,95.8 137.3,88.7 147.0,82.3 156.7,76.9 166.3,72.3 176.0,68.7 185.7,66.1 195.3,64.5 205.0,64.0 214.7,64.5 224.3,66.1 234.0,68.7 243.7,72.3 253.3,76.9 263.0,82.3 272.7,88.7 282.3,95.8 292.0,103.6 301.7,112.0 311.3,121.0 321.0,130.3 330.7,140.0 340.3,150.0 350.0,160.0 359.7,170.0 369.3,180.0 379.0,189.7 388.7,199.0 398.3,208.0 408.0,216.4 417.7,224.2 427.3,231.3 437.0,237.7 446.7,243.1 456.3,247.7 466.0,251.3 475.7,253.9 485.3,255.5 495.0,256.0 504.7,255.5 514.3,253.9 524.0,251.3 533.7,247.7 543.3,243.1 553.0,237.7 562.7,231.3 572.3,224.2 582.0,216.4 591.7,208.0 601.3,199.0 611.0,189.7 620.7,180.0 630.3,170.0 640.0,160.0"/>
+<polyline class="none acc" points="60.0,160.0 96.2,160.0 96.2,135.0 132.5,135.0 132.5,85.0 168.8,85.0 168.8,85.0 205.0,85.0 205.0,85.0 241.2,85.0 241.2,85.0 277.5,85.0 277.5,85.0 313.8,85.0 313.8,135.0 350.0,135.0 350.0,160.0 386.2,160.0 386.2,185.0 422.5,185.0 422.5,235.0 458.8,235.0 458.8,260.0 495.0,260.0 495.0,260.0 531.2,260.0 531.2,260.0 567.5,260.0 567.5,235.0 603.8,235.0 603.8,185.0 640.0,185.0"/>
+</svg></div><figcaption><b>Fig 3.14</b> · Sampling and quantization: a 3-bit ADC (8 levels) on a 0 to 5 V sine; each step is one LSB = 0.625 V</figcaption><p class="draw">✍ Draw it: axes first; dashed sine curve from 2.5 V centre to 0.1 V and 4.9 V peaks; then the solid staircase, flat across each sample, jumping to the nearest level.</p></figure>
+<h4>Three steps: sampling, quantization, encoding</h4>
+<ol>
+<li><mark>Sampling</mark>: read the input at instants spaced 1/fs apart. fs is the sampling rate in samples per second (Hz).</li>
+<li><mark>Quantization</mark>: round each sample to the nearest of 2^n levels. The difference is the quantization error.</li>
+<li><mark>Encoding</mark>: write the level number in binary using n bits.</li>
+</ol>
+<ul>
+<li><mark>Resolution</mark>: n bits give 2^n levels. 8-bit gives 256, 10-bit gives 1024, 12-bit gives 4096.</li>
+<li><mark>LSB</mark> (least significant bit, one step): LSB = V_FS / 2^n, where V_FS is the full-scale range.</li>
+<li><mark>Quantization error</mark>: at most ±½ LSB when the ADC rounds to the nearest level.</li>
+<li><mark>Sampling theorem</mark>: fs ≥ 2 f_max. Below this rate a false, lower frequency appears in the samples (aliasing). Designers usually sample several times above 2 f_max; that margin is a design choice, not part of the theorem.</li>
+<li><mark>Multiplexed ADC</mark>: one ADC shared by many channels through a multiplexer (see the last heading of this topic).</li>
+</ul>
+<div class="ex"><b>Example: 10-bit ADC on 0 to 5 V</b>
+<div class="step">Levels = 2^10 = 1024.</div>
+<div class="step">LSB = 5 V / 1024 = 4.8828 mV.</div>
+<div class="step">Maximum quantization error = ±½ LSB = ±2.44 mV.</div>
+<div class="step">Input 3.3 V: code = round(3.3 V / 4.8828 mV) = round(675.84) = 676.</div>
+<div class="step">676 in binary = 1010100100.</div>
+<div class="step">Quantized voltage = 676 × 4.8828 mV = 3.3008 V. Error = 3.3000 - 3.3008 = -0.78 mV, inside ±2.44 mV.</div>
+<span class="ans">Code 676 (1010100100); LSB 4.8828 mV; error -0.78 mV (rounded to 2 decimals).</span></div>
+<div class="ex"><b>Example: sampling a 1 kHz tone</b>
+<div class="step">Minimum rate = 2 × 1 kHz = 2 kHz (sampling theorem).</div>
+<div class="step">Chosen rate fs = 10 kHz gives 10 samples per cycle, one sample every 100 µs.</div>
+<span class="ans">fs = 10 kHz is five times the minimum of 2 kHz.</span></div>
+<h4>Flash ADC (parallel)</h4>
+<ul>
+<li>Input is compared with 2^n - 1 reference levels at the same time.</li>
+<li>3-bit flash needs 7 comparators; 8-bit flash needs 255.</li>
+<li>Fastest type (one comparison step), but the hardware and power grow quickly with n.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Analog input Vin</div>
+<div class="n">Resistor ladder gives 2^n - 1 reference levels</div>
+<div class="n">2^n - 1 comparators compare all at once</div>
+<div class="n">Priority encoder</div>
+<div class="n io">n-bit binary output</div>
+</div></div><figcaption><b>Fig 3.15</b> · Flash ADC: all comparators work in parallel, then an encoder gives the binary code</figcaption><p class="draw">✍ Draw it: input at top, reference ladder and comparator bank as one box, encoder box, binary output at bottom.</p></figure>
+<h4>Successive approximation (SAR)</h4>
+<ul>
+<li>A binary search: the SAR sets one bit at a time, starting from the MSB (most significant bit).</li>
+<li>Each trial value from the DAC is compared with Vin; the bit is kept if the trial is less than or equal to Vin, otherwise cleared.</li>
+<li>Takes n clock cycles per conversion. Uses one comparator, one DAC and a SAR register. Common in data acquisition.</li>
+</ul>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 440 270" width="440">
+<line x1="60" y1="60" x2="200" y2="60"/>
+<text class="l" x="30" y="66">Vin</text>
+<polygon points="200,40 200,110 250,75"/>
+<text x="225" y="28">comparator</text>
+<text x="210" y="64">+</text>
+<text x="205" y="101">-</text>
+<line x1="250" y1="75" x2="300" y2="75"/>
+<rect x="300" y="55" width="100" height="40"/>
+<text x="350" y="80">SAR logic</text>
+<line class="arr" x1="350" y1="95" x2="350" y2="145"/>
+<rect x="300" y="145" width="100" height="40"/>
+<text x="350" y="170">SAR register</text>
+<line class="arr" x1="300" y1="176" x2="160" y2="176"/>
+<rect x="60" y="140" width="100" height="40"/>
+<text x="110" y="165">DAC</text>
+<line x1="160" y1="150" x2="175" y2="150"/>
+<line x1="175" y1="150" x2="175" y2="100"/>
+<line x1="175" y1="100" x2="200" y2="100"/>
+<line class="arr" x1="350" y1="185" x2="350" y2="215"/>
+<text x="350" y="240">n-bit output code</text>
+</svg></div><figcaption><b>Fig 3.16</b> · Successive approximation ADC: the DAC output is compared with Vin, one bit at a time</figcaption><p class="draw">✍ Draw it: comparator triangle at top left; DAC box bottom left; SAR register and SAR logic on the right; arrows: comparator to logic, logic to register, register to DAC, DAC back to comparator.</p></figure>
+<div class="ex"><b>Example: 4-bit SAR, Vfs = 5 V, Vin = 3.3 V</b>
+<div class="step">Bit weights for 5 V: 2.5 V, 1.25 V, 0.625 V, 0.3125 V (MSB first).</div>
+<div class="tw"><table>
+<tr><th>Step</th><th>Code tried</th><th>Trial voltage</th><th>Trial at most Vin?</th><th>Bit kept</th></tr>
+<tr><td>1</td><td>1000</td><td>2.5000 V</td><td>yes</td><td>1</td></tr>
+<tr><td>2</td><td>1100</td><td>3.7500 V</td><td>no</td><td>0</td></tr>
+<tr><td>3</td><td>1010</td><td>3.1250 V</td><td>yes</td><td>1</td></tr>
+<tr><td>4</td><td>1011</td><td>3.4375 V</td><td>no</td><td>0</td></tr>
+</table></div>
+<span class="ans">Output 1010 = 10, which is 3.125 V. Four clock cycles for a 4-bit conversion.</span></div>
+<h4>Dual-slope (integrating) ADC</h4>
+<ul>
+<li>Phase 1: the input is integrated for a fixed time t1.</li>
+<li>Phase 2: a reference of opposite polarity is integrated until the integrator output returns to zero. The time t2 is counted.</li>
+<li>Slow, because it has two phases. Integration averages out noise: if t1 is a whole number of 20 ms periods (one cycle of 50 Hz mains), mains hum is rejected.</li>
+</ul>
+<div class="def"><b>Result:</b> $$V_{in} = V_{ref}\,\frac{t_2}{t_1}$$</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 300" width="680">
+<line x1="50" y1="240" x2="650" y2="240"/>
+<line x1="50" y1="40" x2="50" y2="240"/>
+<text class="l" x="24" y="46">output</text>
+<polyline class="none acc" points="60.0,240.0 471.8,120.0 620.0,240.0"/>
+<text class="s" x="265" y="268">phase 1: input, time t1 = 1000 counts</text>
+<text class="s" x="545" y="268">phase 2: reference, t2 = 360</text>
+<text class="s" x="472" y="106">peak</text>
+</svg></div><figcaption><b>Fig 3.17</b> · Dual-slope ADC: the integrator output rises for the fixed time t1, then falls until it reaches zero after t2</figcaption><p class="draw">✍ Draw it: time axis; one rising ramp to a peak; then a falling ramp to zero; mark t1 under the first ramp and t2 under the second.</p></figure>
+<div class="ex"><b>Example</b>
+<div class="step">Vref = 2.5 V, t1 = 1000 clock counts, t2 = 360 clock counts measured.</div>
+<div class="step">Vin = Vref × t2/t1 = 2.5 × 360/1000 = 0.9 V.</div>
+<span class="ans">Vin = 0.9 V.</span></div>
+<h4>Counter (ramp) ADC</h4>
+<ul>
+<li>A counter drives a DAC. The count rises by one each clock cycle until the DAC output reaches Vin; the count is the output code.</li>
+<li>Simple and cheap, but slow: up to 2^n - 1 clock cycles per conversion.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">Reset counter to 0</div>
+<div class="n">Increase counter by 1 (repeat the compare)</div>
+<div class="n d">DAC output at least Vin?</div>
+<div class="n t">Stop: count = digital output</div>
+</div></div><figcaption><b>Fig 3.18</b> · Counter ADC: increase and compare repeat until the DAC output reaches Vin</figcaption><p class="draw">✍ Draw it: oval Start, four process or decision boxes top to bottom, oval Stop; draw a loop arrow from the decision "No" back to the increase box.</p></figure>
+<div class="ex"><b>Example: 8-bit counter ADC, Vfs = 5 V, Vin = 3.3 V</b>
+<div class="step">LSB = 5 V / 256 = 19.53 mV.</div>
+<div class="step">Count 168: DAC = 168 × 19.53 mV = 3.2813 V, less than 3.3 V, so continue.</div>
+<div class="step">Count 169: DAC = 169 × 19.53 mV = 3.3008 V, at least 3.3 V, so stop.</div>
+<span class="ans">Output 169 (10101001). Worst case is 255 clock cycles.</span></div>
+<h4>Comparison of the four ADC types</h4>
+<div class="tw"><table>
+<tr><th>Type</th><th>Method</th><th>Clock cycles per conversion</th><th>Speed</th><th>Hardware</th><th>Typical use</th></tr>
+<tr><td>Flash</td><td>All comparators at once</td><td>About 1</td><td>Fastest</td><td>2^n - 1 comparators</td><td>Very high-speed sampling</td></tr>
+<tr><td>SAR</td><td>Binary search with a DAC</td><td>n</td><td>Medium to fast</td><td>One comparator, DAC, register</td><td>General data acquisition</td></tr>
+<tr><td>Dual-slope</td><td>Integrate, then de-integrate</td><td>Two phases, count depends on input</td><td>Slow</td><td>Integrator, counter</td><td>Digital multimeters, noisy places</td></tr>
+<tr><td>Counter (ramp)</td><td>Count until DAC matches Vin</td><td>Up to 2^n - 1</td><td>Slow</td><td>Counter, DAC, comparator</td><td>Simple low-cost systems</td></tr>
+</table></div>
+<h4>DAC in brief</h4>
+<ul>
+<li>A DAC turns a digital code D into a voltage: $V_{out} = V_{ref}\,\frac{D}{2^n}$ (unipolar form).</li>
+<li>Used for control outputs such as set-points and actuator drive, and inside SAR and counter ADCs.</li>
+</ul>
+<h4>Multiplexed ADC</h4>
+<ul>
+<li>A multiplexer connects one of many analog inputs to the single ADC at a time. One ADC then serves N channels, which is cheaper than one ADC per channel.</li>
+<li>The class notes give two options: a single converter per channel, or one multiplexed ADC shared by several channels (the notes say both are used).</li>
+<li>The notes' analog block diagram feeds the multiplexer output to three devices: visual display, graphic recorder and magnetic recorder. The digital recorder is the last block of the digital chain, not a fourth multiplexer output.</li>
+<li>Cost: the channels are sampled one after another. With R conversions per second and N channels, each channel gets R/N samples per second.</li>
+<li>Example (assumed rate): 100,000 conversions per second shared by 8 channels gives 12,500 samples per second per channel.</li>
+<li>Chain in the class notes (digital DAS): transducer, signal conditioner, multiplexer, signal converter, A/D converter, digital recorder. A programmer sends timing to the multiplexer, converter and ADC.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>F-S-D-C</b>: Flash (all at once, 2^n - 1 comparators), SAR (Steps: n trials), Dual slope (two slopes), Counter (Count up to 2^n - 1).</div>
+<div class="note"><b>Common mistake:</b> the class notes say the multiplexer "acts as a parallel to serial converter". That wording is loose. A multiplexer is a many-to-one selector: it selects one channel at a time and does not convert analog to digital. Write it as: many inputs, one output, one selected at a time.</div>
+<div class="recall"><b>Quick recall</b> Levels = 2^n; LSB = V_FS / 2^n; error at most ±½ LSB; fs ≥ 2 f_max. SAR takes n steps; flash uses 2^n - 1 comparators; counter takes up to 2^n - 1 cycles.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-sh">
+<h3>3.9 Sample and hold</h3>
+<p class="hook">The ADC needs a steady voltage while it converts. A sample-and-hold freezes the input for that time. <span class="hg">(conversion ke time input ko sthir rakhna)</span></p>
+<div class="def"><b>Definition:</b> A <mark>sample-and-hold (S/H)</mark> circuit <mark>samples</mark> the analog input (switch closed, the hold capacitor follows the input), then <mark>holds</mark> the captured voltage (switch open) while the ADC converts.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 560 240" width="560">
+<line x1="60" y1="110" x2="120" y2="110"/>
+<text class="l" x="30" y="114">Vin</text>
+<polygon points="120,80 120,140 170,110"/>
+<text class="s" x="145" y="162">buffer</text>
+<line x1="170" y1="110" x2="236" y2="110"/>
+<rect x="236" y="96" width="72" height="28"/>
+<text x="272" y="114">switch</text>
+<text class="s" x="272" y="82">sample / hold</text>
+<line x1="308" y1="110" x2="340" y2="110"/>
+<circle class="dot" cx="340" cy="110" r="3"/>
+<line x1="340" y1="110" x2="340" y2="150"/>
+<line x1="326" y1="150" x2="354" y2="150"/>
+<line x1="326" y1="158" x2="354" y2="158"/>
+<text class="r" x="316" y="158">C (hold)</text>
+<line x1="340" y1="158" x2="340" y2="190"/>
+<line x1="326" y1="190" x2="354" y2="190"/>
+<line x1="332" y1="196" x2="348" y2="196"/>
+<line x1="338" y1="202" x2="342" y2="202"/>
+<line x1="340" y1="110" x2="380" y2="110"/>
+<polygon points="380,80 380,140 430,110"/>
+<text class="s" x="405" y="162">buffer</text>
+<line class="arr" x1="430" y1="110" x2="480" y2="110"/>
+<text class="l" x="490" y="114">Vout</text>
+</svg></div><figcaption><b>Fig 3.19</b> · Sample-and-hold: input buffer, switch, hold capacitor, output buffer. Switch closed = sample; switch open = hold</figcaption><p class="draw">✍ Draw it: Vin into a buffer triangle, then a switch box, a node with a capacitor (two plates) to ground, then a second buffer triangle and Vout. Label the switch "sample / hold".</p></figure>
+<h4>Why it is needed</h4>
+<ul>
+<li>A successive-approximation ADC takes several clock cycles. If the input moves during that time, the result is wrong.</li>
+<li>Example: a 1 kHz sine of 5 V peak has a maximum slope of 2πfA = 2π × 1000 × 5 = 31,416 V/s.</li>
+<li>In 12 µs (12 cycles of a 1 MHz clock) the input changes by 31,416 × 12 × 10⁻⁶ = 0.377 V, which is about 309 LSB of a 12-bit, 5 V ADC.</li>
+</ul>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 300" width="680">
+<line x1="50" y1="250" x2="640" y2="250"/>
+<line x1="50" y1="30" x2="50" y2="250"/>
+<text class="l" x="24" y="54">5 V</text>
+<text class="l" x="24" y="254">0 V</text>
+<text class="r" x="630" y="270">time</text>
+<text class="l" x="60" y="34">dashed: input   solid: S/H output (droop exaggerated)</text>
+<polyline class="none dash" points="60.0,150.0 61.9,146.6 63.7,143.3 65.6,140.0 67.5,136.7 69.3,133.4 71.2,130.1 73.1,126.9 74.9,123.7 76.8,120.6 78.7,117.5 80.5,114.4 82.4,111.5 84.3,108.6 86.1,105.7 88.0,103.0 89.9,100.3 91.7,97.7 93.6,95.2 95.5,92.8 97.3,90.5 99.2,88.4 101.1,86.3 102.9,84.3 104.8,82.5 106.7,80.7 108.5,79.1 110.4,77.6 112.3,76.3 114.1,75.0 116.0,73.9 117.9,72.9 119.7,72.1 121.6,71.4 123.5,70.9 125.3,70.4 127.2,70.2 129.1,70.0 130.9,70.0 132.8,70.2 134.7,70.4 136.5,70.9 138.4,71.4 140.3,72.1 142.1,72.9 144.0,73.9 145.9,75.0 147.7,76.3 149.6,77.6 151.5,79.1 153.3,80.7 155.2,82.5 157.1,84.3 158.9,86.3 160.8,88.4 162.7,90.5 164.5,92.8 166.4,95.2 168.3,97.7 170.1,100.3 172.0,103.0 173.9,105.7 175.7,108.6 177.6,111.5 179.5,114.4 181.3,117.5 183.2,120.6 185.1,123.7 186.9,126.9 188.8,130.1 190.7,133.4 192.5,136.7 194.4,140.0 196.3,143.3 198.1,146.6 200.0,150.0 201.9,153.4 203.7,156.7 205.6,160.0 207.5,163.3 209.3,166.6 211.2,169.9 213.1,173.1 214.9,176.3 216.8,179.4 218.7,182.5 220.5,185.6 222.4,188.5 224.3,191.4 226.1,194.3 228.0,197.0 229.9,199.7 231.7,202.3 233.6,204.8 235.5,207.2 237.3,209.5 239.2,211.6 241.1,213.7 242.9,215.7 244.8,217.5 246.7,219.3 248.5,220.9 250.4,222.4 252.3,223.7 254.1,225.0 256.0,226.1 257.9,227.1 259.7,227.9 261.6,228.6 263.5,229.1 265.3,229.6 267.2,229.8 269.1,230.0 270.9,230.0 272.8,229.8 274.7,229.6 276.5,229.1 278.4,228.6 280.3,227.9 282.1,227.1 284.0,226.1 285.9,225.0 287.7,223.7 289.6,222.4 291.5,220.9 293.3,219.3 295.2,217.5 297.1,215.7 298.9,213.7 300.8,211.6 302.7,209.5 304.5,207.2 306.4,204.8 308.3,202.3 310.1,199.7 312.0,197.0 313.9,194.3 315.7,191.4 317.6,188.5 319.5,185.6 321.3,182.5 323.2,179.4 325.1,176.3 326.9,173.1 328.8,169.9 330.7,166.6 332.5,163.3 334.4,160.0 336.3,156.7 338.1,153.4 340.0,150.0 341.9,146.6 343.7,143.3 345.6,140.0 347.5,136.7 349.3,133.4 351.2,130.1 353.1,126.9 354.9,123.7 356.8,120.6 358.7,117.5 360.5,114.4 362.4,111.5 364.3,108.6 366.1,105.7 368.0,103.0 369.9,100.3 371.7,97.7 373.6,95.2 375.5,92.8 377.3,90.5 379.2,88.4 381.1,86.3 382.9,84.3 384.8,82.5 386.7,80.7 388.5,79.1 390.4,77.6 392.3,76.3 394.1,75.0 396.0,73.9 397.9,72.9 399.7,72.1 401.6,71.4 403.5,70.9 405.3,70.4 407.2,70.2 409.1,70.0 410.9,70.0 412.8,70.2 414.7,70.4 416.5,70.9 418.4,71.4 420.3,72.1 422.1,72.9 424.0,73.9 425.9,75.0 427.7,76.3 429.6,77.6 431.5,79.1 433.3,80.7 435.2,82.5 437.1,84.3 438.9,86.3 440.8,88.4 442.7,90.5 444.5,92.8 446.4,95.2 448.3,97.7 450.1,100.3 452.0,103.0 453.9,105.7 455.7,108.6 457.6,111.5 459.5,114.4 461.3,117.5 463.2,120.6 465.1,123.7 466.9,126.9 468.8,130.1 470.7,133.4 472.5,136.7 474.4,140.0 476.3,143.3 478.1,146.6 480.0,150.0 481.9,153.4 483.7,156.7 485.6,160.0 487.5,163.3 489.3,166.6 491.2,169.9 493.1,173.1 494.9,176.3 496.8,179.4 498.7,182.5 500.5,185.6 502.4,188.5 504.3,191.4 506.1,194.3 508.0,197.0 509.9,199.7 511.7,202.3 513.6,204.8 515.5,207.2 517.3,209.5 519.2,211.6 521.1,213.7 522.9,215.7 524.8,217.5 526.7,219.3 528.5,220.9 530.4,222.4 532.3,223.7 534.1,225.0 536.0,226.1 537.9,227.1 539.7,227.9 541.6,228.6 543.5,229.1 545.3,229.6 547.2,229.8 549.1,230.0 550.9,230.0 552.8,229.8 554.7,229.6 556.5,229.1 558.4,228.6 560.3,227.9 562.1,227.1 564.0,226.1 565.9,225.0 567.7,223.7 569.6,222.4 571.5,220.9 573.3,219.3 575.2,217.5 577.1,215.7 578.9,213.7 580.8,211.6 582.7,209.5 584.5,207.2 586.4,204.8 588.3,202.3 590.1,199.7 592.0,197.0 593.9,194.3 595.7,191.4 597.6,188.5 599.5,185.6 601.3,182.5 603.2,179.4 605.1,176.3 606.9,173.1 608.8,169.9 610.7,166.6 612.5,163.3 614.4,160.0 616.3,156.7 618.1,153.4 620.0,150.0"/>
+<polyline class="none acc" points="60.0,150.0 62.1,146.2 64.2,142.5 66.3,138.7 68.4,135.0 70.5,131.3 72.6,127.7 74.7,124.1 76.8,120.6 78.9,117.1 81.0,113.7 130.0,114.0 130.0,114.0 130.0,70.0 132.1,70.1 134.2,70.4 136.3,70.8 138.4,71.4 140.5,72.2 142.6,73.2 144.7,74.3 146.8,75.6 148.9,77.1 151.0,78.7 200.0,79.1 200.0,79.1 200.0,150.0 202.1,153.8 204.2,157.5 206.3,161.3 208.4,165.0 210.5,168.7 212.6,172.3 214.7,175.9 216.8,179.4 218.9,182.9 221.0,186.3 270.0,186.7 270.0,186.7 270.0,230.0 272.1,229.9 274.2,229.6 276.3,229.2 278.4,228.6 280.5,227.8 282.6,226.8 284.7,225.7 286.8,224.4 288.9,222.9 291.0,221.3 340.0,221.6 340.0,221.6 340.0,150.0 342.1,146.2 344.2,142.5 346.3,138.7 348.4,135.0 350.5,131.3 352.6,127.7 354.7,124.1 356.8,120.6 358.9,117.1 361.0,113.7 410.0,114.0 410.0,114.0 410.0,70.0 412.1,70.1 414.2,70.4 416.3,70.8 418.4,71.4 420.5,72.2 422.6,73.2 424.7,74.3 426.8,75.6 428.9,77.1 431.0,78.7 480.0,79.1 480.0,79.1 480.0,150.0 482.1,153.8 484.2,157.5 486.3,161.3 488.4,165.0 490.5,168.7 492.6,172.3 494.7,175.9 496.8,179.4 498.9,182.9 501.0,186.3 550.0,186.7 550.0,186.7 550.0,230.0 552.1,229.9 554.2,229.6 556.3,229.2 558.4,228.6 560.5,227.8 562.6,226.8 564.7,225.7 566.8,224.4 568.9,222.9 571.0,221.3 620.0,221.6 620.0,221.6"/>
+</svg></div><figcaption><b>Fig 3.20</b> · S/H output follows the input while sampling and stays flat while holding</figcaption><p class="draw">✍ Draw it: dashed sine; the solid line follows the sine in a short track part at each sample instant, then runs flat (a hold step) until the next sample.</p></figure>
+<h4>Terms to define</h4>
+<ul>
+<li><mark>Acquisition time</mark>: the time the capacitor needs to charge to the new input value within the required accuracy (½ LSB).</li>
+<li><mark>Aperture time</mark>: the delay between the hold command and the switch actually opening. Its variation is the aperture jitter.</li>
+<li><mark>Droop rate</mark>: the slow fall of the held voltage, caused by leakage current. $\frac{dV}{dt} = \frac{I_{leak}}{C}$</li>
+<li><mark>Hold step (pedestal)</mark>: a small jump in the output when the switch opens, because of the charge the switch injects.</li>
+<li><mark>Feedthrough</mark>: a part of the changing input leaks through the switch capacitance to the output while the circuit is in hold.</li>
+</ul>
+<div class="ex"><b>Example: droop check for a 12-bit, 5 V ADC</b>
+<div class="step">C = 0.1 µF, I_leak = 2 nA: dV/dt = 2 × 10⁻⁹ / (0.1 × 10⁻⁶) = 0.02 V/s = 20 mV/s.</div>
+<div class="step">Droop during a 10 ms hold = 20 mV/s × 0.010 s = 0.2 mV.</div>
+<div class="step">LSB = 5 V / 4096 = 1.2207 mV, so ½ LSB = 0.6104 mV. Droop 0.2 mV is below ½ LSB, so it is acceptable.</div>
+<div class="step">Longest hold that keeps droop within ½ LSB: t = (½ LSB) × C / I_leak = 0.6104 mV × 0.1 µF / 2 nA = 30.5 ms.</div>
+<div class="step">Conversion takes 12 cycles × 1 µs = 12 µs, much less than 30.5 ms.</div>
+<div class="step">With I_leak = 10 nA the droop in 10 ms is 1.0 mV, which is above ½ LSB, so the error would be larger than the quantization error.</div>
+<span class="ans">With 2 nA leakage the hold is good. With 10 nA it is not.</span></div>
+<div class="tw"><table>
+<tr><th>Point</th><th>Without S/H</th><th>With S/H</th></tr>
+<tr><td>Input during conversion</td><td>Keeps changing</td><td>Held constant</td></tr>
+<tr><td>Error for a fast sine</td><td>Large, input moves during conversion</td><td>Only droop and hold step</td></tr>
+<tr><td>Extra parts</td><td>None</td><td>Switch, hold capacitor, two buffers</td></tr>
+<tr><td>Output during conversion</td><td>Follows input</td><td>Flat</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> <b>A-A-D-P-F</b>: Acquisition, Aperture, Droop, Pedestal (hold step), Feedthrough.</div>
+<div class="note"><b>Common mistake:</b> droop and hold step are different. Droop is a slow fall during the hold, caused by leakage. The hold step is an instant jump when the switch opens.</div>
+<div class="recall"><b>Quick recall</b> Track (sample), then hold, then convert. Droop = I_leak / C. Keep the droop during conversion below ½ LSB.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-pressure">
+<h3>3.10 Designing a pressure measurement system using DAS</h3>
+<p class="hook">A pressure reading is a chain: diaphragm strain, then millivolts from a bridge, then gain, then an ADC code, then bar on the screen. <span class="hg">(strain se mV, mV se gain, gain se code, code se bar)</span></p>
+<div class="def"><b>Definition:</b> A <mark>pressure measurement DAS</mark> uses a pressure sensor to turn pressure into a small voltage, conditions that voltage (bridge, instrumentation amplifier, filter), digitises it (sample-and-hold and ADC), and lets a processor convert the code to pressure, then display and log it.</div>
+<h4>Step 1: choose the sensor</h4>
+<ul>
+<li><mark>Strain-gauge diaphragm (metal foil)</mark>: gauges bonded to a diaphragm. Pressure bends the diaphragm, the gauges strain, and their resistance changes. Gauge factor about 2 for metal foil.</li>
+<li><mark>Piezoresistive (semiconductor) gauges</mark>: diffused into a silicon diaphragm. Much larger gauge factor than metal foil (the exact value depends on the device), but more temperature-sensitive, so it needs compensation.</li>
+<li>Choose by pressure range, accuracy, temperature range, size and cost.</li>
+</ul>
+<h4>Step 2: the bridge</h4>
+<ul>
+<li>A full bridge uses four active gauges, one in each arm. Gauges on one diagonal stretch together; gauges on the other diagonal compress together.</li>
+<li>Output: $V_o = V_{ex} \cdot GF \cdot \varepsilon$ for a full bridge, which is four times the quarter-bridge output $\frac{V_{ex}}{4} GF \varepsilon$.</li>
+</ul>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 560 280" width="560">
+<line x1="300" y1="40" x2="362.6" y2="75.2"/>
+<line x1="397.4" y1="94.8" x2="460" y2="130"/>
+<polygon points="366.0,69.1 400.9,88.7 394.0,100.9 359.1,81.3"/>
+<text x="398" y="58">G1</text>
+<line x1="460" y1="130" x2="397.4" y2="165.2"/>
+<line x1="362.6" y1="184.8" x2="300" y2="220"/>
+<polygon points="400.9,171.3 366.0,190.9 359.1,178.7 394.0,159.1"/>
+<text x="398" y="200">G2</text>
+<line x1="300" y1="220" x2="237.4" y2="184.8"/>
+<line x1="202.6" y1="165.2" x2="140" y2="130"/>
+<polygon points="234.0,190.9 199.1,171.3 206.0,159.1 240.9,178.7"/>
+<text x="202" y="200">G3</text>
+<line x1="140" y1="130" x2="202.6" y2="94.8"/>
+<line x1="237.4" y1="75.2" x2="300" y2="40"/>
+<polygon points="199.1,88.7 234.0,69.1 240.9,81.3 206.0,100.9"/>
+<text x="202" y="58">G4</text>
+<line x1="460" y1="130" x2="500" y2="130"/>
+<text class="l" x="506" y="134">Vo+</text>
+<line x1="140" y1="130" x2="100" y2="130"/>
+<text class="r" x="94" y="134">Vo-</text>
+<text class="r" x="282" y="34">+Vex</text>
+<text x="300" y="254">0 V</text>
+</svg></div><figcaption><b>Fig 3.21</b> · Full bridge: G1 and G3 on one diagonal, G2 and G4 on the other; Vo = Vex × GF × strain</figcaption><p class="draw">✍ Draw it: a diamond with corners top (+Vex), right (Vo+), bottom (0 V), left (Vo-); put one resistor box on each side; label G1 top-right, G2 bottom-right, G3 bottom-left, G4 top-left.</p></figure>
+<h4>Step 3: the complete chain</h4>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Pressure</div>
+<div class="n">Diaphragm with strain gauges (strain, change in R)</div>
+<div class="n">Full bridge: mV output, Vex = 5 V</div>
+<div class="n">Instrumentation amplifier: gain 250</div>
+<div class="n">Low-pass filter (anti-alias)</div>
+<div class="n">Sample-and-hold and 12-bit ADC</div>
+<div class="n hi">Processor: code to bar, display, log</div>
+</div></div><figcaption><b>Fig 3.22</b> · Pressure DAS: sensor, conditioning, digitising, processing</figcaption><p class="draw">✍ Draw it: pressure input oval, seven boxes top to bottom with arrows; shade the processor box.</p></figure>
+<h4>Step 4: design numbers</h4>
+<ul>
+<li><mark>Assumed specification</mark> (for this exercise only): range 0 to 10 bar, full-scale strain 2000 µε, gauge factor 2, excitation Vex = 5 V.</li>
+<li><mark>Bridge output at full scale</mark>: 5 × 2 × 0.002 = 0.020 V = 20 mV.</li>
+<li><mark>Gain needed</mark>: 5 V / 20 mV = 250.</li>
+<li><mark>Amplifier resistors</mark>: Rg = 1 kΩ, R1 = 12 kΩ, R2 = 10 kΩ, R3 = 100 kΩ. Gain = (1 + 2 × 12 / 1) × (100 / 10) = 25 × 10 = 250.</li>
+<li><mark>Sampling</mark>: pressure assumed to change up to 20 Hz, so fs ≥ 40 Hz. Choose 200 Hz. The anti-alias filter cut-off sits above 20 Hz and well below fs/2 = 100 Hz.</li>
+</ul>
+<div class="ex"><b>Example: 12-bit ADC, 0 to 5 V, 10 bar full scale</b>
+<div class="step">LSB = 5 V / 4096 = 1.2207 mV.</div>
+<div class="step">Pressure per LSB = 10 bar / 4096 = 0.00244 bar = 2.44 mbar.</div>
+<div class="step">Bridge output = 2 mV per bar × pressure. Output after gain = 250 × bridge output. Code = round(output / LSB).</div>
+<div class="tw"><table>
+<tr><th>Pressure</th><th>Bridge output</th><th>Amplifier output</th><th>ADC code</th><th>Code back to bar (code × 10 / 4096)</th></tr>
+<tr><td>3 bar</td><td>6 mV</td><td>1.500 V</td><td>1229</td><td>3.000 bar</td></tr>
+<tr><td>5 bar</td><td>10 mV</td><td>2.500 V</td><td>2048</td><td>5.000 bar</td></tr>
+<tr><td>8 bar</td><td>16 mV</td><td>4.000 V</td><td>3277</td><td>8.000 bar</td></tr>
+</table></div>
+<span class="ans">Processor rule: pressure (bar) = code × 10 / 4096.</span></div>
+<div class="note"><b>Common mistake:</b> a 12-bit ADC has codes 0 to 4095, so 10 bar (code 4096) is outside the converter. Treat the top of the range as code 4095, or scale the range to 9.99 bar.</div>
+<ul>
+<li><mark>Calibration</mark>: the processor applies an offset and a gain correction (from a known-pressure test) before showing bar.</li>
+<li><mark>Logging</mark>: each code is stored with a time stamp, so the record can be checked later.</li>
+</ul>
+<div class="recall"><b>Quick recall</b> Strain gauges on a diaphragm, full bridge (20 mV at full scale), instrumentation amplifier (gain 250, 5 V), low-pass filter, S/H and 12-bit ADC, processor: bar = code × 10 / 4096.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-temp">
+<h3>3.11 Designing a temperature measurement system using DAS</h3>
+<p class="hook">Temperature sensors give very different signals: microvolts, millivolts, ohms or a ready voltage. The conditioning changes with the sensor. <span class="hg">(har sensor ka output alag hai)</span></p>
+<div class="def"><b>Definition:</b> A temperature DAS converts temperature into an electrical signal with a sensor, conditions it (bridge, amplifier, cold-junction compensation or linearisation, filter), digitises it with a sample-and-hold and ADC, and lets a processor convert the code to °C for display and logging.</div>
+<h4>Step 1: choose the sensor</h4>
+<div class="tw"><table>
+<tr><th>Sensor</th><th>Electrical output</th><th>Linearity</th><th>Conditioning needed</th><th>Typical use</th></tr>
+<tr><td>Thermocouple</td><td>Voltage, about 41 µV/°C for type K near room temperature</td><td>Non-linear</td><td>Amplifier, cold-junction compensation, linearisation</td><td>Wide temperature range, furnaces, engines</td></tr>
+<tr><td>RTD (Pt100)</td><td>Resistance: 100 Ω at 0 °C, α = 0.00385 /°C</td><td>Close to linear over a moderate range</td><td>Bridge or current excitation, IA, lead compensation</td><td>Accurate lab and process measurement</td></tr>
+<tr><td>Thermistor (NTC)</td><td>Resistance, falls sharply as temperature rises</td><td>Strongly non-linear</td><td>Bridge, linearisation</td><td>Narrow to moderate range, high sensitivity</td></tr>
+<tr><td>LM35</td><td>Voltage, 10 mV per °C</td><td>Linear</td><td>Amplifier or direct to ADC, no cold junction</td><td>Simple low-cost monitoring, limited range</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> <b>T-R-T-L</b>: Thermocouple (microvolts, needs cold junction), RTD (ohms, linear-ish), Thermistor (ohms, steep, non-linear), LM35 (10 mV per °C).</div>
+<h4>Step 2: the chain</h4>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Temperature</div>
+<div class="n">Sensor (TC, RTD, thermistor or LM35)</div>
+<div class="n">Bridge (RTD) or cold-junction sensor (TC)</div>
+<div class="n">Instrumentation amplifier</div>
+<div class="n">Linearise (table or formula), filter</div>
+<div class="n">ADC (10 or 12 bit)</div>
+<div class="n hi">Processor: counts to °C, display, log</div>
+</div></div><figcaption><b>Fig 3.23</b> · Temperature DAS chain: sensor, conditioning, digitising, processing</figcaption><p class="draw">✍ Draw it: temperature oval, six boxes top to bottom with arrows; the TC branch goes through a cold-junction sensor box.</p></figure>
+<h4>Cold-junction compensation (thermocouple)</h4>
+<ul>
+<li>A thermocouple gives a voltage that depends on the difference between the hot junction (measured) and the cold (reference) junction.</li>
+<li>Measure the cold-junction temperature with a separate sensor (for example an IC sensor), convert it to an equivalent voltage, and add it to the thermocouple voltage.</li>
+<li>Without compensation: a cold junction at 25 °C makes the reading about 25 °C too low. Check: 25 °C × 41 µV/°C = 1.03 mV, which the system reads as 25 °C of temperature.</li>
+</ul>
+<h4>Step 3: the design examples</h4>
+<div class="ex"><b>Example 1: Pt100 at 100 °C</b>
+<div class="step">R_T = R_0 (1 + αT) = 100 × (1 + 0.00385 × 100).</div>
+<div class="step">R_T = 100 × 1.385 = 138.5 Ω.</div>
+<div class="step">Near 0 °C the change is 0.385 Ω per °C, so the bridge and amplifier must resolve small resistance changes.</div>
+<span class="ans">Pt100 = 138.5 Ω at 100 °C (50 °C gives 119.25 Ω).</span></div>
+<div class="ex"><b>Example 2: LM35 at 25 °C and 100 °C, 10-bit ADC on 0 to 5 V</b>
+<div class="step">LSB = 5 V / 1024 = 4.8828 mV. One LSB = 4.8828 mV / 10 mV per °C = 0.4883 °C.</div>
+<div class="step">At 25 °C: output = 10 mV × 25 = 250 mV. Code = round(250 / 4.8828) = round(51.2) = 51.</div>
+<div class="step">Back-calculation: 51 × 4.8828 mV = 249.02 mV, which the processor reads as 249.02 / 10 = 24.90 °C.</div>
+<div class="step">At 100 °C: output = 1000 mV. Code = round(1000 / 4.8828) = round(204.8) = 205. Reading: 205 × 4.8828 / 10 = 100.10 °C.</div>
+<span class="ans">Codes 51 (25 °C, reads 24.90 °C) and 205 (100 °C, reads 100.10 °C). Rule: °C = code × 0.4883.</span></div>
+<ul>
+<li><mark>Sensor selection</mark> also depends on response time, accuracy, cost, the environment and the size of the sensor.</li>
+<li><mark>Processor</mark>: stores the conversion (for example a table for the thermistor) and corrects the reading before display.</li>
+</ul>
+<div class="note"><b>Common mistake:</b> reading the LM35 output as a temperature. The output is a voltage (10 mV per °C). The processor must scale it to °C; the ADC only gives counts.</div>
+<div class="recall"><b>Quick recall</b> TC: microvolts plus cold-junction compensation. RTD: R = R0(1 + αT), Pt100 gives 138.5 Ω at 100 °C. LM35: 10 mV per °C. Always convert counts to °C in the processor.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-logger">
+<h3>3.12 Data logger</h3>
+<p class="hook">A data logger is a DAS that runs on its own. It records on a timer and you collect the file later. <span class="hg">(akela chalta hai, time par record karta hai, file baad mein nikalte hain)</span></p>
+<div class="def"><b>Definition:</b> A <mark>data logger</mark> is a stand-alone, usually battery-powered data acquisition device. It measures one or more sensor channels at set intervals, time-stamps each reading and stores it in internal memory for later download and analysis.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Sensors<small>channels</small></div><div class="n">Signal conditioning<small>amplify, filter</small></div><div class="n">MUX + ADC<small>one channel at a time</small></div><div class="n hi">Microprocessor<small>time stamp, record</small></div><div class="n">Memory<small>internal store</small></div>
+</div>
+<div class="boxes c4">
+<div class="b"><b>Real-time clock</b>gives the time stamp for each record</div>
+<div class="b"><b>Battery and power</b>runs the logger without mains</div>
+<div class="b"><b>Communication</b>USB, serial or network download</div>
+<div class="b"><b>Display (optional)</b>shows the latest reading</div>
+</div></div><figcaption><b>Fig 3.24</b> · Data logger blocks: the data path (top row) and the support blocks (below)</figcaption><p class="draw">✍ Draw it: five boxes in a row with arrows (sensors to memory); below it four cards, each joined to the microprocessor box above.</p></figure>
+<h4>Working steps</h4>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Clock signal at each sampling interval</div>
+<div class="n">Multiplexer selects channel 1; conditioning; ADC converts</div>
+<div class="n">Repeat for each channel in turn</div>
+<div class="n">Microprocessor adds time stamp and channel number</div>
+<div class="n">Record written to memory</div>
+<div class="n t">Sleep until next interval, then repeat</div>
+</div></div><figcaption><b>Fig 3.25</b> · Working cycle of a data logger, repeated at each sampling interval</figcaption><p class="draw">✍ Draw it: oval at the top, five process boxes, oval at the bottom; write "repeat" beside the arrow back to the top.</p></figure>
+<ul>
+<li><mark>Channels</mark>: the number of sensor inputs. The multiplexer and one ADC serve them in turn.</li>
+<li><mark>Sampling interval</mark>: the time between two records, set by the real-time clock (for example every 60 s).</li>
+<li><mark>Storage</mark>: records = memory size / bytes per record. The memory limits how long data can be kept before download.</li>
+<li><mark>Power</mark>: battery operation lets the device stand alone in the field. Between records the processor can sleep to save power.</li>
+<li><mark>Communication</mark>: data is downloaded by USB, serial or network, then exported (for example to CSV) for analysis.</li>
+</ul>
+<div class="ex"><b>Example: how long a 1 MB memory lasts (assumed record layout)</b>
+<div class="step">Record = 4 channels × 2 bytes + 4-byte time stamp = 12 bytes.</div>
+<div class="step">Records per day at one record per 60 s = 24 × 60 = 1440. Bytes per day = 1440 × 12 = 17,280 bytes (about 17.3 kB).</div>
+<div class="step">Records in 1 MB (1,048,576 bytes) = 1,048,576 / 12 = 87,381 (rounded down).</div>
+<div class="step">Days = 87,381 / 1440 = 60.7 days.</div>
+<span class="ans">About 60 days of data before the memory is full, with this layout.</span></div>
+<h4>Data logger and DAS compared</h4>
+<div class="tw"><table>
+<tr><th>Point</th><th>DAS (computer-based)</th><th>Data logger</th></tr>
+<tr><td>Operation</td><td>Usually connected to a computer</td><td>Stand-alone, runs without a PC</td></tr>
+<tr><td>Display and analysis</td><td>Real-time display and analysis on the PC</td><td>Little or no real-time display; analysis after download</td></tr>
+<tr><td>Storage</td><td>Hard disk or large storage on the PC</td><td>Internal memory, limited in size</td></tr>
+<tr><td>Power</td><td>Mains, with the computer</td><td>Battery, portable</td></tr>
+<tr><td>Processing</td><td>Full PC software</td><td>Small microprocessor with basic functions</td></tr>
+<tr><td>Typical use</td><td>Lab tests and process monitoring with an operator</td><td>Long-term or remote monitoring</td></tr>
+</table></div>
+<ul>
+<li>Applications of data loggers: weather stations, cold-chain monitoring (temperature of stored food or medicine), industrial and laboratory monitoring over long periods.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>C-I-S-B-D</b>: Channels, Interval, Storage, Battery, Download.</div>
+<div class="note"><b>Common mistake:</b> a data logger is not just a memory card. It has its own sensor inputs, conditioning, ADC and clock, so it digitises the signal itself.</div>
+<div class="recall"><b>Quick recall</b> Logger = sensors, conditioning, MUX, ADC, microprocessor, memory, real-time clock, battery, communication. It records on a timer; a DAS is usually tied to a PC for real-time work.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-short">
+<h3>3.13 Short answers (1.5 marks)</h3>
+<dl class="sa">
+<dt>1. What is real-time data acquisition?</dt><dd>Collecting and processing sensor data within a fixed deadline, so the result is available while the process is still running. Hard real time: a missed deadline is a failure. Soft real time: a late result is tolerated.</dd>
+<dt>2. Define data sampling rate.</dt><dd>The number of samples the ADC takes per second, written $f_s$ (in S/s or Hz). It must satisfy $f_s \ge 2 f_{max}$. It is not the resolution, which is the number of bits.</dd>
+<dt>3. What is a transducer?</dt><dd>A device that converts one form of energy into another, usually an electrical signal, so that a measurand such as temperature or force can be measured.</dd>
+<dt>4. Active and passive transducers, with one example each.</dt><dd>Active: generates its own output with no external supply (thermocouple, Seebeck emf). Passive: needs an external excitation and its property changes (RTD, resistance rises with temperature).</dd>
+<dt>5. Name the static characteristics of a transducer.</dt><dd>Accuracy, precision, sensitivity, linearity, resolution, hysteresis and drift. Range (span) is also a static term.</dd>
+<dt>6. Differentiate accuracy and precision.</dt><dd>Accuracy: closeness of the reading to the true value. Precision: closeness of repeated readings to each other. A precise instrument can be consistently wrong.</dd>
+<dt>7. Name the five functional elements of an instrumentation system.</dt><dd>Primary sensing element, variable conversion element, variable manipulation element, data transmission element, data presentation element.</dd>
+<dt>8. What is a data acquisition system (DAS)?</dt><dd>Hardware and software that measure physical phenomena with sensors, convert the signals to digital form, and store, display and analyse the data.</dd>
+<dt>9. Differentiate single-channel and multi-channel DAS.</dt><dd>Single-channel: one sensor, one conditioning path, one converter path; measures one quantity. Multi-channel: many sensors share an ADC through a multiplexer, or each has its own conditioner.</dd>
+<dt>10. Differentiate analog and digital DAS.</dt><dd>Analog DAS has no ADC; the conditioned signal goes to a display and recorders. Digital DAS converts with an ADC and stores, processes and transmits digital data.</dd>
+<dt>11. What makes an instrument intelligent?</dt><dd>A microprocessor that gives self-calibration, linearisation, auto-ranging, diagnostics and communication.</dd>
+<dt>12. Role of the multiplexer in a DAS.</dt><dd>It selects one of many channel inputs at a time and passes it on along one path, so one ADC can serve many channels. It switches only; it does not convert.</dd>
+<dt>13. Define signal conditioning and list its tasks.</dt><dd>Preparing the sensor output for digitising: amplification, filtering (low-pass, high-pass, band-pass, band-reject), isolation, linearisation and excitation.</dd>
+<dt>14. Write the ADC resolution formula.</dt><dd>LSB $= V_{FS} / 2^{n}$, where $V_{FS}$ is the full-scale range and $n$ the number of bits. Quantization error is $\pm \frac{1}{2}$ LSB for a rounding converter.</dd>
+<dt>15. Define signal conditioning.</dt><dd>Circuits between the transducer and the ADC that amplify, filter, linearise, isolate and excite the sensor signal so that it is a clean voltage the ADC can digitise.</dd>
+<dt>16. List the four basic types of signal filter.</dt><dd>Low-pass (passes below the cut-off, rolls off above), high-pass (passes above the cut-off), band-pass (passes one band between two cut-offs) and band-reject or notch (blocks one band between two cut-offs).</dd>
+<dt>17. Differentiate between a differential amplifier and an instrumentation amplifier.</dt><dd>The differential amplifier uses one op-amp and four matched resistors, with low input impedance. The instrumentation amplifier uses three op-amps, has high input impedance, and its gain is set by one resistor Rg.</dd>
+<dt>18. Give the output of a differential amplifier.</dt><dd>$V_o = \frac{R_2}{R_1}(V_2 - V_1)$ with R1 = R3 and R2 = R4. The output depends on the difference of the two inputs.</dd>
+<dt>19. Give the gain of a three-op-amp instrumentation amplifier.</dt><dd>$V_o = \left(1 + \frac{2R_1}{R_g}\right)\frac{R_3}{R_2}(V_2 - V_1)$. Changing Rg alone changes the gain.</dd>
+<dt>20. What is CMRR and how is it given in decibels?</dt><dd>Common-mode rejection ratio, the ratio of differential gain to common-mode gain, $\frac{A_d}{A_c}$. In decibels it is $20\log_{10}\frac{A_d}{A_c}$ dB; a larger value is better.</dd>
+<dt>21. Define the resolution of an ADC in terms of the LSB.</dt><dd>Resolution is the step size, LSB = V_FS / 2^n, where V_FS is the full-scale range and n the number of bits. An n-bit ADC has 2^n levels.</dd>
+<dt>22. State the sampling theorem.</dt><dd>The sampling rate must be at least twice the highest signal frequency: fs ≥ 2 f_max. Below this, aliasing creates a false lower-frequency signal in the samples.</dd>
+<dt>23. Define sampling rate.</dt><dd>The number of samples taken per second (Hz). The sampling interval is its reciprocal; for a 1 kHz tone sampled at 10 kHz, one sample is taken every 100 µs.</dd>
+<dt>24. Explain the role of the multiplexer in a data acquisition system.</dt><dd>It connects one of many analog inputs to the shared sample-and-hold and ADC at a time. One converter can then serve many channels, which reduces cost; each channel is sampled in turn.</dd>
+<dt>25. What is a sample-and-hold and why is it needed?</dt><dd>A circuit that samples the input and holds it constant on a capacitor while the ADC converts. Without it, a changing input would change during the conversion and cause an error.</dd>
+<dt>26. Name the four types of ADC.</dt><dd>Flash (all comparators at once, 2^n - 1 comparators), successive approximation (n trial steps with a DAC), dual-slope (integrate then de-integrate) and counter or ramp (count until the DAC matches the input).</dd>
+<dt>27. Define a data logger.</dt><dd>A stand-alone, usually battery-powered device that measures sensor channels at set intervals, time-stamps each reading and stores it in internal memory for later download.</dd>
+<dt>28. Differentiate between a DAS and a data logger.</dt><dd>A DAS is usually connected to a computer for real-time display and analysis. A data logger runs alone on battery, records on a timer into internal memory, and is downloaded later.</dd>
+</dl>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u3-long">
+<h3>3.14 Long-answer frames (15 marks)</h3>
+
+<h4>Q1. Explain the components of a data acquisition system with a suitable diagram. How are DAS different from data loggers?</h4>
+<ol>
+<li>Definition: a DAS measures physical phenomena with sensors, converts them to digital form, and stores, displays and analyses the data.</li>
+<li>Transducer (sensor): converts the physical quantity (temperature, strain, displacement) into an electrical signal.</li>
+<li>Signal conditioner: amplifies the weak signal, filters noise, isolates and linearises it, so it is ready to digitise.</li>
+<li>Multiplexer: selects one channel at a time from many inputs, so one converter can serve several sensors.</li>
+<li>Sample and hold, then ADC: the held voltage is converted into an n-bit code; sampling rate sets how often.</li>
+<li>Computer with DAQ software: stores the codes, scales them into engineering units, and shows waveforms.</li>
+<li>Draw Fig 3.5 (the digital DAS chain: transducer, conditioner, multiplexer, ADC, computer), with one label per box.</li>
+<li>Example: 8 channels, each 1 000 samples per second and 12 bits, give 96 kbit/s, or 43.2 MB per hour.</li>
+<li>Data logger: a stand-alone DAS with its own sensor inputs, memory and battery, that records readings over time with little or no computer attached.</li>
+<li>Difference in brief: a DAS is usually a computer-based system for live display and analysis; a logger is a self-contained recorder for long unattended runs (full comparison in 3.12).</li>
+<li>Conclusion: the chain is sensor, conditioning, multiplexing, conversion, then storage and analysis.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-10 and the logger difference.</li>
+</ol>
+
+<h4>Q2. Differentiate between analog and digital data acquisition systems, with block diagrams.</h4>
+<ol>
+<li>Analog DAS: the signal stays continuous; there is no analog-to-digital converter.</li>
+<li>Analog DAS blocks: transducer, signal conditioner, multiplexer, then visual display, graphic recorder and magnetic recorder.</li>
+<li>Draw Fig 3.6 (analog DAS: multiplexer feeding three outputs).</li>
+<li>Digital DAS: the signal is converted to numbers and kept as digital data.</li>
+<li>Digital DAS blocks: transducer, signal conditioner, multiplexer, signal converter, A/D converter, display device, digital recorder, with a programmer that controls the multiplexer and the converters. The notes' diagram shows the signal converter block; the notes give no definition for it, so it is named here and not described.</li>
+<li>Draw Fig 3.5 (digital DAS chain).</li>
+<li>Operations of a digital DAS: acquisition of analog signals, conversion into digital data, processing of digital data.</li>
+<li>Table: conversion (none or ADC), output (display and tape or files), processing (limited or by computer), copies (degrade or lossless).</li>
+<li>Example: a paper chart recorder fed from a bridge amplifier is analog; a PC with a DAQ card is digital.</li>
+<li>Conclusion: analog for simple display and recording; digital when the data must be stored, processed or transmitted.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 and the Fig 3.6 diagram, (b) = points 5-10.</li>
+</ol>
+
+<h4>Q3. Explain the functional elements of an instrumentation system with a suitable example.</h4>
+<ol>
+<li>Definition: an arrangement of elements that senses, converts, conditions, transmits and presents a physical quantity.</li>
+<li>Primary sensing element: the first element, in contact with the measurand (here a Pt100 RTD).</li>
+<li>Variable conversion element: turns the sensed change into a convenient form (a bridge turns resistance change into voltage).</li>
+<li>Variable manipulation element: amplifies, filters, scales or linearises the signal.</li>
+<li>Data transmission element: carries the signal by cable or bus.</li>
+<li>Data presentation element: displays or records the result.</li>
+<li>Draw Fig 3.3 (five boxes in a row, each named).</li>
+<li>Example: at 100 °C, $R = 100 \times (1 + 0.00385 \times 100) = 138.5\ \Omega$; the bridge, amplifier, cable and display then give the reading 100 °C.</li>
+<li>Mapping: the transducer is the sensing element; conditioning covers conversion and manipulation; processor, display and storage cover presentation.</li>
+<li>Conclusion: the sensor only senses; the other four elements make the reading usable.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-10.</li>
+</ol>
+
+<h4>Q4. Explain real-time data acquisition and its requirements.</h4>
+<ol>
+<li>Definition: collecting and processing sensor data within a fixed deadline, so the result is available during the process.</li>
+<li>Hard real time: a missed deadline is a failure (for example, a ventilator alarm). Soft real time: a late result is tolerated (for example, a live chart).</li>
+<li>Draw Fig 3.1 (the acquisition loop: tick, read, convert, process, output, log, wait).</li>
+<li>Sampling rate: must satisfy $f_s \ge 2 f_{max}$ (sampling theorem).</li>
+<li>Example: a signal with 2 kHz maximum needs at least 4 kS/s; 10 kS/s is chosen, so the sample period is $\frac{1}{10\,000} = 100\ \mu\text{s}$.</li>
+<li>Latency: the delay from event to output must be small enough for the use.</li>
+<li>Steady timing: the gap between samples must not vary, or frequencies come out wrong.</li>
+<li>Buffering: samples wait in memory while the processor is busy.</li>
+<li>Examples: a patient monitor, an industrial furnace loop, a weather station that displays live and logs data.</li>
+<li>Real-time vs offline table: deadline, use of data, response, design concern.</li>
+<li>Conclusion: real time means on time every time; a fast system that misses deadlines is not real time.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-11.</li>
+</ol>
+
+<h4>Q5. Classify transducers with examples. Differentiate active and passive transducers.</h4>
+<ol>
+<li>Definition: a transducer converts one form of energy into another, usually electrical.</li>
+<li>Draw Fig 3.2 (root Transducers, branches Active and Passive, examples under each).</li>
+<li>Active transducers generate their own output with no external supply: thermocouple (Seebeck emf), piezoelectric element (charge), photovoltaic cell (voltage from light).</li>
+<li>Passive transducers change an electrical property and need excitation: RTD, thermistor, strain gauge, LVDT (AC excitation), potentiometer.</li>
+<li>Other classifications: analog or digital output; primary or secondary element; by measurand.</li>
+<li>Static characteristics: accuracy, precision, sensitivity, linearity, resolution, hysteresis, drift.</li>
+<li>Dynamic characteristic: response time.</li>
+<li>Table: active versus passive, with principle and example for each.</li>
+<li>Example: sensitivity 1.0 V over 100 °C is 10 mV/°C (illustrative numbers).</li>
+<li>Selection: range, accuracy, response time, environment, output form, cost.</li>
+<li>Conclusion: the transducer choice fixes the signal conditioning that follows.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 and the diagram, (b) = points 6-11.</li>
+</ol>
+
+<h4>Q6. Explain the blocks of a DAS in detail, with the ADC resolution for a 10-bit converter on 0 to 5 V.</h4>
+<ol>
+<li>Transducer: converts the measurand to a small electrical signal.</li>
+<li>Signal conditioner: amplification, filtering (four basic filters), isolation, linearisation, excitation.</li>
+<li>Draw Fig 3.7 (transducer and conditioner, with labels for the signal at each step).</li>
+<li>Multiplexer: selects one channel at a time; it does not convert.</li>
+<li>Sample and hold: freezes the level during conversion.</li>
+<li>ADC: $\text{LSB} = \frac{V_{FS}}{2^{n}} = \frac{5}{1024} = 4.883\ \text{mV}$; rounding error $\pm 2.441\ \text{mV}$.</li>
+<li>Draw Fig 3.8 (multiplexer, sample and hold, ADC, digital code).</li>
+<li>Sampling example: 100 kS/s shared by 8 channels gives 12.5 kS/s per channel, one sample every 80 µs.</li>
+<li>Processor, storage and display: scaling and analysis; SSD or HDD; Y/T waveforms, bar graphs, FFT.</li>
+<li>DAC: returns a digital control value to an analog output for a valve or motor; draw Fig 3.9 with it.</li>
+<li>Conclusion: each block changes the signal in one defined way.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6 with Fig 3.7 and 3.8, (b) = points 7-11 with Fig 3.9.</li>
+</ol>
+
+<h4>Q7. Write a short note on signal conditioning.</h4>
+<ol>
+<li>Definition: signal conditioning prepares the output of an analog sensor so that it can be sampled digitally.</li>
+<li>Why needed: sensor outputs are weak, noisy and non-linear; the converter needs a clean signal at a nominal level.</li>
+<li>Draw Fig 3.7 (transducer then conditioner, labelled signal steps).</li>
+<li>Amplification: raises a few millivolts to a nominal range such as 0 to 5 V.</li>
+<li>Filtering: noise comes from electromagnetic fields and voltage potentials; the four filters are low-pass, high-pass, band-pass and band-reject.</li>
+<li>Isolation: separates the sensor circuit electrically, for safety and to break ground loops.</li>
+<li>Linearisation: corrects non-linear sensors such as thermocouples.</li>
+<li>Excitation: supplies a bridge or RTD.</li>
+<li>Each sensor type needs its own conditioner, designed to match it.</li>
+<li>Effect on the digital result: a clean, scaled signal gives a correct code.</li>
+<li>Conclusion: conditioning is the bridge between the sensor and the ADC.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 and Fig 3.7, (b) = points 5-10.</li>
+</ol>
+
+<h4>Q8. Write short notes on signal conditioning. (Past paper May 2025, Q7(c))</h4>
+<ol>
+<li>Define: circuits between the transducer and the ADC that amplify, filter, linearise, isolate and excite the signal.</li>
+<li>Why needed: sensor output is a few mV, noisy and often non-linear; the ADC needs volts inside its range.</li>
+<li>Draw Fig 3.10 (sensor, amplify, filter, linearise and isolate, ADC) as five boxes with arrows.</li>
+<li>Amplification: raises the signal to a usable level, for example 20 mV to 5 V with a gain of 250.</li>
+<li>Filtering: removes electrical noise; mains hum at 50 Hz is the usual case in India.</li>
+<li>Draw Fig 3.11 (the tree of the four filter types): low-pass, high-pass, band-pass, band-reject; cut-off is the 70.7 percent point.</li>
+<li>Linearisation: corrects the non-linear output of a thermocouple or thermistor.</li>
+<li>Isolation: separates the sensor from the computer; protects it and breaks ground loops.</li>
+<li>Excitation and scaling: a stable supply for passive sensors (bridge, RTD) and scaling to the ADC input range.</li>
+<li>Amplifier circuits: differential amplifier (one op-amp, gain R2/R1) and instrumentation amplifier (three op-amps, gain set by Rg); see the next frame.</li>
+<li>Conclusion: the conditioner makes the sensor signal clean, scaled and linear so that the ADC can digitise it.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 with Fig 3.10 and Fig 3.11, (b) = points 6-10 and the conclusion.</li>
+</ol>
+<h4>Q9. Differentiate between a differential amplifier and an instrumentation amplifier. Derive the output of each.</h4>
+<ol>
+<li>Define the differential amplifier: its output is proportional to the difference V2 minus V1, and it rejects a voltage common to both inputs.</li>
+<li>Draw Fig 3.12: one op-amp, inputs through R1 and R3, feedback R2, R4 to ground, with R1 = R3 and R2 = R4.</li>
+<li>Apply the ideal op-amp rules (no current into the inputs, the two inputs at the same voltage) to get Vo = (R2/R1)(V2 - V1).</li>
+<li>Define CMRR = Ad/Ac; in decibels 20 log10(Ad/Ac). Example: Ad = 10 (the gain R2/R1), Ac = 0.01 gives CMRR 1000, which is 60 dB.</li>
+<li>Limitations of the differential amplifier: low input impedance (the resistors load the sensor), and gain depends on matched resistors.</li>
+<li>Define the instrumentation amplifier: three op-amps, high input impedance, high CMRR.</li>
+<li>Draw Fig 3.13: two input stages joined by Rg, followed by a difference stage A3.</li>
+<li>State the IA gain: Vo = (1 + 2R1/Rg)(R3/R2)(V2 - V1). Rg alone changes the gain.</li>
+<li>Worked example: Rg = 1 kΩ, R1 = 12 kΩ, R2 = 10 kΩ, R3 = 100 kΩ gives 25 × 10 = 250; a 20 mV input gives 5.0 V.</li>
+<li>Table: op-amps (1 or 3), input impedance (low or high), gain set by (R2/R1 or Rg), CMRR, typical use (low-impedance differential signal or bridge and thermocouple).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 with Fig 3.12, (b) = points 6-11 with Fig 3.13 and the table.</li>
+</ol>
+<h4>Q10. Explain sampling, quantization and encoding in an ADC. A 10-bit ADC works on 0 to 5 V; find its LSB and the error for an input of 3.3 V.</h4>
+<ol>
+<li>Define the ADC: converts a continuous voltage into an n-bit binary number.</li>
+<li>Sampling: read the input at intervals 1/fs; fs in samples per second.</li>
+<li>Sampling theorem: fs at least 2 fmax; below this aliasing occurs.</li>
+<li>Quantization: round each sample to the nearest of 2^n levels; error at most ±½ LSB.</li>
+<li>Draw Fig 3.14: dashed sine and the solid staircase on the same axes, with the LSB marked.</li>
+<li>Encoding: write the level number in n-bit binary.</li>
+<li>Resolution: 10 bits give 1024 levels; LSB = 5 V / 1024 = 4.8828 mV; maximum error ±2.44 mV.</li>
+<li>Input 3.3 V: code = round(675.84) = 676 = 1010100100; quantized voltage 3.3008 V; error -0.78 mV.</li>
+<li>Multiplexed ADC: one ADC serves N channels, so each channel gets R/N samples per second.</li>
+<li>Conclusion: the ADC resolution sets the smallest voltage it can distinguish.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 with Fig 3.14, (b) = points 6-10 with the worked numbers.</li>
+</ol>
+<h4>Q11. Explain the working of flash, successive approximation, dual-slope and counter ADCs with diagrams. Compare them.</h4>
+<ol>
+<li>Common idea: each converter turns the input into a binary code; they differ in how many steps and how long they take.</li>
+<li>Flash: all 2^n - 1 comparators work at once, then a priority encoder gives the code. Draw Fig 3.15. Fastest; 3-bit needs 7 comparators, 8-bit needs 255.</li>
+<li>Successive approximation: a binary search, one bit at a time from the MSB, DAC output compared with Vin. Draw Fig 3.16 (comparator, SAR logic, SAR register, DAC).</li>
+<li>SAR example: 4-bit, Vfs = 5 V, Vin = 3.3 V: trials 2.5 (keep 1), 3.75 (clear), 3.125 (keep), 3.4375 (clear); code 1010 = 3.125 V in four clock cycles.</li>
+<li>Dual-slope: integrate Vin for fixed t1, then integrate the reference until zero; Vin = Vref t2/t1. Draw Fig 3.17 (rise then fall of the integrator output).</li>
+<li>Dual-slope example: Vref = 2.5 V, t1 = 1000 counts, t2 = 360 counts gives Vin = 0.9 V. Integration averages noise: if t1 is a whole number of 20 ms periods, mains hum at 50 Hz is rejected.</li>
+<li>Counter (ramp): counter increases until the DAC output reaches Vin. Draw Fig 3.18 (start, reset, increase, compare, stop).</li>
+<li>Counter example: 8-bit, Vfs = 5 V, Vin = 3.3 V stops at count 169 (DAC 3.3008 V); worst case 255 clock cycles.</li>
+<li>Comparison table: method, clock cycles, speed, hardware and typical use for the four types.</li>
+<li>Conclusion: flash is fastest and costliest; SAR is the common middle ground; dual-slope is slow and noise-tolerant; counter is simple and slow.</li>
+<li>If asked as 7.5 + 7.5: (a) = flash and SAR with Fig 3.15 and Fig 3.16, (b) = dual-slope and counter with Fig 3.17 and Fig 3.18 and the table.</li>
+</ol>
+<h4>Q12. What is a sample-and-hold circuit? Explain with a diagram, the terms used, and a droop calculation.</h4>
+<ol>
+<li>Define: a circuit that samples the analog input and holds it constant on a capacitor while the ADC converts.</li>
+<li>Why: the input moves during conversion. A 1 kHz, 5 V peak sine has a maximum slope of 31,416 V/s; in 12 µs it changes by 0.377 V (about 309 LSB of a 12-bit, 5 V ADC).</li>
+<li>Draw Fig 3.19: input buffer, switch, hold capacitor to ground, output buffer; label sample and hold.</li>
+<li>Modes: sample (switch closed, capacitor follows input); hold (switch open, capacitor keeps its voltage).</li>
+<li>Draw Fig 3.20: dashed input, solid output that follows during the track part and stays flat during hold.</li>
+<li>Terms: acquisition time (charge to within ½ LSB), aperture time (delay before the switch opens, jitter), droop rate (dV/dt = I_leak/C), hold step (pedestal), feedthrough.</li>
+<li>Droop example: C = 0.1 µF, I_leak = 2 nA gives 20 mV/s; 0.2 mV in 10 ms, below ½ LSB (0.6104 mV).</li>
+<li>Longest hold within ½ LSB: 0.6104 mV × 0.1 µF / 2 nA = 30.5 ms, much longer than the 12 µs conversion.</li>
+<li>With 10 nA leakage the droop in 10 ms is 1.0 mV, which is too large for a 12-bit conversion.</li>
+<li>Conclusion: the S/H keeps the input steady long enough for the ADC; the droop must stay below ½ LSB.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6 with Fig 3.19 and Fig 3.20, (b) = points 7-10 with the droop numbers.</li>
+</ol>
+<h4>Q13. Design a pressure measurement system using a DAS for a range of 0 to 10 bar.</h4>
+<ol>
+<li>Sensor: strain-gauge diaphragm; metal foil (gauge factor about 2) or piezoresistive (larger gauge factor, more temperature-sensitive).</li>
+<li>Bridge: full bridge with four active gauges; Vo = Vex × GF × strain. Draw Fig 3.21 (diamond with G1 to G4).</li>
+<li>Assumed specification: Vex = 5 V, GF = 2, strain 2000 µε at 10 bar, so Vo = 5 × 2 × 0.002 = 20 mV.</li>
+<li>Gain needed: 5 V / 20 mV = 250. Amplifier with Rg = 1 kΩ, R1 = 12 kΩ, R2 = 10 kΩ, R3 = 100 kΩ gives 25 × 10 = 250.</li>
+<li>Draw Fig 3.22 (pressure, bridge, IA, filter, S/H and ADC, processor).</li>
+<li>Sampling: pressure up to 20 Hz gives fs at least 40 Hz; choose 200 Hz; anti-alias cut-off above 20 Hz and below 100 Hz.</li>
+<li>ADC: 12-bit, 0 to 5 V; LSB = 1.2207 mV; 1 LSB = 10 bar / 4096 = 2.44 mbar.</li>
+<li>Codes: 3 bar gives 1229, 5 bar gives 2048, 8 bar gives 3277.</li>
+<li>Processor: pressure (bar) = code × 10 / 4096; calibrate with a known pressure; show and log with a time stamp.</li>
+<li>Note: code 4096 is outside a 12-bit ADC, so treat 10 bar as code 4095.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 with Fig 3.22 and Fig 3.21, (b) = points 6-11 with the codes and the processing rule.</li>
+</ol>
+<h4>Q14. Design a temperature measurement system using a DAS. Compare the sensors and compute the readings for a Pt100 at 100 °C and an LM35 at 25 °C.</h4>
+<ol>
+<li>Sensors: thermocouple (microvolts, non-linear, needs cold-junction compensation), RTD (ohms, close to linear), thermistor (steep, non-linear), LM35 (10 mV per °C, linear).</li>
+<li>Give the comparison table of output, linearity, conditioning and use.</li>
+<li>Draw Fig 3.23: sensor, bridge or cold-junction sensor, IA, linearise and filter, ADC, processor.</li>
+<li>Cold-junction compensation: measure the reference junction temperature and add its equivalent voltage; an uncompensated 25 °C cold junction reads about 25 °C low.</li>
+<li>Pt100: R = R0(1 + αT) = 100 × (1 + 0.00385 × 100) = 138.5 Ω at 100 °C; the change is 0.385 Ω per °C near 0 °C.</li>
+<li>LM35 with a 10-bit ADC on 0 to 5 V: LSB = 4.8828 mV = 0.4883 °C; at 25 °C output 250 mV, code 51, reads 24.90 °C.</li>
+<li>LM35 at 100 °C: output 1000 mV, code 205, reads 100.10 °C.</li>
+<li>Processor converts counts to °C, corrects the non-linear sensors with a table or formula, and logs the result.</li>
+<li>Note: the LM35 output is a voltage, not a temperature; scale it.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 with the table and Fig 3.23, (b) = points 5-9 with the computed readings.</li>
+</ol>
+<h4>Q15. Explain a data logger. How does a DAS differ from a data logger? (Past paper May 2025, Q5(b): the DAS versus data logger part only; for the DAS components part see §3.5)</h4>
+<ol>
+<li>Define: a stand-alone, usually battery-powered device that measures sensor channels at set intervals, time-stamps each reading and stores it in internal memory.</li>
+<li>Draw Fig 3.24: the data path (sensors, conditioning, MUX + ADC, microprocessor, memory) and the support blocks (real-time clock, battery, communication, display).</li>
+<li>Working cycle: the clock triggers the cycle; the multiplexer selects each channel; conditioning and ADC convert; the processor adds the time stamp; the record is stored. Draw Fig 3.25.</li>
+<li>Features: channels, sampling interval, storage (records = memory / bytes per record), battery, download.</li>
+<li>Storage example (assumed layout): 12-byte records, one per minute gives 17,280 bytes per day; 1 MB holds about 60.7 days.</li>
+<li>Difference, point by point: a DAS is usually tied to a computer for real-time display; a data logger runs alone on battery.</li>
+<li>Second difference: a DAS stores on a PC disk; a data logger stores in limited internal memory and is downloaded later.</li>
+<li>Third difference: a DAS has full PC processing; a data logger has a small microprocessor with basic functions.</li>
+<li>Applications of data loggers: weather stations, cold-chain monitoring, long-term industrial and laboratory monitoring.</li>
+<li>The components of a DAS, with the diagram asked in the same question, are in Unit 3 section 3.5 (not this section).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 with Fig 3.24 and Fig 3.25, (b) = points 5-9 with the table and applications.</li>
+</ol>
+<a class="top" href="#top">↑ top</a></section>
+</section>

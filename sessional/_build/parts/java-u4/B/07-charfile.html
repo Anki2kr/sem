@@ -1,0 +1,211 @@
+<section class="topic" id="u4-charfile">
+<h3>4.7 Reading and writing files with character streams</h3>
+<p class="hook">A character stream takes text as characters, so a String goes straight into the file with no byte conversion. <span class="hg">(character = ek akshar, Reader = padhne wala, Writer = likhne wala)</span></p>
+<div class="def"><b>Definition:</b> A <mark>character stream</mark> reads or writes 16-bit Unicode characters. The abstract classes are <code>Reader</code> (input) and <code>Writer</code> (output), and they work in characters. The bytes of a file are turned into characters, and back, by the bridge classes <code>InputStreamReader</code> and <code>OutputStreamWriter</code>. <code>FileReader</code> and <code>FileWriter</code> use these bridge classes inside, with the platform's default encoding. The file classes are <code>FileReader</code> and <code>FileWriter</code>; <code>BufferedReader</code>, <code>BufferedWriter</code> and <code>PrintWriter</code> add buffering and extra methods.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Program<small>write(String)</small></div><div class="n">BufferedWriter<small>keeps text in a buffer</small></div><div class="n">FileWriter<small>chars to bytes</small></div><div class="n hi">student.txt<small>file on disk</small></div>
+</div></div><figcaption><b>Fig 4.46</b> · Wrapping: the program talks to BufferedWriter, which passes text to FileWriter, which writes bytes to the disk</figcaption><p class="draw">✍ Draw it: four boxes in a row, left to right, arrows between them; write the small labels under the boxes.</p></figure>
+<ul>
+<li><mark>FileWriter("name")</mark> creates the file, or <mark>overwrites</mark> it. <code>FileWriter("name", true)</code> is <mark>append mode</mark>: new text goes after the old text (Fig 4.47).</li>
+<li><code>write(String)</code> writes text. FileWriter has no newline method, so put <code>\n</code> inside the string.</li>
+<li><mark>FileReader("name")</mark> with <code>read()</code> returns one character at a time as an int, and -1 at the end. It reads characters, not lines.</li>
+<li><mark>BufferedWriter</mark> holds text in memory and writes it in larger pieces. <code>newLine()</code> writes the line separator of the platform (\n on Linux, \r\n on Windows).</li>
+<li><mark>BufferedReader.readLine()</mark> returns one line without its line terminator, and <mark>null</mark> at the end of the file.</li>
+<li><mark>PrintWriter</mark> offers <code>print()</code>, <code>println()</code> and <code>printf()</code>, the same as System.out. Its methods do not throw IOException; an error only sets a flag that <code>checkError()</code> reports. The constructor <code>PrintWriter(String)</code> does throw the checked FileNotFoundException.</li>
+<li><mark>Scanner(File)</mark> reads a file in tokens: <code>hasNextLine()</code> and <code>nextLine()</code> for lines, <code>next()</code> and <code>nextInt()</code> for single items. The constructor throws the checked FileNotFoundException, so the method must declare or catch it.</li>
+<li><mark>Close the writer.</mark> A BufferedWriter or FileWriter keeps some text in memory. If close() is not called, that text may never reach the file. <code>flush()</code> pushes the buffer out without closing. It matters for buffered writers such as BufferedWriter and PrintWriter; a FileOutputStream does not buffer, so its flush() does nothing useful.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Class</th><th>Direction</th><th>Main methods</th><th>Extra over the basic class</th></tr>
+<tr><td>FileReader</td><td>input</td><td><code>read()</code> one char at a time</td><td>None</td></tr>
+<tr><td>FileWriter</td><td>output</td><td><code>write(String)</code>, <code>write(int)</code></td><td>Overwrite or append mode</td></tr>
+<tr><td>BufferedReader</td><td>input</td><td><code>readLine()</code>, <code>read()</code></td><td>Buffer; reads whole lines</td></tr>
+<tr><td>BufferedWriter</td><td>output</td><td><code>write(String)</code>, <code>newLine()</code>, <code>flush()</code></td><td>Buffer; platform newline</td></tr>
+<tr><td>PrintWriter</td><td>output</td><td><code>print()</code>, <code>println()</code>, <code>printf()</code></td><td>Formatted output; no IOException</td></tr>
+<tr><td>Scanner</td><td>input</td><td><code>nextLine()</code>, <code>next()</code>, <code>nextInt()</code>, <code>hasNextLine()</code></td><td>Splits text into tokens</td></tr>
+</table></div>
+<div class="tw"><table>
+<tr><th>Basis</th><th>Byte streams</th><th>Character streams</th></tr>
+<tr><td>Data unit</td><td>Byte (8 bits)</td><td>Character (16-bit Unicode)</td></tr>
+<tr><td>Main classes</td><td>InputStream, OutputStream</td><td>Reader, Writer</td></tr>
+<tr><td>Main purpose</td><td>Binary data</td><td>Text data</td></tr>
+<tr><td>Typical usage</td><td>Images, audio, PDFs</td><td>Text documents</td></tr>
+<tr><td>Encoding</td><td>No automatic text decoding at the stream level</td><td>Characters converted to bytes and back (bridge classes such as InputStreamReader)</td></tr>
+<tr><td>Read and write methods</td><td>read(), write()</td><td>read(), write()</td></tr>
+<tr><td>Examples</td><td>FileInputStream, FileOutputStream</td><td>FileReader, FileWriter</td></tr>
+<tr><td>Buffered versions</td><td>BufferedInputStream</td><td>BufferedReader, BufferedWriter</td></tr>
+</table></div>
+<p>Important: use byte streams for binary data and character streams for text. Choosing the correct stream keeps the data intact.</p>
+<figure class="fig"><div class="canvas"><div class="boxes c2">
+<div class="b"><b>Overwrite (default)</b>FileWriter("student.txt"). Old content is removed. New text starts at the top of an empty file.</div>
+<div class="b hi"><b>Append</b>FileWriter("student.txt", true). Old content stays. New text is added after the last character.</div>
+</div></div><figcaption><b>Fig 4.47</b> · Overwrite and append modes of FileWriter</figcaption><p class="draw">✍ Draw it: two boxes side by side; in the left one show a file with old text replaced, in the right one old text followed by new text.</p></figure>
+<p>Program 1: write two lines, append a third line, then read the whole file back character by character.</p>
+<pre class="code" data-file="CharWriteAppendDemo.java"><code><span class="c">// ready to run: creates student.txt itself, no input</span>
+import java.io.*;
+
+public class CharWriteAppendDemo {
+    public static void main(String[] args) throws IOException {
+        FileWriter fw = new FileWriter("student.txt");       <span class="c">// creates or overwrites</span>
+        fw.write("Student Name: Rahul\n");
+        fw.write("Course: Java\n");
+        fw.close();
+
+        fw = new FileWriter("student.txt", true);            <span class="c">// true = append mode</span>
+        fw.write("Result: Pass\n");
+        fw.close();
+
+        FileReader fr = new FileReader("student.txt");
+        int ch;
+        while ((ch = fr.read()) != -1) {                     <span class="c">// one character per call</span>
+            System.out.print((char) ch);
+        }
+        fr.close();
+    }
+}</code></pre>
+<pre class="out">Student Name: Rahul
+Course: Java
+Result: Pass</pre>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">try (BufferedWriter bw = new BufferedWriter(new FileWriter("data.txt")))</div>
+<div class="n hi">Use the resource: write, newLine</div>
+<div class="n">Block ends: close() is called automatically, even after an exception</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.48</b> · try-with-resources: the resource named in the brackets is closed when the block ends</figcaption><p class="draw">✍ Draw it: vertical flowchart, oval Start and Stop, three boxes between; shade the middle box.</p></figure>
+<p>Program 2: write two lines with a BufferedWriter, then read them with a BufferedReader in a readLine loop.</p>
+<pre class="code" data-file="BufferedFileDemo.java"><code><span class="c">// ready to run: creates data.txt itself, no input</span>
+import java.io.*;
+
+public class BufferedFileDemo {
+    public static void main(String[] args) throws IOException {
+        BufferedWriter bw = new BufferedWriter(new FileWriter("data.txt"));
+        bw.write("Java I/O");
+        bw.newLine();                         <span class="c">// platform line separator</span>
+        bw.write("Buffered Writer Example");
+        bw.newLine();
+        bw.close();                           <span class="c">// flushes the buffer to the file</span>
+
+        BufferedReader br = new BufferedReader(new FileReader("data.txt"));
+        String line;
+        int count = 0;
+        while ((line = br.readLine()) != null) {   <span class="c">// null = end of file</span>
+            count++;
+            System.out.println(count + ": " + line);
+        }
+        br.close();
+    }
+}</code></pre>
+<pre class="out">1: Java I/O
+2: Buffered Writer Example</pre>
+<p>Program 3: PrintWriter inside try-with-resources writes a formatted record, then a Scanner reads the file line by line.</p>
+<pre class="code" data-file="PrintWriterDemo.java"><code><span class="c">// ready to run: creates result.txt itself, no input</span>
+import java.io.*;
+import java.util.Scanner;
+
+public class PrintWriterDemo {
+    public static void main(String[] args) throws IOException {
+        try (PrintWriter pw = new PrintWriter("result.txt")) {
+            pw.println("Name: Amit");
+            pw.println("Roll No: 101");
+            pw.printf("Marks: %.2f%n", 92.5);     <span class="c">// %n = line separator</span>
+        }                                         <span class="c">// pw is closed here</span>
+        Scanner sc = new Scanner(new File("result.txt"));
+        while (sc.hasNextLine()) {
+            System.out.println(sc.nextLine());
+        }
+        sc.close();
+    }
+}</code></pre>
+<pre class="out">Name: Amit
+Roll No: 101
+Marks: 92.50</pre>
+<p>Program 4: read a name and marks from the keyboard, write them to myfile.txt, then show the file. The input line is typed in the terminal; the checker feeds it from data-stdin.</p>
+<p>Input typed: Amit, then 88</p>
+<pre class="code" data-file="KeyboardToFileDemo.java" data-stdin="Amit|88"><code><span class="c">// reads two lines from the keyboard (console input is in section 4.4)</span>
+import java.io.*;
+
+public class KeyboardToFileDemo {
+    public static void main(String[] args) throws IOException {
+        BufferedReader kb = new BufferedReader(new InputStreamReader(System.in));
+        System.out.println("Enter name:");
+        String name = kb.readLine();
+        System.out.println("Enter marks:");
+        String marks = kb.readLine();
+        BufferedWriter bw = new BufferedWriter(new FileWriter("myfile.txt"));
+        bw.write("Name: " + name);
+        bw.newLine();
+        bw.write("Marks: " + marks);
+        bw.newLine();
+        bw.close();
+        BufferedReader fr = new BufferedReader(new FileReader("myfile.txt"));
+        String line;
+        while ((line = fr.readLine()) != null) {
+            System.out.println(line);
+        }
+        fr.close();
+    }
+}</code></pre>
+<pre class="out">Enter name:
+Enter marks:
+Name: Amit
+Marks: 88</pre>
+<p>Program 5: write a three-line file, then count its lines, words and characters (the newline characters are counted as characters).</p>
+<pre class="code" data-file="LineWordCharCount.java"><code><span class="c">// ready to run: creates sample.txt itself, no input</span>
+import java.io.*;
+
+public class LineWordCharCount {
+    public static void main(String[] args) throws IOException {
+        BufferedWriter bw = new BufferedWriter(new FileWriter("sample.txt"));
+        bw.write("Java is object oriented\n");
+        bw.write("Files store data\n");
+        bw.write("Readers read lines\n");
+        bw.close();
+        BufferedReader br = new BufferedReader(new FileReader("sample.txt"));
+        String line;
+        int lines = 0, words = 0, chars = 0;
+        while ((line = br.readLine()) != null) {
+            lines++;
+            chars += line.length() + 1;             <span class="c">// +1 for the \n that readLine removed</span>
+            String t = line.trim();
+            if (!t.isEmpty()) words += t.split("\\s+").length;   <span class="c">// words = pieces between spaces</span>
+        }
+        br.close();
+        System.out.println("Lines: " + lines);
+        System.out.println("Words: " + words);
+        System.out.println("Characters: " + chars);
+    }
+}</code></pre>
+<pre class="out">Lines: 3
+Words: 10
+Characters: 60</pre>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">Write sample.txt (3 lines), close it</div>
+<div class="n hi">readLine() until null</div>
+<div class="n">lines++ ; words += pieces ; chars += length + 1</div>
+<div class="n">Print the three totals</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.49</b> · Counting program: write the file, read it line by line, add up three totals</figcaption><p class="draw">✍ Draw it: vertical flowchart with ovals at both ends and four boxes between; shade the readLine box and write "repeat until null" beside it.</p></figure>
+<p>General steps of every file program (class notes, section 10.6):</p>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">Specify the file path</div>
+<div class="n">Open the file with a File object and a stream</div>
+<div class="n hi">Select the I/O stream (byte or character)</div>
+<div class="n">Read data, or write data</div>
+<div class="n">Close the stream</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.50</b> · General steps of file handling: name the file, open it with a stream, read or write, close</figcaption><p class="draw">✍ Draw it: vertical flowchart with ovals at Start and Stop and five boxes between; shade the Select the I/O stream box and the Read data, or write data box.</p></figure>
+<div class="ex"><b>Example</b>
+<div class="step">Line 1 "Java is object oriented" has 23 characters and 4 words; with its newline it adds 24 to chars.</div>
+<div class="step">Line 2 "Files store data" has 16 characters and 3 words; with its newline it adds 17.</div>
+<div class="step">Line 3 "Readers read lines" has 18 characters and 3 words; with its newline it adds 19.</div>
+<div class="step">Total: lines 3, words 4 + 3 + 3 = 10, characters 24 + 17 + 19 = 60.</div>
+<span class="ans">Lines: 3, Words: 10, Characters: 60, as printed by Program 5.</span></div>
+<div class="mn"><b>Mnemonic</b> <b>Plain overwrites, true appends</b>: FileWriter("f") erases the file; FileWriter("f", true) adds to its end.</div>
+<div class="note"><b>Common mistake:</b> calling <code>new FileWriter("student.txt")</code> again in a later run. The earlier text is erased. Use the second argument <code>true</code> to keep it.</div>
+<div class="note"><b>Common mistake:</b> counting every newLine() as one character. On Windows newLine() writes two characters (\r\n), so the character count changes. Program 5 writes \n directly, so each line adds exactly 1.</div>
+<div class="note"><b>Common mistake:</b> using FileReader's read() to get lines. It returns one character, not one line; use BufferedReader.readLine().</div>
+<div class="recall"><b>Quick recall</b> FileWriter/FileReader handle chars; add true for append; BufferedWriter gives newLine(), BufferedReader gives readLine() (null at end); PrintWriter gives printf and no IOException; close (or try-with-resources) saves the buffer.</div>
+<a class="top" href="#top">↑ top</a></section>

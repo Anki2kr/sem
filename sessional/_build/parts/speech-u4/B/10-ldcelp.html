@@ -1,0 +1,82 @@
+<section class="topic" id="u4-ldcelp">
+<h3>4.10 Low-Delay CELP (LD-CELP)</h3>
+<p class="hook">LD-CELP keeps the delay tiny by coding 5 samples at a time and by never waiting for future samples: all the adaptation is done from past decoded speech. <span class="hg">(chhote vectors, peeche ki history se adapt, aage ka wait nahi)</span></p>
+<div class="def"><b>Definition:</b> <mark>Low-Delay CELP</mark> is a CELP coder whose algorithmic delay is kept very small. It uses short excitation vectors and <mark>backward adaptation</mark> of the LPC synthesis filter and the gain, so it needs no frame buffering and no look-ahead. ITU-T G.728 is the standard example, with a delay of 0.625 ms.</div>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Frame buffering (wait for a full frame)</div>
+<div class="n">Look-ahead (future samples)</div>
+<div class="n">Processing (search, bit packing)</div>
+<div class="n">Transmission (bits on the link)</div>
+</div></div>
+<figcaption><b>Fig 4.43</b> · The four parts of coding delay; LD-CELP removes the first two</figcaption>
+<p class="draw">✍ Draw it: four boxes in a row, left to right: frame buffering, look-ahead, processing, transmission; mark the first two with a tick.</p></figure>
+
+<ul>
+<li><mark>Where delay comes from</mark>:
+  <ol>
+  <li><b>Frame buffering</b>: the encoder must collect a whole frame before it can code it (G.729: 10 ms frames).</li>
+  <li><b>Look-ahead</b>: extra future samples are needed for the analysis window (G.729: 5 ms).</li>
+  <li><b>Processing</b>: time for the search and the bit packing.</li>
+  <li><b>Transmission</b>: time to send the bits over the link.</li>
+  </ol>
+  The algorithmic delay is buffering plus look-ahead. <span class="hg">(coder ka apna delay = buffering + look-ahead)</span>
+</li>
+<li><mark>Why low delay matters</mark>: in a two-way call, a long round-trip delay makes echo more annoying and conversation feel slow. Delay also adds up when speech passes through several coders in a network (tandeming).</li>
+<li><mark>Delay limits</mark>: ITU-T Recommendation G.114 (see Unit I): up to 150 ms one-way delay is acceptable for most users, 150-400 ms depends on the application, above 400 ms is unacceptable.</li>
+<li><mark>Vector size</mark>: LD-CELP searches 5 samples at a time. At 8 kHz, 5 samples last $5 \times 0.125 = 0.625$ ms, so the coder never waits for a 10 to 30 ms frame.</li>
+<li><mark>Backward LPC</mark>: the 50th-order synthesis filter is re-estimated from past decoded speech every 4 vectors, that is every 20 samples (2.5 ms). Nothing has to be sent.</li>
+<li><mark>Backward gain</mark>: the excitation gain is predicted from past gains by a 10th-order predictor on the log gain.</li>
+<li><mark>Weighting filter</mark>: the perceptual weighting filter is computed in the encoder by LPC analysis of past input speech (backward in time), so nothing is transmitted. The 50th-order synthesis filter and the gain are backward-adapted from past decoded speech and excitation, which the decoder also has.</li>
+<li><mark>Result</mark>: G.728 has an algorithmic delay of 0.625 ms and a one-way coding delay under 2 ms, at 16 kbps (§4.13).</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 230" width="720">
+<text class="b" x="360" y="20">Forward: parameters are sent</text>
+<rect x="20" y="36" width="200" height="40" rx="6"/><text x="120" y="60">Frame analysis</text>
+<path class="arr" d="M220 56 H256"/>
+<rect class="hi" x="260" y="36" width="200" height="40" rx="6"/><text x="360" y="60">Bits: LPC + gain</text>
+<path class="arr" d="M460 56 H496"/>
+<rect x="500" y="36" width="200" height="40" rx="6"/><text x="600" y="60">Decoder uses bits</text>
+<text class="b" x="360" y="120">Backward: nothing is sent</text>
+<rect x="20" y="136" width="200" height="40" rx="6"/><text x="120" y="160">Past decoded speech</text>
+<path class="arr" d="M220 156 H256"/>
+<rect class="hi" x="260" y="136" width="200" height="40" rx="6"/><text x="360" y="160">Re-estimate LPC</text>
+<path class="arr" d="M460 156 H496"/>
+<rect x="500" y="136" width="200" height="40" rx="6"/><text x="600" y="160">Same on both sides</text>
+</svg></div>
+<figcaption><b>Fig 4.44</b> · Forward adaptation sends its parameters; backward adaptation re-estimates them from past decoded speech at both ends</figcaption>
+<p class="draw">✍ Draw it: two rows of three boxes. Top row labelled forward: frame analysis, bits, decoder. Bottom row labelled backward: past decoded speech, re-estimate, same on both sides.</p></figure>
+
+<div class="tw"><table>
+<tr><th>Point</th><th>Forward adaptation</th><th>Backward adaptation</th></tr>
+<tr><td><b>Parameters come from</b></td><td>The current frame (encoder side)</td><td>Past decoded speech (both sides)</td></tr>
+<tr><td><b>Side information sent</b></td><td>Yes, bits every frame</td><td>No</td></tr>
+<tr><td><b>Look-ahead needed</b></td><td>Yes, for the analysis window</td><td>No</td></tr>
+<tr><td><b>Accuracy</b></td><td>Matches the current frame</td><td>Lags a little behind the speech</td></tr>
+<tr><td><b>Example in this unit</b></td><td>G.729 (LSP, pitch and gains sent)</td><td>G.726 and G.728 (no parameters sent)</td></tr>
+</table></div>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Past decoded speech</div>
+<div class="ar">backward</div>
+<div class="n">LPC and gain re-estimated (every 2.5 ms)</div>
+<div class="n">Synthesis filter (50th order)</div>
+<div class="n">Search 5-sample vector</div>
+</div></div>
+<figcaption><b>Fig 4.45</b> · LD-CELP loop: the synthesis filter comes from past decoded speech, so only the 10-bit index is sent for each vector</figcaption>
+<p class="draw">✍ Draw it: four boxes in a row with the first arrow labelled backward; under the last box, write index out (10 bits).</p></figure>
+
+<div class="ex"><b>Worked Example: One vector in time</b>
+<div class="step">Sampling rate 8000 samples/s, so one sample lasts $1/8000 = 0.125$ ms.</div>
+<div class="step">One vector = 5 samples, so duration $= 5 \times 0.125 = 0.625$ ms. Vectors per second $= 8000 / 5 = 1600$.</div>
+<div class="step">LPC update every 4 vectors = 20 samples, so $20 \times 0.125 = 2.5$ ms.</div>
+<span class="ans">One vector = 0.625 ms; 1600 vectors per second; LPC re-estimated every 2.5 ms (400 times per second).</span>
+</div>
+
+<div class="mn"><b>Mnemonic</b> "SBN" for LD-CELP: Short vectors, Backward adaptation, No look-ahead.</div>
+
+<div class="note"><b>Common mistake:</b> low delay is not low bit rate. LD-CELP at 16 kbps (G.728) has less delay than G.729 at 8 kbps, which has a 15 ms algorithmic delay. The two numbers measure different things.</div>
+
+<div class="recall"><b>Quick recall</b> Delay = buffering + look-ahead + processing + transmission. LD-CELP: 5-sample vectors (0.625 ms), backward LPC every 2.5 ms, backward gain, no look-ahead. G.728 algorithmic delay 0.625 ms.</div>
+<a class="top" href="#top">↑ top</a></section>

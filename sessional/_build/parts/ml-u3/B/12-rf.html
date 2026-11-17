@@ -1,0 +1,64 @@
+<section class="topic" id="u3-rf">
+<h3>3.12 Random forests</h3>
+<p class="hook">Bagging with one extra rule: at every split, a tree may look at only a few random features. No single strong feature can dominate every tree, so the trees disagree more and their vote is more reliable. <span class="hg">(har split par sirf kuch features dekho)</span></p>
+<div class="def"><b>Definition:</b> A <mark>random forest</mark> is bagging of decision trees with one extra rule: each tree is grown on a bootstrap sample, and at each split only a <mark>random subset of m features</mark> out of the p available is considered for the best split.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 230" width="680">
+<text class="l" x="20" y="66">split 1</text>
+<rect class="hi" x="130" y="40" width="100" height="40" rx="6"/><text x="180" y="65">x1</text>
+<rect x="260" y="40" width="100" height="40" rx="6"/><text x="310" y="65">x2</text>
+<rect class="hi" x="390" y="40" width="100" height="40" rx="6"/><text x="440" y="65">x3</text>
+<rect x="520" y="40" width="100" height="40" rx="6"/><text x="570" y="65">x4</text>
+<text class="l" x="20" y="146">split 2</text>
+<rect x="130" y="120" width="100" height="40" rx="6"/><text x="180" y="145">x1</text>
+<rect class="hi" x="260" y="120" width="100" height="40" rx="6"/><text x="310" y="145">x2</text>
+<rect x="390" y="120" width="100" height="40" rx="6"/><text x="440" y="145">x3</text>
+<rect class="hi" x="520" y="120" width="100" height="40" rx="6"/><text x="570" y="145">x4</text>
+<text class="s" x="340" y="200">p = 4 features, m = 2 tried per split; the highlighted pair is different at each split</text>
+</svg></div><figcaption><b>Fig 3.52</b> · Random forest feature sampling: each split gets a fresh random subset of m = 2 features out of p = 4</figcaption><p class="draw">✍ Draw it: two rows of four small boxes (x1 to x4); in row 1 shade x1 and x3, in row 2 shade x2 and x4; write "split 1" and "split 2" on the left.</p></figure>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Training data (n rows), B trees, m features per split</div>
+<div class="n">Draw a bootstrap sample (n rows, with replacement)</div>
+<div class="n">Grow the tree: at each node pick m random features, take the best split</div>
+<div class="n">Store the tree; keep its out-of-bag rows</div>
+<div class="n d">B trees built?</div>
+<div class="n hi">Aggregate: majority vote or average</div>
+<div class="n io">Output prediction</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.51</b> · Random forest algorithm: bootstrap rows, random features at every split, B trees, then vote or average</figcaption><p class="draw">✍ Draw it: oval, parallelogram, three process boxes, diamond "B trees built?" with a loop back, a highlighted box, parallelogram, oval.</p></figure>
+<ul>
+<li><mark>Two randomnesses</mark>: random <b>rows</b> (bootstrap, as in bagging) and random <b>features</b> (m of p at every split).</li>
+<li><mark>Typical m</mark> (a common rule of thumb): $\sqrt{p}$ for classification and $p/3$ for regression. Library defaults differ, so check the documentation of the version you use.</li>
+<li><mark>Special case</mark>: if m = p, every split sees all features, and the random forest becomes bagging.</li>
+<li><mark>Why the features help</mark>: one strong predictor would otherwise dominate every tree and make them similar. A fresh feature sample per split makes the trees less alike, so the vote gains more.</li>
+<li><mark>Prediction</mark>: classification by majority vote of the trees; regression by the average of the trees' numbers.</li>
+<li><mark>OOB error</mark>: predict each row only with the trees that did not see it (about 36.8% of trees), then score. This gives a test-like error without a separate test set.</li>
+<li><mark>Feature importance</mark>: measure how much splits on a feature reduce impurity across the forest, or how much accuracy falls when that feature is shuffled.</li>
+<li><mark>Advantages</mark>: large accuracy gains from many trees; handles high-dimensional data efficiently. <mark>Limitation</mark>: some loss of interpretability.</li>
+</ul>
+<h4>Worked arithmetic: features per split</h4>
+<div class="ex"><b>Example</b> · how many features each split may try (computed in Python)
+<div class="step">Classification with p = 13: $\sqrt{13} = 3.606$, so m = 3 (round down)</div>
+<div class="step">Regression with p = 13: $13 / 3 = 4.333$, so m = 4 (round down)</div>
+<div class="step">Iris (p = 4), classification: $\sqrt{4} = 2$, so each split tries 2 of the 4 features</div>
+<span class="ans">Iris bagging exercise used max_features = 3 of 4 (75%), not 2.</span></div>
+<h4>Decision tree versus bagging versus random forest</h4>
+<div class="tw"><table><tr><th>Point</th><th>One decision tree</th><th>Bagging</th><th>Random forest</th></tr>
+<tr><td>Rows per tree</td><td>All rows</td><td>Bootstrap sample</td><td>Bootstrap sample</td></tr>
+<tr><td>Features per split</td><td>All p</td><td>All p</td><td>Random m of p</td></tr>
+<tr><td>Trees' similarity</td><td>One tree</td><td>Trees can look alike</td><td>Less alike, so the vote gains more</td></tr>
+<tr><td>Combined by</td><td>Not needed</td><td>Vote or average</td><td>Vote or average</td></tr>
+<tr><td>Variance</td><td>High</td><td>Lower</td><td>Usually the lowest of the three</td></tr>
+<tr><td>Interpretability</td><td>Easy to read</td><td>Hard</td><td>Hardest</td></tr></table></div>
+<h4>The iris exercise: what can and cannot be concluded</h4>
+<ul>
+<li>Bagging: 100 trees, max_features = 3, random_state = 0. The notes report a test score of 0.9555555555555556. The test set has 0.3 × 150 = 45 flowers, and $43/45 = 0.9556$, so the bagged model got 2 of 45 wrong.</li>
+<li>Random forest: 100 trees, max_depth = 2. The notes show <b>no</b> output for this cell, and its train-test split has no fixed random_state, so its score changes from run to run.</li>
+<li>The notes conclude the two results are "the same". That is not shown: the trees differ in depth (2 versus unlimited) and in features per split (2 versus 3), and the notes report only the bagging score.</li>
+</ul>
+<div class="note"><b>Common mistake:</b> the notes say "the final accuracy values of the model are given by the means of accuracies of each individual decision tree". Wrong: a forest does not average the trees' accuracies. It takes a majority vote (classification) or averages the trees' predicted numbers (regression).</div>
+<div class="note"><b>Common mistake:</b> the notes say random forests are "generally not applied for regression problems". Wrong as a general claim: regression forests are common (the notes' own code imports RandomForestRegressor). Random forests can be less good than boosting in some cases, but that is not a reason to avoid them for regression.</div>
+<div class="mn"><b>Mnemonic</b> <b>"B-F-V"</b>: <b>B</b>ootstrap rows, <b>F</b>eature subset at every split, <b>V</b>ote (or average) the trees.</div>
+<div class="recall"><b>Quick recall</b> Random forest = bagging + m random features per split (√p for classification, p/3 for regression, check your library). Prediction: vote or average, never the mean of tree accuracies. m = p gives bagging. OOB rows give a free error estimate.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

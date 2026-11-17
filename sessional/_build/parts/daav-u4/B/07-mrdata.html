@@ -1,0 +1,60 @@
+<section class="topic" id="u4-mrdata">
+<h3>4.7 MapReduce for data analysis</h3>
+<p class="hook">An analysis question becomes a MapReduce job once you decide two things: what the key is and what the value is. <span class="hg">(key kya hai, value kya hai, yahi design hai)</span></p>
+<div class="def"><b>Definition:</b> To run a data analysis in MapReduce, the programmer writes a <mark>mapper</mark> that emits (key, value) pairs for each record, an optional <mark>combiner</mark> that pre-aggregates those pairs on the mapper's node, a <mark>partitioner</mark> that decides which reducer gets each key, and a <mark>reducer</mark> that aggregates all values of one key. The framework does the shuffle and sort between them.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 760 345" width="760">
+<text class="b" x="80" y="30">Split</text><text class="b" x="215" y="30">Map</text><text class="b" x="355" y="30">Combiner</text><text class="b" x="525" y="30">Shuffle and sort</text><text class="b" x="690" y="30">Reduce</text>
+<rect x="20" y="50" width="120" height="80" rx="6"/><text x="80" y="95">deer bear river</text>
+<rect x="20" y="145" width="120" height="80" rx="6"/><text x="80" y="190">car car river</text>
+<rect x="20" y="240" width="120" height="80" rx="6"/><text x="80" y="285">deer car bear</text>
+<rect x="160" y="50" width="110" height="80" rx="6"/><text x="215" y="72">(deer,1)</text><text x="215" y="94">(bear,1)</text><text x="215" y="116">(river,1)</text>
+<rect x="160" y="145" width="110" height="80" rx="6"/><text x="215" y="167">(car,1)</text><text x="215" y="189">(car,1)</text><text x="215" y="211">(river,1)</text>
+<rect x="160" y="240" width="110" height="80" rx="6"/><text x="215" y="262">(deer,1)</text><text x="215" y="284">(car,1)</text><text x="215" y="306">(bear,1)</text>
+<rect x="300" y="50" width="110" height="80" rx="6"/><text x="355" y="72">(bear,1)</text><text x="355" y="94">(deer,1)</text><text x="355" y="116">(river,1)</text>
+<rect x="300" y="145" width="110" height="80" rx="6"/><text x="355" y="167">(car,2)</text><text x="355" y="189">(river,1)</text>
+<rect x="300" y="240" width="110" height="80" rx="6"/><text x="355" y="262">(bear,1)</text><text x="355" y="284">(car,1)</text><text x="355" y="306">(deer,1)</text>
+<rect class="hi" x="440" y="50" width="170" height="270" rx="6"/><text x="525" y="95">bear → [1,1]</text><text x="525" y="160">car → [2,1]</text><text x="525" y="225">deer → [1,1]</text><text x="525" y="290">river → [1,1]</text><text class="s" x="525" y="312">partition: hash(key) mod r</text>
+<rect x="640" y="75" width="100" height="40" rx="6"/><text x="690" y="100">(bear, 2)</text>
+<rect x="640" y="140" width="100" height="40" rx="6"/><text x="690" y="165">(car, 3)</text>
+<rect x="640" y="205" width="100" height="40" rx="6"/><text x="690" y="230">(deer, 2)</text>
+<rect x="640" y="270" width="100" height="40" rx="6"/><text x="690" y="295">(river, 2)</text>
+<path class="arr" d="M140 90 H160"/><path class="arr" d="M140 185 H160"/><path class="arr" d="M140 280 H160"/>
+<path class="arr" d="M270 90 H300"/><path class="arr" d="M270 185 H300"/><path class="arr" d="M270 280 H300"/>
+<path class="arr" d="M410 90 H440"/><path class="arr" d="M410 185 H440"/><path class="arr" d="M410 280 H440"/>
+<path class="arr" d="M610 95 H640"/><path class="arr" d="M610 160 H640"/><path class="arr" d="M610 225 H640"/><path class="arr" d="M610 290 H640"/>
+</svg></div><figcaption><b>Fig 4.40</b> · Word count with a combiner: the same three lines as Fig 1.18, with real keys and values at every stage (9 pairs from the mappers, 8 after the combiner)</figcaption><p class="draw">✍ Draw it: five columns left to right (Split, Map, Combiner, Shuffle and sort, Reduce). Three small boxes in the first three columns, one tall box for shuffle and sort, four small boxes for reduce. Arrows between columns; label the tall box "partition: hash(key) mod r".</p></figure>
+<ul>
+<li><mark>Mapper</mark>: runs once per input record. It emits zero, one or many (key, value) pairs. In word count it emits (word, 1) for every word, so the three lines give 9 pairs.</li>
+<li><mark>Mapper rule</mark>: avoid calling an external database for each record. Many mappers run in parallel, so they all hit that database at once and it becomes the bottleneck.</li>
+<li><mark>Combiner</mark>: a "mini-reducer" that runs on one mapper's output before the shuffle. In Fig 4.40 it cuts 9 pairs to 8 (the mapper for "car car river" sends (car,2) and (river,1) instead of three pairs). <span class="hg">(network par kam data jaata hai)</span></li>
+<li><mark>Combiner rule</mark>: the framework may run it zero, one or many times. The job must give the same answer with or without it.</li>
+<li><mark>Reducer as combiner</mark>: a reducer can be reused as the combiner only when the operation is associative and commutative, such as sum or maximum. A mean is not (see the worked example).</li>
+<li><mark>Partitioner</mark>: decides the reducer for each key. The default is hash(key) mod r, where r is the number of reduce tasks. It looks at the key only and ignores the value.</li>
+<li><mark>Uneven load</mark>: some keys have far more values than others (word frequencies are very skewed), so reducers get unequal work even when the key hash is fair.</li>
+<li><mark>Shuffle and sort</mark>: all values of one key are brought to one reducer, and keys arrive sorted. The order of the values for one key is not guaranteed.</li>
+<li><mark>Reducer</mark>: called once per key with the key and an iterator over its values. It emits zero or more pairs, and the output key may differ from the input key in Hadoop.</li>
+<li><mark>Output</mark>: each reducer writes one file to HDFS, so r reducers give r output files.</li>
+</ul>
+<h4>How common analysis tasks map to MapReduce</h4>
+<div class="tw"><table>
+<tr><th>Analysis task</th><th>Mapper emits</th><th>Reducer does</th><th>Reducers needed?</th></tr>
+<tr><td>Counting or summing (word count, sales per store)</td><td>(item, 1) or (item, amount)</td><td>Sum the values of each key</td><td>Yes</td></tr>
+<tr><td>Searching or filtering (find the log lines with an error code)</td><td>Only the matching records</td><td>Nothing; output goes straight to HDFS</td><td>No (map-only job)</td></tr>
+<tr><td>Sorting records by a field</td><td>(field value, whole record)</td><td>Identity: write each value out</td><td>Yes (the shuffle does the sort)</td></tr>
+<tr><td>Join of two tables on a column</td><td>(join column, record tagged with its table)</td><td>Pair records of the two tables that share a key</td><td>Yes (reduce-side join)</td></tr>
+</table></div>
+<ul>
+<li><mark>Secondary sort</mark>: Hadoop sorts by key only. To get the values of one key in order (for example, sensor readings by time), move part of the value into a composite key (sensor id, time). Sort by both parts, partition by the sensor id only, and group by the sensor id only. <span class="hg">(value ko key mein daalo)</span></li>
+<li><mark>Compression</mark>: it trades CPU time for less disk and network traffic. In an inverted index, the document ids in a posting list are stored as d-gaps (differences between neighbouring ids), and Golomb or gamma codes store those small numbers in few bits.</li>
+</ul>
+<div class="ex"><b>Example</b> Average of values per key, with and without a combiner. Key "A" has values 2 and 4 in one mapper, and key "A" has value 6 in another mapper.
+<div class="step">Wrong: combiner averages each mapper. Mapper 1 gives mean (2 + 4) / 2 = 3. Mapper 2 gives mean 6 / 1 = 6.</div>
+<div class="step">Reducer averages the two means: (3 + 6) / 2 = 4.5.</div>
+<div class="step">True mean of all three values: (2 + 4 + 6) / 3 = 4.</div>
+<div class="step">Right: the combiner emits (sum, count) pairs. Mapper 1 gives (6, 2), mapper 2 gives (6, 1). Reducer computes (6 + 6) / (2 + 1) = 4.</div>
+<span class="ans">Mean with a combiner = 4.0 only when the combiner passes on (sum, count), not the mean.</span></div>
+<div class="mn"><b>Mnemonic</b> <b>M C P S R</b> = "<b>M</b>y <b>C</b>ute <b>P</b>et <b>S</b>leeps <b>R</b>ight": Map, Combine, Partition, Shuffle and sort, Reduce.</div>
+<div class="note"><b>Common mistake:</b> A combiner that outputs averages gives a wrong answer (4.5 instead of 4 above). Pass (sum, count) and divide once in the reducer.</div>
+<div class="recall"><b>Quick recall</b> Mapper emits pairs; combiner is an optional local reducer; partitioner = hash(key) mod r; shuffle and sort groups by key; reducer gets (key, values); counting needs a reducer, filtering does not.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

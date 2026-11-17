@@ -1,0 +1,67 @@
+<h4>Explain the working of the following phases of MapReduce with an example: (i) Map phase (ii) Shuffle and sort phase (iii) Reducer phase.</h4>
+<ol>
+<li>Intro: MapReduce runs a job in phases that pass (key, value) pairs; the input is split and each split goes to one map task.</li>
+<li>Map phase: the user's map function runs once per record and emits zero, one or many (key, value) pairs. Example: "deer bear river" gives (deer,1), (bear,1), (river,1).</li>
+<li>Map phase, map output: the pairs are written to the map node's local disk, not to HDFS.</li>
+<li>Shuffle and sort phase: the framework sends each key's pairs to one reducer (hash of key mod number of reducers), groups all values of a key, and sorts the keys.</li>
+<li>Draw Fig 4.40 (word count with combiner and partitioner): the map column and the shuffle column with real pairs; the values for bear are [1,1], for car [1,1,1] (without a combiner).</li>
+<li>Reducer phase: the reduce function gets (key, list of values) once per key and sums them. Example: bear = 1 + 1 = 2, car = 1 + 1 + 1 = 3, deer = 2, river = 2.</li>
+<li>Output: the reducer writes (key, value) pairs to HDFS, one file per reducer. Final result for the three lines: (bear, 2), (car, 3), (deer, 2), (river, 2).</li>
+<li>Optional combiner: a local reducer on the map node; for car it turns (car,1), (car,1) into (car,2) before the shuffle, so 9 mapper pairs become 8. It must not change the final answer.</li>
+<li>Conclusion: the map phase spreads the work, the shuffle and sort phase groups the data by key, and the reducer phase aggregates each group.</li>
+<li>If asked as 4 + 4: (a) = map phase, then shuffle and sort (points 1-5); (b) = reducer phase with the example and output (points 6-7).</li>
+</ol>
+<h4>Explain how data analysis tasks such as counting, searching, sorting and joins are written as MapReduce jobs. Name the role of the mapper, the combiner and the reducer in each.</h4>
+<ol>
+<li>Intro: an analysis task becomes a MapReduce job once the key and the value are chosen for each record.</li>
+<li>Counting or summing: the mapper emits (item, 1) or (item, amount); the reducer sums each key; the combiner can be the same sum to cut network traffic.</li>
+<li>Searching or filtering: a map-only job. The mapper writes only matching records; there is no reducer and no combiner.</li>
+<li>Sorting: the mapper emits the field value as the key; an identity reducer writes the records out; the shuffle does the sort.</li>
+<li>Joins: reduce-side join. The mapper tags each record with its source table and emits the join column as the key; the reducer pairs records of different tables that share the key.</li>
+<li>Combiner rule: it helps only when the operation is associative and commutative. A mean fails: a combiner that outputs averages gives 4.5 instead of 4 for values 2, 4, 6 split as (2, 4) and (6).</li>
+<li>Correct mean: the combiner emits (sum, count); the reducer computes total sum divided by total count.</li>
+<li>Secondary sort: if values must arrive in order, use a composite key (for example sensor id and time), partition and group by the first part only.</li>
+<li>Compression: the posting list stores d-gaps, and Golomb or gamma codes shrink them; compression trades CPU time for disk and network.</li>
+<li>If asked as 7.5 + 7.5: (a) = counting, searching and sorting (points 1-4); (b) = joins, combiner rule and mean (points 5-7).</li>
+</ol>
+<h4>What is a MapReduce workflow? Explain chain and DAG workflows, JobControl, ChainMapper and ChainReducer, and Apache Oozie.</h4>
+<ol>
+<li>Definition: a set of MapReduce jobs where one job's output directory is the next job's input.</li>
+<li>Why: one job makes one pass over the data; multi-step pipelines and iterative algorithms need several jobs.</li>
+<li>Chain: jobs run one after another. Draw Fig 4.41 (three jobs in a chain with HDFS directories between them).</li>
+<li>DAG: some jobs have no dependency and run in parallel; a job waits for all its parents. Draw Fig 4.42 (two parallel jobs feeding one job).</li>
+<li>Driver program and counters: an ordinary program submits jobs in a loop, reads a counter (for example, nodes still at infinite distance) and stops when it is zero.</li>
+<li>JobControl: a Hadoop class that holds jobs with their dependencies and submits each one after its parents succeed.</li>
+<li>ChainMapper and ChainReducer: several mapper functions in one map task, or a reducer followed by mappers; no HDFS write between the steps.</li>
+<li>Apache Oozie: a workflow is a DAG of action nodes (MapReduce, Hive, Pig, shell) and control nodes (start, end, fork, join, decision, kill). Draw Fig 4.43 (coordinator, workflow, action).</li>
+<li>Coordinator: starts a workflow on a time schedule or when input data arrives.</li>
+<li>Example: word count, then invert and sort by count, then a map-only filter for counts above 2; output 3 car.</li>
+<li>If asked as 4 + 4: (a) = chain, DAG and driver (points 1-5); (b) = JobControl, ChainMapper and Oozie (points 6-9).</li>
+</ol>
+<h4>Explain the anatomy of a MapReduce job run on YARN, with a neat diagram.</h4>
+<ol>
+<li>Intro: five entities take part: client, YARN ResourceManager, YARN NodeManagers, the MapReduce application master, and HDFS.</li>
+<li>Draw Fig 4.44 (five boxes with one role each) and Fig 4.45 (numbered arrows for the main steps).</li>
+<li>Job submission: the client asks for a new application ID, checks the output directory, computes the input splits, copies the JAR, configuration and splits to HDFS, and calls submitApplication().</li>
+<li>Job initialisation: the scheduler allocates a container; the NodeManager launches the MRAppMaster; it creates the task objects, one map task per split, and the reduce tasks set by mapreduce.job.reduces.</li>
+<li>Uber task: a small job may run completely inside the application master's JVM.</li>
+<li>Task assignment: map requests come first; reduce requests are made after 5 percent of maps finish (10 maps of 200).</li>
+<li>Task execution: the container is started through the NodeManager; YarnChild runs in its own JVM, localises the resources, and runs the map or reduce task.</li>
+<li>Progress and completion: the client polls once per second; the application master marks the job complete and cleans up.</li>
+<li>Shuffle and sort inside the run: spill, sort and merge on the map side; copy and merge on the reduce side (Fig 4.46).</li>
+<li>Failures: a task is retried up to 4 times; a lost NodeManager's map output must be rerun; the application master and the ResourceManager failures are recovered.</li>
+<li>If asked as 7.5 + 7.5: (a) = submission, initialisation and task assignment (points 1-6); (b) = task execution, progress, completion and failures (points 7-10).</li>
+</ol>
+<h4>Describe classic MapReduce (MapReduce 1): its architecture, job run and failures. Compare it with YARN.</h4>
+<ol>
+<li>Definition: one JobTracker schedules and monitors all jobs; TaskTrackers run tasks in fixed map and reduce slots.</li>
+<li>Draw Fig 4.48 (JobTracker at the root, two TaskTrackers, a child JVM under each).</li>
+<li>JobTracker: accepts jobs, splits them into tasks, assigns tasks to free slots, tracks progress.</li>
+<li>TaskTracker: a worker with fixed slots; each task runs in its own child JVM.</li>
+<li>Job run: submission, job creation and queueing, heartbeat from a TaskTracker, task reply, task start, progress up the chain, completion. Draw Fig 4.49 (seven steps, top to bottom).</li>
+<li>Example: 10 nodes with 2 map slots each give 20 concurrent maps; 100 splits need 5 waves.</li>
+<li>Failures: task failure is retried up to 4 times; TaskTracker failure makes the JobTracker rerun its tasks elsewhere; JobTracker failure makes all running jobs fail (Fig 4.50).</li>
+<li>Limits: the JobTracker does all scheduling and monitoring, so it is a bottleneck; fixed slots leave capacity unused.</li>
+<li>YARN: the ResourceManager handles resources, one application master per job handles the job, and containers replace fixed slots.</li>
+<li>If asked as 7.5 + 7.5: (a) = architecture, job run and example (points 1-6); (b) = failures, limits and comparison with YARN (points 7-9).</li>
+</ol>

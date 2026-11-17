@@ -1,0 +1,72 @@
+<section class="topic" id="u3-trycatch">
+<h3>3.2 try, catch and finally</h3>
+<p class="hook">A trapeze artist works inside a safety net: the act is the try block, the net is the catch block, and the cleanup after the act is the finally block. <span class="hg">(rassi par kartab, net wahi catch, aur finally = baad ki safai)</span></p>
+<div class="def"><b>Definition:</b> A <mark>try</mark> block holds the statements that may throw an exception. A <mark>catch</mark> block names one exception type and holds the code that runs when that type is thrown inside the try block. A <mark>finally</mark> block holds code that runs after the try and catch blocks, whether or not an exception occurred.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 600 340" width="600">
+<rect class="hi" x="190" y="10" width="220" height="44" rx="6"/><text x="300" y="37">try block</text>
+<path class="arr" d="M300 54 V86"/>
+<polygon points="300,86 400,126 300,166 200,126"/><text x="300" y="131">Exception?</text>
+<path class="arr" d="M400 126 H460"/><text x="430" y="118">yes</text>
+<rect x="460" y="104" width="120" height="44" rx="6"/><text x="520" y="131">catch block</text>
+<path class="arr" d="M300 166 V200"/><text x="318" y="188">no</text>
+<rect x="190" y="200" width="220" height="40" rx="6"/><text x="300" y="225">finally block</text>
+<path class="arr" d="M520 148 V220 H410"/>
+<path class="arr" d="M300 240 V270"/>
+<rect x="190" y="270" width="220" height="40" rx="6"/><text x="300" y="295">next statement</text>
+</svg></div>
+<figcaption><b>Fig 3.4</b> · Control flow of try, catch and finally: the finally block runs on both paths</figcaption><p class="draw">✍ Draw it: try box at top, a diamond "Exception?", yes to the right into catch, no straight down; catch joins finally; then next statement.</p></figure>
+<ul>
+<li>Syntax: <code>try { ... } catch (ExceptionType name) { ... } finally { ... }</code>. A try block must be followed by at least one catch block, or by a finally block, or both.</li>
+<li>When an exception is thrown, the rest of the try block is skipped and control jumps to the matching catch block.</li>
+<li>When no exception occurs, every statement of the try block runs and the catch block is skipped.</li>
+<li>The catch parameter holds the exception object. <code>e.getMessage()</code> returns its detail message, here <code>/ by zero</code>.</li>
+<li><mark>finally</mark> runs in both cases. It is the place for cleanup such as closing a file or releasing a lock. It also runs when the try or catch block contains a return statement, before the method returns.</li>
+<li>Only <code>System.exit()</code> or a crash of the JVM stops a finally block from running.</li>
+<li>Statements after the whole try statement run normally once the catch block finishes.</li>
+</ul>
+<p>Program: an exception is caught and the program continues.</p>
+<pre class="code" data-file="TryCatchDemo.java"><code><span class="k">public</span> <span class="k">class</span> TryCatchDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        <span class="k">int</span> a = 10;
+        <span class="k">int</span> b = 0;
+        <span class="k">try</span> {
+            <span class="k">int</span> c = a / b;                        <span class="c">// exception here</span>
+            System.out.println("c = " + c);       <span class="c">// skipped</span>
+        } <span class="k">catch</span> (ArithmeticException e) {
+            System.out.println("Caught: " + e.getMessage());
+        }
+        System.out.println("Program continues");
+    }
+}</code></pre>
+<pre class="out">Caught: / by zero
+Program continues</pre>
+<p>Program: finally runs after a normal division and after a failed one.</p>
+<pre class="code" data-file="TryFinallyDemo.java"><code><span class="k">public</span> <span class="k">class</span> TryFinallyDemo {
+    <span class="k">static</span> <span class="k">void</span> divide(<span class="k">int</span> a, <span class="k">int</span> b) {
+        <span class="k">try</span> {
+            System.out.println("Result = " + (a / b));
+        } <span class="k">catch</span> (ArithmeticException e) {
+            System.out.println("Error: " + e.getMessage());
+        } <span class="k">finally</span> {
+            System.out.println("finally block for " + a + " / " + b);
+        }
+    }
+
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        divide(12, 4);
+        divide(12, 0);
+    }
+}</code></pre>
+<pre class="out">Result = 3
+finally block for 12 / 4
+Error: / by zero
+finally block for 12 / 0</pre>
+<div class="tw"><table>
+<tr><th>Block</th><th>When it runs</th><th>Required?</th></tr>
+<tr><td>try</td><td>Always entered first</td><td>Yes</td></tr>
+<tr><td>catch</td><td>Only when a matching exception is thrown</td><td>Yes, unless a finally block is given</td></tr>
+<tr><td>finally</td><td>Always, after try and catch, exception or not</td><td>Optional</td></tr>
+</table></div>
+<div class="note"><b>Common mistake:</b> expecting the statement after the faulty line, inside the same try block, to run. In TryCatchDemo the line <code>System.out.println("c = " + c)</code> is skipped, because control jumped to the catch block.</div>
+<div class="recall"><b>Quick recall</b> try holds the risky code; catch runs for its own type only; finally always runs; after the whole statement the program continues.</div>
+<a class="top" href="#top">↑ top</a></section>

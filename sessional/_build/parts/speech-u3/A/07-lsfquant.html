@@ -1,0 +1,68 @@
+<section class="topic" id="u3-lsfquant">
+<h3>3.7 Quantization based on LSF</h3>
+<p class="hook">LSFs are quantized because they stay ordered and bounded, so a quantizer can keep the filter stable with a simple safeguard. <span class="hg">(LSF ko quantize karte waqt bas order aur range bachana hota hai)</span></p>
+<div class="def"><b>Definition:</b> <mark>LSF quantization</mark> maps each LSF, or a group of LSFs taken together, to a codebook level, so that the quantized LSFs stay inside $(0, \pi)$, stay in increasing order, and are sent as a fixed number of bits per frame.</div>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">LSF quantization methods</span><ul>
+<li><span>Scalar</span><ul><li><span>Each LSF alone</span></li><li><span>Simple, ignores links</span></li></ul></li>
+<li><span>Predictive</span><ul><li><span>Predict from past frames</span></li><li><span>Quantize the residual</span></li></ul></li>
+<li><span>Vector</span><ul><li><span>Whole LSF vector, one codebook</span></li><li><span>Captures correlation</span></li></ul></li>
+<li><span>Split vector</span><ul><li><span>Sub-vectors, one codebook each</span></li><li><span>Balances cost and quality</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 3.13</b> · Families of LSF quantization methods (class notes)</figcaption><p class="draw">✍ Draw it: root box, four method boxes, two short notes under each.</p></figure>
+
+<ul>
+<li><mark>Why LSFs are preferred</mark> (notes): stability after quantization only while the quantized LSFs stay ordered, less sensitivity to quantization noise, perceptually meaningful bit allocation, and smooth interpolation between frames.</li>
+<li><mark>Scalar quantization</mark> (notes): each LSF uses its own levels. Simple and cheap, but it ignores the dependence between neighbouring LSFs and can give larger errors.</li>
+<li><mark>Predictive quantization</mark> (notes): predict the current LSFs from previous frames and quantize the residual. It reduces redundancy, but needs memory and prediction models.</li>
+<li><mark>Vector quantization</mark> (notes): the LSF vector is matched to a codebook entry. It captures correlation and gives lower distortion at the same rate, but needs a large codebook and more search.</li>
+<li><mark>Split vector quantization</mark> (notes): the vector is cut into sub-vectors, each with its own codebook. It balances complexity and performance, but may lose some dependence between sub-vectors.</li>
+<li><mark>Non-uniform and multistage schemes</mark>: non-uniform steps follow the sensitivity of the LSFs; multistage VQ quantizes a coarse vector first and then the residual.</li>
+<li><mark>Bit allocation</mark> (notes): give more bits to LSFs that are close together (small errors there are audible), to LSFs in perceptually sensitive regions, and to LSFs that mark formants.</li>
+<li><mark>Weighted distance</mark>: codebook search uses a weighted squared error $d = \sum_i w_i(\omega_i - \hat{\omega}_i)^2$, where the weights $w_i$ reflect how sensitive the spectrum is to each LSF.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start: quantized LSF vector</div>
+<div class="n">Clip each value to [g, π − g] (range)</div>
+<div class="n">Sort in ascending order (order)</div>
+<div class="n hi">Push neighbours apart by at least g (spacing)</div>
+<div class="n t">Stop: stable LSF set</div>
+</div></div><figcaption><b>Fig 3.14</b> · Stability safeguard after LSF quantization: clip, sort, enforce a minimum gap $g$</figcaption><p class="draw">✍ Draw it: vertical flow of five boxes, two ovals at the ends; the spacing box highlighted.</p></figure>
+
+<ul>
+<li><mark>Ordering constraint</mark> (notes): the quantized LSFs must stay ordered; the quantizer enforces this in both encoder and decoder.</li>
+<li><mark>Range limiting</mark> (notes): every quantized LSF must stay between 0 and $\pi$.</li>
+<li><mark>Minimum spacing</mark>: a small gap $g$ between neighbours guarantees strict ordering, so the synthesis filter stays stable.</li>
+<li><mark>Interpolation</mark> (notes): the decoder can interpolate LSFs between the previous and current frame, which gives smoother speech and helps packet-loss concealment.</li>
+<li><mark>Interpolation per subframe</mark> (weights differ by codec): a frame is split into subframes; for each subframe the decoder uses a weighted mix of the previous and current frame's LSFs, with the weight moving from the old frame to the new one across the frame. The filter then changes gradually, with no jump at the frame boundary.</li>
+<li><mark>Applications</mark> (notes): speech coding in GSM-EFR, AMR and G.729 (the notes say "GSM"; this means GSM-EFR and AMR, not full-rate); speech synthesis (smooth interpolation); speaker recognition and voice conversion.</li>
+</ul>
+
+<div class="ex"><b>Worked Example: Stability safeguard (computed in Python)</b>
+<div class="step">Quantized LSFs (rad): $q = (0.70,\ 0.69,\ 1.60,\ 3.20)$, minimum gap $g = 0.05$.</div>
+<div class="step"><b>Clip</b> to $[0.05,\ \pi - 0.05] = [0.05,\ 3.0916]$: $3.20$ becomes $3.0916$. Result $(0.70, 0.69, 1.60, 3.0916)$.</div>
+<div class="step"><b>Sort</b>: $(0.69,\ 0.70,\ 1.60,\ 3.0916)$.</div>
+<div class="step"><b>Spacing</b>, left to right: $0.70 \lt 0.69 + 0.05 = 0.74$, so the second value moves to $0.74$. $1.60 \gt 0.74 + 0.05$, unchanged. $3.0916 \gt 1.60 + 0.05$, unchanged.</div>
+<span class="ans">Stable LSF set: $(0.69, 0.74, 1.60, 3.0916)$ rad, with every gap at least 0.05 and all values inside $(0, \pi)$.</span>
+</div>
+
+<div class="ex"><b>Worked Example: G.729 18-bit LSP quantizer (G.729 numbers)</b>
+<div class="step">G.729 quantizes the 10 LSPs with 18 bits: switch $L_0$ (1 bit) + first stage $L_1$ (7 bits) + second stage $L_2$ (5 bits) + $L_3$ (5 bits). Check: $1 + 7 + 5 + 5 = 18$ bits.</div>
+<div class="step">Frame length $= 10$ ms $= 0.010$ s, so the LSP rate $= \dfrac{18}{0.010} = 1800$ bps $= 1.8$ kbps.</div>
+<span class="ans">The LSP part of G.729 takes 1.8 kbps. The method is switched MA-predictive two-stage VQ .</span>
+</div>
+
+<div class="tw"><table>
+<tr><th>Method</th><th>Complexity</th><th>Memory or codebook</th><th>Captures LSF correlation?</th></tr>
+<tr><td>Scalar</td><td>Low (notes)</td><td>Small</td><td>No</td></tr>
+<tr><td>Predictive</td><td>Moderate</td><td>Needs past frames and prediction model</td><td>Across frames</td></tr>
+<tr><td>Vector</td><td>High (notes)</td><td>Large codebook</td><td>Yes</td></tr>
+<tr><td>Split vector</td><td>Balanced (notes)</td><td>Several smaller codebooks</td><td>Within sub-vectors only</td></tr>
+</table></div>
+
+<div class="mn"><b>Mnemonic</b> "CSG" for the safeguard: <b>C</b>lip to the range, <b>S</b>ort into order, keep a <b>G</b>ap between neighbours.</div>
+
+<div class="note"><b>Be precise:</b> the class notes list GSM among the LSF codecs. That is true only for the later GSM codecs (Enhanced Full Rate, AMR). The original GSM full-rate codec (GSM 06.10, RPE-LTP) quantizes log area ratios, not LSFs: its 8 LARs take 36 of the 260 bits per 20 ms frame.</div>
+
+<div class="recall"><b>Quick recall</b> Quantize LSFs with scalar, predictive, vector or split-vector methods; keep them in $(0, \pi)$ and ordered (clip, sort, gap $g$); G.729 spends 18 bits per 10 ms frame, 1.8 kbps; GSM full-rate uses LARs, not LSFs.</div>
+<a class="top" href="#top">↑ top</a></section>

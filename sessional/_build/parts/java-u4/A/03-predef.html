@@ -1,0 +1,47 @@
+<section class="topic" id="u4-predef">
+<h3>4.3 The predefined streams</h3>
+<p class="hook">Every Java program starts with three streams already open. You never create them; you only use them. <span class="hg">(ready-made nali: keyboard se input, screen par output aur error)</span></p>
+<div class="def"><b>Definition:</b> The <mark>predefined streams</mark> are the three standard streams that the <mark>System</mark> class provides when a program starts: <mark>System.in</mark> (standard input), <mark>System.out</mark> (standard output) and <mark>System.err</mark> (standard error output).</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">System class</span><ul>
+<li><span>System.in<br>InputStream, keyboard</span></li>
+<li><span>System.out<br>PrintStream, normal output</span></li>
+<li><span>System.err<br>PrintStream, error output</span></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 4.9</b> · The three predefined streams, all fields of the System class</figcaption>
+<p class="draw">✍ Draw it: one box System class on top, three boxes below it, each with its stream name and type.</p></figure>
+<div class="tw"><table>
+<tr><th>Stream</th><th>Type</th><th>Default device</th><th>Used for</th><th>One-line example</th></tr>
+<tr><td>System.in</td><td>InputStream</td><td>Keyboard</td><td>Reading input</td><td><code>int c = System.in.read();</code></td></tr>
+<tr><td>System.out</td><td>PrintStream</td><td>Console (screen)</td><td>Normal output</td><td><code>System.out.println("Hi");</code></td></tr>
+<tr><td>System.err</td><td>PrintStream</td><td>Console (error output)</td><td>Error and warning messages</td><td><code>System.err.println("Error");</code></td></tr>
+</table></div>
+<div class="tw"><table>
+<tr><th>Basis</th><th>System.out</th><th>System.err</th></tr>
+<tr><td>Stream</td><td>Standard output</td><td>Standard error output</td></tr>
+<tr><td>Used for</td><td>Normal output and information</td><td>Warnings and error messages</td></tr>
+<tr><td>Object of</td><td>PrintStream</td><td>PrintStream</td></tr>
+<tr><td>Redirection</td><td>Can be redirected</td><td>Can be redirected, on its own</td></tr>
+</table></div>
+<ul>
+<li><mark>System</mark> is in java.lang, so no import is needed to write System.out or System.err.</li>
+<li><mark>System.in</mark> is connected to the keyboard by default. Its methods read bytes, so for text input you wrap it (see topic 4.4).</li>
+<li><mark>System.out</mark> and <mark>System.err</mark> both print to the screen by default, but they are separate streams. Error messages sent to System.err can be redirected on their own, while normal output keeps going to the screen.</li>
+<li>In this JDK the object behind System.in is a <code>java.io.BufferedInputStream</code>. The static type is InputStream, which is the type the class notes use. The program below prints the runtime class.</li>
+</ul>
+<p>Program: the three streams, with the error line printed last.</p>
+<pre class="code" data-file="PredefinedDemo.java"><code><span class="k">public</span> <span class="k">class</span> PredefinedDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        <span class="c">// the class of each predefined stream object</span>
+        System.out.println("System.in is an object of " + System.in.getClass().getName());
+        System.out.println("System.out is an object of " + System.out.getClass().getName());
+        <span class="c">// error output goes to System.err</span>
+        System.err.println("This line goes to System.err");
+    }
+}</code></pre>
+<pre class="out">System.in is an object of java.io.BufferedInputStream
+System.out is an object of java.io.PrintStream
+This line goes to System.err</pre>
+<div class="mn"><b>Mnemonic</b> I, O, E: In is the keyboard, Out is the screen, Error is the error output.</div>
+<div class="note"><b>Common mistake:</b> System.in is an input stream, so it has read() methods that return bytes. It has no nextLine() or readLine(). Those come from the wrapper classes (BufferedReader, Scanner) built on top of it.</div>
+<div class="recall"><b>Quick recall</b> System.in (InputStream, keyboard), System.out (PrintStream, screen), System.err (PrintStream, error output). All three open automatically, and System is in java.lang.</div>
+<a class="top" href="#top">↑ top</a></section>

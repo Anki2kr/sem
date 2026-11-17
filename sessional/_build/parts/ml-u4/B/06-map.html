@@ -1,0 +1,56 @@
+<section class="topic" id="u4-map">
+<h3>4.6 MAP and ML hypotheses, Bayes optimal classifier</h3>
+<p class="hook">Two ways to pick "the best hypothesis": pick the most probable one (MAP), or pick the one that makes the data most likely (ML). <span class="hg">(sabse zyada sambhavit kaun, ya data ko sabse zyada kaun samjha sakta hai)</span></p>
+<div class="def"><b>Definition:</b> The <mark>MAP hypothesis</mark> is the hypothesis with the highest posterior: $$h_{MAP} = \arg\max_{h \in H} P(h \mid D) = \arg\max_{h \in H} P(D \mid h)\,P(h)$$ The <mark>ML hypothesis</mark> ignores the prior: $$h_{ML} = \arg\max_{h \in H} P(D \mid h)$$</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Hypothesis space H and training data D</div>
+<div class="n">For each h in H: compute P(D | h) × P(h)</div>
+<div class="n">Divide every score by P(D) (or simply compare them)</div>
+<div class="n hi">Output the h with the largest value: h_MAP</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.42</b> · Brute-force MAP learning: score every hypothesis, output the best</figcaption><p class="draw">✍ Draw it: oval, parallelogram, three process boxes, highlighted output box, oval.</p></figure>
+<h4>Brute-force MAP learning (steps)</h4>
+<ol>
+<li>For each hypothesis $h$ in $H$, calculate the posterior $P(h \mid D) = \dfrac{P(D \mid h)\,P(h)}{P(D)}$.</li>
+<li>Output the $h_{MAP}$ with the largest posterior.</li>
+</ol>
+<p>It is called "brute force" because every hypothesis in $H$ is scored. It is correct but slow when $H$ is large.</p>
+<div class="ex"><b>Example</b> (computed in Python, 4 decimals) · Hypotheses $h_1$ = cancer, $h_2$ = no cancer; the test result $D$ = positive. From the previous topic: $P(+ \mid \text{cancer}) = 0.98$, $P(\text{cancer}) = 0.008$, $P(+ \mid \lnot\text{cancer}) = 0.03$.
+<div class="step">Score of $h_1$: $P(+ \mid h_1)\,P(h_1) = 0.98 \times 0.008 = 0.00784$</div>
+<div class="step">Score of $h_2$: $P(+ \mid h_2)\,P(h_2) = 0.03 \times 0.992 = 0.02976$</div>
+<div class="step">Normalise (divide by $P(+) = 0.0376$): $P(h_1 \mid +) = 0.2085$, $P(h_2 \mid +) = 0.7915$</div>
+<span class="ans">$h_{MAP} = \lnot\text{cancer}$ (score 0.02976 beats 0.00784)</span></div>
+<h4>When is MAP the same as ML?</h4>
+<ul>
+<li>If every hypothesis has the same prior, $P(h_i) = P(h_j)$, the prior is a constant and $h_{MAP} = h_{ML}$.</li>
+<li>Same example with <b>equal priors</b> (0.5 each): scores become $0.98 \times 0.5 = 0.49$ and $0.03 \times 0.5 = 0.015$. The ML answer is "cancer" (0.98 is the larger likelihood).</li>
+<li>So a strong prior (like the 0.008 for cancer) can flip the answer; ML does not see it.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>ML = Max Likelihood (no prior)</b>; <b>MAP = Max A Posteriori (prior + likelihood)</b>. MAP adds one thing: the prior.</div>
+<h4>Bayes optimal classifier</h4>
+<p>MAP picks one hypothesis and uses its answer. The <mark>Bayes optimal classifier</mark> asks every hypothesis for its vote, weighted by its posterior: $$v_{OB} = \arg\max_{v_j \in V} \sum_{h_i \in H} P(v_j \mid h_i)\,P(h_i \mid D)$$</p>
+<figure class="fig"><div class="canvas"><div class="boxes c3">
+<div class="b"><b>h1</b> posterior 0.4<br>says <b>+</b><br><small>adds 0.4 to +</small></div>
+<div class="b"><b>h2</b> posterior 0.3<br>says <b>−</b><br><small>adds 0.3 to −</small></div>
+<div class="b"><b>h3</b> posterior 0.3<br>says <b>−</b><br><small>adds 0.3 to −</small></div>
+</div><div class="chain"><div class="n">Sum for +: 0.4</div><div class="ar">vs</div><div class="n hi">Sum for −: 0.6 → answer −</div></div></div><figcaption><b>Fig 4.43</b> · Bayes optimal vote: the single best hypothesis (h1) says +, but the weighted majority says −</figcaption><p class="draw">✍ Draw it: three cards with posteriors and votes, then one chain comparing the two sums.</p></figure>
+<div class="ex"><b>Example</b> (Mitchell's textbook example) · Three hypotheses with posteriors $P(h_1 \mid D) = 0.4$, $P(h_2 \mid D) = 0.3$, $P(h_3 \mid D) = 0.3$. $h_1$ predicts $+$; $h_2$ and $h_3$ predict $-$. Classify the new instance.
+<div class="step">$h_{MAP} = h_1$ (highest posterior 0.4), so MAP says $+$</div>
+<div class="step">Vote for $+$: $P(+ \mid h_1)\,P(h_1 \mid D) = 1 \times 0.4 = 0.4$; vote for $-$: $P(- \mid h_2)\,P(h_2 \mid D) + P(- \mid h_3)\,P(h_3 \mid D) = 0.3 + 0.3 = 0.6$</div>
+<div class="step">Compare: $0.6 \gt 0.4$</div>
+<span class="ans">Bayes optimal answer = $-$ (about 60% weight), although $h_{MAP}$ says $+$</span></div>
+<div class="note"><b>Common mistake:</b> "the best hypothesis gives the best answer". Not always: $h_{MAP}$ is the best single hypothesis, but the Bayes optimal classifier can disagree with it. Check the weighted vote, not just the top hypothesis.</div>
+<h4>Gibbs algorithm (cheap approximation)</h4>
+<ul>
+<li>Pick one hypothesis at random, with probability equal to its posterior, and use its prediction.</li>
+<li>No need to score every vote, so it is cheap; its expected error is bounded at twice that of the Bayes optimal classifier (Mitchell, Machine Learning, ch. 6).</li>
+</ul>
+<div class="tw"><table><tr><th>Method</th><th>Uses prior?</th><th>Output</th><th>Cost</th></tr>
+<tr><td>ML</td><td>No</td><td>One hypothesis, max $P(D \mid h)$</td><td>Score each $h$ (likelihood only)</td></tr>
+<tr><td>MAP</td><td>Yes</td><td>One hypothesis, max $P(D \mid h)P(h)$</td><td>Score each $h$</td></tr>
+<tr><td>Bayes optimal</td><td>Yes</td><td>Weighted vote of all $h$; best overall answer</td><td>Highest (every $h$ votes)</td></tr>
+<tr><td>Gibbs</td><td>Yes</td><td>Prediction of one random $h$ (posterior-weighted)</td><td>Low, approximate</td></tr></table></div>
+<div class="recall"><b>Quick recall</b> $h_{MAP}$ = likelihood × prior, max; $h_{ML}$ = likelihood only; equal priors make them equal; Bayes optimal = posterior-weighted vote, which can differ from $h_{MAP}$.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

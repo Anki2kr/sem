@@ -1,0 +1,64 @@
+<section class="topic" id="u4-decoder">
+<h3>4.4 Generic CELP decoder</h3>
+<p class="hook">The decoder does no searching at all. It only looks things up, scales them, runs one filter and polishes the sound. <span class="hg">(decoder sirf lookup, scale, filter, polish karta hai)</span></p>
+<div class="def"><b>Definition:</b> A <mark>generic CELP decoder</mark> reads the transmitted indices, rebuilds the excitation $u[n]$ from the adaptive and fixed codebooks with gains $\beta$ and $g$, passes it through the synthesis filter $\frac{1}{A(z)}$, and then applies <mark>postfilters</mark> to improve the sound.</div>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Received bits</div>
+<div class="n">Unpack indices<small>LPC, lag T, k, gains</small></div>
+<div class="n">Decode LPC<small>LSF to a_k, interpolate</small></div>
+<div class="n">Fetch vectors<small>adaptive (lag T) and fixed c_k</small></div>
+<div class="n">Scale and add<small>u[n] = β·past + g·c_k</small></div>
+<div class="n hi">Synthesis filter 1 / A(z)</div>
+<div class="n">Postfilter<small>see Fig 4.8</small></div>
+<div class="n t">Output speech</div>
+</div></div>
+<figcaption><b>Fig 4.7</b> · Generic CELP decoder: unpack, decode LPC, fetch and scale the two codevectors, filter through 1/A(z), postfilter</figcaption>
+<p class="draw">✍ Draw it: a vertical flow of eight shapes (oval for input, boxes for the middle steps, highlighted box for 1/A(z), oval for output) with arrows between them.</p></figure>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Synthesised speech</div>
+<div class="n">Short-term postfilter<small>formant peaks</small></div>
+<div class="n">Long-term postfilter<small>pitch peaks</small></div>
+<div class="n">Tilt compensation<small>undo the tilt</small></div>
+<div class="n t">Output</div>
+</div></div>
+<figcaption><b>Fig 4.8</b> · Adaptive postfilter chain at the decoder (applied to the output only, not inside the encoder's search loop)</figcaption>
+<p class="draw">✍ Draw it: five boxes left to right with arrows: synthesised speech, short-term postfilter, long-term postfilter, tilt compensation, output.</p></figure>
+
+<ul>
+<li><mark>Unpack</mark>: read the frame's bits in the same order the encoder packed them (LPC index, lag and codebook indices, gain indices).</li>
+<li><mark>LPC decode</mark>: turn the LSF indices back into LSFs, then into $a_k$, and interpolate them for each subframe.</li>
+<li><mark>Excitation rebuild</mark>: $u[n] = \beta\, u[n-T] + g\, c_k[n]$; the adaptive part reads the buffer at lag $T$, the fixed part reads entry $k$ of the fixed codebook.</li>
+<li><mark>Synthesis</mark>: $\hat{x}[n] = u[n] + \sum_{k=1}^{p} a_k\, \hat{x}[n-k]$, which is the output of $\frac{1}{A(z)}$ with input $u$. The same filter the encoder used in its search loop.</li>
+<li><mark>Short-term postfilter</mark>: $\dfrac{A(z/\gamma_n)}{A(z/\gamma_d)}$. In plain words, it makes the formant peaks sharper and the valleys between them deeper, which hides some quantisation noise.</li>
+<li><mark>Long-term (pitch) postfilter</mark>: emphasises the harmonics at the pitch period, so the periodic part of the speech is clearer.</li>
+<li><mark>Tilt compensation</mark>: the postfilter tends to make the sound duller (low-pass). A simple first-order filter corrects this tilt, so the output is not muffled.</li>
+<li><mark>Not in the decoder</mark>: no codebook search, no weighting filter $W(z)$, no analysis of the input speech.</li>
+</ul>
+
+<div class="ex"><b>Worked Example: Synthesis $1/A(z)$ on a scaled pulse</b>
+<div class="step">Given $a_1 = 0.75$, $a_2 = -0.25$ (Unit II example), gain $g = 2$, excitation $u = [1, 0, 0, 0, 0, 0]$, so $g\,u = [2, 0, 0, 0, 0, 0]$.</div>
+<div class="step">Recursion: $\hat{x}[n] = g\,u[n] + a_1\hat{x}[n-1] + a_2\hat{x}[n-2]$ (since $A(z) = 1 - a_1z^{-1} - a_2z^{-2}$).</div>
+<div class="step">$\hat{x}[0] = 2$; $\hat{x}[1] = 0 + 0.75(2) = 1.5$; $\hat{x}[2] = 0.75(1.5) + (-0.25)(2) = 1.125 - 0.5 = 0.625$.</div>
+<div class="step">$\hat{x}[3] = 0.75(0.625) - 0.25(1.5) = 0.46875 - 0.375 = 0.09375$; $\hat{x}[4] = 0.75(0.09375) - 0.25(0.625) = -0.0859$ (rounded to 4 decimals).</div>
+<div class="step">$\hat{x}[5] = 0.75(-0.0859) - 0.25(0.09375) = -0.0879$ (rounded to 4 decimals).</div>
+<span class="ans">Output $\hat{x} = [2,\; 1.5,\; 0.625,\; 0.09375,\; -0.0859,\; -0.0879]$. The single pulse rings and decays: that is what an all-pole filter does.</span>
+</div>
+
+<div class="tw"><table>
+<tr><th>Feature</th><th>Encoder</th><th>Decoder</th></tr>
+<tr><td><b>Input</b></td><td>Speech samples</td><td>Transmitted indices and gains</td></tr>
+<tr><td><b>Main job</b></td><td>Search for the best indices</td><td>Look up and synthesise</td></tr>
+<tr><td><b>Filters used</b></td><td>$A(z)$, $\frac{1}{A(z)}$, $W(z)$</td><td>$\frac{1}{A(z)}$ and postfilters only</td></tr>
+<tr><td><b>Codebook use</b></td><td>Searches every entry</td><td>Reads one entry per codebook</td></tr>
+<tr><td><b>Computational load</b></td><td>High</td><td>Low</td></tr>
+<tr><td><b>Postfilter</b></td><td>Not in the search loop</td><td>Applied to the output</td></tr>
+</table></div>
+
+<div class="mn"><b>Mnemonic</b> "Decoder = Lookup, Scale, Filter, Polish" (L-S-F-P): unpack and look up, scale with β and g, filter with 1/A(z), polish with the postfilters.</div>
+
+<div class="note"><b>Common mistake:</b> saying the decoder runs the weighting filter $W(z)$ or the codebook search. $W(z)$ and the search are encoder-only; the decoder uses $\frac{1}{A(z)}$ and the postfilters.</div>
+
+<div class="recall"><b>Quick recall</b> Decoder: unpack, decode LPC, rebuild $u[n] = \beta u[n-T] + g\,c_k[n]$, filter by $\frac{1}{A(z)}$, postfilter (short-term, long-term, tilt). It never searches.</div>
+<a class="top" href="#top">↑ top</a></section>

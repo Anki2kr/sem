@@ -1,0 +1,3439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="description" content="Core Java from the ground up — JVM, OOP, exceptions, threads and I/O — built straight from the BCG-301-V syllabus.">
+<title>Java Programming — Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Public+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --brand:#b5651d; --brand2:#7c3f10; --accent:#2f7d77;
+  --paper:#fbf5ea; --paper2:#f7efe0; --card:#fffdf8;
+  --ink:#241f1a;
+  --muted:color-mix(in srgb,var(--ink) 56%,var(--paper));
+  --rule:color-mix(in srgb,var(--brand) 15%,#d8d2c8);
+  --soft:color-mix(in srgb,var(--brand) 9%,var(--paper));
+  --mark:#ffe08a; --good:#1f7a4d; --warn:#b3531f; --bad:#b3203a;
+  --maxw:880px;
+  --sh-sm:0 1px 2px rgba(40,28,16,.07);
+  --sh-md:0 14px 30px -16px rgba(40,28,16,.22),0 4px 10px -6px rgba(40,28,16,.12);
+  --sh-lg:0 28px 64px -26px rgba(40,28,16,.32),0 8px 20px -10px rgba(40,28,16,.16);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --disp:'Fraunces',Georgia,'Times New Roman',serif; --body:'Public Sans',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--body);color:var(--ink);line-height:1.8;font-size:17px;
+  background:var(--paper);
+  background-image:
+    radial-gradient(1200px 520px at 88% -8%, color-mix(in srgb,var(--brand) 16%,transparent),transparent 60%),
+    radial-gradient(900px 480px at -6% 4%, color-mix(in srgb,var(--accent) 13%,transparent),transparent 55%);
+  background-attachment:fixed;
+}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+img{max-width:100%}
+::selection{background:var(--mark);color:var(--ink)}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brand) 38%,#cfc8bd);border-radius:8px;border:3px solid var(--paper)}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--brand) 55%,#b8b0a4)}
+::-webkit-scrollbar-track{background:transparent}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:4px}
+
+/* ---- cover ---- */
+.cover{position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 62%,color-mix(in srgb,var(--brand2) 60%,#000) 100%);
+  border-bottom:3px solid color-mix(in srgb,var(--brand) 50%,#000);box-shadow:var(--sh-lg)}
+.cover::before{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;z-index:1;pointer-events:none;
+  background:linear-gradient(to top,color-mix(in srgb,var(--brand2) 60%,#000),transparent);opacity:.42}
+.cover::after{content:"";position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.26;mix-blend-mode:soft-light;filter:saturate(1.1)}
+.cover-inner{position:relative;z-index:2;max-width:var(--maxw);margin:0 auto;padding:54px 20px 46px}
+.cover .code{font-family:var(--mono);font-size:13px;letter-spacing:.32em;text-transform:uppercase;opacity:.92;font-weight:600}
+.cover h1{font-family:var(--disp);font-weight:800;font-size:clamp(2.3rem,6.4vw,4rem);line-height:1.02;margin:.28em 0 .1em;letter-spacing:-.015em;
+  text-shadow:0 2px 22px rgba(0,0,0,.22)}
+.cover .sub{font-size:1.06rem;max-width:52ch;opacity:.96}
+.cover .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.cover .chip{font-family:var(--mono);font-size:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);
+  padding:5px 11px;border-radius:999px;backdrop-filter:blur(3px);transition:.2s var(--ease)}
+.cover .chip:hover{background:rgba(255,255,255,.28);transform:translateY(-1px)}
+.cover-anim>*{opacity:0;transform:translateY(14px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
+.cover-anim>*:nth-child(1){animation-delay:.05s}.cover-anim>*:nth-child(2){animation-delay:.14s}
+.cover-anim>*:nth-child(3){animation-delay:.24s}.cover-anim>*:nth-child(4){animation-delay:.34s}
+@keyframes rise{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cover-anim>*{animation:none;opacity:1;transform:none}}
+
+/* ---- nav ---- */
+nav.bar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 86%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+nav.bar .wrap{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;scrollbar-width:none}
+nav.bar .wrap::-webkit-scrollbar{display:none}
+nav.bar a{flex:0 0 auto;font-family:var(--mono);font-size:12.5px;text-decoration:none;color:var(--muted);
+  padding:6px 11px;border-radius:8px;border:1px solid transparent;white-space:nowrap;transition:.18s}
+nav.bar a:hover{color:var(--ink);background:var(--soft)}
+nav.bar a.on{color:#fff;background:var(--brand);border-color:color-mix(in srgb,var(--brand) 60%,#000)}
+
+/* ---- sections ---- */
+section.unit{padding:46px 0 8px;scroll-margin-top:58px}
+.unit-head{margin-bottom:10px;padding-bottom:14px;border-bottom:2px solid var(--rule)}
+.unit-head .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--brand);font-weight:700}
+.unit-head .kicker::before{content:"";display:inline-block;width:16px;height:3px;background:var(--brand);border-radius:2px;margin-right:9px;vertical-align:middle}
+.unit-head h2{font-family:var(--disp);font-weight:800;font-size:clamp(1.7rem,4.2vw,2.5rem);margin:.16em 0 .12em;letter-spacing:-.01em;line-height:1.08}
+.unit-head .lede{color:var(--muted);font-size:1.03rem;margin:.2em 0 0;max-width:60ch}
+.topic{margin:38px 0}
+.topic h3{font-family:var(--disp);font-size:1.5rem;font-weight:700;margin:0 0 .35em;line-height:1.18;
+  padding-left:14px;border-left:5px solid var(--brand)}
+.topic h4{font-family:var(--disp);font-size:1.18rem;font-weight:700;margin:30px 0 .3em;color:color-mix(in srgb,var(--ink) 88%,var(--brand))}
+.topic h5{font-size:1.02rem;font-weight:700;margin:26px 0 .25em;color:var(--brand)}
+p{margin:14px 0}
+ul,ol{margin:14px 0;padding-left:24px}
+li{margin:11px 0}
+li::marker{color:var(--brand)}
+b,strong{color:#1a1611}
+mark{background:linear-gradient(transparent 55%,var(--mark) 55%);padding:0 1px;color:inherit;border-radius:2px}
+a.ref{color:var(--brand);text-decoration:none;border-bottom:1px dotted}
+code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1.5px 6px;border-radius:5px;color:#7a3b12}
+hr{border:0;border-top:1px solid var(--rule);margin:30px 0}
+
+/* ---- boxes ---- */
+.box{margin:18px 0;padding:15px 17px 15px 19px;border-radius:12px;border:1px solid var(--rule);
+  background:var(--card);position:relative;box-shadow:var(--sh-sm)}
+.box>:first-child{margin-top:0}.box>:last-child{margin-bottom:0}
+.box .lab{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  font-weight:700;margin-bottom:6px;padding:2px 8px;border-radius:6px}
+.box.def{border-left:5px solid var(--brand)}.box.def .lab{background:color-mix(in srgb,var(--brand) 16%,#fff);color:var(--brand)}
+.box.eli5{border-left:5px solid var(--good);background:color-mix(in srgb,var(--good) 7%,var(--card))}
+.box.eli5 .lab{background:color-mix(in srgb,var(--good) 16%,#fff);color:var(--good)}
+.box.warn{border-left:5px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+.box.warn .lab{background:color-mix(in srgb,var(--warn) 18%,#fff);color:var(--warn)}
+.box.tip{border-left:5px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.box.tip .lab{background:color-mix(in srgb,var(--accent) 20%,#fff);color:color-mix(in srgb,var(--accent) 70%,#000)}
+.hg{color:var(--muted);font-style:italic}
+
+/* ---- diagrams ---- */
+figure.diagram-fig{margin:22px 0;padding:18px 16px 12px;background:var(--card);border:1px solid var(--rule);border-radius:14px;
+  text-align:center;cursor:zoom-in;overflow:auto;box-shadow:var(--sh-sm);transition:transform .26s var(--ease),box-shadow .26s var(--ease)}
+figure.diagram-fig:hover{transform:translateY(-3px);box-shadow:var(--sh-md)}
+figure.diagram-fig figcaption{margin-top:12px;font-size:.86rem;color:var(--muted);font-family:var(--mono);text-align:center}
+figure.diagram-fig figcaption b{color:var(--brand)}
+.dgrid{display:grid;gap:10px;justify-content:center;align-items:stretch}
+.dbox{background:#fff;border:2px solid var(--brand);border-radius:10px;padding:10px 12px;font-size:.92rem;font-weight:600;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;box-shadow:var(--sh-sm)}
+.dbox.alt{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,#fff)}
+.dbox.fill{background:var(--brand);color:#fff;border-color:var(--brand)}
+.dbox.ghost{border-style:dashed;background:transparent;font-weight:500;color:var(--muted)}
+.dflow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.darrow{font-family:var(--mono);color:var(--brand);font-weight:800;font-size:1.2rem}
+.dlabel{font-family:var(--mono);font-size:.76rem;color:var(--muted)}
+.dstack{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+
+/* ---- steps (worked) ---- */
+.steps{counter-reset:s;margin:16px 0}
+.step{position:relative;padding:10px 12px 10px 44px;margin:8px 0;background:var(--card);border:1px solid var(--rule);border-radius:10px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;
+  background:var(--brand);color:#fff;font-family:var(--mono);font-size:.8rem;display:flex;align-items:center;justify-content:center;font-weight:700}
+.eq{font-family:var(--mono);background:var(--soft);padding:6px 10px;border-radius:6px;display:inline-block;margin:4px 0}
+
+/* ---- tables ---- */
+.tbl-wrap{overflow-x:auto;margin:20px 0;border:1px solid var(--rule);border-radius:12px;box-shadow:var(--sh-sm)}
+table{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+th,td{border:1px solid var(--rule);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:linear-gradient(180deg,var(--brand),color-mix(in srgb,var(--brand) 76%,#000));color:#fff;font-family:var(--disp);font-weight:700;font-size:.9rem}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--soft) 50%,var(--card))}
+td b{color:var(--brand)}
+
+/* ---- code ---- */
+pre{margin:16px 0;border-radius:12px;overflow:auto;border:1px solid #2c3a30;
+  background:linear-gradient(160deg,#1c2620,#141b16);color:#e9efe6;padding:14px 16px;font-size:13.5px;line-height:1.65}
+pre code{background:none;color:inherit;padding:0;font-family:var(--mono);font-variant-ligatures:none}
+pre .cmt{color:#8fb89a;font-style:italic}
+pre .str{color:#e3b341}
+pre .kw{color:#7fd1c3;font-weight:600}
+.codelead{margin:14px 0 -6px;font-size:.95rem}
+.codelead b{color:var(--brand)}
+
+/* ---- quick recall / cheat ---- */
+.qrevise{margin:26px 0 8px;padding:16px 18px;border-radius:14px;border:1px dashed var(--brand);
+  background:color-mix(in srgb,var(--brand) 7%,var(--card))}
+.qrevise .lab{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--brand)}
+.mnem{font-family:var(--mono);font-size:.92rem;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:4px 10px;display:inline-block;margin:4px 6px 4px 0}
+.mnem b{color:var(--brand)}
+
+.cheat{padding:46px 0 30px}
+.cheat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.cheat-card{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--brand);border-radius:12px;padding:14px 15px;box-shadow:var(--sh-sm);transition:transform .24s var(--ease),box-shadow .24s var(--ease)}
+.cheat-card:hover{transform:translateY(-4px);box-shadow:var(--sh-md)}
+.cheat-card h4{font-family:var(--disp);margin:0 0 .3em;font-size:1.05rem;color:var(--brand)}
+.cheat-card ul{margin:6px 0;padding-left:18px}
+.cheat-card li{margin:6px 0;font-size:.92rem}
+
+/* ---- footer ---- */
+footer{border-top:1px solid var(--rule);margin-top:40px;padding:24px 0 60px;color:var(--muted);font-size:.86rem;text-align:center}
+footer b{color:var(--brand)}
+
+/* ---- zoom lightbox ---- */
+#zoomov{position:fixed;inset:0;z-index:200;display:none;background:rgba(20,15,10,.92);cursor:zoom-out;
+  align-items:center;justify-content:center;touch-action:none}
+#zoomov.on{display:flex}
+#zoomov .stage{max-width:96vw;max-height:88vh;overflow:hidden;cursor:grab}
+#zoomov .stage>*{transform-origin:center center;transition:transform .04s linear}
+#zoomctl{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:201}
+#zoomctl button,#zoomx{font-family:var(--mono);background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);
+  border-radius:10px;width:46px;height:42px;font-size:1.1rem;cursor:pointer}
+#zoomx{position:fixed;top:16px;right:16px;z-index:201}
+#zoomctl button:hover,#zoomx:hover{background:rgba(255,255,255,.3)}
+#zoomx,#zoomctl{display:none}
+#zoomov.on~#zoomx,#zoomov.on~#zoomctl{display:flex}
+
+@media(max-width:560px){
+  body{font-size:16px}
+  .topic h3{font-size:1.3rem}
+  .cover-inner{padding:40px 18px 34px}
+}
+@media(prefers-reduced-motion:reduce){
+  figure.diagram-fig,.cheat-card,.cover .chip{transition:none}
+  figure.diagram-fig:hover,.cheat-card:hover,.cover .chip:hover{transform:none}
+}
+@media print{
+  nav.bar,#zoomov,#zoomctl,#zoomx,.cover-img{display:none!important}
+  body{background:#fff}
+  figure.diagram-fig{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="cover">
+<svg class="cover-img" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#fff" fill="none" stroke-width="3" stroke-opacity=".7" stroke-linecap="round"><path d="M250 90 q-40 0 -40 60 q0 40 -35 50 q35 10 35 50 q0 60 40 60"/><path d="M950 90 q40 0 40 60 q0 40 35 50 q-35 10 -35 50 q0 60 -40 60"/><rect x="520" y="150" width="160" height="120" rx="14"/><path d="M680 175 q40 0 40 35 t-40 35"/><path d="M560 120 q-12 -22 0 -44 M600 120 q-12 -22 0 -44 M640 120 q-12 -22 0 -44" stroke-opacity=".5"/></g><circle cx="180" cy="360" r="7" fill="#fff" fill-opacity=".55"/><circle cx="360" cy="300" r="5" fill="#fff" fill-opacity=".55"/><circle cx="840" cy="330" r="6" fill="#fff" fill-opacity=".55"/><circle cx="1020" cy="300" r="5" fill="#fff" fill-opacity=".55"/><circle cx="300" cy="140" r="4" fill="#fff" fill-opacity=".55"/><circle cx="900" cy="150" r="4" fill="#fff" fill-opacity=".55"/></svg>
+<div class="cover-inner cover-anim">
+<div class="code">BCG-301-V</div>
+<h1>Java Programming</h1>
+<p class="sub">Core Java from the ground up — JVM, OOP, exceptions, threads and I/O — built straight from the BCG-301-V syllabus.</p>
+<div class="meta"><span class="chip">3 Credits</span><span class="chip">Theory 75 + Sessional 25</span><span class="chip">4 Units</span><span class="chip">Exam 3 Hours</span></div>
+</div>
+</header>
+<nav class="bar"><div class="wrap"><a href="#u1">U1</a><a href="#u2">U2</a><a href="#u3">U3</a><a href="#u4">U4</a><a href="#cheat">🎯 Cheat</a></div></nav>
+<main class="wrap">
+<section class="unit" id="u1">
+
+  <div class="unit-head">
+    <span class="kicker">Unit I</span>
+    <h2>Java Language Basics</h2>
+    <p class="lede">From Java's origin story to arrays — everything before you write your first class.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  1. INTRODUCTION & HISTORY                             -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Introduction &amp; History of Java</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      Java is a <mark>high-level, object-oriented, platform-independent</mark> programming language developed by <strong>James Gosling</strong> at Sun Microsystems (1991–1995), designed to run on any device without recompilation.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Think of Java like a <strong>UPI payment app</strong> — you write the app once and it runs on any Android phone, iPhone, or desktop, just like UPI works across all banks without each bank building their own system.
+    </div>
+
+    <h4>Timeline — Key Milestones</h4>
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox"><span class="dlabel">1991</span><br>Project Oak<br>(James Gosling)</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt"><span class="dlabel">1995</span><br>Renamed Java<br>Sun Microsystems</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox"><span class="dlabel">1996</span><br>JDK 1.0<br>released</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt"><span class="dlabel">2006</span><br>Open-sourced<br>(OpenJDK)</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill"><span class="dlabel">2010+</span><br>Oracle acquires<br>Java (Java 8–21+)</div>
+      </div>
+      <figcaption><b>Fig 1</b> · Java history timeline</figcaption>
+    </figure>
+
+    <ul>
+      <li>Originally designed for <strong>interactive television / embedded devices</strong> (set-top boxes)</li>
+      <li>Name "Oak" changed to <strong>Java</strong> (a type of coffee) — explains the coffee-cup logo</li>
+      <li>Slogan: <mark>"Write Once, Run Anywhere" (WORA)</mark></li>
+      <li>Java SE (Standard Edition) — what BCA covers; also Java EE, Java ME, JavaFX</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Android &amp; Minecraft Java Edition</b> — Android apps are written in Java/Kotlin and the classic Minecraft Java Edition is a full Java program, both shipping on the same WORA promise across millions of devices.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  2. BASIC FEATURES                                     -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Basic Features of Java</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      Java's designers listed <mark>11 buzz-word features</mark> in the original white paper. The 8 most exam-tested are below.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Imagine a <strong>Tata Nexon car</strong>: simple controls (Simple), everything is a module (Object-oriented), fuel works at any petrol pump (Platform-independent), airbags stop crashes (Robust), no strangers can hotwire it (Secure), driver + music + AC all work together (Multithreaded), and it can be shipped globally (Portable). That's Java.
+    </div>
+
+    <h4>The 8 Core Features</h4>
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="dbox">Simple</div>
+        <div class="dbox alt">Object-Oriented</div>
+        <div class="dbox">Platform-Independent</div>
+        <div class="dbox alt">Robust</div>
+        <div class="dbox fill">Secure</div>
+        <div class="dbox">Multithreaded</div>
+        <div class="dbox alt">Portable</div>
+        <div class="dbox fill">High Performance</div>
+      </div>
+      <figcaption><b>Fig 2</b> · Java's 8 key features</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>What it means</th>
+            <th>How Java achieves it</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Simple</mark></td>
+            <td>Easy to learn; clean syntax</td>
+            <td>No pointers, no operator overloading; removed complex C++ features</td>
+          </tr>
+          <tr>
+            <td><mark>Object-Oriented</mark></td>
+            <td>Everything modelled as objects</td>
+            <td>Classes, inheritance, polymorphism, encapsulation, abstraction</td>
+          </tr>
+          <tr>
+            <td><mark>Platform-Independent</mark></td>
+            <td>Code runs on any OS</td>
+            <td>Compiled to bytecode; JVM interprets bytecode on each platform</td>
+          </tr>
+          <tr>
+            <td><mark>Robust</mark></td>
+            <td>Reduces runtime errors</td>
+            <td>Strong type checking, exception handling, garbage collection, no dangling pointers</td>
+          </tr>
+          <tr>
+            <td><mark>Secure</mark></td>
+            <td>Safe from malicious code</td>
+            <td>Bytecode verifier, Security Manager, no explicit pointer arithmetic</td>
+          </tr>
+          <tr>
+            <td><mark>Multithreaded</mark></td>
+            <td>Multiple tasks simultaneously</td>
+            <td>Built-in Thread class and Runnable interface; synchronized keyword</td>
+          </tr>
+          <tr>
+            <td><mark>Portable</mark></td>
+            <td>Same binary on all platforms</td>
+            <td>Fixed data-type sizes (int always 32 bits); bytecode is OS-neutral</td>
+          </tr>
+          <tr>
+            <td>High Performance</td>
+            <td>Fast execution</td>
+            <td>JIT compiler converts hot bytecode to native machine code at runtime</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Robust ≠ Secure. <strong>Robust</strong> = prevents program crashes (exceptions, GC). <strong>Secure</strong> = prevents malicious access (bytecode verifier, no pointers). Many students mix these up in 5-mark answers.
+    </div>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      Mnemonic for 8 features: <strong>SOPRSMP</strong> — <b>S</b>imple, <b>O</b>bject-Oriented, <b>P</b>latform-Independent, <b>R</b>obust, <b>S</b>ecure, <b>M</b>ultithreaded, <b>P</b>ortable + High Performance. Say: <em>"Some Old People Really Seek Medical Pills"</em>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Indian banking back-ends</b> — large banks and NPCI-scale systems run on Java largely for its Robust (exceptions + GC) and Secure (no raw pointers, bytecode verifier) features, where a crash or memory bug could corrupt money.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  3. JDK vs JRE vs JVM                                  -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>JDK vs JRE vs JVM</h3>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      <strong>JVM</strong> = the engine of the car (runs the program). <strong>JRE</strong> = engine + all spare parts needed to drive (JVM + libraries). <strong>JDK</strong> = the full garage — engine + parts + tools to BUILD the car (JRE + compiler + debugger).
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox fill" style="width:100%">JDK (Java Development Kit)</div>
+        <div class="dbox alt" style="width:80%;margin:4px auto">JRE (Java Runtime Environment)</div>
+        <div class="dbox" style="width:60%;margin:4px auto">JVM (Java Virtual Machine)</div>
+      </div>
+      <figcaption><b>Fig 3</b> · JDK ⊃ JRE ⊃ JVM (nested containment)</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Term</th>
+            <th>Full Form</th>
+            <th>Contains</th>
+            <th>Used By</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>JVM</mark></td>
+            <td>Java Virtual Machine</td>
+            <td>Class loader, Bytecode verifier, Interpreter, JIT, GC</td>
+            <td>Everyone who runs Java</td>
+          </tr>
+          <tr>
+            <td><mark>JRE</mark></td>
+            <td>Java Runtime Environment</td>
+            <td>JVM + core class libraries (java.lang, java.util, etc.)</td>
+            <td>End users who only RUN Java apps</td>
+          </tr>
+          <tr>
+            <td><mark>JDK</mark></td>
+            <td>Java Development Kit</td>
+            <td>JRE + javac (compiler) + javadoc + jdb (debugger) + jar tool</td>
+            <td>Developers who WRITE Java code</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      You cannot run a Java program with only JDK if JRE is absent — JDK includes JRE. But you can run (not compile) with only JRE. To compile you MUST have JDK.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Minecraft launcher bundles a JRE</b> — players only RUN the game, so they get a runtime; a developer building a Spring Boot service installs the full JDK (with <code>javac</code>) to compile and ship it.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  4. JVM ARCHITECTURE                                   -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>JVM Architecture &amp; Concepts</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      The <mark>Java Virtual Machine (JVM)</mark> is an abstract computing machine that provides a runtime environment to execute Java bytecode. It is platform-specific (different JVM for Windows/Linux/Mac) but accepts platform-independent bytecode.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox fill">ClassLoader Subsystem<br><span class="dlabel">Loading → Linking → Initialization</span></div>
+        <div class="dgrid" style="grid-template-columns:repeat(5,1fr);margin-top:6px">
+          <div class="dbox alt">Method Area</div>
+          <div class="dbox alt">Heap</div>
+          <div class="dbox alt">Stack</div>
+          <div class="dbox alt">PC Register</div>
+          <div class="dbox alt">Native Method Stack</div>
+        </div>
+        <div class="dgrid" style="grid-template-columns:repeat(3,1fr);margin-top:6px">
+          <div class="dbox">Interpreter</div>
+          <div class="dbox fill">JIT Compiler</div>
+          <div class="dbox">Garbage Collector</div>
+        </div>
+        <div class="dbox ghost" style="margin-top:6px">Native Method Interface (JNI) → Native Libraries</div>
+      </div>
+      <figcaption><b>Fig 4</b> · JVM Internal Architecture</figcaption>
+    </figure>
+
+    <h4>1. Class Loader Subsystem</h4>
+    <ul>
+      <li><strong>Loading:</strong> reads <code>.class</code> file (bytecode) from disk/network</li>
+      <li><strong>Linking:</strong>
+        <ul>
+          <li><em>Verification</em> — bytecode verifier checks code is valid and safe</li>
+          <li><em>Preparation</em> — allocates memory for static variables</li>
+          <li><em>Resolution</em> — replaces symbolic references with direct references</li>
+        </ul>
+      </li>
+      <li><strong>Initialization:</strong> runs static initializers and assigns values to static fields</li>
+      <li>Three built-in loaders: <mark>Bootstrap → Extension → Application</mark> (parent-delegation model)</li>
+    </ul>
+
+    <h4>2. Runtime Data Areas (Memory)</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Area</th>
+            <th>Shared?</th>
+            <th>Stores</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Method Area</mark></td>
+            <td>All threads</td>
+            <td>Class metadata, static variables, constant pool</td>
+          </tr>
+          <tr>
+            <td><mark>Heap</mark></td>
+            <td>All threads</td>
+            <td>Objects and instance variables; managed by GC</td>
+          </tr>
+          <tr>
+            <td><mark>Stack</mark> (JVM Stack)</td>
+            <td>Per thread</td>
+            <td>Stack frames: local variables, operand stack, method calls</td>
+          </tr>
+          <tr>
+            <td>PC Register</td>
+            <td>Per thread</td>
+            <td>Address of currently executing bytecode instruction</td>
+          </tr>
+          <tr>
+            <td>Native Method Stack</td>
+            <td>Per thread</td>
+            <td>Native (C/C++) method calls via JNI</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>3. Execution Engine</h4>
+    <ul>
+      <li><strong>Interpreter:</strong> reads and executes bytecode line-by-line — slow for repeated code</li>
+      <li><strong>JIT Compiler</strong> <span class="hg">(Just-In-Time compiler — sirf zaroori waqt par compile karta hai)</span>: detects "hot" methods (called repeatedly) → compiles them to native machine code → caches for reuse → drastically speeds up execution</li>
+      <li><strong>Garbage Collector (GC):</strong> automatically frees heap memory of unreachable objects</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      JIT is like a <strong>Zomato delivery shortcut</strong>. First few orders (interpreter) — driver uses Google Maps step by step. After many deliveries to the same area, driver memorises the fastest route (JIT native code) and doesn't need Maps anymore — much faster!
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      <strong>Bytecode ≠ Machine code.</strong> Bytecode is an intermediate, platform-neutral instruction set for the JVM. Machine code is CPU-specific binary. The JIT converts bytecode → machine code at runtime.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>The same <code>.jar</code> on a Windows laptop and a Linux server</b> — a build server compiles bytecode once, and Windows, Linux, and Mac each run it on their own JVM, which JIT-compiles hot methods to that machine's native code.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  5. COMPILATION + EXECUTION FLOW                       -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Compilation &amp; Execution Flow</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox"><span class="dlabel">Source</span><br>Hello.java</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt"><span class="dlabel">javac</span><br>Compiler</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox"><span class="dlabel">Bytecode</span><br>Hello.class</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt"><span class="dlabel">JVM</span><br>ClassLoader</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill"><span class="dlabel">JIT/Interp</span><br>Execution</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost"><span class="dlabel">OS</span><br>Output</div>
+      </div>
+      <figcaption><b>Fig 5</b> · Java compile-and-run pipeline</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step"><b>Step 1 — Write source code:</b> file must be <span class="eq">ClassName.java</span> (filename = public class name)</div>
+      <div class="step"><b>Step 2 — Compile:</b> <span class="eq">javac Hello.java</span> → produces <span class="eq">Hello.class</span> (bytecode)</div>
+      <div class="step"><b>Step 3 — Run:</b> <span class="eq">java Hello</span> → JVM loads <span class="eq">Hello.class</span>, verifies bytecode, executes via interpreter/JIT</div>
+      <div class="step"><b>Step 4 — Output:</b> result printed to terminal / returned to OS</div>
+    </div>
+
+    <p class="codelead"><b>1 ·</b> Minimal Java program (memorise this structure)</p>
+    <pre><code>public class Hello {
+    public static void main(String[] args) {
+        System.out.println("Namaste, Java!");
+    }
+}</code></pre>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      <ul>
+        <li><code>public class Hello</code> — class name MUST match filename <code>Hello.java</code></li>
+        <li><code>public static void main(String[] args)</code> — JVM entry point; all five keywords are mandatory</li>
+        <li><code>System.out.println</code> — prints line + newline; <code>System.out.print</code> — no newline</li>
+      </ul>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Maven / Gradle builds</b> — when you run <code>mvn package</code> on a Spring Boot or Android project, the same <code>javac → .class → jar</code> pipeline shown above runs under the hood across thousands of source files.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  6. PRIMITIVE DATA TYPES & VARIABLES                   -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Primitive Data Types &amp; Variables</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <mark>primitive data type</mark> is a basic built-in type that stores a single value directly in memory (not as an object). Java has exactly <strong>8 primitive types</strong>.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Primitives are like <strong>pre-packed dabbas (tiffin boxes)</strong> of fixed size: a small dabba for <code>byte</code>, a big one for <code>long</code> or <code>double</code>. You can't change the box size — Java fixes it so the same code works on every OS.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Size</th>
+            <th>Range</th>
+            <th>Default</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>byte</mark></td>
+            <td>8 bits / 1 byte</td>
+            <td>−128 to 127</td>
+            <td>0</td>
+            <td><code>byte b = 100;</code></td>
+          </tr>
+          <tr>
+            <td><mark>short</mark></td>
+            <td>16 bits / 2 bytes</td>
+            <td>−32,768 to 32,767</td>
+            <td>0</td>
+            <td><code>short s = 30000;</code></td>
+          </tr>
+          <tr>
+            <td><mark>int</mark></td>
+            <td>32 bits / 4 bytes</td>
+            <td>−2,147,483,648 to 2,147,483,647</td>
+            <td>0</td>
+            <td><code>int n = 42;</code></td>
+          </tr>
+          <tr>
+            <td><mark>long</mark></td>
+            <td>64 bits / 8 bytes</td>
+            <td>±9.2 × 10^18</td>
+            <td>0L</td>
+            <td><code>long l = 9876543210L;</code></td>
+          </tr>
+          <tr>
+            <td><mark>float</mark></td>
+            <td>32 bits / 4 bytes</td>
+            <td>±3.4 × 10^38 (6–7 decimal digits)</td>
+            <td>0.0f</td>
+            <td><code>float f = 3.14f;</code></td>
+          </tr>
+          <tr>
+            <td><mark>double</mark></td>
+            <td>64 bits / 8 bytes</td>
+            <td>±1.7 × 10^308 (15–16 decimal digits)</td>
+            <td>0.0d</td>
+            <td><code>double d = 3.14159;</code></td>
+          </tr>
+          <tr>
+            <td><mark>char</mark></td>
+            <td>16 bits / 2 bytes</td>
+            <td>0 to 65,535 (Unicode)</td>
+            <td>'\u0000' <span class="hg">(null char, value 0 — not a space)</span></td>
+            <td><code>char c = 'A';</code></td>
+          </tr>
+          <tr>
+            <td><mark>boolean</mark></td>
+            <td>1 bit (JVM specific)</td>
+            <td>true / false only</td>
+            <td>false</td>
+            <td><code>boolean ok = true;</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      <ul>
+        <li><code>long</code> literals need suffix <code>L</code>: <code>9876543210L</code> (without L, compiler error — too big for int)</li>
+        <li><code>float</code> literals need suffix <code>f</code>: <code>3.14f</code> (without f, treated as double → type mismatch)</li>
+        <li><code>char</code> in Java is UNSIGNED 16-bit (Unicode) — unlike C's signed 8-bit char</li>
+      </ul>
+    </div>
+
+    <h4>Variable Types</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Variable Type</th>
+            <th>Declared Inside</th>
+            <th>Scope</th>
+            <th>Default Value?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Local Variable</mark></td>
+            <td>Method / block</td>
+            <td>Within that method/block only</td>
+            <td>No — must initialise manually</td>
+          </tr>
+          <tr>
+            <td><mark>Instance Variable</mark></td>
+            <td>Class (outside methods)</td>
+            <td>Per object (non-static)</td>
+            <td>Yes (0 / false / null)</td>
+          </tr>
+          <tr>
+            <td><mark>Static / Class Variable</mark></td>
+            <td>Class with <code>static</code> keyword</td>
+            <td>Shared across all objects</td>
+            <td>Yes</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Variable Declaration Syntax</h4>
+    <pre><code>// Declaration
+int age;
+
+// Declaration + Initialization
+int age = 21;
+
+// Multiple declarations (same type)
+int x = 5, y = 10, z = 15;
+
+// Final (constant) variable
+final double PI = 3.14159;</code></pre>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      Mnemonic for 8 types: <strong>BSIL FDCb</strong> — <b>B</b>yte, <b>S</b>hort, <b>I</b>nt, <b>L</b>ong, <b>F</b>loat, <b>D</b>ouble, <b>C</b>har, <b>b</b>oolean. Say: <em>"Big Snakes In Lush Fields Dig Cool Burrows"</em>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Money in banking apps</b> — developers deliberately avoid <code>float</code>/<code>double</code> for currency (rounding errors) and use <code>long</code> paise/cents or <code>BigDecimal</code>; <code>boolean</code> flags drive feature toggles, while <code>char</code>/Unicode lets the same code store Hindi and English text.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  7. JAVA OPERATORS                                     -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Java Operators</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      An <mark>operator</mark> is a symbol that performs an operation on one or more operands. Java operators are classified by the number of operands (arity) and their purpose.
+    </div>
+
+    <h4>Categories of Operators</h4>
+
+    <h5>1. Arithmetic Operators</h5>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Op</th><th>Name</th><th>Example</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>+</td><td>Addition</td><td><code>5 + 3</code></td><td>8</td></tr>
+          <tr><td>-</td><td>Subtraction</td><td><code>5 - 3</code></td><td>2</td></tr>
+          <tr><td>*</td><td>Multiplication</td><td><code>5 * 3</code></td><td>15</td></tr>
+          <tr><td>/</td><td>Division</td><td><code>7 / 2</code></td><td>3 (integer division)</td></tr>
+          <tr><td>%</td><td>Modulus</td><td><code>7 % 2</code></td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h5>2. Relational (Comparison) Operators</h5>
+    <ul>
+      <li><code>==</code> equal to &nbsp;|&nbsp; <code>!=</code> not equal to</li>
+      <li><code>&gt;</code> greater &nbsp;|&nbsp; <code>&lt;</code> less &nbsp;|&nbsp; <code>&gt;=</code> greater-or-equal &nbsp;|&nbsp; <code>&lt;=</code> less-or-equal</li>
+      <li>Return type: <code>boolean</code></li>
+    </ul>
+
+    <h5>3. Logical Operators</h5>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Op</th><th>Name</th><th>Short-circuits?</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>&amp;&amp;</td><td>Logical AND</td><td>Yes — stops at first false</td><td><code>x&gt;0 &amp;&amp; y&gt;0</code></td></tr>
+          <tr><td>||</td><td>Logical OR</td><td>Yes — stops at first true</td><td><code>x==0 || y==0</code></td></tr>
+          <tr><td>!</td><td>Logical NOT</td><td>N/A (unary)</td><td><code>!done</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h5>4. Bitwise Operators</h5>
+    <ul>
+      <li><code>&amp;</code> AND &nbsp;|&nbsp; <code>|</code> OR &nbsp;|&nbsp; <code>^</code> XOR &nbsp;|&nbsp; <code>~</code> NOT (complement)</li>
+      <li><code>&lt;&lt;</code> left shift &nbsp;|&nbsp; <code>&gt;&gt;</code> signed right shift &nbsp;|&nbsp; <code>&gt;&gt;&gt;</code> unsigned right shift</li>
+    </ul>
+
+    <h5>5. Assignment Operators</h5>
+    <ul>
+      <li><code>=</code> simple &nbsp;|&nbsp; <code>+=</code> <code>-=</code> <code>*=</code> <code>/=</code> <code>%=</code> compound assignment</li>
+      <li>Example: <code>x += 5</code> is shorthand for <code>x = x + 5</code></li>
+    </ul>
+
+    <h5>6. Unary Operators</h5>
+    <ul>
+      <li><code>++</code> increment &nbsp;|&nbsp; <code>--</code> decrement</li>
+      <li><mark>Pre-increment</mark> <code>++x</code>: increment first, then use value</li>
+      <li><mark>Post-increment</mark> <code>x++</code>: use value first, then increment</li>
+    </ul>
+
+    <p class="codelead"><b>2 ·</b> Pre vs Post increment</p>
+    <pre><code>int a = 5;
+System.out.println(++a); // prints 6 (pre: increment first)
+System.out.println(a++); // prints 6 (post: use first, then becomes 7)
+System.out.println(a);   // prints 7</code></pre>
+
+    <h5>7. Ternary Operator</h5>
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Ternary operator</mark> <span class="hg">(teen operands wala — Java ka ek hi ternary hai)</span>: <span class="eq">condition ? valueIfTrue : valueIfFalse</span>
+    </div>
+    <pre><code>int max = (a &gt; b) ? a : b; // max gets larger of a or b</code></pre>
+
+    <h5>8. instanceof Operator</h5>
+    <ul>
+      <li>Checks if an object is an instance of a class: <code>obj instanceof ClassName</code></li>
+      <li>Returns <code>boolean</code></li>
+    </ul>
+
+    <h4>Operator Precedence (High → Low, key ones)</h4>
+    <ol>
+      <li>Postfix: <code>expr++</code> <code>expr--</code></li>
+      <li>Unary: <code>++expr</code> <code>--expr</code> <code>!</code> <code>~</code></li>
+      <li>Multiplicative: <code>*</code> <code>/</code> <code>%</code></li>
+      <li>Additive: <code>+</code> <code>-</code></li>
+      <li>Shift: <code>&lt;&lt;</code> <code>&gt;&gt;</code> <code>&gt;&gt;&gt;</code></li>
+      <li>Relational: <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code> <code>instanceof</code></li>
+      <li>Equality: <code>==</code> <code>!=</code></li>
+      <li>Bitwise AND/XOR/OR</li>
+      <li>Logical AND <code>&amp;&amp;</code> → Logical OR <code>||</code></li>
+      <li>Ternary <code>?:</code></li>
+      <li>Assignment <code>=</code> <code>+=</code> etc.</li>
+    </ol>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      <code>==</code> on objects compares <strong>references</strong>, NOT content. Use <code>.equals()</code> to compare String values: <code>"hello".equals(str)</code>. This is a very common MCQ trap.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Login checks</b> — comparing a typed password to the stored one uses <code>.equals()</code>, not <code>==</code>; the bitwise <code>&amp;</code>/<code>|</code>/<code>&lt;&lt;</code> operators show up in things like file-permission flags and image-pixel manipulation.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  8. EXPRESSIONS & STATEMENTS                           -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Expressions &amp; Statements</h3>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Concept</th>
+            <th>Definition</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Expression</mark></td>
+            <td>Combination of variables, operators, literals that evaluates to a single value</td>
+            <td><code>a + b * 2</code>, <code>x &gt; 0</code>, <code>++i</code></td>
+          </tr>
+          <tr>
+            <td><mark>Statement</mark></td>
+            <td>A complete unit of execution; ends with semicolon <code>;</code></td>
+            <td><code>int x = 5;</code> &nbsp; <code>System.out.println(x);</code></td>
+          </tr>
+          <tr>
+            <td><mark>Block</mark></td>
+            <td>Group of statements enclosed in <code>{ }</code></td>
+            <td><code>{ int x=1; x++; }</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Types of Statements</h4>
+    <ul>
+      <li><strong>Declaration statement:</strong> <code>int count = 0;</code></li>
+      <li><strong>Expression statement:</strong> assignment, method call, increment — <code>count++;</code></li>
+      <li><strong>Control flow statement:</strong> <code>if</code>, <code>for</code>, <code>while</code>, <code>switch</code>, <code>return</code>, <code>break</code>, <code>continue</code></li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      An expression becomes an expression statement by adding <code>;</code>. For example, <code>a + b</code> is an expression; <code>a + b;</code> is a (useless) statement; <code>c = a + b;</code> is a useful assignment statement.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  9. ARRAYS                                             -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Arrays (1-D and 2-D)</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      An <mark>array</mark> is a fixed-size, ordered collection of elements of the <strong>same data type</strong>, stored in contiguous memory locations. In Java, arrays are <strong>objects</strong> stored on the <strong>heap</strong>.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Think of a train — each bogey (compartment) holds one passenger of the same ticket class. The bogeys are numbered 0 to n−1 (zero-indexed), all linked together, and you can't add extra bogeys later (fixed size).
+    </div>
+
+    <h4>1-D Array</h4>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox"><span class="dlabel">Index 0</span><br>marks[0]<br>85</div>
+        <div class="dbox alt"><span class="dlabel">Index 1</span><br>marks[1]<br>90</div>
+        <div class="dbox"><span class="dlabel">Index 2</span><br>marks[2]<br>78</div>
+        <div class="dbox alt"><span class="dlabel">Index 3</span><br>marks[3]<br>92</div>
+        <div class="dbox"><span class="dlabel">Index 4</span><br>marks[4]<br>88</div>
+      </div>
+      <figcaption><b>Fig 6</b> · 1-D array of 5 integers (zero-indexed)</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step"><b>Step 1 — Declare:</b> <span class="eq">int[] marks;</span> <span class="hg">(sirf naam, koi memory nahi abhi)</span></div>
+      <div class="step"><b>Step 2 — Allocate:</b> <span class="eq">marks = new int[5];</span> (heap pe 5 integer spaces)</div>
+      <div class="step"><b>Step 3 — Assign:</b> <span class="eq">marks[0] = 85;</span> (index starts at 0)</div>
+      <div class="step"><b>Step 4 — Access:</b> <span class="eq">System.out.println(marks[0]);</span></div>
+    </div>
+
+    <p class="codelead"><b>3 ·</b> 1-D array — declaration, initialization, iteration</p>
+    <pre><code>// Method A: declare then allocate
+int[] marks = new int[5];
+marks[0] = 85; marks[1] = 90;
+
+// Method B: declare + initialize together
+int[] marks = {85, 90, 78, 92, 88};
+
+// Iterate using for loop
+for (int i = 0; i &lt; marks.length; i++) {
+    System.out.println(marks[i]);
+}
+
+// Enhanced for-each loop
+for (int m : marks) {
+    System.out.println(m);
+}</code></pre>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      <ul>
+        <li>Array index starts at <strong>0</strong>, last index is <code>length - 1</code>. Accessing <code>marks[5]</code> in a size-5 array throws <strong>ArrayIndexOutOfBoundsException</strong></li>
+        <li><code>marks.length</code> is a <strong>field</strong>, not a method — no parentheses (unlike String's <code>.length()</code>)</li>
+        <li>Default values after <code>new int[5]</code>: all elements = 0 (int), 0.0 (double), false (boolean), null (objects)</li>
+      </ul>
+    </div>
+
+    <h4>2-D Array (Matrix)</h4>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <mark>2-D array</mark> is an array of arrays — think of it as a table with rows and columns.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="dbox ghost"><span class="dlabel">[0][0]</span><br>1</div>
+        <div class="dbox ghost"><span class="dlabel">[0][1]</span><br>2</div>
+        <div class="dbox ghost"><span class="dlabel">[0][2]</span><br>3</div>
+        <div class="dbox ghost"><span class="dlabel">Row 0</span></div>
+        <div class="dbox alt"><span class="dlabel">[1][0]</span><br>4</div>
+        <div class="dbox alt"><span class="dlabel">[1][1]</span><br>5</div>
+        <div class="dbox alt"><span class="dlabel">[1][2]</span><br>6</div>
+        <div class="dbox ghost"><span class="dlabel">Row 1</span></div>
+        <div class="dbox"><span class="dlabel">[2][0]</span><br>7</div>
+        <div class="dbox"><span class="dlabel">[2][1]</span><br>8</div>
+        <div class="dbox"><span class="dlabel">[2][2]</span><br>9</div>
+        <div class="dbox ghost"><span class="dlabel">Row 2</span></div>
+      </div>
+      <figcaption><b>Fig 7</b> · 3×3 two-dimensional array (matrix)</figcaption>
+    </figure>
+
+    <p class="codelead"><b>4 ·</b> 2-D array — declaration, initialization, nested iteration</p>
+    <pre><code>// Declare and allocate 3 rows, 3 columns
+int[][] matrix = new int[3][3];
+
+// Direct initialization
+int[][] matrix = {
+    {1, 2, 3},
+    {4, 5, 6},
+    {7, 8, 9}
+};
+
+// Access element at row 1, col 2
+System.out.println(matrix[1][2]); // 6
+
+// Nested loop to print all elements
+for (int r = 0; r &lt; matrix.length; r++) {
+    for (int c = 0; c &lt; matrix[r].length; c++) {
+        System.out.print(matrix[r][c] + " ");
+    }
+    System.out.println();
+}</code></pre>
+
+    <h4>Jagged Arrays</h4>
+    <ul>
+      <li>Java supports <mark>jagged arrays</mark> — each row can have different column count</li>
+      <li>Example: <code>int[][] jag = new int[3][];</code> then <code>jag[0] = new int[2]; jag[1] = new int[4];</code></li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      <ul>
+        <li><code>matrix.length</code> = number of rows</li>
+        <li><code>matrix[i].length</code> = number of columns in row <code>i</code></li>
+        <li><code>java.util.Arrays.sort(arr)</code> sorts a 1-D array in ascending order</li>
+      </ul>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Images and game boards</b> — a digital photo is stored as a 2-D array of pixel values, and grid games like chess or Minesweeper use a 2-D array as the board; a leaderboard of scores is a 1-D array you sort.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  QUICK RECALL                                          -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick recall</span>
+
+    <span class="mnem"><b>SOPRSMP</b> → Simple, Object-Oriented, Platform-Independent, Robust, Secure, Multithreaded, Portable ("Some Old People Really Seek Medical Pills")</span>
+
+    <span class="mnem"><b>JDK ⊃ JRE ⊃ JVM</b> → Developer Kit contains Runtime contains Virtual Machine (Garage ⊃ Car ⊃ Engine)</span>
+
+    <span class="mnem"><b>Compile+Run</b> → javac Hello.java → Hello.class → java Hello → output</span>
+
+    <span class="mnem"><b>BSILFDCB</b> → Byte Short Int Long Float Double Char Boolean ("Big Snakes In Lush Fields Dig Cool Burrows")</span>
+
+    <span class="mnem"><b>ClassLoader 3 steps</b> → Loading → Linking (Verify+Prepare+Resolve) → Initialization</span>
+
+    <span class="mnem"><b>Memory areas</b> → Method Area (static), Heap (objects), Stack (per thread), PC Register, Native Stack</span>
+
+    <span class="mnem"><b>JIT</b> → hot bytecode compiled to native machine code at runtime (speed boost)</span>
+
+    <span class="mnem"><b>Array index</b> → 0 to length−1; <code>arr.length</code> field (no parentheses); default 0/false/null</span>
+
+    <span class="mnem"><b>Robust ≠ Secure</b> → Robust=no crashes(GC+exceptions); Secure=no intrusion(bytecode verifier+no pointers)</span>
+  </div>
+
+</section>
+
+<section class="unit" id="u2">
+
+  <div class="unit-head">
+    <span class="kicker">Unit II</span>
+    <h2>Classes, Inheritance &amp; Polymorphism</h2>
+    <p class="lede">The complete OOP toolkit — from defining blueprints to reusing and reshaping them at compile-time and run-time.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 1. CLASSES AND OBJECTS                                       -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>1 · Classes and Objects</h3>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox fill">Class<br><span class="dlabel">Blueprint / Template</span></div>
+        <div class="dbox alt">Object 1<br><span class="dlabel">Instance in RAM</span></div>
+        <div class="dbox alt">Object 2<br><span class="dlabel">Another instance</span></div>
+      </div>
+      <figcaption><b>Fig 1</b> · One class → many objects (like one Aadhar form design → many filled forms)</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <mark>class</mark> is a user-defined data type that bundles <em>fields</em> (data) and <em>methods</em> (behaviour) together.
+      An <mark>object</mark> is a runtime instance of a class allocated on the heap.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Class = the blueprint of a Jio SIM card (what fields it has, what it can do).
+      Object = the actual SIM you hold in your hand. One blueprint, crores of SIMs.
+    </div>
+
+    <h4>Anatomy of a class</h4>
+    <ul>
+      <li><mark>Fields</mark> (instance variables) — state of each object</li>
+      <li><mark>Methods</mark> — behaviour; operate on the fields</li>
+      <li><mark>Constructors</mark> — special method to initialise the object</li>
+      <li>Access modifiers — <code>public</code>, <code>private</code>, <code>protected</code>, (default)</li>
+    </ul>
+
+    <p class="codelead"><b>1 ·</b> Minimal class + object creation</p>
+    <pre><code>class Student {
+    int rollNo;          // field
+    String name;
+
+    void display() {     // method
+        System.out.println(rollNo + " " + name);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Student s = new Student();  // object created on heap
+        s.rollNo = 101;
+        s.name   = "Ankit";
+        s.display();
+    }
+}</code></pre>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      <code>new</code> operator allocates heap memory and returns a reference (address).
+      The variable <code>s</code> stores that reference — NOT the object itself.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>One User class, millions of objects</b> — an app like Flipkart defines a single <code>User</code> (or <code>Product</code>) class as the blueprint, and the JVM creates a fresh object on the heap for every logged-in customer or item in the catalogue.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 2. ARRAY OF OBJECTS                                          -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>2 · Array of Objects</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      An array whose elements are <mark>references</mark> to objects. Two steps: (a) declare the array, (b) create each object individually.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">arr[0] <span class="dlabel">ref</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Student obj 0</div>
+      </div>
+      <div class="dflow">
+        <div class="dbox">arr[1] <span class="dlabel">ref</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Student obj 1</div>
+      </div>
+      <figcaption><b>Fig 2</b> · Array holds references; objects live on heap separately</figcaption>
+    </figure>
+
+    <p class="codelead"><b>2 ·</b> Array of Student objects</p>
+    <pre><code>Student[] arr = new Student[3];   // step 1: array of 3 refs (null)
+for (int i = 0; i &lt; 3; i++) {
+    arr[i] = new Student();       // step 2: create each object
+    arr[i].rollNo = i + 1;
+}
+arr[0].display();</code></pre>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Declaring <code>Student[] arr = new Student[3];</code> does NOT create any Student objects — it creates 3 <code>null</code> references. Forgetting the loop causes <code>NullPointerException</code>.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>A page of search results</b> — when an app shows 20 products or a class roster, it holds them as an array (or list) of objects, one element per row rendered on screen.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 3. OBJECTS AS FUNCTION ARGUMENTS                             -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>3 · Objects as Function Arguments — Call by Value vs Reference</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      Java is strictly <mark>call-by-value</mark>. For primitives, the value is copied. For objects, the <em>reference (address)</em> is copied — so the method can modify the object's internals but cannot make the caller's variable point elsewhere.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:1fr 1fr">
+        <div class="dbox">Primitive int<br><span class="dlabel">copy of value passed; original unchanged</span></div>
+        <div class="dbox alt">Object reference<br><span class="dlabel">copy of address passed; fields CAN change</span></div>
+      </div>
+      <figcaption><b>Fig 3</b> · What gets copied in each case</figcaption>
+    </figure>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Primitive = you give a photocopy of a paper. Object = you give someone your home address written on a note.
+      They can enter your house and move furniture (change fields), but they cannot change where YOUR note says "home" (the caller's reference).
+    </div>
+
+    <p class="codelead"><b>3 ·</b> Demonstrating the difference</p>
+    <pre><code>class Box { int val; }
+
+void addTen(int x)  { x += 10; }        // primitive — no effect outside
+
+void setVal(Box b)  { b.val = 99; }      // object — changes field
+
+void replace(Box b) { b = new Box(); }  // reassign — no effect outside
+
+Box myBox = new Box();
+myBox.val = 5;
+setVal(myBox);
+System.out.println(myBox.val); // 99 ✓</code></pre>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Many textbooks say Java passes objects "by reference". Technically Java passes the <em>value of the reference</em>. Reassigning the parameter inside the method does NOT affect the caller's variable.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 4. SCOPE RESOLUTION                                          -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>4 · Scope Resolution</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Scope</mark> determines where a variable/method is accessible. Java uses the <mark><code>this</code></mark> keyword to resolve ambiguity between instance variables and local variables with the same name.
+    </div>
+
+    <ul>
+      <li><b>Local scope</b> — inside a method/block; dies when block exits</li>
+      <li><b>Instance scope</b> — field of an object; lives as long as the object</li>
+      <li><b>Class scope</b> — <code>static</code> members; one copy for the class</li>
+      <li><b><code>this</code></b> — refers to the current object; resolves name conflicts</li>
+      <li><b><code>super</code></b> — refers to the parent class; used in inheritance</li>
+    </ul>
+
+    <p class="codelead"><b>4 ·</b> Using this for scope resolution</p>
+    <pre><code>class Circle {
+    double radius;                    // instance variable
+    Circle(double radius) {
+        this.radius = radius;         // this.radius = field; radius = param
+    }
+}</code></pre>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 5. STATIC MEMBERS                                            -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>5 · Static Data Members and Static Methods</h3>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="dbox alt">Object A<br><span class="dlabel">name="X"</span></div>
+        <div class="dbox alt">Object B<br><span class="dlabel">name="Y"</span></div>
+        <div class="dbox fill">Class Memory<br><span class="dlabel">static count = 2 (shared)</span></div>
+      </div>
+      <figcaption><b>Fig 4</b> · Static member shared; instance members separate per object</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <mark>static</mark> member belongs to the <em>class</em>, not to any individual object. All objects share one copy. Accessed via <code>ClassName.member</code>.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Think of a shared notice-board in a hostel. Every student (object) has their own diary (instance field), but the notice-board (static field) is one — everyone sees the same update.
+    </div>
+
+    <ul>
+      <li><mark>Static variable</mark> — single copy in method area; initialised once at class load</li>
+      <li><mark>Static method</mark> — can be called without creating an object; cannot access instance members directly</li>
+      <li>Use cases: counters, utility functions (<code>Math.sqrt()</code>), factory methods</li>
+      <li><b>Restrictions</b>: static method cannot use <code>this</code> or <code>super</code>; cannot access non-static fields</li>
+    </ul>
+
+    <p class="codelead"><b>5 ·</b> Static counter example</p>
+    <pre><code>class Employee {
+    static int count = 0;      // shared across all objects
+    String name;
+
+    Employee(String name) {
+        this.name = name;
+        count++;               // each new object increments shared count
+    }
+    static int getCount() { return count; }
+}
+// Employee.getCount() — no object needed</code></pre>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      <code>static</code> methods cannot call non-static methods or access non-static variables directly. A common exam error: calling <code>this.name</code> inside a static method → compile error.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>java.lang.Math</b> — every call like <code>Math.sqrt()</code> or <code>Math.max()</code> is a static method you use without creating a <code>Math</code> object; static counters are also how apps track "number of active users" shared across all sessions.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 6. CONSTRUCTORS                                              -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>6 · Constructors and Their Types</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <mark>constructor</mark> is a special method with the same name as the class and no return type. Called automatically when an object is created via <code>new</code>. Purpose: initialise the object's state.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox"><code>new Student()</code></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Memory allocated</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Constructor runs</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Reference returned</div>
+      </div>
+      <figcaption><b>Fig 5</b> · Object creation sequence</figcaption>
+    </figure>
+
+    <h4>Types of Constructors — mnemonic <b>DPC</b></h4>
+    <ul>
+      <li><b>D</b> — <mark>Default constructor</mark>: no parameters; compiler inserts one if you write none; sets fields to default values</li>
+      <li><b>P</b> — <mark>Parameterized constructor</mark>: accepts arguments; used to set specific initial values</li>
+      <li><b>C</b> — <mark>Copy constructor</mark>: takes an object of the same class; creates a deep/shallow clone</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Default = blank Jio form handed out. Parameterized = pre-filled form. Copy = xerox of someone else's form.
+    </div>
+
+    <p class="codelead"><b>6 ·</b> All three types</p>
+    <pre><code>class Point {
+    int x, y;
+
+    Point()             { x = 0; y = 0; }          // default
+    Point(int x, int y) { this.x = x; this.y = y; } // parameterized
+    Point(Point p)      { this.x = p.x; this.y = p.y; } // copy
+
+    // Constructor chaining with this()
+    Point(int x) { this(x, 0); }   // calls parameterized
+}</code></pre>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Parameters</th>
+            <th>When used</th>
+            <th>Auto-generated?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Default</td>
+            <td>None</td>
+            <td>Need zero-arg creation</td>
+            <td>Yes (if no constructor defined)</td>
+          </tr>
+          <tr>
+            <td>Parameterized</td>
+            <td>One or more</td>
+            <td>Initialise with custom values</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td>Copy</td>
+            <td>Same-class object</td>
+            <td>Clone an existing object</td>
+            <td>No</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      If you define ANY parameterized constructor, Java removes the auto-generated default constructor. Calling <code>new Student()</code> will fail unless you explicitly add a no-arg constructor.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Creating an order or account</b> — a parameterized constructor like <code>new Order(userId, items, total)</code> guarantees every order object is built fully initialised, so the app can never have an order with a missing customer or amount.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 7. INHERITANCE                                               -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>7 · Inheritance</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Inheritance</mark> is the mechanism by which one class (<em>child / subclass</em>) acquires the fields and methods of another (<em>parent / superclass</em>). Achieved with the <code>extends</code> keyword. Promotes code reuse (IS-A relationship).
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      A WhatsApp group inherits all features of a regular chat (send text, images) and adds its own (add members, broadcast). Child class IS-A parent class.
+    </div>
+
+    <h4>Types of Inheritance — mnemonic <b>SHMM</b></h4>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="dstack">
+          <div class="dbox fill">A</div>
+          <div class="dbox alt">B</div>
+          <span class="dlabel">Single</span>
+        </div>
+        <div class="dstack">
+          <div class="dbox fill">A</div>
+          <div class="dbox alt">B</div>
+          <div class="dbox">C</div>
+          <span class="dlabel">Multilevel</span>
+        </div>
+        <div class="dstack">
+          <div class="dbox fill">A</div>
+          <div class="dgrid" style="grid-template-columns:1fr 1fr">
+            <div class="dbox alt">B</div>
+            <div class="dbox alt">C</div>
+          </div>
+          <span class="dlabel">Hierarchical</span>
+        </div>
+        <div class="dstack">
+          <div class="dgrid" style="grid-template-columns:1fr 1fr">
+            <div class="dbox ghost">«interface» I1</div>
+            <div class="dbox ghost">«interface» I2</div>
+          </div>
+          <div class="dbox fill">Class C</div>
+          <span class="dlabel">Multiple (via interface)</span>
+        </div>
+      </div>
+      <figcaption><b>Fig 6</b> · Four inheritance patterns in Java</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Structure</th>
+            <th>Java Support</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Single</mark></td>
+            <td>A → B</td>
+            <td><code>extends</code></td>
+            <td>Animal → Dog</td>
+          </tr>
+          <tr>
+            <td><mark>Multilevel</mark></td>
+            <td>A → B → C</td>
+            <td><code>extends</code> chain</td>
+            <td>Vehicle → Car → ElectricCar</td>
+          </tr>
+          <tr>
+            <td><mark>Hierarchical</mark></td>
+            <td>A → B, A → C</td>
+            <td><code>extends</code></td>
+            <td>Shape → Circle, Shape → Rect</td>
+          </tr>
+          <tr>
+            <td><mark>Multiple</mark></td>
+            <td>A,B → C</td>
+            <td>Via <code>interface</code> ONLY</td>
+            <td>Flyable, Swimmable → Duck</td>
+          </tr>
+          <tr>
+            <td>Hybrid</td>
+            <td>Combination</td>
+            <td>Via interfaces</td>
+            <td>Mix of above</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Java does NOT support multiple inheritance via classes (to avoid the Diamond Problem). Multiple inheritance is achieved using <code>interface</code> (a class can <code>implement</code> multiple interfaces).
+    </div>
+
+    <h4>The <code>super</code> keyword</h4>
+    <ul>
+      <li><code>super.field</code> — access parent's field hidden by child's field</li>
+      <li><code>super.method()</code> — call parent's overridden method</li>
+      <li><code>super()</code> — call parent constructor; MUST be first statement</li>
+    </ul>
+
+    <p class="codelead"><b>7 ·</b> Single + multilevel example</p>
+    <pre><code>class Animal {
+    String name;
+    Animal(String n) { name = n; }
+    void sound()     { System.out.println("..."); }
+}
+
+class Dog extends Animal {           // single inheritance
+    Dog(String n) { super(n); }      // call parent constructor
+    @Override
+    void sound() { System.out.println(name + " says Woof"); }
+}
+
+class Puppy extends Dog {            // multilevel
+    Puppy(String n) { super(n); }
+}</code></pre>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Android View hierarchy &amp; Java Swing</b> — every Android widget (<code>Button</code>, <code>TextView</code>) extends the base <code>View</code> class, and Swing's <code>JButton</code> extends <code>AbstractButton</code> → <code>JComponent</code>; you reuse all parent behaviour and add your own.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 8. CONTAINERSHIP (HAS-A)                                     -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>8 · Containership (HAS-A Relationship)</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Containership</mark> (Composition / Aggregation) is when one class contains an object of another class as a field — instead of inheriting. Represents a HAS-A relationship.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox fill">Car</div>
+        <span class="darrow">&rarr; HAS-A &rarr;</span>
+        <div class="dbox alt">Engine</div>
+      </div>
+      <figcaption><b>Fig 7</b> · Car contains an Engine — composition not inheritance</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>IS-A (Inheritance)</th>
+            <th>HAS-A (Containership)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Keyword</td>
+            <td><code>extends</code></td>
+            <td>Field of type AnotherClass</td>
+          </tr>
+          <tr>
+            <td>Relationship</td>
+            <td>Dog IS-A Animal</td>
+            <td>Car HAS-A Engine</td>
+          </tr>
+          <tr>
+            <td>Coupling</td>
+            <td>Tight</td>
+            <td>Loose (preferred)</td>
+          </tr>
+          <tr>
+            <td>Reuse</td>
+            <td>Inherit all parent members</td>
+            <td>Use only what you need</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="codelead"><b>8 ·</b> Composition example</p>
+    <pre><code>class Engine {
+    int horsepower;
+    void start() { System.out.println("Engine started"); }
+}
+
+class Car {
+    String brand;
+    Engine engine = new Engine();   // HAS-A
+    void drive() {
+        engine.start();             // delegate to contained object
+        System.out.println(brand + " moving");
+    }
+}</code></pre>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Spring dependency injection</b> — a <code>UserService</code> HAS-A <code>UserRepository</code> field rather than inheriting from it; modern frameworks favour this loose-coupled composition so you can swap the database layer without touching the service.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 9. POLYMORPHISM                                              -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>9 · Polymorphism</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Polymorphism</mark> means "many forms" — the same method name behaves differently based on the context. Two types: <em>compile-time</em> (static binding) and <em>run-time</em> (dynamic binding).
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:1fr 1fr">
+        <div class="dbox fill">Compile-time Polymorphism<br><span class="dlabel">Method Overloading</span><br><span class="dlabel">Resolved by compiler</span></div>
+        <div class="dbox alt">Run-time Polymorphism<br><span class="dlabel">Method Overriding</span><br><span class="dlabel">Resolved at runtime by JVM</span></div>
+      </div>
+      <figcaption><b>Fig 8</b> · Two faces of polymorphism</figcaption>
+    </figure>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Polymorphism = a cricket player who can bat, bowl, and field — same person, different roles. Overloading = different signatures of <code>area()</code>. Overriding = child redefines parent's <code>sound()</code>.
+    </div>
+
+    <h4>9a · Compile-time Polymorphism — Method Overloading</h4>
+
+    <ul>
+      <li>Same method name, different <mark>parameter list</mark> (type, number, or order)</li>
+      <li>Resolved at <mark>compile time</mark> (static dispatch)</li>
+      <li>Return type alone is NOT enough to overload — causes compile error</li>
+    </ul>
+
+    <p class="codelead"><b>9a ·</b> Overloading add()</p>
+    <pre><code>class MathOps {
+    int add(int a, int b)          { return a + b; }
+    double add(double a, double b) { return a + b; }
+    int add(int a, int b, int c)   { return a + b + c; }
+}</code></pre>
+
+    <h4>9b · Run-time Polymorphism — Method Overriding</h4>
+
+    <ul>
+      <li>Child class re-defines a method already in the parent with <mark>same signature</mark></li>
+      <li>Must use <code>@Override</code> annotation (best practice)</li>
+      <li>Resolved at <mark>runtime</mark> via <em>dynamic method dispatch</em></li>
+      <li>Parent reference variable can hold child object; actual method called depends on the runtime type</li>
+      <li>Cannot override <code>static</code>, <code>final</code>, or <code>private</code> methods</li>
+    </ul>
+
+    <p class="codelead"><b>9b ·</b> Dynamic dispatch</p>
+    <pre><code>class Shape {
+    void draw() { System.out.println("Drawing shape"); }
+}
+class Circle extends Shape {
+    @Override
+    void draw() { System.out.println("Drawing circle"); }
+}
+class Square extends Shape {
+    @Override
+    void draw() { System.out.println("Drawing square"); }
+}
+
+Shape s = new Circle();   // parent ref, child object
+s.draw();                 // prints "Drawing circle" — runtime decision</code></pre>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Overloading</th>
+            <th>Overriding</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Also called</td>
+            <td>Static / Compile-time polymorphism</td>
+            <td>Dynamic / Run-time polymorphism</td>
+          </tr>
+          <tr>
+            <td>Class</td>
+            <td>Same class</td>
+            <td>Parent and child class</td>
+          </tr>
+          <tr>
+            <td>Signature</td>
+            <td>Must differ</td>
+            <td>Must be identical</td>
+          </tr>
+          <tr>
+            <td>Return type</td>
+            <td>Can differ</td>
+            <td>Must be same (or covariant)</td>
+          </tr>
+          <tr>
+            <td>Binding</td>
+            <td>Compile time</td>
+            <td>Run time (JVM)</td>
+          </tr>
+          <tr>
+            <td><code>@Override</code></td>
+            <td>Not applicable</td>
+            <td>Recommended</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Overloading by changing ONLY the return type is a compile error. For overriding, the access modifier of the child method cannot be MORE restrictive than the parent's (e.g., cannot make a public method private in child).
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>toString() everywhere</b> — every class you print is using overriding of <code>Object.toString()</code>; <code>System.out.println()</code> itself is overloaded for <code>int</code>, <code>String</code>, <code>double</code>, etc., so one method name handles every type.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 10. ABSTRACT CLASS                                           -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>10 · Abstract Class</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      An <mark>abstract class</mark> is a class declared with the <code>abstract</code> keyword. It may contain abstract methods (no body) and concrete methods. Cannot be instantiated — must be subclassed.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox ghost">«abstract» Shape<br><span class="dlabel">draw() — no body</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Circle<br><span class="dlabel">draw() — implemented</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Object</div>
+      </div>
+      <figcaption><b>Fig 9</b> · Abstract class forces child to implement draw()</figcaption>
+    </figure>
+
+    <ul>
+      <li><mark>Abstract method</mark>: has no body; <code>abstract void draw();</code></li>
+      <li>If a class has even ONE abstract method, the class MUST be abstract</li>
+      <li>A child that does not implement all abstract methods must also be declared abstract</li>
+      <li>Can have constructors, static methods, instance fields — unlike an interface (pre Java 8)</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Abstract class = a partially filled government form template. Some sections are blank (abstract methods — you MUST fill them). Some sections are pre-filled (concrete methods — already done).
+    </div>
+
+    <p class="codelead"><b>10 ·</b> Abstract class example</p>
+    <pre><code>abstract class Vehicle {
+    String brand;
+    abstract void fuelType();          // no body — child must define
+    void honk() { System.out.println("Beep!"); }  // concrete
+}
+
+class Car extends Vehicle {
+    @Override
+    void fuelType() { System.out.println("Petrol"); }
+}
+
+// Vehicle v = new Vehicle(); // ERROR — cannot instantiate abstract class
+Vehicle v = new Car();        // OK — polymorphism</code></pre>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Java's AbstractList / HttpServlet</b> — <code>ArrayList</code> extends abstract <code>AbstractList</code> while <code>LinkedList</code> extends <code>AbstractSequentialList</code> (itself a subclass of <code>AbstractList</code>) — both reuse shared list code and fill in a few abstract methods; in web apps your servlet extends abstract <code>HttpServlet</code> and only fills in <code>doGet()</code>/<code>doPost()</code>.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 11. INTERFACE                                                -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>11 · Interface</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      An <mark>interface</mark> is a 100% abstract type (pre-Java 8) that declares a contract — what a class must do, not how. Implemented with <code>implements</code>. A class can implement multiple interfaces — Java's way to achieve multiple inheritance.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="dbox ghost">«interface»<br>Flyable<br><span class="dlabel">fly()</span></div>
+        <div class="dbox ghost">«interface»<br>Swimmable<br><span class="dlabel">swim()</span></div>
+        <div class="dbox fill">Duck<br><span class="dlabel">implements both</span></div>
+      </div>
+      <figcaption><b>Fig 10</b> · Multiple interface implementation — Java's multiple inheritance</figcaption>
+    </figure>
+
+    <ul>
+      <li>All methods are <code>public abstract</code> by default (Java 7 and below)</li>
+      <li>All fields are <code>public static final</code> (constants)</li>
+      <li>Java 8+: <code>default</code> and <code>static</code> methods allowed in interfaces</li>
+      <li>Java 9+: <code>private</code> methods allowed</li>
+      <li>Cannot have constructors or instance fields</li>
+      <li>Interfaces can extend multiple interfaces (<code>interface A extends B, C</code>)</li>
+    </ul>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Abstract Class</th>
+            <th>Interface</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Keyword</td>
+            <td><code>abstract class</code></td>
+            <td><code>interface</code></td>
+          </tr>
+          <tr>
+            <td>Methods</td>
+            <td>Abstract + concrete</td>
+            <td>All abstract (default: public abstract); default/static in Java 8+</td>
+          </tr>
+          <tr>
+            <td>Variables</td>
+            <td>Any type</td>
+            <td>Only <code>public static final</code></td>
+          </tr>
+          <tr>
+            <td>Constructor</td>
+            <td>Yes</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td>Multiple inherit</td>
+            <td>No (single <code>extends</code>)</td>
+            <td>Yes (multiple <code>implements</code>)</td>
+          </tr>
+          <tr>
+            <td>IS-A type</td>
+            <td>Partial implementation</td>
+            <td>Full contract / capability</td>
+          </tr>
+          <tr>
+            <td>Use when</td>
+            <td>Shared state + partial implementation needed</td>
+            <td>Only contract, no shared state</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Interface = a job description (what you must do — drive, code, speak English). Abstract class = a partially hired employee with some skills already trained. Interface is a PROMISE; abstract class is a TEMPLATE.
+    </div>
+
+    <p class="codelead"><b>11 ·</b> Interface and multiple implementation</p>
+    <pre><code>interface Flyable  { void fly();  }
+interface Swimmable { void swim(); }
+
+class Duck implements Flyable, Swimmable {
+    public void fly()  { System.out.println("Duck flying");   }
+    public void swim() { System.out.println("Duck swimming"); }
+}
+
+// Interface as type (polymorphism)
+Flyable f = new Duck();
+f.fly();</code></pre>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      When implementing an interface, ALL abstract methods MUST be overridden, else the class must be declared abstract. Also: interface methods are implicitly <code>public</code> — making them <code>protected</code> or <code>private</code> in the implementing class is a compile error.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Runnable, Comparable, JDBC</b> — you implement <code>Runnable</code> to define a thread's task, <code>Comparable</code> to make your objects sortable by <code>Collections.sort()</code>, and JDBC database drivers (MySQL, Postgres) all implement the same <code>java.sql.Connection</code> interface so your code works against any DB.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 12. PACKAGES                                                 -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>12 · Packages</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <mark>package</mark> is a namespace that groups related classes and interfaces. Prevents naming conflicts, controls access, and organises large projects. Corresponds to a directory structure on disk.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox fill">com.college.exam<br><span class="dlabel">(package)</span></div>
+        <div class="dgrid" style="grid-template-columns:1fr 1fr 1fr">
+          <div class="dbox alt">Student.java</div>
+          <div class="dbox alt">Teacher.java</div>
+          <div class="dbox alt">Course.java</div>
+        </div>
+      </div>
+      <figcaption><b>Fig 11</b> · Package groups related classes under one namespace</figcaption>
+    </figure>
+
+    <ul>
+      <li><mark>Built-in packages</mark>: <code>java.lang</code> (auto-imported), <code>java.util</code>, <code>java.io</code>, <code>java.math</code></li>
+      <li><mark>User-defined packages</mark>: declare with <code>package</code> as FIRST statement in file</li>
+      <li><code>import</code> brings a class or whole package into scope: <code>import java.util.ArrayList;</code> or <code>import java.util.*;</code></li>
+      <li>Fully qualified name avoids import: <code>java.util.Scanner sc = new java.util.Scanner(System.in);</code></li>
+      <li>Access levels interact with packages: <code>protected</code> members accessible within same package + subclasses</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Package = a drawer in a cabinet labelled "Math", "Science", "Sports". Without drawers, 100 class files in one folder = dabbawala chaos. Packages = Mumbai dabbawala's colour-coded tiffin boxes — each goes to the right destination.
+    </div>
+
+    <p class="codelead"><b>12 ·</b> Creating and using a package</p>
+    <pre><code>// File: com/college/Student.java
+package com.college;          // must be FIRST line
+
+public class Student {
+    public void study() { System.out.println("Studying..."); }
+}
+
+// File: Main.java
+import com.college.Student;
+
+public class Main {
+    public static void main(String[] args) {
+        Student s = new Student();
+        s.study();
+    }
+}</code></pre>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      Compile with: <code>javac -d . com/college/Student.java</code>. The <code>-d .</code> flag places compiled <code>.class</code> files in the correct directory structure matching the package.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Reverse-domain naming</b> — Google's libraries live under <code>com.google.*</code> and Android apps use IDs like <code>com.whatsapp</code>; this package namespacing guarantees two companies' classes never clash on the same device.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- QUICK RECALL                                                 -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick recall</span>
+
+    <p><b>Constructor types</b> — <span class="mnem"><b>DPC</b> → Default · Parameterized · Copy</span></p>
+
+    <p><b>Inheritance types</b> — <span class="mnem"><b>SHMM</b> → Single · Hierarchical · Multilevel · Multiple(interface)</span></p>
+
+    <p><b>Polymorphism</b> — <span class="mnem"><b>CO-RO</b> → COmpile-time = Overloading · RUntime = Overriding</span></p>
+
+    <p><b>Abstract vs Interface</b> — <span class="mnem"><b>ACI</b> → Abstract = Constructor + Instance fields · Interface = Contract only</span></p>
+
+    <p><b>Static rule</b> — <span class="mnem"><b>SCAN</b> → Static Cannot Access Non-static members</span></p>
+
+    <p><b>Object arg rule</b> — <span class="mnem"><b>RAC</b> → Reference Address Copied (Java is always pass-by-value)</span></p>
+
+    <p><b>Array of objects</b> — Declare array → allocate each object separately (null refs until <code>new</code>)</p>
+
+    <p><b>Package declaration</b> — Must be FIRST line; <code>import</code> comes after; <code>java.lang</code> auto-imported</p>
+
+    <p><b>HAS-A vs IS-A</b> — <span class="mnem"><b>HCI</b> → Has-A = Containership · Is-A = Inheritance</span></p>
+
+    <p><b>Overriding restrictions</b> — Cannot override <code>static</code>, <code>final</code>, <code>private</code> methods; child access ≥ parent access</p>
+  </div>
+
+</section>
+
+<section class="unit" id="u3">
+
+  <div class="unit-head">
+    <span class="kicker">Unit III</span>
+    <h2>Exceptions &amp; Multithreading</h2>
+    <p class="lede">Handle runtime errors gracefully and run multiple tasks simultaneously inside a single Java program.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       PART A — EXCEPTION HANDLING
+       ═══════════════════════════════════════════════════════ -->
+
+  <div class="topic" id="u3-exc-intro">
+    <h3>What is an Exception?</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      An <mark>exception</mark> is an unwanted event that disrupts the normal flow of a program at <em>runtime</em>. Java's exception-handling mechanism lets you <em>catch</em> these events and respond without crashing the whole program.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Think of a Zomato delivery: the normal flow is "order → cook → deliver → eat." An exception is like "address not found." Instead of the whole system shutting down, Zomato shows you a message and asks you to correct the address. That is exception handling.
+    </div>
+
+    <ul>
+      <li>Exceptions are <strong>objects</strong> in Java — they carry information about the error.</li>
+      <li>Without handling, the JVM prints a stack trace and terminates the program.</li>
+      <li>With handling, you decide what to do: retry, log, show message, etc.</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Bank money transfer</b> — if a transfer fails midway (network drop, insufficient funds), the banking app catches the exception and rolls back the transaction so money is never debited without being credited.</div>
+  </div>
+
+  <!-- ─── Exception Class Hierarchy ─── -->
+  <div class="topic" id="u3-hierarchy">
+    <h3>Exception Class Hierarchy</h3>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox fill" style="align-self:center;min-width:180px;">java.lang.<b>Throwable</b></div>
+        <div style="display:flex;gap:2rem;justify-content:center;margin-top:0.5rem;">
+          <div class="dstack">
+            <div class="dbox alt"><b>Error</b><br><span class="dlabel">JVM-level, unrecoverable</span></div>
+            <div style="display:flex;gap:0.5rem;justify-content:center;margin-top:0.4rem;">
+              <div class="dbox ghost" style="font-size:0.78rem;">OutOfMemory<br>Error</div>
+              <div class="dbox ghost" style="font-size:0.78rem;">StackOverflow<br>Error</div>
+            </div>
+          </div>
+          <div class="dstack">
+            <div class="dbox alt"><b>Exception</b><br><span class="dlabel">recoverable</span></div>
+            <div style="display:flex;gap:0.5rem;justify-content:center;margin-top:0.4rem;">
+              <div class="dstack">
+                <div class="dbox" style="font-size:0.78rem;"><b>RuntimeException</b><br><span class="dlabel">unchecked</span></div>
+                <div style="display:flex;gap:0.3rem;justify-content:center;margin-top:0.3rem;">
+                  <div class="dbox ghost" style="font-size:0.72rem;">NullPointer</div>
+                  <div class="dbox ghost" style="font-size:0.72rem;">ArrayIndex<br>OutOfBounds</div>
+                  <div class="dbox ghost" style="font-size:0.72rem;">ClassCast</div>
+                </div>
+              </div>
+              <div class="dstack">
+                <div class="dbox" style="font-size:0.78rem;"><b>Checked Exceptions</b><br><span class="dlabel">compile-time</span></div>
+                <div style="display:flex;gap:0.3rem;justify-content:center;margin-top:0.3rem;">
+                  <div class="dbox ghost" style="font-size:0.72rem;">IOException</div>
+                  <div class="dbox ghost" style="font-size:0.72rem;">SQLException</div>
+                  <div class="dbox ghost" style="font-size:0.72rem;">ClassNot<br>Found</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Fig 1</b> · Java Throwable hierarchy — every exception/error is a Throwable object</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <strong>Throwable</strong> — root of all errors and exceptions.<br>
+      <strong>Error</strong> — serious JVM/system problems; <mark>do NOT catch</mark> these.<br>
+      <strong>Exception</strong> — recoverable problems; your code should handle these.<br>
+      <strong>RuntimeException</strong> — subclass of Exception that is <mark>unchecked</mark>.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Checked Exception</th><th>Unchecked Exception</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Also called</td><td>Compile-time exception</td><td>Runtime exception</td></tr>
+          <tr><td>Detected by</td><td>Compiler</td><td>JVM at runtime</td></tr>
+          <tr><td>Must handle?</td><td>Yes — try/catch OR throws</td><td>No — optional</td></tr>
+          <tr><td>Extends</td><td>Exception (not RuntimeException)</td><td>RuntimeException</td></tr>
+          <tr><td>Examples</td><td>IOException, SQLException, ClassNotFoundException</td><td>NullPointerException, ArrayIndexOutOfBoundsException, ArithmeticException</td></tr>
+          <tr><td>Cause</td><td>External resources (files, DB, network)</td><td>Programming bugs (null, divide-by-zero)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      Mnemonic for hierarchy: <strong>T-E-R</strong> → <strong>T</strong>hrowable → <strong>E</strong>xception → <strong>R</strong>untimeException (each is a child of the previous).
+    </div>
+  </div>
+
+  <!-- ─── try / catch / finally ─── -->
+  <div class="topic" id="u3-trycatch">
+    <h3>try, catch, and finally</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Code in<br><b>try</b> block</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Exception<br>thrown?</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Matching<br><b>catch</b> block</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill"><b>finally</b><br>always runs</div>
+      </div>
+      <figcaption><b>Fig 2</b> · Flow of try-catch-finally; finally runs even if no exception or even on return</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <strong>try</strong> — encloses code that might throw an exception.<br>
+      <strong>catch</strong> — handles a specific exception type.<br>
+      <strong>finally</strong> — always executes (cleanup: close files, DB connections).
+    </div>
+
+    <p class="codelead"><b>1 ·</b> Basic try-catch-finally</p>
+    <pre><code>public class Demo {
+    public static void main(String[] args) {
+        try {
+            int result = 10 / 0;          // ArithmeticException
+            System.out.println(result);
+        } catch (ArithmeticException e) {
+            System.out.println("Error: " + e.getMessage());
+        } finally {
+            System.out.println("Finally always runs");
+        }
+    }
+}</code></pre>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      <strong>finally always runs</strong> — even if the catch block has a return statement, or if no exception occurred. The only exception: <code>System.exit()</code> call prevents finally.
+    </div>
+
+    <ul>
+      <li>A <code>try</code> block <em>must</em> be followed by at least one <code>catch</code> <em>or</em> one <code>finally</code>.</li>
+      <li><code>finally</code> is ideal for closing resources (files, DB connections, streams).</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Closing a database connection</b> — server code wraps a query in <code>try</code> and closes the JDBC connection in <code>finally</code> (or try-with-resources), guaranteeing the connection is released back to the pool even if the query throws.</div>
+  </div>
+
+  <!-- ─── Multiple Catch ─── -->
+  <div class="topic" id="u3-multicatch">
+    <h3>Multiple catch Blocks</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A single <code>try</code> can have many <code>catch</code> blocks — each handles a different exception type. Java checks them <mark>top-to-bottom</mark> and executes only the first matching one.
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Place <strong>specific (child) exceptions before general (parent) exceptions</strong>. If you put <code>Exception</code> first, the compiler gives "exception already caught" error for all subsequent catches.
+    </div>
+
+    <p class="codelead"><b>2 ·</b> Multiple catch blocks — order matters</p>
+    <pre><code>try {
+    int[] arr = new int[5];
+    arr[10] = 1;             // ArrayIndexOutOfBoundsException
+    int x = 10 / 0;         // ArithmeticException
+} catch (ArrayIndexOutOfBoundsException e) {
+    System.out.println("Array error: " + e);
+} catch (ArithmeticException e) {
+    System.out.println("Math error: " + e);
+} catch (Exception e) {     // general — must be LAST
+    System.out.println("Other: " + e);
+}</code></pre>
+
+    <p>Java 7+ allows <strong>multi-catch</strong> with <code>|</code>:</p>
+    <pre><code>catch (IOException | SQLException e) {
+    System.out.println("IO or DB error: " + e);
+}</code></pre>
+  </div>
+
+  <!-- ─── Nested try ─── -->
+  <div class="topic" id="u3-nestedtry">
+    <h3>Nested try Blocks</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <code>try</code> block can contain another <code>try</code> block inside it — called <mark>nested try</mark>. Inner try handles its own exceptions; uncaught ones bubble to the outer catch.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Like baggage screening at an airport: the inner scanner (hand-baggage) catches small issues. If something slips through, the outer security gate (body scanner) catches it.
+    </div>
+
+    <p class="codelead"><b>3 ·</b> Nested try</p>
+    <pre><code>try {                             // outer try
+    System.out.println("Outer try");
+    try {                         // inner try
+        int x = 10 / 0;
+    } catch (ArithmeticException e) {
+        System.out.println("Inner catch: " + e.getMessage());
+    }
+    int[] arr = new int[2];
+    arr[5] = 1;                   // escapes inner, caught by outer
+} catch (ArrayIndexOutOfBoundsException e) {
+    System.out.println("Outer catch: " + e);
+}</code></pre>
+  </div>
+
+  <!-- ─── throw and throws ─── -->
+  <div class="topic" id="u3-throw-throws">
+    <h3>throw and throws</h3>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Keyword</th><th>Purpose</th><th>Where used</th><th>Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>throw</code></td><td>Actually <em>throws</em> an exception object</td><td>Inside method body</td><td><code>throw new ArithmeticException("msg");</code></td></tr>
+          <tr><td><code>throws</code></td><td><em>Declares</em> that a method may throw exceptions</td><td>Method signature</td><td><code>void read() throws IOException { }</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      <code>throw</code> takes a single exception object. <code>throws</code> takes one or more exception class names separated by commas. They are NOT interchangeable.
+    </div>
+
+    <p class="codelead"><b>4 ·</b> throw — throwing an object explicitly</p>
+    <pre><code>public class AgeCheck {
+    static void validate(int age) {
+        if (age &lt; 18) {
+            throw new ArithmeticException("Not eligible");
+        }
+        System.out.println("Welcome!");
+    }
+    public static void main(String[] args) {
+        validate(15);   // throws ArithmeticException
+    }
+}</code></pre>
+
+    <p class="codelead"><b>5 ·</b> throws — declaring checked exceptions</p>
+    <pre><code>import java.io.*;
+public class FileDemo {
+    // caller must handle IOException
+    static void readFile() throws IOException {
+        FileReader f = new FileReader("data.txt");
+    }
+    public static void main(String[] args) {
+        try {
+            readFile();
+        } catch (IOException e) {
+            System.out.println("File error: " + e);
+        }
+    }
+}</code></pre>
+
+    <ul>
+      <li><mark>throw</mark> is used to <strong>throw an object</strong> (always an instance of Throwable).</li>
+      <li><mark>throws</mark> is used by the <strong>method signature</strong> to pass responsibility to the caller.</li>
+      <li>You can <code>throw</code> both checked and unchecked exceptions, but <code>throws</code> is mandatory only for checked.</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Input validation in a signup form</b> — a service method <code>throw</code>s an exception when an email is already registered or a password is too weak, and the controller catches it to show the user a clear error instead of crashing.</div>
+  </div>
+
+  <!-- ─── Throwing Objects / Custom Exceptions ─── -->
+  <div class="topic" id="u3-custom-exc">
+    <h3>User-Defined (Custom) Exceptions</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <mark>custom exception</mark> is a user-created class that extends <code>Exception</code> (checked) or <code>RuntimeException</code> (unchecked). It lets you represent domain-specific errors with meaningful names.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      IRCTC trains have standard delay announcements. But a specific "SeatNotAvailableException" is like a custom alert created by IRCTC developers for their ticketing logic — standard Java doesn't know about seat availability, so they define their own exception.
+    </div>
+
+    <div class="steps">
+      <div class="step">Step 1 — Create a class that extends Exception or RuntimeException <span class="eq">class MyException extends Exception { }</span></div>
+      <div class="step">Step 2 — Add constructors (default + parameterized with message)</div>
+      <div class="step">Step 3 — <code>throw new MyException("reason")</code> in your code</div>
+      <div class="step">Step 4 — Catch it like any other exception in try-catch</div>
+    </div>
+
+    <p class="codelead"><b>6 ·</b> Custom exception — checked</p>
+    <pre><code>// Step 1: Define custom exception
+class InsufficientFundsException extends Exception {
+    InsufficientFundsException(String msg) {
+        super(msg);            // pass message to Exception
+    }
+}
+
+// Step 2: Use it
+class BankAccount {
+    double balance = 1000;
+    void withdraw(double amt) throws InsufficientFundsException {
+        if (amt &gt; balance) {
+            throw new InsufficientFundsException("Balance low!");
+        }
+        balance -= amt;
+    }
+}
+
+// Step 3: Handle it
+public class Main {
+    public static void main(String[] args) {
+        BankAccount acc = new BankAccount();
+        try {
+            acc.withdraw(5000);
+        } catch (InsufficientFundsException e) {
+            System.out.println("Caught: " + e.getMessage());
+        }
+    }
+}</code></pre>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      By convention, custom exception class names end with "Exception". Always provide a constructor that calls <code>super(message)</code> so <code>getMessage()</code> works.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       PART B — MULTITHREADING
+       ═══════════════════════════════════════════════════════ -->
+
+  <div class="topic" id="u3-process-thread">
+    <h3>Process vs Thread</h3>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Aspect</th><th>Process</th><th>Thread</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Definition</td><td>Independent program in execution</td><td>Lightweight sub-unit of a process</td></tr>
+          <tr><td>Memory</td><td>Own separate memory space</td><td>Shares memory of parent process</td></tr>
+          <tr><td>Communication</td><td>IPC (inter-process communication) — expensive</td><td>Direct shared memory — fast</td></tr>
+          <tr><td>Creation overhead</td><td>High</td><td>Low</td></tr>
+          <tr><td>Crash impact</td><td>Does not affect other processes</td><td>Can affect other threads in same process</td></tr>
+          <tr><td>Example</td><td>Chrome browser is a process; VLC is another</td><td>One tab in Chrome is a thread</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      A <strong>process</strong> is like a separate kitchen in a restaurant — has its own equipment. A <strong>thread</strong> is like multiple chefs working inside the same kitchen — they share the oven and utensils (memory) and work simultaneously.
+    </div>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Multithreading</mark> is the ability of a CPU (or a single core) to execute multiple threads concurrently, enabling better CPU utilization and responsive applications.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Tomcat web server</b> — a Java server like Tomcat handles each incoming HTTP request on a separate thread from a thread pool, so thousands of users can be served at once instead of one-by-one.</div>
+  </div>
+
+  <!-- ─── Thread Life Cycle ─── -->
+  <div class="topic" id="u3-lifecycle">
+    <h3>Thread Life Cycle (States)</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow" style="flex-wrap:wrap;gap:0.5rem 0.3rem;justify-content:center;align-items:center;">
+        <div class="dbox"><b>New</b><br><span class="dlabel">new Thread()</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt"><b>Runnable</b><br><span class="dlabel">start() called</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill"><b>Running</b><br><span class="dlabel">CPU assigned</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt"><b>Blocked/<br>Waiting</b><br><span class="dlabel">sleep/wait/IO</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill"><b>Runnable</b><br><span class="dlabel">resumes</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox"><b>Dead</b><br><span class="dlabel">run() ends</span></div>
+      </div>
+      <figcaption><b>Fig 3</b> · Thread life cycle — New → Runnable → Running ↔ Blocked → Dead</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>State</th><th>What happens</th><th>How to enter</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><mark>New</mark></td><td>Thread object created, not yet started</td><td><code>new Thread()</code></td></tr>
+          <tr><td><mark>Runnable</mark></td><td>Ready to run, waiting for CPU</td><td><code>start()</code> called</td></tr>
+          <tr><td><mark>Running</mark></td><td>Thread scheduler gives it CPU time</td><td>Scheduler picks from Runnable pool</td></tr>
+          <tr><td><mark>Blocked/Waiting</mark></td><td>Waiting for lock, I/O, or sleep</td><td><code>wait()</code>, <code>sleep()</code>, blocked on sync</td></tr>
+          <tr><td><mark>Dead</mark></td><td><code>run()</code> completes or exception thrown</td><td>Normal exit or uncaught exception</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Calling <code>start()</code> does NOT run the thread immediately — it moves it to <strong>Runnable</strong> state. The scheduler decides WHEN it actually runs. Also, <code>run()</code> called directly does NOT create a new thread — it runs on the same thread (calling thread).
+    </div>
+  </div>
+
+  <!-- ─── Creating Threads ─── -->
+  <div class="topic" id="u3-create-thread">
+    <h3>Creating Threads — Two Ways</h3>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(2,1fr)">
+        <div class="dbox fill"><b>Way 1</b><br>Extend <code>Thread</code><br>Override <code>run()</code><br>Call <code>start()</code></div>
+        <div class="dbox alt"><b>Way 2</b><br>Implement <code>Runnable</code><br>Pass to <code>new Thread(r)</code><br>Call <code>start()</code></div>
+      </div>
+      <figcaption><b>Fig 4</b> · Two approaches to creating threads in Java</figcaption>
+    </figure>
+
+    <h4>Way 1 — Extending Thread class</h4>
+
+    <p class="codelead"><b>7 ·</b> Extending Thread</p>
+    <pre><code>class MyThread extends Thread {
+    public void run() {           // override run()
+        for (int i = 1; i &lt;= 3; i++) {
+            System.out.println(getName() + " - " + i);
+        }
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        MyThread t1 = new MyThread();
+        MyThread t2 = new MyThread();
+        t1.start();               // starts thread 1
+        t2.start();               // starts thread 2
+    }
+}</code></pre>
+
+    <ul>
+      <li>Simple — directly extend <code>Thread</code>.</li>
+      <li><strong>Limitation</strong>: Java supports single inheritance only — if your class already extends another class, you CANNOT also extend Thread.</li>
+    </ul>
+
+    <h4>Way 2 — Implementing Runnable interface</h4>
+
+    <p class="codelead"><b>8 ·</b> Implementing Runnable</p>
+    <pre><code>class MyTask implements Runnable {
+    public void run() {           // implement run()
+        for (int i = 1; i &lt;= 3; i++) {
+            System.out.println(Thread.currentThread().getName()
+                               + " - " + i);
+        }
+    }
+}
+public class Main {
+    public static void main(String[] args) {
+        MyTask task = new MyTask();
+        Thread t1 = new Thread(task);  // wrap in Thread
+        Thread t2 = new Thread(task);
+        t1.start();
+        t2.start();
+    }
+}</code></pre>
+
+    <ul>
+      <li><strong>Preferred</strong> — separates task logic from Thread mechanics.</li>
+      <li>A class can implement Runnable AND extend another class simultaneously.</li>
+      <li>Same Runnable object can be reused with multiple Thread instances.</li>
+    </ul>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Extending Thread</th><th>Implementing Runnable</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Inheritance flexibility</td><td>Cannot extend other class</td><td>Can extend any class</td></tr>
+          <tr><td>Code reuse</td><td>Lower</td><td>Higher (same task, multiple threads)</td></tr>
+          <tr><td>OOP design</td><td>Tight coupling</td><td>Better separation of concerns</td></tr>
+          <tr><td>Preferred?</td><td>Simple cases</td><td>YES — preferred in practice</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Background download in an app</b> — a file download or image upload runs on a separate <code>Runnable</code>/<code>Thread</code> (or <code>ExecutorService</code>) so the UI stays responsive and doesn't freeze while the work happens.</div>
+  </div>
+
+  <!-- ─── Thread Priorities ─── -->
+  <div class="topic" id="u3-priority">
+    <h3>Thread Priorities</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      Every Java thread has a <mark>priority</mark> — an integer from <strong>1 (MIN_PRIORITY)</strong> to <strong>10 (MAX_PRIORITY)</strong>; default is <strong>5 (NORM_PRIORITY)</strong>. The thread scheduler uses priority as a <em>hint</em> to decide which thread to run first.
+    </div>
+
+    <ul>
+      <li><code>Thread.MIN_PRIORITY</code> = 1</li>
+      <li><code>Thread.NORM_PRIORITY</code> = 5 (default)</li>
+      <li><code>Thread.MAX_PRIORITY</code> = 10</li>
+      <li>Set: <code>t.setPriority(8);</code> &nbsp;|&nbsp; Get: <code>t.getPriority();</code></li>
+    </ul>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Thread priority does NOT guarantee execution order — it is only a <em>hint</em> to the JVM scheduler, which is platform-dependent. Higher priority threads are <em>likely</em> to run first, not <em>guaranteed</em>.
+    </div>
+
+    <p class="codelead"><b>9 ·</b> Setting thread priority</p>
+    <pre><code>Thread t1 = new Thread(task1);
+Thread t2 = new Thread(task2);
+t1.setPriority(Thread.MAX_PRIORITY);  // 10
+t2.setPriority(Thread.MIN_PRIORITY);  // 1
+t1.start();
+t2.start();  // t1 likely runs first</code></pre>
+  </div>
+
+  <!-- ─── Synchronization ─── -->
+  <div class="topic" id="u3-sync">
+    <h3>Synchronization</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Synchronization</mark> is a mechanism to control access of multiple threads to a <strong>shared resource</strong>, preventing data corruption. Java uses <strong>intrinsic locks (monitors)</strong> — only one thread can hold the lock at a time.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Imagine one ATM machine (shared resource) and 3 people (threads) wanting to withdraw money simultaneously. Without synchronization, all three could read the same balance and withdraw — account goes negative! The ATM lock (one person at a time) is synchronization.
+    </div>
+
+    <h4>Problem without synchronization</h4>
+
+    <p class="codelead"><b>10 ·</b> Race condition — two threads modify same variable</p>
+    <pre><code>class Counter {
+    int count = 0;
+    void increment() { count++; }  // NOT atomic! read-modify-write
+}
+// Two threads calling increment() simultaneously
+// can both read count=0, both write 1 → final count=1 (wrong!)</code></pre>
+
+    <h4>synchronized Method</h4>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <mark>synchronized method</mark> allows only one thread to execute it at a time on the same object. The thread acquires the object's intrinsic lock when entering, releases on exit.
+    </div>
+
+    <p class="codelead"><b>11 ·</b> Synchronized method</p>
+    <pre><code>class Counter {
+    int count = 0;
+    synchronized void increment() {  // lock acquired here
+        count++;                     // only one thread at a time
+    }                                // lock released here
+}</code></pre>
+
+    <h4>synchronized Block</h4>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <mark>synchronized block</mark> locks only a specific section of code (not the whole method). More fine-grained — better performance when only part of the method needs protection.
+    </div>
+
+    <p class="codelead"><b>12 ·</b> Synchronized block</p>
+    <pre><code>class Counter {
+    int count = 0;
+    void increment() {
+        // non-critical code runs freely
+        synchronized(this) {   // lock only this section
+            count++;
+        }
+        // more non-critical code
+    }
+}</code></pre>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>synchronized Method</th><th>synchronized Block</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Scope of lock</td><td>Entire method</td><td>Only the block inside {}</td></tr>
+          <tr><td>Performance</td><td>Lower (longer lock hold)</td><td>Higher (shorter lock hold)</td></tr>
+          <tr><td>Lock object</td><td>Always <code>this</code></td><td>Any object specified</td></tr>
+          <tr><td>Use when</td><td>Whole method is critical</td><td>Only part of method is critical</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Concert ticket / seat booking</b> — when many users grab the last seat at once, synchronization (or DB row locks) ensures only one booking succeeds, preventing the same seat being sold twice.</div>
+  </div>
+
+  <!-- ─── Inter-thread Communication ─── -->
+  <div class="topic" id="u3-interthread">
+    <h3>Inter-Thread Communication</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Inter-thread communication</mark> allows threads to coordinate with each other — one thread pauses and waits for a signal from another. Java uses <strong>wait(), notify(), notifyAll()</strong> — all defined in <code>java.lang.Object</code>.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Method</th><th>What it does</th><th>Must be called in</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>wait()</code></td><td>Releases lock, thread waits until notified</td><td>synchronized block/method</td></tr>
+          <tr><td><code>notify()</code></td><td>Wakes up ONE waiting thread on same object</td><td>synchronized block/method</td></tr>
+          <tr><td><code>notifyAll()</code></td><td>Wakes up ALL waiting threads on same object</td><td>synchronized block/method</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      <code>wait()</code>, <code>notify()</code>, <code>notifyAll()</code> must ALWAYS be called inside a <code>synchronized</code> context. Calling outside throws <code>IllegalMonitorStateException</code>. Also, <code>wait()</code> is in <code>Object</code> class, NOT in <code>Thread</code> class.
+    </div>
+  </div>
+
+  <!-- ─── Producer-Consumer Problem ─── -->
+  <div class="topic" id="u3-prodcons">
+    <h3>Producer-Consumer Problem</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox fill"><b>Producer</b><br><span class="dlabel">produces item</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt"><b>Shared Buffer</b><br><span class="dlabel">synchronized</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill"><b>Consumer</b><br><span class="dlabel">consumes item</span></div>
+      </div>
+      <figcaption><b>Fig 5</b> · Producer puts item in buffer; Consumer takes item — coordinated via wait/notify</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      The <mark>Producer-Consumer problem</mark> is a classic concurrency problem: the producer thread creates data and puts it in a shared buffer; the consumer thread takes data from the buffer. They must coordinate so the consumer doesn't consume when buffer is empty, and producer doesn't produce when buffer is full.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Think of a Swiggy delivery: restaurant (producer) packs orders into a pick-up shelf (shared buffer). Delivery person (consumer) picks from the shelf. If shelf empty → delivery person waits (wait). When order is ready → restaurant notifies delivery person (notify). If shelf full → restaurant waits.
+    </div>
+
+    <p class="codelead"><b>13 ·</b> Producer-Consumer with wait/notify</p>
+    <pre><code>class SharedBuffer {
+    int item;
+    boolean hasItem = false;
+
+    synchronized void produce(int val) throws InterruptedException {
+        while (hasItem) wait();    // wait if buffer full
+        item = val;
+        hasItem = true;
+        System.out.println("Produced: " + val);
+        notify();                  // wake consumer
+    }
+
+    synchronized int consume() throws InterruptedException {
+        while (!hasItem) wait();   // wait if buffer empty
+        hasItem = false;
+        System.out.println("Consumed: " + item);
+        notify();                  // wake producer
+        return item;
+    }
+}</code></pre>
+
+    <ul>
+      <li><code>wait()</code> inside a <code>while</code> loop (not <code>if</code>) — guards against <strong>spurious wakeups</strong>.</li>
+      <li>Both <code>produce</code> and <code>consume</code> are <code>synchronized</code> on the same object.</li>
+      <li>Real Java apps use <code>BlockingQueue</code> (from <code>java.util.concurrent</code>) which handles this automatically.</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      Always use <code>while (condition) wait();</code> instead of <code>if (condition) wait();</code> to handle spurious wakeups — a well-known exam and interview question.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Print spooler &amp; message queues</b> — apps queue print jobs (producers) for the printer (consumer), and systems like RabbitMQ or Kafka follow the same producer–consumer pattern so a fast service can hand work to slower workers without losing data.</div>
+  </div>
+
+  <!-- ─── Exception Methods cheat ─── -->
+  <div class="topic" id="u3-exc-methods">
+    <h3>Important Exception Methods</h3>
+    <ul>
+      <li><code>getMessage()</code> — returns the error message string</li>
+      <li><code>toString()</code> — returns class name + message</li>
+      <li><code>printStackTrace()</code> — prints full stack trace to stderr</li>
+      <li><code>getCause()</code> — returns the causing exception (exception chaining)</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      <strong>Exception chaining</strong>: when catching one exception and throwing another, pass the original as the cause: <code>throw new RuntimeException("wrapper", originalException);</code> — preserves the root cause in the stack trace.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       QUICK RECALL
+       ═══════════════════════════════════════════════════════ -->
+
+  <div class="qrevise">
+    <span class="lab">⚡ Quick recall</span>
+
+    <p><strong>Exception keywords (5):</strong></p>
+    <span class="mnem"><b>TT CF</b> → <b>T</b>ry · <b>T</b>hrow · <b>C</b>atch · <b>F</b>inally · throws (declaration)</span>
+
+    <p><strong>Throwable hierarchy:</strong></p>
+    <span class="mnem"><b>T-E-R</b> → <b>T</b>hrowable → <b>E</b>xception → <b>R</b>untimeException</span>
+
+    <p><strong>Checked vs Unchecked:</strong></p>
+    <span class="mnem"><b>C</b>hecked = <b>C</b>ompile-time = must handle | <b>U</b>nchecked = <b>U</b>nexpected runtime bugs</span>
+
+    <p><strong>throw vs throws:</strong></p>
+    <span class="mnem"><b>throw</b> = toss the object NOW | <b>throws</b> = warn the caller (signature)</span>
+
+    <p><strong>Thread states (5):</strong></p>
+    <span class="mnem"><b>NR²BD</b> → <b>N</b>ew · <b>R</b>unnable · <b>R</b>unning · <b>B</b>locked · <b>D</b>ead</span>
+
+    <p><strong>Creating threads (2 ways):</strong></p>
+    <span class="mnem"><b>ER</b> → <b>E</b>xtend Thread | <b>R</b>unnable implement (preferred)</span>
+
+    <p><strong>Runnable preferred because:</strong></p>
+    <span class="mnem"><b>SIC</b> → <b>S</b>ingle inheritance freed · <b>I</b>nterface flexibility · <b>C</b>ode reuse</span>
+
+    <p><strong>Thread priority constants:</strong></p>
+    <span class="mnem"><b>1-5-10</b> → MIN=1 · NORM=5 · MAX=10</span>
+
+    <p><strong>Inter-thread methods (in Object, not Thread):</strong></p>
+    <span class="mnem"><b>WNN</b> → <b>W</b>ait · <b>N</b>otify · <b>N</b>otifyAll — always inside synchronized</span>
+
+    <p><strong>Producer-Consumer key rule:</strong></p>
+    <span class="mnem"><b>WHILE not IF</b> → use while(condition) wait(); to handle spurious wakeups</span>
+
+    <p><strong>Custom exception steps:</strong></p>
+    <span class="mnem"><b>ETCH</b> → <b>E</b>xtend Exception · <b>T</b>hrow with new · <b>C</b>atch it · <b>H</b>andle</span>
+
+    <p><strong>finally always runs EXCEPT:</strong></p>
+    <span class="mnem"><b>SYS-EXIT</b> → only System.exit() prevents finally</span>
+  </div>
+
+</section>
+
+<section class="unit" id="u4">
+
+  <div class="unit-head">
+    <span class="kicker">Unit IV</span>
+    <h2>I/O in Java</h2>
+    <p class="lede">Everything about reading and writing data — console, files, and objects — using Java's stream hierarchy.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- 1. I/O BASICS -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>1 · I/O Basics</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <strong>I/O (Input/Output)</strong> is the process of reading data <em>into</em> a program and writing data <em>out</em> of it. Java models every source/destination as a <mark>stream</mark> — a continuous flow of data.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Think of a stream like a Jio data pipe. Water (data) flows <em>one way</em>: either into your house (input) or out of it (output). Java gives you different pipe types depending on what you're pumping — raw bytes or readable text.
+    </div>
+
+    <ul>
+      <li>A <mark>stream</mark> is an ordered sequence of data — it flows in one direction.</li>
+      <li><strong>Input stream</strong> — reads data from a source (keyboard, file, network).</li>
+      <li><strong>Output stream</strong> — writes data to a destination (screen, file, network).</li>
+      <li>Java I/O lives in the <code>java.io</code> package.</li>
+      <li>Two fundamental kinds: <strong>Byte Streams</strong> (raw 8-bit bytes) and <strong>Character Streams</strong> (16-bit Unicode chars).</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Reading a config / properties file</b> — almost every Java app opens an input stream at startup to load settings (DB URL, API keys) from a <code>.properties</code> or <code>.yml</code> file, and writes logs out through an output stream.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- 2. BYTE vs CHARACTER STREAMS -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>2 · Byte Streams vs Character Streams</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox fill">Raw Data<br><span class="dlabel">(images, audio, binary)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Byte Stream<br><span class="dlabel">8-bit units</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Program</div>
+      </div>
+      <div class="dflow" style="margin-top:0.5rem">
+        <div class="dbox fill">Text Data<br><span class="dlabel">(Unicode chars)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Character Stream<br><span class="dlabel">16-bit units</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Program</div>
+      </div>
+      <figcaption><b>Fig 1</b> · Byte vs Character stream data flow</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Byte Stream</th>
+            <th>Character Stream</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Unit of transfer</td>
+            <td>8-bit byte</td>
+            <td>16-bit char (Unicode)</td>
+          </tr>
+          <tr>
+            <td>Base classes</td>
+            <td><code>InputStream</code> / <code>OutputStream</code></td>
+            <td><code>Reader</code> / <code>Writer</code></td>
+          </tr>
+          <tr>
+            <td>Best for</td>
+            <td>Images, audio, binary files</td>
+            <td>Text files, console I/O</td>
+          </tr>
+          <tr>
+            <td>Encoding aware?</td>
+            <td>No</td>
+            <td>Yes (handles charset conversion)</td>
+          </tr>
+          <tr>
+            <td>Example classes</td>
+            <td><code>FileInputStream</code>, <code>FileOutputStream</code></td>
+            <td><code>FileReader</code>, <code>FileWriter</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Character streams automatically handle <mark>Unicode</mark> encoding/decoding. Byte streams do NOT — writing Hindi text with a byte stream can corrupt it. Use character streams for all text.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Photo upload vs chat message</b> — uploading a JPEG or MP3 uses byte streams (raw binary), while saving a WhatsApp text message or a JSON response uses character streams so Hindi, emoji, and English all survive intact.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- 3. STREAM CLASS HIERARCHY -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>3 · Stream Class Hierarchy</h3>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox fill" style="text-align:center"><strong>Byte Streams</strong></div>
+        <div class="dgrid" style="grid-template-columns:repeat(2,1fr);margin-top:0.4rem">
+          <div class="dstack">
+            <div class="dbox alt">InputStream<br><span class="dlabel">(abstract)</span></div>
+            <div class="dbox ghost">FileInputStream</div>
+            <div class="dbox ghost">BufferedInputStream</div>
+            <div class="dbox ghost">DataInputStream</div>
+            <div class="dbox ghost">ObjectInputStream</div>
+            <div class="dbox ghost">ByteArrayInputStream</div>
+          </div>
+          <div class="dstack">
+            <div class="dbox alt">OutputStream<br><span class="dlabel">(abstract)</span></div>
+            <div class="dbox ghost">FileOutputStream</div>
+            <div class="dbox ghost">BufferedOutputStream</div>
+            <div class="dbox ghost">DataOutputStream</div>
+            <div class="dbox ghost">ObjectOutputStream</div>
+            <div class="dbox ghost">ByteArrayOutputStream</div>
+          </div>
+        </div>
+        <div class="dbox fill" style="text-align:center;margin-top:1rem"><strong>Character Streams</strong></div>
+        <div class="dgrid" style="grid-template-columns:repeat(2,1fr);margin-top:0.4rem">
+          <div class="dstack">
+            <div class="dbox alt">Reader<br><span class="dlabel">(abstract)</span></div>
+            <div class="dbox ghost">FileReader</div>
+            <div class="dbox ghost">BufferedReader</div>
+            <div class="dbox ghost">InputStreamReader</div>
+            <div class="dbox ghost">StringReader</div>
+          </div>
+          <div class="dstack">
+            <div class="dbox alt">Writer<br><span class="dlabel">(abstract)</span></div>
+            <div class="dbox ghost">FileWriter</div>
+            <div class="dbox ghost">BufferedWriter</div>
+            <div class="dbox ghost">OutputStreamWriter</div>
+            <div class="dbox ghost">PrintWriter</div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Fig 2</b> · java.io stream class hierarchy</figcaption>
+    </figure>
+
+    <h4>Key Abstract Base Classes</h4>
+    <ul>
+      <li><mark>InputStream</mark> — abstract root for all byte-input streams. Key method: <code>read()</code>, <code>read(byte[])</code>, <code>close()</code>.</li>
+      <li><mark>OutputStream</mark> — abstract root for all byte-output streams. Key method: <code>write(int)</code>, <code>write(byte[])</code>, <code>flush()</code>, <code>close()</code>.</li>
+      <li><mark>Reader</mark> — abstract root for character-input streams. Key method: <code>read()</code>, <code>read(char[])</code>, <code>close()</code>.</li>
+      <li><mark>Writer</mark> — abstract root for character-output streams. Key method: <code>write(String)</code>, <code>flush()</code>, <code>close()</code>.</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      <strong>Decorator pattern:</strong> Java wraps streams inside streams. E.g. <code>BufferedReader(new FileReader("f.txt"))</code> — FileReader does raw reading; BufferedReader adds buffering on top. Wrapping = power up!
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- 4. PREDEFINED STREAMS -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>4 · Predefined Streams (System.in, System.out, System.err)</h3>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox">
+          <span class="dlabel">System.in</span><br>
+          InputStream<br>
+          <span class="dlabel">Keyboard input</span>
+        </div>
+        <div class="dbox alt">
+          <span class="dlabel">System.out</span><br>
+          PrintStream<br>
+          <span class="dlabel">Normal output (console)</span>
+        </div>
+        <div class="dbox fill">
+          <span class="dlabel">System.err</span><br>
+          PrintStream<br>
+          <span class="dlabel">Error output (console)</span>
+        </div>
+      </div>
+      <figcaption><b>Fig 3</b> · Three standard streams in Java</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Stream</th>
+            <th>Type</th>
+            <th>Default destination</th>
+            <th>Use</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>System.in</code></td>
+            <td>InputStream (byte)</td>
+            <td>Keyboard</td>
+            <td>Reading user input</td>
+          </tr>
+          <tr>
+            <td><code>System.out</code></td>
+            <td>PrintStream (byte)</td>
+            <td>Console</td>
+            <td>Normal program output</td>
+          </tr>
+          <tr>
+            <td><code>System.err</code></td>
+            <td>PrintStream (byte)</td>
+            <td>Console (often red)</td>
+            <td>Error/diagnostic messages</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li>All three are <strong>static fields</strong> of the <code>java.lang.System</code> class — available without import.</li>
+      <li><code>System.out.println()</code> internally calls <code>PrintStream.println()</code>.</li>
+      <li><code>System.err</code> is unbuffered — messages appear immediately even if the program crashes.</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Think of a call centre (BPO): <code>System.in</code> = customer calling in, <code>System.out</code> = agent replying normally, <code>System.err</code> = supervisor escalation line — always open, never buffered.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- 5. READING FROM CONSOLE -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>5 · Reading from Console</h3>
+
+    <h4>5.1 · Using BufferedReader</h4>
+    <ul>
+      <li><mark>BufferedReader</mark> wraps an <code>InputStreamReader</code> which wraps <code>System.in</code>.</li>
+      <li><code>InputStreamReader</code> bridges byte stream → character stream <span class="hg">(matlab byte ko char mein convert karta hai)</span>.</li>
+      <li>Key method: <code>readLine()</code> — reads one full line as a String.</li>
+      <li>Must handle <code>IOException</code>.</li>
+    </ul>
+
+    <p class="codelead"><b>1 ·</b> BufferedReader console input example</p>
+    <pre><code>import java.io.*;
+
+public class BRDemo {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(
+                               new InputStreamReader(System.in));
+        System.out.print("Enter name: ");
+        String name = br.readLine();
+        int age = Integer.parseInt(br.readLine()); // parse int
+        System.out.println("Hello " + name + ", age " + age);
+        br.close();
+    }
+}</code></pre>
+
+    <h4>5.2 · Using Scanner</h4>
+    <ul>
+      <li><mark>Scanner</mark> (<code>java.util.Scanner</code>) is the modern, easier way to read console input.</li>
+      <li>Parses tokens directly: <code>nextInt()</code>, <code>nextDouble()</code>, <code>next()</code>, <code>nextLine()</code>.</li>
+      <li>No need to manually parse — Scanner handles type conversion internally.</li>
+    </ul>
+
+    <p class="codelead"><b>2 ·</b> Scanner console input example</p>
+    <pre><code>import java.util.Scanner;
+
+public class ScanDemo {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter marks: ");
+        int marks = sc.nextInt();
+        System.out.println("You scored: " + marks);
+        sc.close();
+    }
+}</code></pre>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>BufferedReader</th>
+            <th>Scanner</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Package</td>
+            <td>java.io</td>
+            <td>java.util</td>
+          </tr>
+          <tr>
+            <td>Type parsing</td>
+            <td>Manual (Integer.parseInt etc.)</td>
+            <td>Built-in (nextInt, nextDouble)</td>
+          </tr>
+          <tr>
+            <td>Speed</td>
+            <td>Faster (less overhead)</td>
+            <td>Slower (uses regex internally)</td>
+          </tr>
+          <tr>
+            <td>Exception</td>
+            <td>Checked IOException</td>
+            <td>No checked exception</td>
+          </tr>
+          <tr>
+            <td>Best for</td>
+            <td>Competitive coding / large input</td>
+            <td>General programs / beginners</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Calling <code>sc.nextInt()</code> then <code>sc.nextLine()</code> has a known bug — nextInt leaves a newline in the buffer, so nextLine reads an empty string. Fix: add an extra <code>sc.nextLine()</code> call after <code>nextInt()</code> to consume the leftover newline.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Competitive coding judges</b> — sites like Codeforces and HackerRank feed input through <code>System.in</code>; <code>BufferedReader</code> is the go-to there because it reads huge inputs far faster than <code>Scanner</code>.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- 6. WRITING TO CONSOLE -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>6 · Writing to Console</h3>
+
+    <ul>
+      <li><code>System.out.print(x)</code> — prints without newline.</li>
+      <li><code>System.out.println(x)</code> — prints with newline.</li>
+      <li><code>System.out.printf("%-10s %d%n", name, age)</code> — formatted output like C's printf.</li>
+      <li><code>System.out.format()</code> — alias of printf.</li>
+      <li><code>System.err.println("Error!")</code> — for error messages.</li>
+      <li><mark>PrintStream</mark> never throws checked exceptions — errors are silently swallowed (use <code>checkError()</code> if needed).</li>
+    </ul>
+
+    <p class="codelead"><b>3 ·</b> Formatted output</p>
+    <pre><code>System.out.printf("Name: %-15s Age: %3d%n", "Ankit", 21);
+// Output: Name: Ankit           Age:  21</code></pre>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- 7. READING AND WRITING FILES — BYTE STREAMS -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>7 · File I/O — Byte Streams (FileInputStream / FileOutputStream)</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">File on disk</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">FileInputStream<br><span class="dlabel">read()</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Program<br><span class="dlabel">byte[ ]</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">FileOutputStream<br><span class="dlabel">write()</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Output file</div>
+      </div>
+      <figcaption><b>Fig 4</b> · Byte-level file copy flow</figcaption>
+    </figure>
+
+    <h4>FileInputStream</h4>
+    <ul>
+      <li>Extends <code>InputStream</code>; reads raw bytes from a file.</li>
+      <li>Constructor: <code>new FileInputStream("path")</code> — throws <code>FileNotFoundException</code>.</li>
+      <li><code>read()</code> returns one byte (0–255) or <strong>-1</strong> at end-of-file.</li>
+      <li><code>read(byte[] b)</code> reads up to b.length bytes — more efficient.</li>
+    </ul>
+
+    <h4>FileOutputStream</h4>
+    <ul>
+      <li>Extends <code>OutputStream</code>; writes raw bytes to a file.</li>
+      <li><code>new FileOutputStream("path")</code> — creates/truncates file.</li>
+      <li><code>new FileOutputStream("path", true)</code> — <mark>append mode</mark> (true = don't overwrite).</li>
+      <li><code>write(int b)</code>, <code>write(byte[] b)</code>.</li>
+    </ul>
+
+    <p class="codelead"><b>4 ·</b> Binary file copy using byte streams</p>
+    <pre><code>import java.io.*;
+
+public class FileCopy {
+    public static void main(String[] args) throws IOException {
+        FileInputStream fis = new FileInputStream("input.jpg");
+        FileOutputStream fos = new FileOutputStream("output.jpg");
+        int b;
+        while ((b = fis.read()) != -1) {
+            fos.write(b);
+        }
+        fis.close();
+        fos.close();
+        System.out.println("File copied.");
+    }
+}</code></pre>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      Always call <code>close()</code> in a <code>finally</code> block or use <strong>try-with-resources</strong> (<code>try(FileInputStream fis = ...){}</code>) to ensure streams are closed even on exception. Resource leak = real exam and real-world bug.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Copying or backing up media files</b> — file managers and backup tools read a photo or video byte-by-byte (buffered) with <code>FileInputStream</code> and write the exact bytes out with <code>FileOutputStream</code>, since any text conversion would corrupt the binary.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- 8. FILE I/O — CHARACTER STREAMS -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>8 · File I/O — Character Streams (FileReader / FileWriter / BufferedReader)</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Text file</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">FileReader<br><span class="dlabel">raw chars</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">BufferedReader<br><span class="dlabel">readLine()</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Program logic</div>
+      </div>
+      <figcaption><b>Fig 5</b> · Buffered character file reading</figcaption>
+    </figure>
+
+    <h4>FileReader</h4>
+    <ul>
+      <li>Extends <code>InputStreamReader</code> → <code>Reader</code>. Reads chars from a file.</li>
+      <li><code>read()</code> returns one char (as int) or -1 at EOF.</li>
+      <li>Uses default platform encoding — not encoding-safe for international text.</li>
+    </ul>
+
+    <h4>FileWriter</h4>
+    <ul>
+      <li>Extends <code>OutputStreamWriter</code> → <code>Writer</code>. Writes chars to a file.</li>
+      <li><code>new FileWriter("file.txt", true)</code> — append mode.</li>
+      <li><code>write(String s)</code>, <code>write(char[] c)</code>.</li>
+    </ul>
+
+    <h4>BufferedReader (with FileReader)</h4>
+    <ul>
+      <li><mark>BufferedReader</mark> wraps FileReader to add an internal buffer — reduces disk reads.</li>
+      <li><code>readLine()</code> — reads a full line, returns <code>null</code> at EOF.</li>
+      <li>Much more efficient than reading one char at a time.</li>
+    </ul>
+
+    <p class="codelead"><b>5 ·</b> Reading a text file line by line</p>
+    <pre><code>import java.io.*;
+
+public class ReadText {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(
+                               new FileReader("notes.txt"));
+        String line;
+        while ((line = br.readLine()) != null) {
+            System.out.println(line);
+        }
+        br.close();
+    }
+}</code></pre>
+
+    <p class="codelead"><b>6 ·</b> Writing to a text file with FileWriter</p>
+    <pre><code>import java.io.*;
+
+public class WriteText {
+    public static void main(String[] args) throws IOException {
+        FileWriter fw = new FileWriter("result.txt");
+        fw.write("Ankit\n");
+        fw.write("BCA Data Science\n");
+        fw.flush(); // ensure data is written
+        fw.close();
+    }
+}</code></pre>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      BufferedReader is like reading WhatsApp messages in bulk instead of checking one notification at a time. The buffer fills up (like loading a page of messages), and you read from RAM — much faster than hitting disk for every single character.
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      <code>readLine()</code> returns <code>null</code> at end-of-file — NOT <code>-1</code>. (<code>-1</code> is for <code>read()</code> returning an int.) Confusing these two is a common exam mistake.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Parsing log files &amp; CSVs</b> — server tools read application log files or a CSV export line-by-line with <code>BufferedReader.readLine()</code>, and write reports out with <code>FileWriter</code> — exactly this character-stream pattern.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- 9. OBJECT SERIALIZATION -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>9 · Object Serialization</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Serialization</mark> is the process of converting a Java object into a byte stream so it can be saved to a file, sent over a network, or stored in a database. <mark>Deserialization</mark> is the reverse — reconstructing the object from those bytes.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox fill">Java Object<br><span class="dlabel">(in RAM)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">ObjectOutputStream<br><span class="dlabel">writeObject()</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">File / Network<br><span class="dlabel">(byte stream)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">ObjectInputStream<br><span class="dlabel">readObject()</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Java Object<br><span class="dlabel">(restored)</span></div>
+      </div>
+      <figcaption><b>Fig 6</b> · Serialization and Deserialization flow</figcaption>
+    </figure>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Imagine taking a LEGO model, packing every brick into a box with instructions, shipping the box to a friend, who then rebuilds the exact same model. Serialization = packing into box. Deserialization = rebuilding. The instruction sheet = byte stream.
+    </div>
+
+    <h4>9.1 · Serializable Interface</h4>
+    <ul>
+      <li>A class must implement <mark>java.io.Serializable</mark> to be serializable.</li>
+      <li>It is a <strong>marker interface</strong> — no methods to implement, just signals JVM that this class is OK to serialize.</li>
+      <li>If a class does NOT implement Serializable and you try to serialize it → <code>NotSerializableException</code> at runtime.</li>
+      <li>Best practice: declare a <code>serialVersionUID</code> field to version-control the class.</li>
+    </ul>
+
+    <p class="codelead"><b>7 ·</b> Serializable class definition</p>
+    <pre><code>import java.io.Serializable;
+
+public class Student implements Serializable {
+    private static final long serialVersionUID = 1L;
+    String name;
+    int rollNo;
+    transient String password; // NOT serialized
+
+    Student(String n, int r, String p) {
+        name = n; rollNo = r; password = p;
+    }
+}</code></pre>
+
+    <h4>9.2 · ObjectOutputStream — Writing Objects</h4>
+    <ul>
+      <li>Wraps a <code>FileOutputStream</code>.</li>
+      <li><code>writeObject(Object obj)</code> — serializes one object to the stream.</li>
+      <li>Must call <code>close()</code> to flush and finalize.</li>
+    </ul>
+
+    <p class="codelead"><b>8 ·</b> Serializing an object to file</p>
+    <pre><code>import java.io.*;
+
+public class Serialize {
+    public static void main(String[] args) throws IOException {
+        Student s = new Student("Ankit", 101, "secret123");
+        ObjectOutputStream oos = new ObjectOutputStream(
+                                     new FileOutputStream("stu.ser"));
+        oos.writeObject(s);
+        oos.close();
+        System.out.println("Object serialized.");
+    }
+}</code></pre>
+
+    <h4>9.3 · ObjectInputStream — Reading Objects</h4>
+    <ul>
+      <li>Wraps a <code>FileInputStream</code>.</li>
+      <li><code>readObject()</code> returns <code>Object</code> — must cast to the correct type.</li>
+      <li>Throws <code>ClassNotFoundException</code> if the class definition is missing at deserialization time.</li>
+    </ul>
+
+    <p class="codelead"><b>9 ·</b> Deserializing an object from file</p>
+    <pre><code>import java.io.*;
+
+public class Deserialize {
+    public static void main(String[] args)
+            throws IOException, ClassNotFoundException {
+        ObjectInputStream ois = new ObjectInputStream(
+                                    new FileInputStream("stu.ser"));
+        Student s = (Student) ois.readObject();
+        ois.close();
+        System.out.println(s.name + " " + s.rollNo);
+        // s.password will be null (transient!)
+    }
+}</code></pre>
+
+    <h4>9.4 · transient Keyword</h4>
+    <ul>
+      <li><mark>transient</mark> modifier tells JVM: <em>"Do NOT serialize this field."</em></li>
+      <li>After deserialization, transient fields get their <strong>default values</strong> (null for objects, 0 for int, false for boolean).</li>
+      <li>Use for: passwords, cache data, derived fields, non-serializable objects (like DB connections).</li>
+    </ul>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      <code>static</code> fields are also NOT serialized — they belong to the class, not the object. Only instance (non-static, non-transient) fields are serialized. Very common exam question: "Which fields are serialized?"
+    </div>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      <code>serialVersionUID</code> is used to verify that a serialized object matches the current class definition. If they don't match, Java throws <code>InvalidClassException</code>. Always declare it explicitly to avoid accidental version mismatch errors.
+    </div>
+
+    <h4>Serialization Summary Table</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Concept</th>
+            <th>Key Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Enable serialization</td>
+            <td>implement <code>Serializable</code> (marker interface)</td>
+          </tr>
+          <tr>
+            <td>Write object</td>
+            <td><code>ObjectOutputStream.writeObject(obj)</code></td>
+          </tr>
+          <tr>
+            <td>Read object</td>
+            <td><code>ObjectInputStream.readObject()</code> + cast</td>
+          </tr>
+          <tr>
+            <td>Skip a field</td>
+            <td>mark it <code>transient</code></td>
+          </tr>
+          <tr>
+            <td>Version control</td>
+            <td>declare <code>serialVersionUID</code></td>
+          </tr>
+          <tr>
+            <td>static fields</td>
+            <td>NOT serialized (class-level, not object-level)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Saving game state &amp; session caching</b> — games serialize a player's progress to a save file, web apps serialize <code>HttpSession</code> objects to disk/Redis, and Java RMI serializes objects to send them across the network — all via <code>Serializable</code>.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- QUICK RECALL -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick recall</span>
+
+    <p><strong>Stream types mnemonic — BC:</strong></p>
+    <span class="mnem"><b>BC</b> → Byte (binary/image), Character (text/Unicode)</span>
+
+    <p><strong>Predefined streams — SIE:</strong></p>
+    <span class="mnem"><b>SIE</b> → System.in (keyboard), System.out (output), System.err (error)</span>
+
+    <p><strong>Byte stream roots — IO:</strong></p>
+    <span class="mnem"><b>IO</b> → InputStream (read), OutputStream (write)</span>
+
+    <p><strong>Character stream roots — RW:</strong></p>
+    <span class="mnem"><b>RW</b> → Reader (read text), Writer (write text)</span>
+
+    <p><strong>Console input options — BS:</strong></p>
+    <span class="mnem"><b>BS</b> → BufferedReader (fast, manual parse), Scanner (easy, slow)</span>
+
+    <p><strong>File byte classes — FiFo:</strong></p>
+    <span class="mnem"><b>FiFo</b> → FileInputStream (read bytes), FileOutputStream (write bytes)</span>
+
+    <p><strong>File char classes — FrFwBr:</strong></p>
+    <span class="mnem"><b>FrFwBr</b> → FileReader, FileWriter, BufferedReader (readLine)</span>
+
+    <p><strong>Serialization steps — SIWT:</strong></p>
+    <span class="mnem"><b>SIWT</b> → implements Serializable → ObjectOutputStream.writeObject → ObjectInputStream.readObject → transient for skip</span>
+
+    <p><strong>What is NOT serialized:</strong></p>
+    <span class="mnem"><b>TS</b> → Transient fields, Static fields — both skipped during serialization</span>
+
+    <p><strong>BufferedReader EOF vs read() EOF:</strong></p>
+    <span class="mnem"><b>readLine = null | read = -1</b></span>
+  </div>
+
+</section>
+
+<section class="cheat" id="cheat">
+  <div class="unit-head">
+    <span class="kicker">Revision</span>
+    <h2>Cheat Sheet &amp; Quick Revision</h2>
+    <p class="lede">last-look one-pager — Java Programming (BCG-301-V)</p>
+  </div>
+  <div class="cheat-grid">
+
+    <!-- ── Unit I ── -->
+    <div class="cheat-card">
+      <h4>Unit I · Java Language Basics</h4>
+      <ul>
+        <li><b>JDK</b> = compiler + JRE + tools; <b>JRE</b> = JVM + libraries; <b>JVM</b> = runtime engine (platform-specific)</li>
+        <li><b>Bytecode</b> — .java → (javac) → .class → (JVM) → machine code; "Write Once Run Anywhere"</li>
+        <li><b>8 primitive types</b>: byte(1) short(2) int(4) long(8) float(4) double(8) char(2) boolean(1) — sizes in bytes</li>
+        <li><b>Widening</b> automatic; <b>Narrowing</b> needs explicit cast → <code>int x = (int) 3.9;</code> → x = 3 (truncates)</li>
+        <li><b>String</b> is immutable; <b>StringBuffer</b> mutable + thread-safe; <b>StringBuilder</b> mutable + faster (not thread-safe)</li>
+        <li><b>String methods</b>: length(), charAt(i), substring(s,e), indexOf(), toUpperCase(), equals() vs == (reference!)</li>
+        <li><b>Arrays</b>: fixed size, 0-indexed; 2D: <code>int[][] a = new int[r][c];</code></li>
+        <li><b>Command-line args</b>: <code>main(String[] args)</code>; args[0] is first arg after class name</li>
+        <li><b>Operators</b>: <code>++x</code> pre (increment first), <code>x++</code> post (use first); <code>&amp;</code> bitwise, <code>&amp;&amp;</code> short-circuit</li>
+        <li><b>Ternary</b>: <code>cond ? val1 : val2</code></li>
+        <li><b>for-each</b>: <code>for(int x : arr)</code> — read-only iteration</li>
+        <li><b>break</b> exits loop; <b>continue</b> skips current iteration; <b>labeled break</b> exits outer loop</li>
+      </ul>
+      <span class="mnem"><b>BSILFDC B</b> &rarr; byte, short, int, long, float, double, char, boolean</span>
+    </div>
+
+    <!-- ── Unit II ── -->
+    <div class="cheat-card">
+      <h4>Unit II · Classes, Inheritance &amp; Polymorphism</h4>
+      <ul>
+        <li><b>Class</b> = blueprint; <b>Object</b> = instance; created with <code>new</code></li>
+        <li><b>Constructor</b>: same name as class, no return type; <b>default</b> added by compiler if none defined</li>
+        <li><b>this</b> — current object reference; <b>super</b> — parent class reference</li>
+        <li><b>static</b> — belongs to class, not instance; shared across all objects</li>
+        <li><b>final</b> variable = constant; final method = cannot override; final class = cannot inherit</li>
+        <li><b>Access modifiers</b>: private (class only) &lt; default (package) &lt; protected (package+subclass) &lt; public (all)</li>
+        <li><b>Inheritance</b>: <code>class B extends A</code>; Java → single inheritance only (no multiple via classes)</li>
+        <li><b>Method Overriding</b>: same signature in subclass; runtime polymorphism; needs <code>@Override</code></li>
+        <li><b>Method Overloading</b>: same name, different params; compile-time polymorphism</li>
+        <li><b>Abstract class</b>: has abstract methods (no body); cannot instantiate; subclass must implement all</li>
+        <li><b>Interface</b>: all methods abstract (pre-Java 8) &amp; public; variables = public static final; class <code>implements</code> interface; supports multiple inheritance</li>
+        <li><b>Upcasting</b> automatic (<code>Animal a = new Dog()</code>); <b>Downcasting</b> needs cast + <code>instanceof</code> check</li>
+        <li><b>Encapsulation</b>: private fields + public getters/setters</li>
+        <li><b>Abstraction</b>: hide impl, show interface — via abstract class or interface</li>
+        <li><b>Polymorphism</b>: one interface, many forms — overloading (compile) + overriding (runtime)</li>
+        <li><b>Object class</b>: root of all classes; provides toString(), equals(), hashCode()</li>
+      </ul>
+      <span class="mnem"><b>APIE</b> &rarr; Abstraction, Polymorphism, Inheritance, Encapsulation (4 OOP pillars)</span>
+      <span class="mnem"><b>OC · OO · OR</b> &rarr; Overloading=Compile-time, Overriding=Runtime</span>
+    </div>
+
+    <!-- ── Unit III ── -->
+    <div class="cheat-card">
+      <h4>Unit III · Exceptions &amp; Multithreading</h4>
+      <ul>
+        <li><b>Exception hierarchy</b>: Throwable → Error (JVM, unchecked) / Exception → RuntimeException (unchecked) / checked exceptions</li>
+        <li><b>Checked</b>: must handle (IOException, SQLException); <b>Unchecked</b>: RuntimeException subclasses (NPE, AIOOBE, ClassCastException)</li>
+        <li><b>try-catch-finally</b>: finally always runs (even on exception); used for cleanup (close resources)</li>
+        <li><b>throw</b> — explicitly throw an exception object; <b>throws</b> — declare in method signature</li>
+        <li><b>Custom exception</b>: <code>class MyEx extends Exception { MyEx(String msg){ super(msg); } }</code></li>
+        <li><b>multi-catch</b> (Java 7+): <code>catch(IOException | SQLException e)</code></li>
+        <li><b>try-with-resources</b> (Java 7+): auto-closes AutoCloseable; no finally needed</li>
+        <li><b>Thread creation</b>: (1) extend Thread + override run(); (2) implement Runnable + pass to Thread — prefer Runnable (decouples)</li>
+        <li><b>Thread lifecycle</b>: New → Runnable → Running → Blocked/Waiting → Dead</li>
+        <li><b>start()</b> creates new thread + calls run(); calling run() directly = no new thread</li>
+        <li><b>sleep(ms)</b> pauses current thread; <b>join()</b> waits for another thread to finish; <b>yield()</b> hint to scheduler</li>
+        <li><b>Thread priority</b>: 1 (MIN) to 10 (MAX); default 5 (NORM); hints only, not guaranteed</li>
+        <li><b>synchronized</b>: only one thread at a time; prevents race condition; lock on object monitor</li>
+        <li><b>Deadlock</b>: T1 holds lock A waits for B; T2 holds B waits for A → circular wait → freeze</li>
+        <li><b>wait() / notify() / notifyAll()</b>: called inside synchronized block; on Object class</li>
+        <li><b>volatile</b>: variable always read from main memory; prevents caching stale values</li>
+      </ul>
+      <span class="mnem"><b>NRRBWD</b> &rarr; New, Runnable, Running, Blocked, Waiting, Dead (thread states)</span>
+      <span class="mnem"><b>CT · RT</b> &rarr; Checked=must Try, Runtime=unchecked</span>
+    </div>
+
+    <!-- ── Unit IV ── -->
+    <div class="cheat-card">
+      <h4>Unit IV · I/O in Java</h4>
+      <ul>
+        <li><b>Stream</b>: ordered sequence of data; <b>Byte streams</b> (InputStream/OutputStream) for binary; <b>Character streams</b> (Reader/Writer) for text</li>
+        <li><b>System.in</b> = keyboard (InputStream); <b>System.out</b> = console (PrintStream); <b>System.err</b> = error stream</li>
+        <li><b>Scanner</b>: wraps InputStream/File; nextInt(), nextLine(), nextDouble(), hasNext()</li>
+        <li><b>BufferedReader</b>: <code>new BufferedReader(new InputStreamReader(System.in))</code>; readLine() returns String</li>
+        <li><b>FileInputStream / FileOutputStream</b>: byte-level file I/O; read() returns int (-1 = EOF)</li>
+        <li><b>FileReader / FileWriter</b>: character-level; FileWriter(file, true) = append mode</li>
+        <li><b>BufferedReader/Writer</b>: wrap Reader/Writer; adds buffering (faster); newLine() for line separator</li>
+        <li><b>PrintWriter</b>: println(), printf(), format() — convenient text output to file or stream</li>
+        <li><b>File class</b>: represents path; exists(), mkdir(), delete(), getName(), length(), isDirectory(), listFiles()</li>
+        <li><b>Serialization</b>: object → byte stream; class must implement <code>Serializable</code>; use ObjectOutputStream.writeObject()</li>
+        <li><b>Deserialization</b>: byte stream → object; use ObjectInputStream.readObject(); cast required</li>
+        <li><b>transient</b>: field skipped during serialization (e.g., passwords)</li>
+        <li><b>serialVersionUID</b>: version stamp; if mismatch → InvalidClassException on deserialization</li>
+        <li><b>Always close streams</b>: use try-with-resources or finally block to prevent resource leaks</li>
+        <li><b>Chaining</b>: wrap low-level stream in higher: <code>new DataOutputStream(new BufferedOutputStream(new FileOutputStream("f")))</code></li>
+      </ul>
+      <span class="mnem"><b>BC · RW</b> &rarr; Byte streams=InputStream/OutputStream, Char streams=Reader/Writer</span>
+      <span class="mnem"><b>STS</b> &rarr; Serializable, transient, serialVersionUID (serialization trio)</span>
+    </div>
+
+  </div>
+</section>
+
+</main>
+<footer>
+<p><b>Java Programming</b> · BCG-301-V · Semester V · BCA (Data Science)</p>
+<p>Reading notes — built from the official syllabus. Diagrams are tap-to-zoom.</p>
+</footer>
+<div id="zoomov"><div class="stage"></div></div>
+<button id="zoomx" title="Close">✕</button>
+<div id="zoomctl"><button id="zoomout" title="Zoom out">−</button><button id="zoomin" title="Zoom in">+</button></div>
+<script>
+(function(){
+  // scroll-spy
+  var links=[].slice.call(document.querySelectorAll('nav.bar a'));
+  var map={};links.forEach(function(a){var id=a.getAttribute('href').slice(1);var s=document.getElementById(id);if(s)map[id]=a;});
+  var ids=Object.keys(map);
+  function spy(){
+    var y=window.scrollY+90,cur=ids[0];
+    ids.forEach(function(id){var s=document.getElementById(id);if(s&&s.offsetTop<=y)cur=id;});
+    links.forEach(function(a){a.classList.remove('on');});
+    if(map[cur])map[cur].classList.add('on');
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+
+  // syntax tint (warm) — built via RegExp ctor (literal /re/ has broken before)
+  var KW=new RegExp('\\b(public|private|protected|static|void|class|interface|extends|implements|new|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|throws|import|package|final|abstract|this|super|int|double|float|char|boolean|long|short|byte|String|true|false|null|def|lambda|from|as|with|print|in|not|and|or|None|True|False)\\b','g');
+  [].slice.call(document.querySelectorAll('pre code')).forEach(function(c){
+    if(c.dataset.lit)return;c.dataset.lit=1;
+    var h=c.innerHTML;
+    h=h.replace(/(\/\/[^\n]*|#[^\n]*)/g,'<span class="cmt">$1</span>');
+    h=h.replace(/(&quot;[^&\n]*&quot;|&#39;[^&\n]*&#39;)/g,'<span class="str">$1</span>');
+    h=h.replace(KW,'<span class="kw">$1</span>');
+    c.innerHTML=h;
+  });
+
+  // zoom lightbox
+  var ov=document.getElementById('zoomov'),stage=ov.querySelector('.stage'),sc=1,ox=0,oy=0,drag=false,sx=0,sy=0;
+  function apply(){stage.firstElementChild.style.transform='scale('+sc+') translate('+ox+'px,'+oy+'px)';}
+  function open(fig){
+    var clone=fig.cloneNode(true);clone.style.cursor='';clone.style.margin='0';clone.style.maxWidth='none';
+    stage.innerHTML='';stage.appendChild(clone);sc=1;ox=0;oy=0;apply();ov.classList.add('on');
+  }
+  function close(){ov.classList.remove('on');stage.innerHTML='';}
+  [].slice.call(document.querySelectorAll('figure.diagram-fig')).forEach(function(f){
+    f.addEventListener('click',function(){open(f);});
+  });
+  ov.addEventListener('click',function(e){if(e.target===ov||e.target===stage)close();});
+  document.getElementById('zoomx').addEventListener('click',close);
+  document.getElementById('zoomin').addEventListener('click',function(e){e.stopPropagation();sc=Math.min(8,sc+.4);apply();});
+  document.getElementById('zoomout').addEventListener('click',function(e){e.stopPropagation();sc=Math.max(.4,sc-.4);apply();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  stage.addEventListener('wheel',function(e){e.preventDefault();sc=Math.min(8,Math.max(.4,sc+(e.deltaY<0?.25:-.25)));apply();},{passive:false});
+  stage.addEventListener('pointerdown',function(e){drag=true;sx=e.clientX-ox;sy=e.clientY-oy;stage.style.cursor='grabbing';});
+  window.addEventListener('pointermove',function(e){if(!drag)return;ox=e.clientX-sx;oy=e.clientY-sy;apply();});
+  window.addEventListener('pointerup',function(){drag=false;stage.style.cursor='grab';});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<h4>Explain the components of a data acquisition system with a suitable diagram. How are DAS different from data loggers?</h4>
+<ol>
+<li>Definition: a DAS measures physical phenomena with sensors, converts them to digital form, and stores, displays and analyses the data.</li>
+<li>Transducer (sensor): converts the physical quantity (temperature, strain, displacement) into an electrical signal.</li>
+<li>Signal conditioner: amplifies the weak signal, filters noise, isolates and linearises it, so it is ready to digitise.</li>
+<li>Multiplexer: selects one channel at a time from many inputs, so one converter can serve several sensors.</li>
+<li>Sample and hold, then ADC: the held voltage is converted into an n-bit code; sampling rate sets how often.</li>
+<li>Computer with DAQ software: stores the codes, scales them into engineering units, and shows waveforms.</li>
+<li>Draw Fig 3.5 (the digital DAS chain: transducer, conditioner, multiplexer, ADC, computer), with one label per box.</li>
+<li>Example: 8 channels, each 1 000 samples per second and 12 bits, give 96 kbit/s, or 43.2 MB per hour.</li>
+<li>Data logger: a stand-alone DAS with its own sensor inputs, memory and battery, that records readings over time with little or no computer attached.</li>
+<li>Difference in brief: a DAS is usually a computer-based system for live display and analysis; a logger is a self-contained recorder for long unattended runs (full comparison in 3.12).</li>
+<li>Conclusion: the chain is sensor, conditioning, multiplexing, conversion, then storage and analysis.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-10 and the logger difference.</li>
+</ol>
+
+<h4>Differentiate between analog and digital data acquisition systems, with block diagrams.</h4>
+<ol>
+<li>Analog DAS: the signal stays continuous; there is no analog-to-digital converter.</li>
+<li>Analog DAS blocks: transducer, signal conditioner, multiplexer, then visual display, graphic recorder and magnetic recorder.</li>
+<li>Draw Fig 3.6 (analog DAS: multiplexer feeding three outputs).</li>
+<li>Digital DAS: the signal is converted to numbers and kept as digital data.</li>
+<li>Digital DAS blocks: transducer, signal conditioner, multiplexer, signal converter, A/D converter, display device, digital recorder, with a programmer that controls the multiplexer and the converters. The notes' diagram shows the signal converter block; the notes give no definition for it, so it is named here and not described.</li>
+<li>Draw Fig 3.5 (digital DAS chain).</li>
+<li>Operations of a digital DAS: acquisition of analog signals, conversion into digital data, processing of digital data.</li>
+<li>Table: conversion (none or ADC), output (display and tape or files), processing (limited or by computer), copies (degrade or lossless).</li>
+<li>Example: a paper chart recorder fed from a bridge amplifier is analog; a PC with a DAQ card is digital.</li>
+<li>Conclusion: analog for simple display and recording; digital when the data must be stored, processed or transmitted.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 and the Fig 3.6 diagram, (b) = points 5-10.</li>
+</ol>
+
+<h4>Explain the functional elements of an instrumentation system with a suitable example.</h4>
+<ol>
+<li>Definition: an arrangement of elements that senses, converts, conditions, transmits and presents a physical quantity.</li>
+<li>Primary sensing element: the first element, in contact with the measurand (here a Pt100 RTD).</li>
+<li>Variable conversion element: turns the sensed change into a convenient form (a bridge turns resistance change into voltage).</li>
+<li>Variable manipulation element: amplifies, filters, scales or linearises the signal.</li>
+<li>Data transmission element: carries the signal by cable or bus.</li>
+<li>Data presentation element: displays or records the result.</li>
+<li>Draw Fig 3.3 (five boxes in a row, each named).</li>
+<li>Example: at 100 °C, $R = 100 \times (1 + 0.00385 \times 100) = 138.5\ \Omega$; the bridge, amplifier, cable and display then give the reading 100 °C.</li>
+<li>Mapping: the transducer is the sensing element; conditioning covers conversion and manipulation; processor, display and storage cover presentation.</li>
+<li>Conclusion: the sensor only senses; the other four elements make the reading usable.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-10.</li>
+</ol>
+
+<h4>Explain real-time data acquisition and its requirements.</h4>
+<ol>
+<li>Definition: collecting and processing sensor data within a fixed deadline, so the result is available during the process.</li>
+<li>Hard real time: a missed deadline is a failure (for example, a ventilator alarm). Soft real time: a late result is tolerated (for example, a live chart).</li>
+<li>Draw Fig 3.1 (the acquisition loop: tick, read, convert, process, output, log, wait).</li>
+<li>Sampling rate: must satisfy $f_s \ge 2 f_{max}$ (sampling theorem).</li>
+<li>Example: a signal with 2 kHz maximum needs at least 4 kS/s; 10 kS/s is chosen, so the sample period is $\frac{1}{10\,000} = 100\ \mu\text{s}$.</li>
+<li>Latency: the delay from event to output must be small enough for the use.</li>
+<li>Steady timing: the gap between samples must not vary, or frequencies come out wrong.</li>
+<li>Buffering: samples wait in memory while the processor is busy.</li>
+<li>Examples: a patient monitor, an industrial furnace loop, a weather station that displays live and logs data.</li>
+<li>Real-time vs offline table: deadline, use of data, response, design concern.</li>
+<li>Conclusion: real time means on time every time; a fast system that misses deadlines is not real time.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-11.</li>
+</ol>
+
+<h4>Classify transducers with examples. Differentiate active and passive transducers.</h4>
+<ol>
+<li>Definition: a transducer converts one form of energy into another, usually electrical.</li>
+<li>Draw Fig 3.2 (root Transducers, branches Active and Passive, examples under each).</li>
+<li>Active transducers generate their own output with no external supply: thermocouple (Seebeck emf), piezoelectric element (charge), photovoltaic cell (voltage from light).</li>
+<li>Passive transducers change an electrical property and need excitation: RTD, thermistor, strain gauge, LVDT (AC excitation), potentiometer.</li>
+<li>Other classifications: analog or digital output; primary or secondary element; by measurand.</li>
+<li>Static characteristics: accuracy, precision, sensitivity, linearity, resolution, hysteresis, drift.</li>
+<li>Dynamic characteristic: response time.</li>
+<li>Table: active versus passive, with principle and example for each.</li>
+<li>Example: sensitivity 1.0 V over 100 °C is 10 mV/°C (illustrative numbers).</li>
+<li>Selection: range, accuracy, response time, environment, output form, cost.</li>
+<li>Conclusion: the transducer choice fixes the signal conditioning that follows.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 and the diagram, (b) = points 6-11.</li>
+</ol>
+
+<h4>Explain the blocks of a DAS in detail, with the ADC resolution for a 10-bit converter on 0 to 5 V.</h4>
+<ol>
+<li>Transducer: converts the measurand to a small electrical signal.</li>
+<li>Signal conditioner: amplification, filtering (four basic filters), isolation, linearisation, excitation.</li>
+<li>Draw Fig 3.7 (transducer and conditioner, with labels for the signal at each step).</li>
+<li>Multiplexer: selects one channel at a time; it does not convert.</li>
+<li>Sample and hold: freezes the level during conversion.</li>
+<li>ADC: $\text{LSB} = \frac{V_{FS}}{2^{n}} = \frac{5}{1024} = 4.883\ \text{mV}$; rounding error $\pm 2.441\ \text{mV}$.</li>
+<li>Draw Fig 3.8 (multiplexer, sample and hold, ADC, digital code).</li>
+<li>Sampling example: 100 kS/s shared by 8 channels gives 12.5 kS/s per channel, one sample every 80 µs.</li>
+<li>Processor, storage and display: scaling and analysis; SSD or HDD; Y/T waveforms, bar graphs, FFT.</li>
+<li>DAC: returns a digital control value to an analog output for a valve or motor; draw Fig 3.9 with it.</li>
+<li>Conclusion: each block changes the signal in one defined way.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6 with Fig 3.7 and 3.8, (b) = points 7-11 with Fig 3.9.</li>
+</ol>
+
+<h4>Write a short note on signal conditioning.</h4>
+<ol>
+<li>Definition: signal conditioning prepares the output of an analog sensor so that it can be sampled digitally.</li>
+<li>Why needed: sensor outputs are weak, noisy and non-linear; the converter needs a clean signal at a nominal level.</li>
+<li>Draw Fig 3.7 (transducer then conditioner, labelled signal steps).</li>
+<li>Amplification: raises a few millivolts to a nominal range such as 0 to 5 V.</li>
+<li>Filtering: noise comes from electromagnetic fields and voltage potentials; the four filters are low-pass, high-pass, band-pass and band-reject.</li>
+<li>Isolation: separates the sensor circuit electrically, for safety and to break ground loops.</li>
+<li>Linearisation: corrects non-linear sensors such as thermocouples.</li>
+<li>Excitation: supplies a bridge or RTD.</li>
+<li>Each sensor type needs its own conditioner, designed to match it.</li>
+<li>Effect on the digital result: a clean, scaled signal gives a correct code.</li>
+<li>Conclusion: conditioning is the bridge between the sensor and the ADC.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 and Fig 3.7, (b) = points 5-10.</li>
+</ol>

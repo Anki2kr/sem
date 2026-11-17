@@ -1,0 +1,73 @@
+<section class="topic" id="u3-dasblocks">
+<h3>3.6 Blocks of a DAS in detail</h3>
+<p class="hook">Each block of a DAS has one job and leaves the signal in a known form for the next block. Learn the job and the output form of each block, and the whole chain can be drawn from memory. <span class="hg">(har block ka ek kaam, aur output ka roop yaad rakho)</span></p>
+<div class="def"><b>Definition:</b> The <mark>blocks of a DAS</mark> are the stages that carry a physical signal from the transducer to digital storage or display. Each stage amplifies, selects, holds, converts, stores or shows the signal in one defined way.</div>
+<h4>Stage 1: from the quantity to a clean signal</h4>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Physical quantity<small>temperature, force</small></div>
+<div class="ar">mV or mA, small</div>
+<div class="n">Transducer<small>converts to electrical</small></div>
+<div class="ar">noisy, weak</div>
+<div class="n hi">Signal conditioner<small>clean, scaled voltage</small></div>
+</div></div><figcaption><b>Fig 3.7</b> · Stage 1: transducer and signal conditioner</figcaption><p class="draw">✍ Draw it: three boxes in a row with two labelled arrows between them; shade the conditioner box.</p></figure>
+<ul>
+<li><mark>Transducer</mark>: converts the measurand to an electrical signal. Its output may be a few millivolts, a current, or a resistance.</li>
+<li><mark>Signal conditioner</mark>: prepares the sensor output for digitising. Its tasks are:
+<ul>
+<li><mark>Amplification</mark>: raises a small signal, for example a few millivolts, to a nominal level such as 0 to 5 V.</li>
+<li><mark>Filtering</mark>: removes electrical interference and noise. The four basic filters are low-pass (rolls off above a frequency), high-pass (passes frequencies above a value), band-pass (passes a band) and band-reject (stops a band).</li>
+<li><mark>Isolation</mark>: separates the sensor circuit electrically from the rest of the system, for safety and to avoid ground loops.</li>
+<li><mark>Linearisation</mark>: corrects a non-linear sensor such as a thermocouple so that the output is proportional to the measurand.</li>
+<li><mark>Excitation</mark>: supplies the voltage or current that a bridge or RTD needs.</li>
+</ul></li>
+</ul>
+<h4>Stage 2: select, hold and convert</h4>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Multiplexer<small>one channel</small></div>
+<div class="ar">one at a time</div>
+<div class="n">Sample and hold<small>freezes the level</small></div>
+<div class="ar">held voltage</div>
+<div class="n">ADC<small>n-bit code</small></div>
+<div class="ar">digital word</div>
+<div class="n hi">Digital code</div>
+</div></div><figcaption><b>Fig 3.8</b> · Stage 2: channel select, hold and convert</figcaption><p class="draw">✍ Draw it: four boxes in a row with three labelled arrows; shade the last box.</p></figure>
+<ul>
+<li><mark>Multiplexer</mark>: selects one of the channel inputs and passes it on. It only switches; it does not convert.</li>
+<li><mark>Sample and hold</mark>: takes a snapshot of the voltage and holds it steady while the ADC works. Its terms (acquisition, hold, droop) are in 3.9.</li>
+<li><mark>ADC</mark>: converts the held voltage into an n-bit code. Its resolution is set by the number of bits $n$.</li>
+</ul>
+<div class="def"><b>ADC resolution:</b> the smallest voltage step, one LSB, is $\text{LSB} = \frac{V_{FS}}{2^{n}}$, where $V_{FS}$ is the full-scale input range and $n$ the number of bits. A rounding converter has a quantization error of $\pm \frac{1}{2}\,\text{LSB}$. A truncating converter has an error between 0 and 1 LSB.</div>
+<div class="ex"><b>Example: 10-bit ADC on a 0 to 5 V input</b><div class="step">Levels: $2^{10} = 1024$.</div><div class="step">$\text{LSB} = \frac{5}{1024} = 0.0048828125\ \text{V} = 4.883\ \text{mV}$.</div><div class="step">Rounding error limit: $\pm \frac{1}{2} \times 4.883 = \pm 2.441\ \text{mV}$.</div><div class="step">Input 2.5 V: code $= 2.5 / 0.0048828 = 512$, binary 1000000000.</div><div class="step">Input 3.3 V (truncating): $3.3 / 0.0048828 = 675.84$, code 675, binary 1010100011. Decoded value $675 \times 0.0048828\ \text{V} = 3.2959\ \text{V}$, error $3.3 - 3.2959 = 0.0041\ \text{V} = 4.1\ \text{mV}$ (less than one LSB).</div><div class="step">Same input with a rounding converter: code 676, decoded 3.3008 V, error $-0.78$ mV.</div><span class="ans">Resolution 4.883 mV per step; the code for 3.3 V is 675 (truncating) or 676 (rounding).</span></div>
+<h4>Stage 3: the sampling rate</h4>
+<ul>
+<li><mark>Sampling rate</mark> $f_s$ is how often the ADC takes a value. It is not the resolution, which is the number of bits.</li>
+<li><mark>Minimum</mark>: for a 1 kHz signal, $f_s \ge 2\ \text{kHz}$. At 2 kHz there are 2 samples per cycle, the theoretical minimum with no margin. In practice the signal is sampled several times faster, for example 5 to 10 times the signal frequency (a design choice, not a fixed standard).</li>
+<li>At 8 kHz there are 8 samples per cycle, one every 125 µs. At 10 kHz there are 10 samples per cycle, one every 100 µs (10 kHz is an illustrative choice).</li>
+</ul>
+<div class="ex"><b>Example: multiplexed ADC throughput</b><div class="step">One ADC at 100 kS/s, shared by 8 channels.</div><div class="step">Per-channel rate: $100\ \text{kS/s} \div 8 = 12.5\ \text{kS/s}$.</div><span class="ans">Each channel gets a new sample every 80 µs (8 slots of 10 µs each).</span></div>
+<p>The ADC slots of 10 µs are the same 100 kS/s shared among channels. The sample-and-hold keeps each value steady for the duration of one conversion.</p>
+<h4>Stage 4: process, store, display</h4>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 760 300" width="760">
+<rect x="150" y="120" width="160" height="60"/><text x="230" y="146">Processor</text><text x="230" y="166">(MCU or PC)</text>
+<text x="60" y="136">From ADC</text>
+<line class="arr" x1="100" y1="150" x2="150" y2="150"/>
+<rect x="390" y="20" width="180" height="50"/><text x="480" y="40">Storage</text><text x="480" y="58">SSD / HDD</text>
+<rect x="390" y="120" width="180" height="50"/><text x="480" y="140">Display</text><text x="480" y="158">or recorder</text>
+<rect x="390" y="220" width="180" height="50"/><text x="480" y="240">DAC</text><text x="480" y="258">digital to analog</text>
+<rect x="610" y="220" width="130" height="50"/><text x="675" y="240">Actuator</text><text x="675" y="258">valve, motor</text>
+<line class="arr" x1="310" y1="135" x2="390" y2="45"/>
+<line class="arr" x1="310" y1="150" x2="390" y2="145"/>
+<line class="arr" x1="310" y1="165" x2="390" y2="245"/>
+<line class="arr" x1="570" y1="245" x2="610" y2="245"/>
+</svg></div><figcaption><b>Fig 3.9</b> · Stage 4: processor feeds storage and display; DAC drives an actuator for control</figcaption><p class="draw">✍ Draw it: a central box (Processor) with an input arrow from the left; three arrows from its right side to Storage, Display and DAC stacked on the right; an arrow from DAC to a last box, Actuator.</p></figure>
+<ul>
+<li><mark>Processor</mark>: a microcontroller or PC that scales codes into engineering units, applies calibration, averages readings, checks alarm limits and computes FFT graphs.</li>
+<li><mark>Storage</mark>: an SSD or HDD streams the data from the ADC to permanent storage, so it can be analysed after the test. Files are exported as CSV or UNV (class notes).</li>
+<li><mark>Display</mark>: waveforms are drawn as Y/T graphs against a grid, with numeric readouts, bar-graph meters and FFT frequency graphs (class notes).</li>
+<li><mark>DAC</mark>: the digital-to-analog converter runs the other way. It turns a digital control value back into an analog voltage or current for a valve, motor or heater.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>Tom Can Make Some Awesome Pictures Stored Digitally</b> = Transducer, Conditioner, Multiplexer, Sample-hold, ADC, Processor, Storage, Display (the measurement chain in order; the DAC is the return path for control).</div>
+<div class="note"><b>Common mistake:</b> the multiplexer is not a converter, and sampling rate is not resolution. The ADC converts. The sampling rate sets how often; the number of bits sets how finely each value is measured.</div>
+<div class="recall"><b>Quick recall</b> Transducer, conditioner (amplify, filter, isolate, linearise), multiplexer (select one), sample and hold (freeze), ADC (code), processor, storage and display; DAC goes back to analog for control. LSB = $V_{FS}/2^n$.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

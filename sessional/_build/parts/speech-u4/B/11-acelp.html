@@ -1,0 +1,78 @@
+<section class="topic" id="u4-acelp">
+<h3>4.11 Algebraic CELP (ACELP)</h3>
+<p class="hook">ACELP stores no codebook at all: each fixed codevector is built from a few signed pulses placed by a rule, so memory is tiny and the search is fast. <span class="hg">(table nahi, rule se pulses rakho aur vector bana lo)</span></p>
+<div class="def"><b>Definition:</b> <mark>Algebraic CELP</mark> (ACELP) uses an <mark>algebraic fixed codebook</mark>. Each codevector is <mark>sparse</mark>: it has only a few non-zero pulses, each of amplitude $+1$ or $-1$, placed at positions fixed by an interleaved rule. The codevector is computed from its index instead of being read from a stored table.</div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 230" width="720">
+<text class="r" x="100" y="45">i0</text>
+<text class="r" x="100" y="80">i1</text>
+<text class="r" x="100" y="115">i2</text>
+<text class="r" x="100" y="150">i3 (3, 8..)</text>
+<text class="r" x="100" y="185">i3 (4, 9..)</text>
+<circle class="dot" cx="110" cy="40" r="4"/><circle class="dot" cx="185" cy="40" r="4"/><circle class="dot" cx="260" cy="40" r="4"/><circle class="dot" cx="335" cy="40" r="4"/><circle class="dot" cx="410" cy="40" r="4"/><circle class="dot" cx="485" cy="40" r="4"/><circle class="dot" cx="560" cy="40" r="4"/><circle class="dot" cx="635" cy="40" r="4"/>
+<circle class="dot" cx="125" cy="75" r="4"/><circle class="dot" cx="200" cy="75" r="4"/><circle class="dot" cx="275" cy="75" r="4"/><circle class="dot" cx="350" cy="75" r="4"/><circle class="dot" cx="425" cy="75" r="4"/><circle class="dot" cx="500" cy="75" r="4"/><circle class="dot" cx="575" cy="75" r="4"/><circle class="dot" cx="650" cy="75" r="4"/>
+<circle class="dot" cx="140" cy="110" r="4"/><circle class="dot" cx="215" cy="110" r="4"/><circle class="dot" cx="290" cy="110" r="4"/><circle class="dot" cx="365" cy="110" r="4"/><circle class="dot" cx="440" cy="110" r="4"/><circle class="dot" cx="515" cy="110" r="4"/><circle class="dot" cx="590" cy="110" r="4"/><circle class="dot" cx="665" cy="110" r="4"/>
+<circle class="dot" cx="155" cy="145" r="4"/><circle class="dot" cx="230" cy="145" r="4"/><circle class="dot" cx="305" cy="145" r="4"/><circle class="dot" cx="380" cy="145" r="4"/><circle class="dot" cx="455" cy="145" r="4"/><circle class="dot" cx="530" cy="145" r="4"/><circle class="dot" cx="605" cy="145" r="4"/><circle class="dot" cx="680" cy="145" r="4"/>
+<circle class="dot" cx="170" cy="180" r="4"/><circle class="dot" cx="245" cy="180" r="4"/><circle class="dot" cx="320" cy="180" r="4"/><circle class="dot" cx="395" cy="180" r="4"/><circle class="dot" cx="470" cy="180" r="4"/><circle class="dot" cx="545" cy="180" r="4"/><circle class="dot" cx="620" cy="180" r="4"/><circle class="dot" cx="695" cy="180" r="4"/>
+<circle class="hi" cx="260" cy="40" r="8"/>
+<circle class="hi" cx="350" cy="75" r="8"/>
+<circle class="hi" cx="440" cy="110" r="8"/>
+<circle class="hi" cx="680" cy="145" r="8"/>
+<text class="s" x="110" y="212">0</text>
+<text class="s" x="400" y="212">subframe positions (40 samples)</text>
+<text class="s" x="695" y="212">39</text>
+</svg></div>
+<figcaption><b>Fig 4.46</b> · ACELP tracks (G.729): each pulse may sit only on its own track; the large circles mark an example codevector with 4 pulses</figcaption>
+<p class="draw">✍ Draw it: five dotted rows (i0, i1, i2, i3 with 3 and 8, i3 with 4 and 9) on one axis 0 to 39; each track has every 5th position; mark four pulses with bigger circles.</p></figure>
+
+<ul>
+<li><mark>Sparse codevector</mark>: a G.729 subframe has 40 samples, but only <b>4 non-zero pulses</b>. The other 36 entries are zero.</li>
+<li><mark>Amplitude $\pm 1$</mark>: every pulse is $+1$ or $-1$. The gain $g$ scales the whole vector afterwards, so the pulses do not need their own sizes.</li>
+<li><mark>Tracks (interleaved single-pulse permutation)</mark>: the 40 positions are split into four tracks, and pulse $i$ may only sit on track $i$. In G.729 the tracks are:
+  <div class="tw"><table>
+  <tr><th>Pulse</th><th>Allowed positions</th><th>Choices</th><th>Bits</th></tr>
+  <tr><td>$i_0$</td><td>0, 5, ..., 35</td><td>8</td><td>3</td></tr>
+  <tr><td>$i_1$</td><td>1, 6, ..., 36</td><td>8</td><td>3</td></tr>
+  <tr><td>$i_2$</td><td>2, 7, ..., 37</td><td>8</td><td>3</td></tr>
+  <tr><td>$i_3$</td><td>3, 8, ..., 38 and 4, 9, ..., 39</td><td>16</td><td>4 (the extra bit picks the set)</td></tr>
+  </table></div>
+</li>
+<li><mark>Bit count</mark>: positions $3 + 3 + 3 + 4 = 13$ bits, signs $4$ bits (one per pulse), total <b>17 bits per subframe</b>. Two subframes give 34 bits per frame, the same as C1 + S1 and C2 + S2 in §4.14.</li>
+<li><mark>Size of the codebook</mark>: $8 \times 8 \times 8 \times 16 = 8192 = 2^{13}$ position patterns, and $2^4$ sign patterns, so $2^{17} = 131072$ codevectors per subframe, with no table in memory.</li>
+<li><mark>Search</mark>: only a few positions per pulse are allowed, so the search is a small, focused search over pulse positions. It does not test every stored vector.</li>
+<li><mark>Where used</mark>: G.729 (§4.14) is ACELP-based. The GSM-EFR and AMR family are also described as ACELP-based coders.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Choose a pulse position on each track</div>
+<div class="n">Choose the sign (+1 or -1) of each pulse</div>
+<div class="n hi">Build $c[n]$: zero everywhere except the 4 pulses</div>
+<div class="n">Scale by gain $g$: $g\,c[n]$</div>
+<div class="n t">Add to the adaptive part (§4.8): $u[n] = \beta\,u[n-T] + g\,c[n]$</div>
+</div></div>
+<figcaption><b>Fig 4.47</b> · Building an algebraic codevector: positions and signs come from the index; nothing is read from a table</figcaption>
+<p class="draw">✍ Draw it: a vertical chain of five boxes; first and last are ovals; the third box (build c[n]) is highlighted.</p></figure>
+
+<div class="tw"><table>
+<tr><th>Point</th><th>Stochastic codebook (stored)</th><th>Algebraic codebook (ACELP)</th></tr>
+<tr><td><b>Storage</b></td><td>A table of vectors in memory</td><td>None: built from the index</td></tr>
+<tr><td><b>Content</b></td><td>Stored (often dense) noise-like vectors</td><td>Sparse: 4 pulses of $\pm 1$ in G.729</td></tr>
+<tr><td><b>Index means</b></td><td>Row number in the table</td><td>Pulse positions and signs</td></tr>
+<tr><td><b>Search</b></td><td>Test many stored vectors</td><td>Focused search over few positions</td></tr>
+</table></div>
+
+<div class="ex"><b>Worked Example: Build one codevector from its index (G.729 track rules)</b>
+<div class="step">Pulses chosen: $i_0 = 10$ (sign $+1$), $i_1 = 16$ (sign $-1$), $i_2 = 22$ (sign $+1$), $i_3 = 38$ (sign $-1$).</div>
+<div class="step">Check each position is on its track: $10 = 0 + 5 \times 2$ (track 0); $16 = 1 + 5 \times 3$ (track 1); $22 = 2 + 5 \times 4$ (track 2); $38 = 3 + 5 \times 7$ (track 3, set 3, 8, ...).</div>
+<div class="step">Position bits: $i_0$ index 2 = 010; $i_1$ index 3 = 011; $i_2$ index 4 = 100; $i_3$ set bit 0 then index 7 = 0111. Together 0100111000111 (13 bits).</div>
+<div class="step">Sign bits (convention for this example: 0 = $+1$, 1 = $-1$): $+, -, +, -$ = 0101 (4 bits).</div>
+<div class="step">Codevector: $c[10] = +1$, $c[16] = -1$, $c[22] = +1$, $c[38] = -1$, all other 36 entries zero.</div>
+<span class="ans">17-bit word 01001110001110101 (13 position bits + 4 sign bits); $c[10]=+1,\ c[16]=-1,\ c[22]=+1,\ c[38]=-1$; sum of $|c|$ = 4.</span>
+</div>
+
+<div class="mn"><b>Mnemonic</b> "Four pulses, four tracks, four signs": 3 + 3 + 3 + 4 = 13 position bits, plus 4 sign bits = 17 bits per subframe.</div>
+
+<div class="note"><b>Common mistake:</b> "algebraic" does not mean ACELP drops the other parts. It still has the LPC filter and the adaptive codebook (§4.8). Only the fixed codebook is algebraic.</div>
+
+<div class="recall"><b>Quick recall</b> ACELP fixed codebook: 4 pulses of $\pm 1$ on 4 interleaved tracks (every 5th position). G.729: 13 position bits + 4 sign bits = 17 bits per subframe, $2^{17}$ codevectors, no stored table.</div>
+<a class="top" href="#top">↑ top</a></section>

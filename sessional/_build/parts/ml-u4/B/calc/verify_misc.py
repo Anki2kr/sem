@@ -1,0 +1,7 @@
+print("tree leaves:", round(0.008*0.98,5), round(0.008*0.02,5), round(0.992*0.03,5), round(0.992*0.97,5), "sum", round(0.008*0.98+0.008*0.02+0.992*0.03+0.992*0.97,5))
+print("equal priors:", round(0.98*0.5,4), round(0.03*0.5,4))
+print("NB sum:", round(0.0206+0.0053,4), " 0.0206/0.0259 =", round(0.0206/0.0259,4), " 0.0053/0.0259 =", round(0.0053/0.0259,4))
+print("BBN joint:", [round(0.2*0.5*0.4,4), round(0.2*0.5*0.1,4), round(0.8*0.5*0.8,4), round(0.8*0.5*0.2,4)], "sum", round(0.04+0.01+0.32+0.08,4))
+print("Bayes optimal votes: +", 0.4, " -", round(0.3+0.3,4))
+print("prior mean", 2/4, " post mean", round(9/14,4), " mode", round(8/12,4), " mle", 7/10)
+print("EM 2sigma^2 =", 2*2**2, "; 2sigma =", 2*2)

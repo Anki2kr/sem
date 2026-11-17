@@ -1,0 +1,119 @@
+<!-- KMEANS SCATTER -->
+<svg class="sv" viewBox="0 0 360 330" width="360">
+<path class="arr" d="M50 290 H330"/><path class="arr" d="M50 290 V25"/>
+<text class="s" x="336" y="294">x1</text><text class="s" x="34" y="26">x2</text>
+<text class="s" x="90.0" y="308">1</text>
+<text class="s" x="34" y="254.0">1</text>
+<text class="s" x="130.0" y="308">2</text>
+<text class="s" x="34" y="214.0">2</text>
+<text class="s" x="170.0" y="308">3</text>
+<text class="s" x="34" y="174.0">3</text>
+<text class="s" x="210.0" y="308">4</text>
+<text class="s" x="34" y="134.0">4</text>
+<text class="s" x="250.0" y="308">5</text>
+<text class="s" x="34" y="94.0">5</text>
+<circle class="dot" cx="90.0" cy="250.0" r="6"/>
+<circle class="dot" cx="130.0" cy="250.0" r="6"/>
+<circle class="dot" cx="130.0" cy="170.0" r="6"/>
+<circle class="dot" cx="170.0" cy="210.0" r="6"/>
+<rect class="hi" x="204.0" y="164.0" width="12" height="12"/>
+<rect class="hi" x="244.0" y="84.0" width="12" height="12"/>
+<circle class="none acc" cx="130.0" cy="220.0" r="11"/>
+<text class="l" x="145.0" y="225.0">v1 (2, 1.75)</text>
+<circle class="none acc" cx="230.0" cy="130.0" r="11"/>
+<text class="l" x="245.0" y="135.0">v2 (4.5, 4)</text>
+<text class="s" x="190" y="326">dot = cluster 1, square = cluster 2, ring = centre</text>
+</svg>
+
+<!-- ELBOW -->
+<svg class="sv" viewBox="0 0 360 300" width="360">
+<path class="arr" d="M60 250 H345"/><path class="arr" d="M60 250 V25"/>
+<text class="s" x="34" y="30">WCSS</text>
+<text class="s" x="300" y="290">k</text>
+<polyline class="acc none" points="100.0,49.0 170.0,184.8 240.0,221.5 310.0,236.5"/>
+<circle class="dot" cx="100.0" cy="49.0" r="5"/>
+<text class="l" x="110.0" y="41.0">22.33</text>
+<text class="s" x="100.0" y="268">1</text>
+<circle class="dot" cx="170.0" cy="184.8" r="5"/>
+<text class="l" x="180.0" y="176.8">7.25</text>
+<text class="s" x="170.0" y="268">2</text>
+<circle class="dot" cx="240.0" cy="221.5" r="5"/>
+<text class="l" x="250.0" y="213.5">3.17</text>
+<text class="s" x="240.0" y="268">3</text>
+<circle class="dot" cx="310.0" cy="236.5" r="5"/>
+<text class="l" x="320.0" y="228.5">1.50</text>
+<text class="s" x="310.0" y="268">4</text>
+<text class="s" x="60" y="290">elbow: bend after k = 2</text>
+</svg>
+
+<!-- PCA SCATTER -->
+<svg class="sv" viewBox="0 0 380 370" width="380">
+<path class="arr" d="M50 340 H360"/><path class="arr" d="M50 340 V20"/>
+<text class="s" x="366" y="344">X1</text><text class="s" x="34" y="24">X2</text>
+<text class="s" x="90.0" y="356">2</text>
+<text class="s" x="130.0" y="356">4</text>
+<text class="s" x="170.0" y="356">6</text>
+<text class="s" x="210.0" y="356">8</text>
+<text class="s" x="250.0" y="356">10</text>
+<text class="s" x="290.0" y="356">12</text>
+<text class="s" x="330.0" y="356">14</text>
+<text class="s" x="30" y="304.0">2</text>
+<text class="s" x="30" y="264.0">4</text>
+<text class="s" x="30" y="224.0">6</text>
+<text class="s" x="30" y="184.0">8</text>
+<text class="s" x="30" y="144.0">10</text>
+<text class="s" x="30" y="104.0">12</text>
+<text class="s" x="30" y="64.0">14</text>
+<text class="s" x="30" y="24.0">16</text>
+<line class="acc" x1="143.1" y1="70.4" x2="276.9" y2="269.6"/>
+<text class="l" x="289.8" y="286.9">PC1</text>
+<line class="dash" x1="110.4" y1="236.9" x2="309.6" y2="103.1"/>
+<text class="l" x="326.9" y="98.2">PC2</text>
+<circle class="dot" cx="130.0" cy="120.0" r="6"/>
+<text class="l" x="140.0" y="125.0">(4,11)</text>
+<circle class="dot" cx="210.0" cy="260.0" r="6"/>
+<text class="l" x="220.0" y="265.0">(8,4)</text>
+<circle class="dot" cx="310.0" cy="240.0" r="6"/>
+<text class="l" x="320.0" y="245.0">(13,5)</text>
+<circle class="dot" cx="190.0" cy="60.0" r="6"/>
+<text class="l" x="200.0" y="65.0">(7,14)</text>
+<circle class="none acc" cx="210.0" cy="170.0" r="5"/>
+<text class="l" x="219.0" y="188.0">mean (8, 8.5)</text>
+</svg>
+
+<!-- SCREE -->
+<svg class="sv" viewBox="0 0 320 260" width="320">
+<path class="arr" d="M40 220 H300"/><path class="arr" d="M40 220 V25"/>
+<rect class="hi" x="90.0" y="68.1" width="60" height="151.9"/>
+<text x="120.0" y="58.1">30.38</text>
+<text class="s" x="120.0" y="42.1">82.1 %</text>
+<text class="s" x="120.0" y="240">PC1</text>
+<rect class="none acc" x="220.0" y="186.9" width="60" height="33.1"/>
+<text x="250.0" y="176.9">6.62</text>
+<text class="s" x="250.0" y="160.9">17.9 %</text>
+<text class="s" x="250.0" y="240">PC2</text>
+<text class="s" x="160" y="22">eigenvalue (variance) per PC</text>
+</svg>
+
+<!-- RINGS -->
+<svg class="sv" viewBox="0 0 320 320" width="320">
+<circle class="none dash" cx="160" cy="160" r="45"/>
+<circle class="none dash" cx="160" cy="160" r="135"/>
+<circle class="dot" cx="205.0" cy="160.0" r="5"/>
+<circle class="dot" cx="191.8" cy="128.2" r="5"/>
+<circle class="dot" cx="160.0" cy="115.0" r="5"/>
+<circle class="dot" cx="128.2" cy="128.2" r="5"/>
+<circle class="dot" cx="115.0" cy="160.0" r="5"/>
+<circle class="dot" cx="128.2" cy="191.8" r="5"/>
+<circle class="dot" cx="160.0" cy="205.0" r="5"/>
+<circle class="dot" cx="191.8" cy="191.8" r="5"/>
+<rect class="hi" x="290.0" y="155.0" width="10" height="10"/>
+<rect class="hi" x="250.5" y="59.5" width="10" height="10"/>
+<rect class="hi" x="155.0" y="20.0" width="10" height="10"/>
+<rect class="hi" x="59.5" y="59.5" width="10" height="10"/>
+<rect class="hi" x="20.0" y="155.0" width="10" height="10"/>
+<rect class="hi" x="59.5" y="250.5" width="10" height="10"/>
+<rect class="hi" x="155.0" y="290.0" width="10" height="10"/>
+<rect class="hi" x="250.5" y="250.5" width="10" height="10"/>
+<text class="s" x="160" y="312">inner ring (dots) and outer ring (squares)</text>
+</svg>

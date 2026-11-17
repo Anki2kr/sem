@@ -1,0 +1,58 @@
+t 
+Sr. No.311501 
+·'"" 
+December 2022 
+BCA Vth SEMESTER 
+Object Technologies & Programming Using JAVA (BCA-17-301) 
+Instructions: 
+1. It is compulsory to answer all the questions (1.5 marks each) of Part-A in short 
+2. Answer any four questions from Part -8 in. detall. 
+3. Different sub-parts of a question are to be attempted adjacent to each other. 
+PART-A 
+Ql (a) Describe the scope of Java variables. 
+(b) What is final keyword used for? 
+(c) Distipguish between the methods of a thread: waitQ,sleepQ,yieldQ 
+(d) What is method overriding? 
+(e) What is the role of this keyword? 
+(t) List 3 built in exception classes. 
+(g) What is an abstract class? 
+(h) List three methods of String class. 
+(i) Explain 'super' keyword. 
+0) What is Garbage Collection? 
+PART-B 
+(1.5) 
+(1.5) 
+(1.5) 
+(1.5) 
+(1.5) 
+(1.5) 
+(1.5l 
+(1.5) 
+(1.5) 
+(1.5) 
+Q2 (a) Differentiate between Object Oriented and Procedure Oriented Programming 
+(5) 
+(b) Explain various features of JAVA 
+(10) 
+Q3 (a) What is a package? How do we create it? 
+(5 J 
+(b) What_ is inheritance? Describe different forms of inheritance supported by (10) 
+JAVA with example 
+Q4 
+Define class. Write a program using constructor to create a class called (15) 
+"room" having tw9 data members length and breadth and one . member 
+function cal_area. Create its object and calculate area. Demonstrate 
+constructor overloading. 
+Q5 (a) What is an exception? Explain various keywords of exception 
+handling mechanism 
+(b) Write a program to sort an array of strings. 
+Q6 (a) What is a File? Write a program to write data from a file to a console 
+(b) What is JVM? 
+Q7 (a) What is an interface? Explain 2 ways of creating interfaces. 
+(b) Explain thread prioritization 
+c10r 
+(5) 
+(10) 
+(5) 
+(10) 
+(5) 

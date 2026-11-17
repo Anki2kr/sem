@@ -1,0 +1,36 @@
+<section class="topic" id="u4-workflow">
+<h3>4.8 MapReduce workflows</h3>
+<p class="hook">One MapReduce job makes one pass over the data. Many analysis tasks need several passes, so the output of one job becomes the input of the next. <span class="hg">(ek job kaafi nahi, jobs ki line lagao)</span></p>
+<div class="def"><b>Definition:</b> A <mark>MapReduce workflow</mark> is a set of MapReduce jobs in which the output directory of one job is the input directory of another. The jobs form a <mark>chain</mark> (one after another) or a <mark>directed acyclic graph (DAG)</mark> (some jobs depend on several earlier jobs), and each job starts only after the jobs it depends on have finished.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Job 1<small>word count (Fig 1.18)</small></div><div class="ar">HDFS dir</div><div class="n">Job 2<small>invert, sort by count</small></div><div class="ar">HDFS dir</div><div class="n">Job 3<small>map-only filter, more than 2</small></div><div class="n hi">Final output</div>
+</div></div><figcaption><b>Fig 4.41</b> · A linear workflow: three jobs in a chain, each reading the HDFS output of the one before</figcaption><p class="draw">✍ Draw it: four boxes in a row joined by arrows; label each arrow "HDFS dir"; shade the last box.</p></figure>
+<ul>
+<li><mark>Why chain jobs</mark>: each job reads its whole input from HDFS and writes its whole output back to HDFS. A pipeline of several steps, or an iterative algorithm, needs one job per step.</li>
+<li><mark>Linear chain</mark>: job 2 starts when job 1 finishes. Fig 4.41 is a chain.</li>
+<li><mark>DAG</mark>: jobs that do not depend on each other run in parallel. A job waits for all of its parents. Fig 4.42 has two parallel jobs and one job that waits for both.</li>
+<li><mark>Driver program</mark>: an ordinary Java program (not a MapReduce job) that submits the jobs, reads a result, decides whether to run again, and repeats. Iterative graph algorithms such as parallel breadth-first search use this pattern.</li>
+<li><mark>Counters</mark>: a Hadoop counter counts events during a job, for example the number of nodes whose distance is still unknown. The driver reads the final value and stops the loop when it is zero.</li>
+<li><mark>JobControl</mark>: a Hadoop library class that holds a group of jobs with their dependencies and submits each job once its dependencies have succeeded.</li>
+<li><mark>ChainMapper and ChainReducer</mark>: let one map task run several mapper functions one after another (ChainMapper), or one reducer followed by mapper functions (ChainReducer). The intermediate data stays inside the task, so no extra HDFS write is needed between the steps.</li>
+<li><mark>Apache Oozie</mark>: a workflow scheduler for Hadoop jobs. A <b>workflow</b> is a DAG of <b>action nodes</b> (a MapReduce job, a Hive or Pig job, a shell step) and <b>control nodes</b> (start, end, fork, join, decision, kill). A <b>coordinator</b> starts a workflow on a time schedule or when its input data arrives.</li>
+</ul>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 600 210" width="600">
+<rect x="40" y="20" width="220" height="56" rx="6"/><text x="150" y="53">Job A: visits per page</text>
+<rect x="340" y="20" width="220" height="56" rx="6"/><text x="450" y="53">Job B: read page names</text>
+<rect class="hi" x="190" y="130" width="220" height="56" rx="6"/><text x="300" y="163">Job C: join the two</text>
+<path class="arr" d="M150 76 L250 130"/><path class="arr" d="M450 76 L350 130"/>
+</svg></div><figcaption><b>Fig 4.42</b> · A DAG workflow: jobs A and B have no dependency and can run in parallel; job C starts only after both finish</figcaption><p class="draw">✍ Draw it: two boxes on top side by side, one box centred below, arrows from both top boxes down into the bottom box.</p></figure>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Coordinator<small>when to run: daily time or data arrival</small></div><div class="ar">starts</div><div class="n">Workflow<small>DAG of action and control nodes</small></div><div class="ar">runs</div><div class="n hi">Action<small>MapReduce, Hive, Pig or shell</small></div>
+</div></div><figcaption><b>Fig 4.43</b> · Oozie layers: the coordinator decides when, the workflow decides what runs in which order</figcaption><p class="draw">✍ Draw it: three boxes in a row, labelled arrows between them; the middle box is the workflow.</p></figure>
+<div class="ex"><b>Example</b> Three-job workflow on the three lines of Fig 1.18 ("deer bear river", "car car river", "deer car bear").
+<div class="step">Job 1 (word count): output bear 2, car 3, deer 2, river 2.</div>
+<div class="step">Job 2 (invert): the mapper emits (count, word), for example (2, bear). Shuffle and sort uses the count as key, in ascending order. Key 2 gets the values [bear, deer, river] (order not guaranteed), key 3 gets [car]. Output: (2, bear), (2, deer), (2, river), (3, car).</div>
+<div class="step">Job 3 (map-only filter): the mapper keeps only lines whose count is more than 2. There is no reducer, so each mapper writes its output directly.</div>
+<span class="ans">Final output: 3 car. Job 2 sorts ascending by default; a descending sort needs a custom sort comparator.</span></div>
+<div class="note"><b>Common mistake:</b> A MapReduce workflow is a DAG, never a loop. An iterative algorithm runs the same jobs again from the driver program; the jobs themselves do not form a cycle.</div>
+<div class="mn"><b>Mnemonic</b> <b>W</b> = <b>What</b> runs and in which order (workflow). <b>C</b> = <b>When</b> it runs (coordinator).</div>
+<div class="recall"><b>Quick recall</b> Chain = one job after another; DAG = parallel jobs joined by dependencies; JobControl submits dependent jobs; ChainMapper keeps several map steps in one task; Oozie: workflow (DAG of actions and control nodes) plus coordinator (schedule or data trigger).</div>
+<a class="top" href="#top">↑ top</a>
+</section>

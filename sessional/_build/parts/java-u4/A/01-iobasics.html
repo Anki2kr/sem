@@ -1,0 +1,56 @@
+<section class="topic" id="u4-iobasics">
+<h3>4.1 I/O basics and streams</h3>
+<p class="hook">A Java program gets data from outside (keyboard, file, network) and sends data outside (screen, file, network). Each route is a stream, a pipe with data flowing one way. <span class="hg">(stream = nali, data ek hi direction me jata hai)</span></p>
+<div class="def"><b>Definition:</b> <mark>I/O</mark> (input and output) is the transfer of data between a program and an external source or destination. A <mark>stream</mark> is a sequence of data that flows from a source to a destination in one direction. Java provides the classes for it in the <mark>java.io</mark> package.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Source<small>keyboard, file, network</small></div>
+<div class="ar">input stream</div>
+<div class="n hi">Java program<small>reads, processes, writes</small></div>
+<div class="ar">output stream</div>
+<div class="n">Destination<small>screen, file, network</small></div>
+</div></div>
+<figcaption><b>Fig 4.1</b> · Input stream carries data into the program; output stream carries data out of it</figcaption>
+<p class="draw">✍ Draw it: three boxes in a row (Source, Java program, Destination) joined by two arrows. Write input stream on the left arrow and output stream on the right arrow.</p></figure>
+<ul>
+<li><mark>Input</mark> means data coming into the program. <mark>Output</mark> means data going out of the program to a device or a place.</li>
+<li>One stream works in one direction only. To read and write a file you need an input stream and an output stream.</li>
+<li>Typical sources and destinations: the keyboard, the monitor, a text or binary file, a network connection, another program.</li>
+<li>Java needs I/O for these jobs: accepting user input, displaying results, reading and creating files, storing application data, moving data between systems, and saving and restoring objects.</li>
+<li><mark>java.io</mark> holds the classes for file handling, byte streams, character streams, buffering, data I/O and object serialization. <mark>java.nio</mark> is the newer package with buffers, channels, paths and asynchronous I/O. This unit covers java.io.</li>
+</ul>
+<p>The working of a stream, step by step:</p>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">Source provides data</div>
+<div class="n">Java creates or uses a suitable stream</div>
+<div class="n hi">Data travels through the stream</div>
+<div class="n">Program reads or writes the data</div>
+<div class="n">close() releases the stream</div>
+<div class="n t">End</div>
+</div></div>
+<figcaption><b>Fig 4.2</b> · Life of one stream, from the source to close()</figcaption>
+<p class="draw">✍ Draw it: an oval Start, five boxes in a column, an oval End at the bottom. Arrows join them top to bottom.</p></figure>
+<div class="tw"><table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Source</td><td>Place the data comes from</td></tr>
+<tr><td>Destination</td><td>Place the data is sent to</td></tr>
+<tr><td>Buffer</td><td>Temporary memory that holds data while it moves</td></tr>
+<tr><td>EOF</td><td>End of file: no more data to read (read() returns -1)</td></tr>
+<tr><td>flush()</td><td>Forces buffered output to go to its destination now</td></tr>
+<tr><td>close()</td><td>Releases the resources the stream holds</td></tr>
+</table></div>
+<p><mark>Buffer</mark> is the key speed idea. A program that writes one character at a time to a disk is slow, so the stream collects the data in a buffer and sends it in larger blocks.</p>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Program<small>write() calls</small></div>
+<div class="ar">fills</div>
+<div class="n hi">Buffer<small>temporary memory</small></div>
+<div class="ar">flush() or close()</div>
+<div class="n">Destination<small>file or screen</small></div>
+</div></div>
+<figcaption><b>Fig 4.3</b> · A buffer collects small writes and sends them in one block</figcaption>
+<p class="draw">✍ Draw it: three boxes in a row, Program, Buffer (the middle box, highlighted), Destination. Label the two arrows.</p></figure>
+<div class="ex"><b>Example</b><div class="step">Copy a file: the source file is read through an input stream, and the copy is written through an output stream.</div><div class="step">Two streams are needed, one per direction.</div><span class="ans">One stream per direction, always.</span></div>
+<div class="mn"><b>Mnemonic</b> Input = Read (data comes in), Output = Write (data goes out). The program is always the middle box.</div>
+<div class="note"><b>Common mistake:</b> A stream is not a file. A file is one possible source or destination. The keyboard, the network and another program are sources too.</div>
+<div class="recall"><b>Quick recall</b> I/O moves data between a program and a source or destination. A stream carries it one way, through a buffer when needed, and must be closed. Input stream = in to the program, output stream = out of the program.</div>
+<a class="top" href="#top">↑ top</a></section>

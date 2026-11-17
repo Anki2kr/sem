@@ -1,0 +1,4 @@
+getMessage() : / by zero
+toString()   : java.lang.ArithmeticException: / by zero
+getMessage() : Index 5 out of bounds for length 3
+toString()   : java.lang.ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 3

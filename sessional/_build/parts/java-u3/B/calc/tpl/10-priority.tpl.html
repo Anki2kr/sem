@@ -1,0 +1,48 @@
+<section class="topic" id="u3-priority">
+<h3>3.10 Thread priority</h3>
+<p class="hook">Priority is a number that tells the scheduler which runnable thread to prefer. It is a hint, not an order. <span class="hg">(priority = pehchaan ka sanket, pakka hukm nahi)</span></p>
+<div class="def"><b>Definition:</b> <mark>Thread priority</mark> is an integer from 1 to 10 given to a thread. The thread scheduler uses it as a hint when it chooses which runnable thread gets the CPU next. Higher numbers mean higher priority.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 640 140" width="640">
+<line x1="40" y1="80" x2="600" y2="80"/>
+<line x1="40" y1="72" x2="40" y2="88"/>
+<line x1="102" y1="72" x2="102" y2="88"/>
+<line x1="164" y1="72" x2="164" y2="88"/>
+<line x1="227" y1="72" x2="227" y2="88"/>
+<line x1="289" y1="72" x2="289" y2="88"/>
+<line x1="351" y1="72" x2="351" y2="88"/>
+<line x1="413" y1="72" x2="413" y2="88"/>
+<line x1="476" y1="72" x2="476" y2="88"/>
+<line x1="538" y1="72" x2="538" y2="88"/>
+<line x1="600" y1="72" x2="600" y2="88"/>
+<circle class="hi" cx="40" cy="80" r="7"/>
+<circle class="hi" cx="289" cy="80" r="7"/>
+<circle class="hi" cx="600" cy="80" r="7"/>
+<text class="b" x="40" y="50">MIN</text>
+<text class="b" x="289" y="50">NORM</text>
+<text class="b" x="600" y="50">MAX</text>
+<text x="40" y="108">1</text>
+<text x="102" y="108">2</text>
+<text x="164" y="108">3</text>
+<text x="227" y="108">4</text>
+<text x="289" y="108">5</text>
+<text x="351" y="108">6</text>
+<text x="413" y="108">7</text>
+<text x="476" y="108">8</text>
+<text x="538" y="108">9</text>
+<text x="600" y="108">10</text>
+<text class="s" x="289" y="128">default</text>
+</svg></div><figcaption><b>Fig 3.46</b> · Priority scale: 1 is the lowest, 10 the highest, 5 is the default for a new thread</figcaption><p class="draw">✍ Draw it: a horizontal line, ten small ticks numbered 1 to 10, the three named points MIN, NORM and MAX marked above it.</p></figure>
+<ul>
+<li>Range: 1 to 10. The constants are <code>Thread.MIN_PRIORITY</code> = 1, <code>Thread.NORM_PRIORITY</code> = 5 and <code>Thread.MAX_PRIORITY</code> = 10.</li>
+<li><mark>setPriority(int)</mark> sets the priority. <mark>getPriority()</mark> returns it.</li>
+<li>A value outside 1 to 10 makes <code>setPriority()</code> throw <code>IllegalArgumentException</code>.</li>
+<li>A new thread gets the priority of the thread that creates it. Threads created in <code>main</code> therefore start at 5, unless they are changed.</li>
+<li>Priority is a <mark>hint</mark> to the scheduler. The operating system decides the actual order, so a program must not depend on priority for its correct result.</li>
+<li>On a busy CPU, a higher priority thread may get more CPU time. It is not guaranteed.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>One, Five, Ten</b>: MIN = 1, NORM = 5, MAX = 10 (ek, paanch, das).</div>
+<p>Program: the priorities are set and read from <code>main</code>. The output is the same on every run. The program does not start the threads, because the order in which threads run cannot be fixed in a program that prints from them.</p>
+{{JAVA PriorityDemo}}
+<div class="note"><b>Common mistake:</b> a thread with priority 10 does not always run first, and two threads with the same priority do not take fixed turns. Priority is only a hint.</div>
+<div class="recall"><b>Quick recall</b> Priority 1 to 10, default 5 (NORM_PRIORITY). setPriority() sets, getPriority() reads, out of range gives IllegalArgumentException. Priority is a hint, not a guarantee.</div>
+<a class="top" href="#top">↑ top</a></section>

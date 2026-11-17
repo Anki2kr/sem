@@ -1,0 +1,74 @@
+<section class="topic" id="u3-bitalloc">
+<h3>3.4 Bit allocation</h3>
+<p class="hook">A frame has only a fixed number of bits, so the coder must decide how many bits each LPC parameter gets; the important ones get more. <span class="hg">(bits limited hain, to jahan zaroorat ho wahan zyada bits do)</span></p>
+<div class="def"><b>Definition:</b> <mark>Bit allocation</mark> is the distribution of a fixed total number of bits among the parameters (or frequency bands) of a signal, so that the total distortion is as small as possible, or the perceived quality as high as possible, for that budget.</div>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Fixed budget: total bits per frame</div>
+<div class="n">Measure importance of each parameter<small>energy, sensitivity, perception</small></div>
+<div class="n hi">Allocate bits bᵢ to each parameter</div>
+<div class="n">Round to whole bits, keep the total</div>
+<div class="n">Quantize each parameter with its bᵢ bits</div>
+<div class="n t">Send indices</div>
+</div></div><figcaption><b>Fig 3.8</b> · Bit allocation procedure: budget, importance, allocation, rounding, quantization</figcaption><p class="draw">✍ Draw it: vertical flow of six boxes (two ovals at start and end), the allocation box highlighted.</p></figure>
+
+<ul>
+<li><mark>Purpose</mark> (notes): efficiency (compress without losing much quality), optimization (more bits where they matter), adaptability (follow the signal or the channel).</li>
+<li><mark>Factors</mark> (notes), remember as "E-P-E-B":
+ <ol>
+ <li><b>E</b>nergy: high-energy components usually need more bits.</li>
+ <li><b>P</b>erception: masking and sensitivity of the ear guide the choice.</li>
+ <li><b>E</b>rror sensitivity: parameters whose small errors do the most damage get more bits.</li>
+ <li><b>B</b>andwidth: the channel limits the total.</li>
+ </ol></li>
+<li><mark>Uniform allocation</mark> (notes): every parameter gets the same number of bits. Simple, but inefficient when the parameters differ in importance.</li>
+<li><mark>Non-uniform / sensitivity-based</mark> (notes): bits follow importance, energy or perceptual relevance.</li>
+<li><mark>Adaptive</mark> (notes): the split changes from frame to frame according to the signal, as in variable bit rate systems.</li>
+<li><mark>Rate-distortion optimization</mark> (notes): balance bits against distortion with a mathematical model. The closed form for the high-rate case is the optimal formula below.</li>
+<li><mark>Greedy marginal-return</mark>: give the next bit to the parameter whose distortion falls the most; repeat until the budget is used up.</li>
+<li><mark>Static vs dynamic</mark>: a static allocation is a fixed table set once for the codec (the GSM LAR table, Topic 3.3). A dynamic allocation is recomputed for each frame.</li>
+</ul>
+
+<div class="ex"><b>Worked Example: Optimal high-rate allocation for 4 parameters</b>
+<div class="step"><b>Formula</b>: $b_i = \bar{b} + \dfrac{1}{2}\log_2\dfrac{\sigma_i^2}{G}$, where $G = \left(\prod_{j=1}^{M}\sigma_j^2\right)^{1/M}$ is the geometric mean of the variances. The bits add up to $M\bar{b}$ exactly, because the log terms cancel.</div>
+<div class="step"><b>Data</b>: $M = 4$ parameters, variances $\sigma^2 = 9,\ 3,\ 1,\ 0.5$; average $\bar{b} = 3$ bits, so the total is $4 \times 3 = 12$ bits.</div>
+<div class="step"><b>Geometric mean</b>: $G = (9 \times 3 \times 1 \times 0.5)^{1/4} = 13.5^{1/4} = 1.9168$</div>
+<div class="step"><b>Real-valued bits</b>: $b_1 = 3 + \frac{1}{2}\log_2\frac{9}{1.9168} = 4.1156$; $b_2 = 3.3231$; $b_3 = 2.5306$; $b_4 = 2.0306$. Their sum is $12.0000$.</div>
+<div class="step"><b>Round down</b> to $4, 3, 2, 2$ (sum 11). One bit is still free: it goes to the largest fractional part, $0.5306$ (parameter 3).</div>
+<span class="ans">Integer allocation: $b = (4, 3, 3, 2)$, total 12 bits. (Rounding rule stated: largest remainder, which keeps the total fixed.)</span>
+</div>
+
+<figure class="fig"><div class="canvas"><div class="boxes c4">
+<div class="b hi"><b>Parameter 1</b>variance 9<br>4 bits</div>
+<div class="b"><b>Parameter 2</b>variance 3<br>3 bits</div>
+<div class="b"><b>Parameter 3</b>variance 1<br>3 bits</div>
+<div class="b"><b>Parameter 4</b>variance 0.5<br>2 bits</div>
+</div></div><figcaption><b>Fig 3.9</b> · Rounded allocation for the four-parameter example: the high-variance parameter gets the most bits, total 12</figcaption><p class="draw">✍ Draw it: four equal boxes in a row, each labelled with its variance and bit count; add the total 12 below.</p></figure>
+
+<ul>
+<li><mark>Why the log</mark>: each extra bit halves the quantizer step, which cuts the quantization noise power by a factor of 4 (about 6 dB). The rule $\text{SQNR} \approx 6.02B + 1.76$ dB from Unit II states the same 6 dB per bit.</li>
+<li><mark>Rounding</mark>: rounding each $b_i$ separately can change the total. Keep the total fixed (largest remainder, as above).</li>
+<li><mark>Perceptual override</mark>: in real codecs the ear's sensitivity can move bits away from the purely statistical answer.</li>
+</ul>
+
+<div class="ex"><b>Worked Example: LPC-10 bit rate (standard LPC-10 numbers)</b>
+<div class="step">LPC-10 uses 54 bits per frame; the frame is 180 samples at 8 kHz, which is $180 / 8000 = 0.0225$ s.</div>
+<div class="step">Bit rate $= \dfrac{54}{0.0225} = 2400$ bps $= 2.4$ kbps.</div>
+<span class="ans">LPC-10 runs at 2.4 kbps (US Federal Standard 1015). A codec's total budget is the frame's bits divided by the frame length, so the allocation has to fit inside 54 bits.</span>
+</div>
+
+<div class="tw"><table>
+<tr><th>Scheme</th><th>How bits are set</th><th>Example</th></tr>
+<tr><td>Uniform</td><td>Same bits for each parameter</td><td>Simple, not efficient</td></tr>
+<tr><td>Static table (fixed)</td><td>One table for the codec</td><td>GSM LAR block: 6, 6, 5, 5, 4, 4, 3, 3</td></tr>
+<tr><td>Sensitivity / non-uniform</td><td>More bits where errors matter</td><td>Parameters with high energy or sensitivity</td></tr>
+<tr><td>Adaptive / dynamic</td><td>Recomputed per frame</td><td>Variable bit rate systems</td></tr>
+<tr><td>Optimal (high-rate)</td><td>$b_i = \bar{b} + \frac{1}{2}\log_2\frac{\sigma_i^2}{G}$</td><td>4-parameter example above</td></tr>
+</table></div>
+
+<div class="mn"><b>Mnemonic</b> "E-P-E-B": the four factors that set bits: <b>E</b>nergy, <b>P</b>erception, <b>E</b>rror sensitivity, <b>B</b>andwidth.</div>
+
+<div class="note"><b>Common mistake:</b> bits do not scale with the variance. The optimal formula uses the log of the variance ratio: variance 9 against variance 1 is a nine-fold ratio, but it buys only $\frac{1}{2}\log_2 9 = 1.58$ extra bits (4.12 against 2.53 before rounding), not nine times as many bits.</div>
+
+<div class="recall"><b>Quick recall</b> Bit allocation shares a fixed budget among parameters, using energy, perception, error sensitivity and bandwidth (E-P-E-B); optimal rule $b_i = \bar{b} + \frac{1}{2}\log_2\frac{\sigma_i^2}{G}$ keeps the total $M\bar{b}$; example 9, 3, 1, 0.5 with average 3 gives 4, 3, 3, 2; LPC-10 is 54/0.0225 = 2.4 kbps.</div>
+<a class="top" href="#top">↑ top</a></section>

@@ -1,0 +1,76 @@
+<h4>What is meant by multithreading? Explain the life cycle of a thread. Write a program using multithreading.</h4>
+<ol>
+<li>Definition: multithreading is running two or more threads of one program at the same time, sharing the process memory.</li>
+<li>Process and thread: a process is a program in execution with its own memory; a thread is a path of execution inside it. Threads share code, data, heap and open files, but each has its own stack and program counter.</li>
+<li>Draw Fig 3.40 (process holding three threads, shared part at the bottom).</li>
+<li>Life cycle: newborn (after new Thread()), runnable (after start(), waiting for the CPU), running (run() executes), blocked (sleep, wait, I/O, or waiting for a lock), dead (run() ends).</li>
+<li>Draw Fig 3.42 (state diagram with the events on the arrows: start(), CPU given, time slice over, sleep(), wait(), run() ends).</li>
+<li>Name the events in order: start() moves newborn to runnable; the scheduler gives the CPU; a time slice or yield() moves running back to runnable; sleep(), wait() or I/O moves running to blocked; the sleep ends or notify() arrives moves blocked back to runnable; run() ending moves running to dead.</li>
+<li>Java names: NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED; state the mapping of running to RUNNABLE.</li>
+<li>Program: a class extends Thread and overrides run(); main creates two objects, calls start() on each, and calls join() before printing the end line (ThreadClassDemo, 3.9).</li>
+<li>Program output: the lines of each thread appear in the order shown in 3.9, because join() is called after each start().</li>
+<li>Conclusion: multithreading gives responsive programs and better CPU use, and it needs synchronization when threads share data (3.11).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1 to 6, (b) = points 7 to 10 with the program.</li>
+</ol>
+
+<h4>Explain the significance of multithreading and describe the different stages in the life cycle of a thread.</h4>
+<ol>
+<li>Significance: a program with threads stays responsive, because a slow job (such as a download or a file read) can run in a thread of its own while the rest of the program keeps working.</li>
+<li>Significance, continued: threads are cheaper to create and switch than processes, they share memory so they can exchange data directly, and on a multi-core CPU they can run in parallel.</li>
+<li>Risk to state: shared data can be corrupted, so threads must be synchronized (3.11).</li>
+<li>Definition of the life cycle of a thread: the sequence of states from creation to termination.</li>
+<li>Draw Fig 3.42 (the state diagram) and label each box with its name.</li>
+<li>Stage 1, newborn: thread object created with new Thread(), start() not yet called.</li>
+<li>Stage 2, runnable: start() called; the thread waits in the ready queue for the CPU.</li>
+<li>Stage 3, running: the scheduler gives the CPU; run() executes; the time slice may end, returning the thread to runnable.</li>
+<li>Stage 4, blocked: sleep(), wait(), an I/O request, or a wait for a lock; it leaves blocked when the time ends, notify() arrives, or the I/O is done.</li>
+<li>Stage 5, dead: run() has returned or an exception ended it; start() cannot be called again.</li>
+<li>Java view: the same stages as NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED (3.8 table).</li>
+<li>If asked as 4 + 4: (a) = points 1 to 4 and the significance, (b) = points 5 to 11 with the figure.</li>
+</ol>
+
+<h4>What is a thread? Explain its life cycle.</h4>
+<ol>
+<li>Definition: a thread is a light-weight path of execution inside a process, and the unit that the scheduler gives the CPU to.</li>
+<li>Main thread: every Java program starts with the thread main, and Thread.currentThread() returns it.</li>
+<li>Life cycle definition: the states a thread goes through from creation to death.</li>
+<li>Draw Fig 3.42 (state diagram, five boxes and the arrows between them).</li>
+<li>Newborn: new Thread(...) creates the object; the thread is not yet running.</li>
+<li>Runnable: start() makes it ready; it waits for the CPU.</li>
+<li>Running: the thread executes run().</li>
+<li>Blocked: sleep(ms), wait(), I/O, or a lock held by another thread; it returns to runnable when the event ends.</li>
+<li>Dead: run() ended; the state is TERMINATED in Java.</li>
+<li>Mnemonic: Never Run Right Before Dying, the five states in order.</li>
+<li>Short example: sleep(500) puts the thread in TIMED_WAITING, and join() waits until it is TERMINATED (LifeCycleDemo, 3.8).</li>
+<li>If asked as 5 + 5: (a) = definition, main thread and the first four states, (b) = blocked, dead, the figure and the example.</li>
+</ol>
+
+<h4>What is thread synchronization? Write a program to synchronize the threads acting on the same object, in which the synchronized block is executed by only one thread at a time.</h4>
+<ol>
+<li>Definition: synchronization is the control of access to shared data so that only one thread at a time runs the code that touches it, using the object's lock (monitor).</li>
+<li>Problem: count++ is three steps (read, add, write); two threads can interleave them and lose an update.</li>
+<li>Draw Fig 3.47 (two threads, four steps in time order, the result counter = 6 instead of 7).</li>
+<li>Synchronized block syntax: synchronized (obj) { statements }. Only the statements in the braces are locked, on the object in the brackets.</li>
+<li>The lock is released when the block ends, including after an exception.</li>
+<li>Draw Fig 3.48 (the lock life cycle: enter, get the lock, run alone, release, next thread).</li>
+<li>Program: a shared object (Tally), a thread class whose run() adds 1000 times inside synchronized (tally) { }, and main starts two threads, calls join() on both, and prints the total (SyncBlockDemo, 3.11).</li>
+<li>Output: Total: 2000 on every run, because the two threads cannot be inside the block together.</li>
+<li>Comparison: a synchronized method locks the whole method; the block locks only what is needed (3.11 table).</li>
+<li>Note: both threads must lock the same object, or no waiting happens.</li>
+<li>If asked as 3 + 4: (a) = definition, race condition and figure 3.47, (b) = the program and its output. The method version is SyncCounterDemo.</li>
+</ol>
+
+<h4>Explain the producer-consumer problem. Write a program in which the producer and consumer threads use wait() and notify() on a shared buffer.</h4>
+<ol>
+<li>Definition: a producer thread puts items into a shared buffer, a consumer thread takes them out; the producer must wait when the buffer is full and the consumer must wait when it is empty.</li>
+<li>Draw Fig 3.49 (producer, shared slot, consumer, with put() and take() on the arrows).</li>
+<li>Failure 1: the consumer reads an empty buffer. Failure 2: the producer overwrites an item not yet taken.</li>
+<li>Solution: synchronized methods on the buffer, plus wait() and notify() as the hand-over between the two threads.</li>
+<li>wait(): releases the lock and sleeps until notify() or notifyAll(); it must be inside synchronized code.</li>
+<li>notify() wakes one waiting thread; notifyAll() wakes all, and is safer with several producers or consumers.</li>
+<li>Draw Fig 3.50 (the producer loop and the consumer loop, three steps each).</li>
+<li>Program: class SingleSlot with synchronized put() and take(), each with a while loop around wait(); the producer thread puts 1 to 5, main is the consumer (ProdConsDemo, 3.12).</li>
+<li>Output: Produced 1, Consumed 1, Produced 2 ... Consumed 5, All 5 items done. The lines alternate because the slot holds one item at a time.</li>
+<li>wait() against sleep(): wait releases the lock and needs synchronized code; sleep keeps the lock (3.12 table).</li>
+<li>If asked as 5 + 5: (a) = definition, failures, wait and notify, figures 3.49 and 3.50, (b) = the program with its output.</li>
+</ol>

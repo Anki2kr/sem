@@ -1,0 +1,115 @@
+<section class="topic" id="u4-classify">
+<h3>4.2 Classification</h3>
+<p class="hook">A classifier learns from records whose class is already known, then names the class of a new record. <span class="hg">(purane labelled records se naya record ka class batana)</span></p>
+<div class="def"><b>Definition:</b> <mark>Classification</mark> is a supervised learning task in which a model learned from labelled records assigns each new record to one of a fixed set of <mark>classes</mark> (categories). The output is categorical.</div>
+<p><mark>Steps of building and testing a classifier</mark>:</p>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Labelled records<small>input with known class</small></div>
+<div class="n">Split: 80% train, 20% test</div>
+<div class="n">Train the model on the 80%</div>
+<div class="n">Predict the class of each test record</div>
+<div class="n">Compare with the known classes</div>
+<div class="n hi">Accuracy and confusion matrix</div>
+</div></div><figcaption><b>Fig 4.3</b> · Train and test flow of a classifier</figcaption><p class="draw">✍ Draw it: six boxes down the page with arrows between them. Put the test records on their own side so they never reach the training step.</p></figure>
+<ul>
+<li><mark>Training set</mark>: the part of the labelled data used to build the model (80% in the notes' example).</li>
+<li><mark>Test set</mark>: the part held back. It is used only to measure the model on records it has not seen.</li>
+<li><mark>Validation set</mark>: a third part used to tune the model. The notes use a plain train and test split.</li>
+</ul>
+<p><mark>k-fold cross-validation</mark> is used when the data set is small. The notes give these steps:</p>
+<ol>
+<li>Split the data randomly into k subsets (for example 5).</li>
+<li>Keep one subset aside and train the model on the other k minus 1 subsets.</li>
+<li>Test the model on the subset kept aside and record the error.</li>
+<li>Repeat until every subset has been the test set once.</li>
+<li>Average the k recorded errors. This average is the cross-validation error.</li>
+</ol>
+<h4>Decision tree</h4>
+<p class="hook">A decision tree asks one question at each node and follows the answer down to a leaf that gives the class. <span class="hg">(har node par ek sawal, jawab ke hisaab se aage)</span></p>
+<div class="def"><b>Definition:</b> A <mark>decision tree</mark> is a tree-like model in which each internal node tests one variable, each branch is one outcome of the test, and each leaf (terminal node) gives a class. It can perform classification or regression.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 600 260" width="600">
+<line class="arr" x1="300" y1="60" x2="205" y2="110"/>
+<line class="arr" x1="300" y1="60" x2="500" y2="110"/>
+<line class="arr" x1="205" y1="150" x2="110" y2="200"/>
+<line class="arr" x1="205" y1="150" x2="290" y2="200"/>
+<rect x="205" y="20" width="190" height="40" rx="8"/><text class="b" x="300" y="45">Out of shampoo?</text>
+<rect x="130" y="110" width="150" height="40" rx="8"/><text class="b" x="205" y="135">Is it raining?</text>
+<rect x="430" y="110" width="140" height="40" rx="8"/><text x="500" y="135">Do not go</text>
+<rect x="40" y="200" width="140" height="40" rx="8"/><text x="110" y="225">Do not go</text>
+<rect class="hi" x="230" y="200" width="120" height="40" rx="8"/><text class="b" x="290" y="225">Go</text>
+<text class="s" x="222" y="80">Yes</text>
+<text class="s" x="445" y="80">No</text>
+<text class="s" x="118" y="168">Yes</text>
+<text class="s" x="250" y="168">No</text>
+</svg></div><figcaption><b>Fig 4.4</b> · Decision tree from the class notes: the day is a go day only if the shampoo is finished and it is not raining</figcaption><p class="draw">✍ Draw it: root box at top, a Yes branch to the left and a No branch to the right. Under "Is it raining?" draw Yes to a Do not go box and No to a Go box. Label each arrow.</p></figure>
+<p><mark>Parts of a tree</mark>: the <mark>root node</mark> is the first test at the top. <mark>Internal nodes</mark> are the later tests. <mark>Branches</mark> are the outcomes of a test. <mark>Leaf nodes</mark> (terminal nodes) hold the final class. A tree with at most two children at each node is a binary tree.</p>
+<p><mark>Steps to build a decision tree</mark> (notes):</p>
+<ol>
+<li><mark>Choose a variable</mark> for the node. Pick the variable that separates the classes best, measured by information gain (below).</li>
+<li><mark>Assign the data to nodes</mark>. Each branch gets the records that have that outcome. Repeat the choice on each child node until no useful split is left.</li>
+<li><mark>Prune the tree</mark>. Remove branches that do not improve accuracy on new data. A pruned tree is smaller and overfits less.</li>
+</ol>
+<p><mark>Measures for choosing a variable</mark>:</p>
+<ul>
+<li><mark>Entropy</mark>: $H(S) = -\sum p_i \log_2 p_i$, where $p_i$ is the share of records in class $i$. Entropy is 0 for a pure node and 1 for a 50-50 split of two classes.</li>
+<li><mark>Information gain</mark>: $IG(S,A) = H(S) - \sum_v \frac{|S_v|}{|S|} H(S_v)$, the drop in entropy when the data is split on variable $A$.</li>
+</ul>
+<div class="ex"><b>Worked example: 9 days, class = go to market</b>
+<div class="tw"><table>
+<tr><th>Day</th><th>Out of shampoo</th><th>Raining</th><th>Go to market</th></tr>
+<tr><td>1</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>2</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+<tr><td>3</td><td>No</td><td>Yes</td><td>No</td></tr>
+<tr><td>4</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>5</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+<tr><td>6</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>7</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>8</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+<tr><td>9</td><td>No</td><td>No</td><td>No</td></tr>
+</table></div>
+<div class="step">Entropy of all 9 days: 3 Yes and 6 No. $H(S) = -\frac{3}{9}\log_2\frac{3}{9} - \frac{6}{9}\log_2\frac{6}{9} = 0.9183$</div>
+<div class="step">Split on Out of shampoo. Yes: 5 days (3 Yes, 2 No), entropy $0.9710$. No: 4 days (all No), entropy 0. $IG(S,\text{Shampoo}) = 0.9183 - \frac{5}{9}(0.9710) - \frac{4}{9}(0) = 0.3789$</div>
+<div class="step">Split on Raining. Yes: 3 days (all No), entropy 0. No: 6 days (3 Yes, 3 No), entropy 1. $IG(S,\text{Raining}) = 0.9183 - \frac{3}{9}(0) - \frac{6}{9}(1) = 0.2516$</div>
+<div class="step">Shampoo has the higher gain (0.3789 against 0.2516), so it becomes the root.</div>
+<div class="step">Under Shampoo = Yes, the 5 days split on Raining. Raining = Yes gives days 1 and 6 (both No). Raining = No gives days 2, 5 and 8 (all Yes). Both are pure leaves, so the tree stops. This is the tree in Fig 4.4.</div>
+<span class="ans">New day with shampoo finished and no rain: follow Yes, then No, to the leaf "Go". Answer: go to the market.</span></div>
+<div class="note"><b>Common mistake:</b> reading the notes' algorithm list. The third algorithm is written as "Zero (developed by J.R. Quinlan)". The name is garbled. Quinlan developed ID3, C4.5 and C5.0, and the description (maximise information gain) fits those. CHAID stands for Chi-squared Automatic Interaction Detection; the notes print "Automation".</div>
+<p><mark>Decision tree algorithms</mark> (notes): CART (investigates all kinds of variables, classification and regression); the Quinlan family (maximises information gain); CHAID (for discrete, qualitative variables only).</p>
+<h4>Naive Bayes classifier</h4>
+<p class="hook">Naive Bayes counts how often each attribute value appears in each class, then picks the class with the largest product. <span class="hg">(har class ka score nikaalo, sabse bada jeeta)</span></p>
+<ol>
+<li>Prior of each class: $P(c) = \frac{\text{count of class } c}{N}$.</li>
+<li>For each attribute value $x_i$ of the new record, find $P(x_i \mid c)$ from the counts inside class $c$.</li>
+<li>Score each class: $P(c) \prod_i P(x_i \mid c)$. The "naive" assumption is that the attributes are independent given the class.</li>
+<li>Pick the class with the largest score. Dividing by the sum of the scores gives probabilities.</li>
+</ol>
+<div class="ex"><b>Example on the 9-day table: new day has shampoo finished (Yes) and no rain (No)</b>
+<div class="step">Class Yes (3 days): $P(\text{Yes}) = \frac{3}{9}$, $P(\text{Shampoo}=\text{Yes} \mid \text{Yes}) = \frac{3}{3}$, $P(\text{Raining}=\text{No} \mid \text{Yes}) = \frac{3}{3}$. Score $= \frac{3}{9} \cdot 1 \cdot 1 = 0.3333$</div>
+<div class="step">Class No (6 days): $P(\text{No}) = \frac{6}{9}$, $P(\text{Shampoo}=\text{Yes} \mid \text{No}) = \frac{2}{6}$, $P(\text{Raining}=\text{No} \mid \text{No}) = \frac{3}{6}$. Score $= \frac{6}{9} \cdot \frac{2}{6} \cdot \frac{3}{6} = 0.1111$</div>
+<div class="step">Normalise: $P(\text{Yes} \mid x) = \frac{0.3333}{0.3333 + 0.1111} = 0.75$ and $P(\text{No} \mid x) = 0.25$.</div>
+<span class="ans">Predicted class: Yes (go to the market), with probability 0.75.</span></div>
+<p>If a count is 0, the product becomes 0 for that class. Two fixes: add 1 to every count (Laplace smoothing), or use the m-estimate $\frac{n_c + m p}{n + m}$.</p>
+<h4>Other classifiers (one line each)</h4>
+<ul>
+<li><mark>k-nearest neighbours</mark>: the class is the majority class among the k closest training records.</li>
+<li><mark>Support vector machine</mark>: finds the boundary between classes that keeps the largest margin from the nearest records.</li>
+<li><mark>Random forest</mark>: many decision trees vote on the class.</li>
+<li><mark>Logistic regression</mark>: a classifier with a linear score passed through a sigmoid (see 4.3).</li>
+</ul>
+<h4>Confusion matrix and accuracy</h4>
+<p class="hook">A confusion matrix counts right and wrong predictions for each class, so the errors are visible and not hidden inside one accuracy number.</p>
+<div class="ex"><b>Example (illustrative counts, 100 test records, class Yes = positive)</b>
+<div class="tw"><table>
+<tr><th></th><th>Predicted Yes</th><th>Predicted No</th></tr>
+<tr><td>Actual Yes</td><td>TP = 40</td><td>FN = 10</td></tr>
+<tr><td>Actual No</td><td>FP = 5</td><td>TN = 45</td></tr>
+</table></div>
+<div class="step">Accuracy $= \frac{TP + TN}{TP + TN + FP + FN} = \frac{40 + 45}{100} = 0.85$ (85%)</div>
+<div class="step">Precision $= \frac{TP}{TP + FP} = \frac{40}{45} = 0.889$</div>
+<div class="step">Recall $= \frac{TP}{TP + FN} = \frac{40}{50} = 0.80$</div>
+<div class="step">F1 score $= \frac{2 \cdot \text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}} = 0.842$</div>
+<span class="ans">Accuracy 85%, error rate 15%, precision 88.9%, recall 80%.</span></div>
+<div class="note"><b>Common mistake:</b> measuring accuracy on the training records. The model has seen them, so the score is too high. Measure on the test set or with cross-validation.</div>
+<div class="mn"><b>Mnemonic</b> <b>Split, Train, Predict, Compare, Measure</b> = the five steps of the train and test flow.</div>
+<div class="recall"><b>Quick recall</b> Classifier = labelled data, test set, class output. Tree: root, branches, leaves; choose variable by information gain, assign data, prune. Naive Bayes: prior times likelihoods, largest score wins.</div>
+<a class="top" href="#top">↑ top</a></section>

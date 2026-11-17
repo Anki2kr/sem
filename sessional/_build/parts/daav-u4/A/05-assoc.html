@@ -1,0 +1,98 @@
+<section class="topic" id="u4-assoc">
+<h3>4.5 Association analysis</h3>
+<p class="hook">Association analysis finds the items that customers buy together, and writes them as rules of the form "if this, then that". <span class="hg">(jo cheezein saath kharidi jaati hain)</span></p>
+<div class="def"><b>Definition:</b> <mark>Association rule mining</mark> finds frequent patterns in a transaction database and expresses them as rules $A \Rightarrow B$, read "if a customer buys $A$ then the customer also buys $B$". $A$ is the <mark>antecedent</mark> (if part), $B$ the <mark>consequent</mark> (then part), and $A$ and $B$ are disjoint sets of items.</div>
+<p><mark>Market basket</mark>: each transaction is the set of items in one bill. The notes use this 5-transaction table, which is also used in the examples below.</p>
+<div class="tw"><table>
+<tr><th>ID</th><th>Items</th></tr>
+<tr><td>1</td><td>{Bread, Milk}</td></tr>
+<tr><td>2</td><td>{Bread, Diapers, Beer, Eggs}</td></tr>
+<tr><td>3</td><td>{Milk, Diapers, Beer, Cola}</td></tr>
+<tr><td>4</td><td>{Bread, Milk, Diapers, Beer}</td></tr>
+<tr><td>5</td><td>{Bread, Milk, Diapers, Cola}</td></tr>
+</table></div>
+<h4>Measures</h4>
+<ul>
+<li><mark>Itemset</mark>: a set of one or more items. A k-itemset has k items.</li>
+<li><mark>Support count</mark>: the number of transactions that contain the itemset.</li>
+<li><mark>Support</mark>: $support(X) = \frac{\text{transactions containing } X}{N}$, where N is the number of transactions.</li>
+<li><mark>Confidence</mark>: $confidence(X \Rightarrow Y) = \frac{support(X \cup Y)}{support(X)}$, the share of transactions with X that also contain Y.</li>
+<li><mark>Lift</mark>: $lift(X \Rightarrow Y) = \frac{confidence(X \Rightarrow Y)}{support(Y)} = \frac{support(X \cup Y)}{support(X) \times support(Y)}$. Lift above 1 means X and Y occur together more often than by chance; 1 means independent; below 1 means X lowers the chance of Y.</li>
+<li><mark>Frequent itemset</mark>: support at or above the minimum support (min_sup).</li>
+<li><mark>Strong rule</mark>: a rule whose support and confidence are both at or above the thresholds.</li>
+</ul>
+<div class="ex"><b>Worked example on the 5 transactions (N = 5)</b>
+<div class="step">Counts: Bread 4, Milk 4, Diapers 4, Beer 3. Bread and Milk together: transactions 1, 4, 5, so count 3.</div>
+<div class="step">Rule Bread gives Milk: support $= \frac{3}{5} = 0.60$. Confidence $= \frac{3/5}{4/5} = \frac{3}{4} = 0.75$. Lift $= \frac{0.60}{0.80 \times 0.80} = 0.9375$.</div>
+<div class="step">Rule Diapers gives Beer: support $= \frac{3}{5} = 0.60$. Confidence $= \frac{3}{4} = 0.75$. Lift $= \frac{0.60}{0.80 \times 0.60} = 1.25$.</div>
+<div class="step">Rule Milk gives Diapers (the notes' exercise): support $0.60$, confidence $0.75$, lift $0.9375$.</div>
+<span class="ans">Diapers gives Beer has lift 1.25, so buying diapers raises the chance of buying beer. Bread gives Milk has lift below 1 (0.94), so it gives no positive association.</span></div>
+<div class="note"><b>Common mistake:</b> the notes print the lift of Bread gives Milk as 0.6/(0.8 x 0.8) = 0.9. The product is 0.64, so the lift is 0.6/0.64 = 0.9375, about 0.94. Write 0.9375 in the exam.</div>
+<div class="note"><b>Common mistake:</b> reversing the antecedent in words. For the notes' rule Computer gives Anti-virus Software, [support 20%, confidence 60%], the second explanation in the notes talks about customers who buy anti-virus software. Confidence is read from the antecedent: 60% of customers who buy a computer also buy anti-virus software.</div>
+<h4>Apriori algorithm</h4>
+<p class="hook">Apriori counts small itemsets first and throws away any itemset with a small subset, so the large candidate sets are never counted. <span class="hg">(chhote set pehle, kamzor set ko aage nahi le jaana)</span></p>
+<div class="def"><b>Apriori property:</b> every subset of a frequent itemset is also frequent. Equivalently, if an itemset is infrequent, every superset of it is infrequent and can be dropped without counting.</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start: transactions, min_sup, min_conf</div>
+<div class="n">Count 1-itemsets; keep those with count at least min_sup</div>
+<div class="n">Make candidate k-itemsets from frequent (k-1)-itemsets</div>
+<div class="n">Drop candidates with an infrequent subset; count the rest</div>
+<div class="n d">Any frequent itemset of size k?</div>
+<div class="n">Yes: k = k + 1, repeat. Then make rules from each frequent itemset</div>
+<div class="n hi">Keep rules with confidence at least min_conf</div>
+</div></div><figcaption><b>Fig 4.11</b> · Apriori: frequent itemsets first, then rules</figcaption><p class="draw">✍ Draw it: oval Start, then boxes for count, candidates, drop-and-count, a diamond for the test with a loop arrow back, then the rule step and a shaded last box.</p></figure>
+<p>The notes call frequent itemset generation the most costly step, because it needs a full scan of the data. Real retail data can run to gigabytes, so the pruning matters.</p>
+<div class="ex"><b>Worked example: exam question (May 2025, Q4(a)), min support 50%, min confidence 50%</b>
+<div class="tw"><table>
+<tr><th>Transaction</th><th>Items</th></tr>
+<tr><td>T100</td><td>A, C, D</td></tr>
+<tr><td>T200</td><td>B, C, E</td></tr>
+<tr><td>T300</td><td>A, B, C, E</td></tr>
+<tr><td>T400</td><td>B, E</td></tr>
+</table></div>
+<div class="step">N = 4. min_sup 50% means a count of at least 2. min_conf 50%.</div>
+<div class="step">Step 1, 1-itemsets: A 2, B 3, C 3, D 1 (dropped), E 3.</div>
+<div class="step">Step 2, 2-itemsets from A, B, C, E: AB 1 (drop), AC 2, AE 1 (drop), BC 2, BE 3, CE 2.</div>
+<div class="step">Step 3, 3-itemsets of A, B, C, E: ABC, ABE, ACE, BCE. Prune before counting any candidate that has an infrequent 2-itemset inside it: ABC (AB infrequent), ABE (AB and AE infrequent), ACE (AE infrequent). Only BCE is left. Its 2-itemsets BC, BE and CE are all frequent, so count it: 2, keep. Four items: none.</div>
+<div class="step">Frequent itemsets: A, B, C, E, AC, BC, BE, CE, BCE.</div>
+<div class="step">Step 4, rules from each frequent itemset. Confidence = support of the whole set divided by support of the antecedent.</div>
+<div class="tw"><table>
+<tr><th>Rule</th><th>Support</th><th>Confidence</th><th>Strong at 50%?</th></tr>
+<tr><td>A gives C</td><td>50%</td><td>2/2 = 100%</td><td>Yes</td></tr>
+<tr><td>C gives A</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>B gives C</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>C gives B</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>B gives E</td><td>75%</td><td>3/3 = 100%</td><td>Yes</td></tr>
+<tr><td>E gives B</td><td>75%</td><td>3/3 = 100%</td><td>Yes</td></tr>
+<tr><td>C gives E</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>E gives C</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>B and C give E</td><td>50%</td><td>2/2 = 100%</td><td>Yes</td></tr>
+<tr><td>B and E give C</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>C and E give B</td><td>50%</td><td>2/2 = 100%</td><td>Yes</td></tr>
+<tr><td>B gives C and E</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>C gives B and E</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>E gives B and C</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+</table></div>
+<span class="ans">Frequent itemsets: A, B, C, E, AC, BC, BE, CE, BCE. Fourteen rules, all strong at min_conf 50%. At min_conf 80%, only A gives C, B gives E, E gives B, B and C give E, and C and E give B remain.</span></div>
+<div class="note"><b>Common mistake:</b> counting D as frequent. D appears in one transaction only (count 1 is below 2) and is dropped at step 1.</div>
+<h4>Collaborative filtering</h4>
+<p class="hook">Collaborative filtering predicts what a person will like from what similar people or similar items were liked. <span class="hg">(jinke pasand milte hain, unki pasand)</span></p>
+<div class="def"><b>Definition:</b> <mark>Collaborative filtering</mark> is a recommendation technique that predicts a user's preference for an item from the preferences of other users (user-based) or from the preferences for similar items (item-based).</div>
+<figure class="fig"><div class="canvas"><div class="boxes c2">
+<div class="b"><b>User-based</b>Find users whose past likes match. Recommend what they liked and the target user has not seen.</div>
+<div class="b hi"><b>Item-based</b>Find items that are often liked by the same people. Recommend items similar to what the user already liked.</div>
+</div></div><figcaption><b>Fig 4.12</b> · The two kinds of collaborative filtering named in the notes</figcaption><p class="draw">✍ Draw it: two boxes side by side, one for user-based and one for item-based, each with its one-line rule inside.</p></figure>
+<ul>
+<li>The idea (notes): person A likes oranges, and person B likes oranges. A also likes apples, so B is more likely to like apples than a random person.</li>
+<li>User-based filtering compares the consumption history of users. Item-based filtering compares the history of items.</li>
+<li>Association rules and collaborative filtering both use co-occurrence. Association rules give rules with support and confidence; collaborative filtering gives a predicted preference.</li>
+</ul>
+<h4>Uses of association rules (notes)</h4>
+<ul>
+<li>Changing the store layout according to trends.</li>
+<li>Customer behaviour analysis and catalogue design.</li>
+<li>Cross marketing on online stores, and customised emails with add-on sales.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>S, C, L</b>: Support says how common, Confidence says how reliable, Lift says whether the link is real (above 1).</div>
+<div class="recall"><b>Quick recall</b> support(X) = count(X)/N; confidence(X gives Y) = support(X and Y)/support(X); lift = confidence/support(Y); Apriori prunes any itemset with an infrequent subset.</div>
+<a class="top" href="#top">↑ top</a></section>

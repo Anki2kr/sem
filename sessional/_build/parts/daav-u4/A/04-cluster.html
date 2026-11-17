@@ -1,0 +1,137 @@
+<section class="topic" id="u4-cluster">
+<h3>4.4 Clustering</h3>
+<p class="hook">Clustering groups records that are similar to each other, with no labels given in advance. The algorithm decides the groups. <span class="hg">(bina label ke similar records ko ek group mein rakhna)</span></p>
+<div class="def"><b>Definition:</b> <mark>Clustering</mark> (cluster analysis) is an unsupervised learning task that divides an unlabelled data set into groups, called <mark>clusters</mark>, so that points in the same cluster are similar and points in different clusters are not. Each cluster gets a cluster ID.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Clustering methods</span><ul>
+<li><span>Partitioning <small>non-overlapping groups, centroid based</small></span><ul><li><span>k-means</span></li><li><span>mean-shift</span></li></ul></li>
+<li><span>Hierarchical <small>tree of merges</small></span><ul><li><span>Agglomerative (bottom-up)</span></li></ul></li>
+<li><span>Density-based <small>dense regions, any shape</small></span><ul><li><span>DBSCAN</span></li></ul></li>
+<li><span>Distribution model-based <small>Gaussian distributions</small></span><ul><li><span>EM with GMM</span></li></ul></li>
+<li><span>Fuzzy <small>soft: membership in several clusters</small></span><ul><li><span>Fuzzy c-means</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 4.7</b> · Clustering methods named in the class notes</figcaption><p class="draw">✍ Draw it: root "Clustering methods" with five child boxes. Under partitioning write k-means and mean-shift, under hierarchical write agglomerative, under the others one algorithm each.</p></figure>
+<ul>
+<li><mark>Hard clustering</mark>: each point belongs to exactly one cluster.</li>
+<li><mark>Soft clustering</mark>: a point can belong to more than one cluster, with a membership degree for each.</li>
+<li>Typical uses named in the notes: market segmentation, social network analysis, image segmentation, anomaly detection, document grouping by topic, identifying cancer cells, grouping species from images, and land use in GIS data. The notes also say that Amazon and Netflix use clustering for recommendations.</li>
+</ul>
+<h4>k-means</h4>
+<p class="hook">k-means chooses k centres, assigns each point to its nearest centre, moves each centre to the mean of its points, and repeats. <span class="hg">(k centre, paas ka centre, mean par shift, repeat)</span></p>
+<div class="def"><b>Definition:</b> <mark>k-means</mark> is a partitioning method. It divides the data into exactly k clusters, where k is given in advance, so that the total squared distance from each point to its cluster centroid is as small as possible.</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Input: data, k, initial centres</div>
+<div class="n">Assign each point to the nearest centre</div>
+<div class="n">Move each centre to the mean of its points</div>
+<div class="n d">Did any point change cluster?</div>
+<div class="n">Yes: go back to the assign step. No: stop</div>
+<div class="n t">Stop: clusters and centres</div>
+</div></div><figcaption><b>Fig 4.8</b> · k-means flowchart</figcaption><p class="draw">✍ Draw it: oval Start, parallelogram Input, boxes for assign and move, diamond for the test, then the loop arrow back to assign, and an oval Stop.</p></figure>
+<ul>
+<li>Distance (Euclidean): $d = \sqrt{\sum (x_i - y_i)^2}$.</li>
+<li>Centre of cluster $j$: $\mu_j = \frac{1}{|C_j|}\sum_{x_i \in C_j} x_i$, the mean of its points.</li>
+<li>Objective (within-cluster sum of squares, WCSS): $J = \sum_{j=1}^{k} \sum_{x_i \in C_j} \lVert x_i - \mu_j \rVert^2$. Each iteration lowers or keeps J.</li>
+<li>Complexity: each iteration computes n times k distances. The notes quote the cost as linear in n.</li>
+<li>Advantages: simple, fast, works on large data.</li>
+<li>Limitations: k must be given; the result depends on the initial centres; outliers pull the centres; it finds round, similar-sized groups only.</li>
+</ul>
+<div class="ex"><b>Worked example (2 iterations, the Q6(b) data of the May 2025 paper)</b>
+<div class="step">Seven records: R1 (1, 1), R2 (1.5, 2), R3 (3, 4), R4 (5, 7), R5 (3.5, 5), R6 (4.5, 5), R7 (3.5, 4.5). k = 2. Initial centres C1 = (1, 1) and C2 = (5, 7).</div>
+<div class="step"><b>Iteration 1: distances</b> (Euclidean, to C1 and to C2)</div>
+<div class="tw"><table>
+<tr><th>Record</th><th>to C1</th><th>to C2</th><th>Cluster</th></tr>
+<tr><td>R1 (1, 1)</td><td>0</td><td>7.211</td><td>C1</td></tr>
+<tr><td>R2 (1.5, 2)</td><td>1.118</td><td>6.103</td><td>C1</td></tr>
+<tr><td>R3 (3, 4)</td><td>3.606</td><td>3.606</td><td>C1 (tie, see note)</td></tr>
+<tr><td>R4 (5, 7)</td><td>7.211</td><td>0</td><td>C2</td></tr>
+<tr><td>R5 (3.5, 5)</td><td>4.717</td><td>2.500</td><td>C2</td></tr>
+<tr><td>R6 (4.5, 5)</td><td>5.315</td><td>2.062</td><td>C2</td></tr>
+<tr><td>R7 (3.5, 4.5)</td><td>4.301</td><td>2.915</td><td>C2</td></tr>
+</table></div>
+<div class="step">New centres: C1 = mean of R1, R2, R3 = (11/6, 7/3) = (1.83, 2.33). C2 = mean of R4 to R7 = (4.125, 5.375).</div>
+<div class="step"><b>Iteration 2: distances to the new centres</b></div>
+<div class="tw"><table>
+<tr><th>Record</th><th>to C1 (1.83, 2.33)</th><th>to C2 (4.125, 5.375)</th><th>Cluster</th></tr>
+<tr><td>R1</td><td>1.572</td><td>5.376</td><td>C1</td></tr>
+<tr><td>R2</td><td>0.471</td><td>4.276</td><td>C1</td></tr>
+<tr><td>R3</td><td>2.034</td><td>1.777</td><td>C2 (moved)</td></tr>
+<tr><td>R4</td><td>5.640</td><td>1.846</td><td>C2</td></tr>
+<tr><td>R5</td><td>3.145</td><td>0.729</td><td>C2</td></tr>
+<tr><td>R6</td><td>3.771</td><td>0.530</td><td>C2</td></tr>
+<tr><td>R7</td><td>2.734</td><td>1.075</td><td>C2</td></tr>
+</table></div>
+<div class="step">New centres: C1 = mean of R1, R2 = (1.25, 1.5). C2 = mean of R3 to R7 = (3.9, 5.1).</div>
+<div class="step">After two iterations: C1 = {R1, R2}, C2 = {R3, R4, R5, R6, R7}, centres (1.25, 1.5) and (3.9, 5.1). A third pass gives the same assignment, so the algorithm stops. WCSS = 0.625 + 7.900 = 8.525.</div>
+<span class="ans">Two iterations give clusters {R1, R2} and {R3 ... R7}. Final centres (1.25, 1.5) and (3.9, 5.1).</span></div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 600 380" width="600">
+<path class="arr" d="M60 300 H500"/>
+<path class="arr" d="M60 300 V30"/>
+<circle class="hi" cx="130" cy="267.5" r="5"/>
+<circle class="hi" cx="165" cy="235" r="5"/>
+<circle cx="270" cy="170" r="5"/>
+<circle cx="410" cy="72.5" r="5"/>
+<circle cx="305" cy="137.5" r="5"/>
+<circle cx="375" cy="137.5" r="5"/>
+<circle cx="305" cy="153.75" r="5"/>
+<path class="acc" d="M141.5 251.25 H153.5 M147.5 245.25 V257.25"/>
+<path class="acc" d="M327 134.25 H339 M333 128.25 V140.25"/>
+<text class="s" x="98" y="272">R1</text>
+<text class="s" x="176" y="230">R2</text>
+<text class="s" x="280" y="165">R3</text>
+<text class="s" x="420" y="67">R4</text>
+<text class="s" x="315" y="132">R5</text>
+<text class="s" x="385" y="132">R6</text>
+<text class="s" x="315" y="158">R7</text>
+<text class="s" x="116" y="248">C1</text>
+<text class="s" x="326" y="116">C2</text>
+<text class="s l" x="66" y="340">filled dot = cluster 1 · plain dot = cluster 2</text>
+<text class="s" x="66" y="360">cross = final centre</text>
+<text class="s r" x="50" y="240">2</text>
+<text class="s r" x="50" y="175">4</text>
+<text class="s r" x="50" y="110">6</text>
+<text class="s r" x="50" y="45">8</text>
+<text class="s" x="130" y="318">1</text>
+<text class="s" x="200" y="318">2</text>
+<text class="s" x="270" y="318">3</text>
+<text class="s" x="340" y="318">4</text>
+<text class="s" x="410" y="318">5</text>
+<text class="b l" x="66" y="30">Records R1 to R7 after two iterations</text>
+</svg></div><figcaption><b>Fig 4.9</b> · The seven records after two iterations: clusters and final centres</figcaption><p class="draw">✍ Draw it: two axes, seven dots at the coordinates in the table, two dots filled for cluster 1, two crosses for the centres (1.25, 1.5) and (3.9, 5.1).</p></figure>
+<div class="note"><b>Common mistake:</b> R3 is exactly the same distance (√13 = 3.606) from both starting centres. Any rule works for a tie; this answer puts R3 in C1 because it is the first centre. Write the rule you used in the exam.</div>
+<div class="note"><b>Common mistake:</b> stopping after one iteration. The question asks for two; the centres change again in the second pass.</div>
+<p><mark>k-means finds k groups that you choose</mark>. It does not discover the true number of groups. The choice of k is a separate question (elbow method, domain knowledge).</p>
+<h4>Hierarchical clustering</h4>
+<p class="hook">Hierarchical clustering starts with every point as its own cluster and merges the two closest clusters again and again, which builds a tree of merges. <span class="hg">(har point alag cluster, phir paas wale merge)</span></p>
+<div class="def"><b>Definition:</b> <mark>Agglomerative hierarchical clustering</mark> is a bottom-up method. Each data point starts as a single cluster, the two closest clusters are merged at each step, and the result is a tree (dendrogram) of merges. The number of clusters is chosen by cutting the tree at a level.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Each point is one cluster</div>
+<div class="n">Merge the two closest clusters</div>
+<div class="n">Update the distances to the new cluster</div>
+<div class="n d">One cluster left or k reached?</div>
+<div class="n hi">Cut the tree at the level wanted</div>
+</div></div><figcaption><b>Fig 4.10</b> · Agglomerative clustering: merge steps, then cut the tree</figcaption><p class="draw">✍ Draw it: five boxes in a row with arrows; the diamond box has the question inside; the last box is shaded.</p></figure>
+<ul>
+<li>No need to fix k before the run. The tree shows the groups at every level.</li>
+<li>Cost: the distance matrix grows with the square of the number of points, so it suits small and medium data.</li>
+<li>Divisive clustering is the top-down opposite: start with one cluster and split it.</li>
+</ul>
+<h4>Other methods (one line each, from the notes)</h4>
+<ul>
+<li><mark>Mean-shift</mark>: moves candidate centres towards the dense areas of the data; no k is needed, but the window size (bandwidth) must be chosen.</li>
+<li><mark>DBSCAN</mark>: dense regions form clusters, sparse points are noise; clusters can have any shape. Struggles with varying densities and high dimensions.</li>
+<li><mark>EM with GMM</mark>: each cluster is a Gaussian distribution; each point gets a probability for each cluster. Can work where k-means fails.</li>
+<li><mark>Fuzzy c-means</mark>: soft clustering; each point has a membership coefficient for each cluster.</li>
+<li><mark>Affinity propagation</mark>: no k needed; points send messages to each other until convergence. Its time complexity is O(N²T), the main drawback in the notes.</li>
+</ul>
+<h4>Clustering and classification</h4>
+<div class="tw"><table>
+<tr><th>Point</th><th>Clustering</th><th>Classification</th></tr>
+<tr><td>Learning type</td><td>Unsupervised (no labels)</td><td>Supervised (labelled data)</td></tr>
+<tr><td>Output</td><td>Cluster IDs that the algorithm creates</td><td>Class labels that are known in advance</td></tr>
+<tr><td>Number of groups</td><td>Chosen by the user (k-means) or by the method</td><td>Fixed by the labels in the training data</td></tr>
+<tr><td>Quality check</td><td>Within-cluster distance (WCSS), meaning of the groups</td><td>Accuracy on test data, confusion matrix</td></tr>
+<tr><td>Example</td><td>Customer segments</td><td>Spam or not spam</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> <b>Pick, Assign, Average, Repeat</b> = k-means: choose k centres, assign points to the nearest, average each cluster to a new centre, repeat until nothing changes.</div>
+<div class="note"><b>Common mistake:</b> thinking k-means finds the natural number of groups. It always returns the k you give it.</div>
+<div class="recall"><b>Quick recall</b> k-means: assign to nearest centre, move centre to the mean, repeat until no change; objective WCSS. Hierarchical: merge the two closest clusters, cut the tree. Clustering has no labels; classification has labels.</div>
+<a class="top" href="#top">↑ top</a></section>

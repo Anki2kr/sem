@@ -1,0 +1,68 @@
+<section class="topic" id="u4-graph">
+<h3>4.6 Graph analysis</h3>
+<p class="hook">Graph analysis studies data as nodes and the links between them, such as people and their friendships, or web pages and their links. <span class="hg">(log aur unke rishte, network ka structure)</span></p>
+<div class="def"><b>Definition:</b> A <mark>graph</mark> G = (V, E) is a set of <mark>nodes</mark> (vertices) V joined by <mark>edges</mark> (links) E. <mark>Graph analysis</mark> uses the structure of these links, such as how many edges a node has, how far apart two nodes are, and which nodes form tight groups, to answer questions about the network.</div>
+<p><mark>Graph terms</mark>:</p>
+<ul>
+<li><mark>Directed</mark> edges have a direction (A to B). <mark>Undirected</mark> edges do not.</li>
+<li><mark>Degree</mark> of a node: the number of edges at the node. In a directed graph: in-degree (edges coming in) and out-degree (edges going out).</li>
+<li><mark>Path</mark>: a sequence of edges from one node to another. <mark>Shortest path</mark>: the path with the fewest edges (or the least total weight in a weighted graph).</li>
+</ul>
+<p>Graph analysis answers questions such as: which nodes are most linked, how far apart two nodes are, and which nodes form tight groups. The tasks covered here are degree centrality, shortest path, PageRank and community detection.</p>
+<h4>Example graph</h4>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 520 320" width="520">
+<line class="arr" x1="238.4" y1="86.2" x2="141.6" y2="203.8"/>
+<line class="arr" x1="281.6" y1="86.2" x2="378.4" y2="203.8"/>
+<line class="arr" x1="154" y1="230" x2="366" y2="230"/>
+<path class="arr" d="M415 200 Q400 100 294 50"/>
+<circle class="hi" cx="260" cy="60" r="34"/><text class="b" x="260" y="66">A</text>
+<circle cx="120" cy="230" r="34"/><text class="b" x="120" y="236">B</text>
+<circle cx="400" cy="230" r="34"/><text class="b" x="400" y="236">C</text>
+</svg></div><figcaption><b>Fig 4.13</b> · Directed graph with 3 nodes and 4 edges (A to B, A to C, B to C, C to A), used for the degree and PageRank examples</figcaption><p class="draw">✍ Draw it: three circles, A at the top, B bottom left, C bottom right. Four arrows: A to B, A to C, B to C, and a curved arrow from C back up to A.</p></figure>
+<div class="tw"><table>
+<tr><th>Node</th><th>Out-edges to</th><th>Out-degree C(node)</th><th>In-edges from</th><th>In-degree</th></tr>
+<tr><td>A</td><td>B, C</td><td>2</td><td>C</td><td>1</td></tr>
+<tr><td>B</td><td>C</td><td>1</td><td>A</td><td>1</td></tr>
+<tr><td>C</td><td>A</td><td>1</td><td>A, B</td><td>2</td></tr>
+</table></div>
+<h4>Degree centrality and shortest path</h4>
+<ul>
+<li><mark>Degree centrality</mark>: a node with many links is well connected. For a simple undirected graph, $C_D(v) = \frac{\deg(v)}{n-1}$, where n is the number of nodes. In the example, C has the highest in-degree (2), so it is the most linked-to node.</li>
+<li><mark>Shortest path</mark>: the fewest edges between two nodes. From A to C the shortest path is the single edge A to C (1 edge). The path A to B to C also works but has 2 edges.</li>
+<li>Applications: finding the closest route in a network, the social distance between two people, and the spread of a message in a social network.</li>
+</ul>
+<h4>PageRank</h4>
+<p class="hook">PageRank gives a node a higher score when higher-scored nodes link to it, and splits each node's score among its outgoing links. <span class="hg">(achhe log jo link karein, unka vote zyada)</span></p>
+<div class="def"><b>Definition:</b> <mark>PageRank</mark> is the score of a node computed from the scores of the nodes that link to it. The simple form used here is $PR(A) = (1-d) + d \sum_{T_i} \frac{PR(T_i)}{C(T_i)}$, where the sum runs over the nodes $T_i$ that link to A, $C(T_i)$ is the out-degree of $T_i$, and the damping factor $d$ is usually 0.85.</div>
+<div class="ex"><b>Worked example: the graph of Fig 4.13, d = 0.85, start with PR = 1 for every node</b>
+<div class="step">Links into each node: A is linked from C (out-degree 1). B is linked from A (out-degree 2). C is linked from A (out-degree 2) and B (out-degree 1).</div>
+<div class="step"><b>Iteration 1</b> (every node uses the starting values):</div>
+<div class="step">$PR(A) = 0.15 + 0.85 \times \frac{1}{1} = 1.000$</div>
+<div class="step">$PR(B) = 0.15 + 0.85 \times \frac{1}{2} = 0.575$</div>
+<div class="step">$PR(C) = 0.15 + 0.85 \times \left(\frac{1}{2} + \frac{1}{1}\right) = 1.425$</div>
+<div class="step"><b>Iteration 2</b> (every node uses the iteration 1 values):</div>
+<div class="step">$PR(A) = 0.15 + 0.85 \times \frac{1.425}{1} = 1.361$</div>
+<div class="step">$PR(B) = 0.15 + 0.85 \times \frac{1.000}{2} = 0.575$</div>
+<div class="step">$PR(C) = 0.15 + 0.85 \times \left(\frac{1.000}{2} + \frac{0.575}{1}\right) = 1.064$</div>
+<span class="ans">After 2 iterations: PR(A) = 1.361, PR(B) = 0.575, PR(C) = 1.064. A has the highest score because C, which has a high score, links only to A.</span></div>
+<div class="note"><b>Common mistake:</b> using a new value inside the same iteration. Iteration 2 must use the values from iteration 1 for all nodes, as above.</div>
+<div class="note"><b>Common mistake:</b> mixing forms of PageRank. The simple form above starts with PR = 1 and the scores sum to N (here 3). The textbook form with a 1/N term starts from 1/N and the scores sum to 1. Use the form your course uses and state it.</div>
+<h4>Community detection</h4>
+<figure class="fig"><div class="canvas"><div class="boxes c3">
+<div class="b"><b>Degree centrality</b>Which nodes have the most links? Those are the hubs.</div>
+<div class="b hi"><b>Shortest path</b>What is the fewest-hop route between two nodes?</div>
+<div class="b"><b>Community detection</b>Which groups of nodes are linked to each other much more than to the rest?</div>
+</div></div><figcaption><b>Fig 4.14</b> · Three questions that graph analysis answers</figcaption><p class="draw">✍ Draw it: three boxes side by side, each with its name in bold and its question below.</p></figure>
+<ul>
+<li>A community is a set of nodes with many edges inside it and few edges to the rest. Community detection finds such sets (for example groups of friends in a social network).</li>
+<li>No single community detection algorithm is named here. In the exam, state the idea (dense groups with few links outside them) and do not invent a method name.</li>
+</ul>
+<h4>Tools</h4>
+<ul>
+<li>Google Pregel (2010): a large-scale graph processing system.</li>
+<li>Apache Giraph, Spark GraphX, and Neo4j: graph processing and graph database tools.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>Degree, Distance, Dense groups, Ranking</b> = degree centrality, shortest path, community detection, PageRank.</div>
+<div class="note"><b>Common mistake:</b> reading "degree" as the number of nodes. Degree is the number of edges at one node.</div>
+<div class="recall"><b>Quick recall</b> Node = vertex, edge = link. Degree = edges at a node. Shortest path = fewest edges. PR(A) = (1 - d) + d times the sum of PR(Ti)/C(Ti), d = 0.85, all nodes updated from the previous iteration.</div>
+<a class="top" href="#top">↑ top</a></section>

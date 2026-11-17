@@ -1,0 +1,88 @@
+<section class="topic" id="u3-voicing">
+<h3>3.10 Voicing detection</h3>
+<p class="hook">Voicing detection decides, frame by frame, whether the sound came from vibrating vocal cords (voiced) or from air noise (unvoiced). <span class="hg">(har frame batao: gala hila (voiced) ya sirf hawa ki awaaz (unvoiced))</span></p>
+<div class="def"><b>Definition:</b> <mark>Voicing detection</mark> is the classification of each speech frame as <b>voiced</b> (quasi-periodic excitation from the vocal folds, e.g. vowels and nasals) or <b>unvoiced</b> (noise-like excitation, e.g. the fricatives /s/ and /f/), usually with a binary flag.</div>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Voicing features</span><ul>
+<li><span>Time domain</span><ul>
+  <li><span>ZCR (low = voiced)</span></li>
+  <li><span>Short-time energy</span></li>
+  <li><span>Autocorrelation peak at T</span></li>
+</ul></li>
+<li><span>Predictor based</span><ul>
+  <li><span>R(1)/R(0) = k1</span></li>
+  <li><span>Prediction gain G_p</span></li>
+</ul></li>
+<li><span>Band energy</span><ul>
+  <li><span>Low band vs high band</span></li>
+</ul></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 3.44</b> · Features used for voicing decisions, grouped by what they measure</figcaption>
+<p class="draw">✍ Draw it: a root box "Voicing features" with three child boxes (Time domain, Predictor based, Band energy), each with 2-3 leaf boxes.</p></figure>
+
+<ul>
+<li><mark>Why it matters</mark>: the voiced/unvoiced choice decides the excitation (pulses or noise) in the decoder. The pitch period is estimated only for voiced frames. <span class="hg">(galat flag = galat excitation = galat awaaz)</span></li>
+<li><mark>Typical frame</mark>: 20-30 ms, decided for every frame; the decisions are then smoothed across neighbouring frames to remove jumps.</li>
+<li><mark>Zero-crossing rate (ZCR)</mark>: how often the sign changes. Voiced sounds have smooth waveforms (low ZCR); unvoiced sounds are noise-like (high ZCR).
+  $$Z = \frac{1}{2N}\sum_{n} \big|\text{sgn}(x[n]) - \text{sgn}(x[n-1])\big|$$</li>
+<li><mark>Short-time energy (STE)</mark>: energy of one frame, $E = \sum_n x^2[n]$. Voiced frames are usually louder; unvoiced frames are weaker and more variable.</li>
+<li><mark>Autocorrelation at the pitch lag</mark>: voiced frames show a strong peak of $R(T)/R(0)$ at the pitch period $T$; unvoiced frames show a weak or no peak.</li>
+<li><mark>First reflection coefficient</mark>: $k_1 = R(1)/R(0)$ (the Levinson-Durbin value for order 1). It is large and positive for voiced frames with strong low-frequency energy and close to 0 for noise. Its threshold has to be tuned for each system.</li>
+<li><mark>Prediction gain</mark>: $G_p = 10\log_{10}(\sigma_x^2/\sigma_e^2)$ dB. Voiced frames predict well (high $G_p$); unvoiced frames do not (low $G_p$), as in Unit II §2.2.</li>
+<li><mark>Band energy</mark>: voiced energy is concentrated in the low frequencies, unvoiced energy is spread over the high frequencies (class notes). Compare the low-band and high-band energy of the frame.</li>
+<li><mark>Decision logic</mark>: combine several features with thresholds or a rule set (classic methods). Single features fail in noise, so use at least two.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 340" width="720">
+<rect x="240" y="12" width="240" height="40" rx="6"/><text x="360" y="37">Speech frame (20 ms)</text>
+<path class="arr" d="M360 52 V80"/>
+<rect x="240" y="80" width="240" height="40" rx="6"/><text x="360" y="105">Compute ZCR, E, R(1)/R(0)</text>
+<path class="arr" d="M360 120 V150"/>
+<polygon class="hi" points="360,150 500,190 360,230 220,190"/><text x="360" y="195">ZCR low and R(1)/R(0) high?</text>
+<path class="arr" d="M360 230 V270"/><text class="l" x="372" y="256">yes</text>
+<rect class="hi" x="240" y="270" width="240" height="40" rx="6"/><text x="360" y="295">Voiced: pulse train</text>
+<path class="arr" d="M500 190 H555"/><text class="s" x="522" y="182">no</text>
+<rect x="555" y="170" width="140" height="40" rx="6"/><text x="625" y="195">Unvoiced: noise</text>
+<text class="s" x="360" y="332">Voicing flag sent: 1 = voiced, 0 = unvoiced</text>
+</svg></div>
+<figcaption><b>Fig 3.45</b> · Voicing decision flow: compute the features, then a decision with two conditions</figcaption>
+<p class="draw">✍ Draw it: a box at the top, a box below it, a diamond with the two conditions, a "yes" branch straight down to a voiced box, a "no" branch right to an unvoiced box.</p></figure>
+
+<div class="tw"><table>
+<tr><th>Feature</th><th>Voiced</th><th>Unvoiced</th><th>Source</th></tr>
+<tr><td><b>ZCR</b></td><td>Low</td><td>High</td><td>Class notes</td></tr>
+<tr><td><b>Short-time energy</b></td><td>Usually high</td><td>Low or variable</td><td>Class notes</td></tr>
+<tr><td><b>Autocorrelation at $T$</b></td><td>Strong peak</td><td>Weak or none</td><td>Class notes</td></tr>
+<tr><td><b>$R(1)/R(0)$</b></td><td>Large, positive</td><td>Near 0</td><td>Tendency only; tune</td></tr>
+<tr><td><b>Prediction gain $G_p$</b></td><td>High</td><td>Low</td><td>Unit II §2.2</td></tr>
+<tr><td><b>Band energy</b></td><td>Concentrated low</td><td>Spread high</td><td>Class notes</td></tr>
+</table></div>
+
+<div class="ex"><b>Worked Example: Two frames, one voiced-like and one noise-like</b>
+<div class="step">Frame A (Unit II voiced-like frame): $x = [2, 4, 6, 5, 3, 1, -1, -2]$, $N = 8$.</div>
+<div class="step">Energy $E = 2^2 + 4^2 + \dots + (-2)^2 = 96$.</div>
+<div class="step">Signs: $+ + + + + + - -$, so 1 sign change. $Z = \dfrac{2 \times 1}{2 \times 8} = 0.125$.</div>
+<div class="step">$R(1)/R(0) = 81/96 = 0.844$. Prediction gain $G_p = 6.06$ dB (p = 1, Unit II).</div>
+<div class="step">Decision with the illustrative thresholds $R(1)/R(0) \gt 0.5$ and $Z \lt 0.25$: $0.844 \gt 0.5$ and $0.125 \lt 0.25$, so <b>voiced</b>.</div>
+<div class="step">Frame B (Unit II noise-like frame): $x = [-2, -1, 1, -2, 3, 1, 2, -1]$, $N = 8$.</div>
+<div class="step">Energy $E = 25$. Signs: $- - + - + + + -$, so 4 sign changes. $Z = \dfrac{2 \times 4}{16} = 0.5$.</div>
+<div class="step">$R(1)/R(0) = -4/25 = -0.16$. Prediction gain $G_p = 0.32$ dB (p = 1, Unit II).</div>
+<div class="step">Decision: $-0.16 \gt 0.5$ is false, so <b>unvoiced</b>. Both tests agree with the decision: $Z = 0.5 \gt 0.25$ as well.</div>
+<span class="ans">Frame A: $Z = 0.125$, $E = 96$, $R(1)/R(0) = 0.844$, voiced. Frame B: $Z = 0.5$, $E = 25$, $R(1)/R(0) = -0.16$, unvoiced.</span>
+</div>
+<p>The thresholds 0.5 and 0.25 are chosen only for this example, to show the logic. Real coders set them from data (the class notes do not give values).</p>
+
+<div class="note"><b>Common mistake:</b> a high ZCR means noise-like (unvoiced), not "more voiced". Voiced sounds are smooth and cross zero rarely. Also, energy alone does not decide: a loud fan or a shout can have high energy, so energy is always combined with another feature.</div>
+
+<p>What a wrong decision sounds like:</p>
+<ul>
+<li><b>Voiced frame called unvoiced</b>: the pulses are replaced by noise, so a vowel sounds breathy or whispery (hoarse).</li>
+<li><b>Unvoiced frame called voiced</b>: the noise is replaced by a pulse train, so a fricative gets a buzzy tone.</li>
+</ul>
+
+<p><b>Applications</b> (class notes, inside this syllabus): speech coding (excitation choice), pitch estimation (voiced frames only), speech synthesis, and voice activity detection (telling speech from silence or noise).</p>
+
+<div class="mn"><b>Mnemonic</b> <b>ZEAR</b>: <b>Z</b>ero-crossing rate, <b>E</b>nergy, <b>A</b>utocorrelation at the pitch lag, <b>R</b>eflection coefficient R(1)/R(0). Voiced = low Z, high E, strong A, high R.</div>
+
+<div class="recall"><b>Quick recall</b> Voiced = low ZCR, high energy, strong autocorrelation peak at $T$, $R(1)/R(0)$ large, high $G_p$, low-frequency energy. Unvoiced = the opposite. Use at least two features; the decision is sent as a 1-bit flag.</div>
+<a class="top" href="#top">↑ top</a></section>

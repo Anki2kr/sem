@@ -1,0 +1,85 @@
+<section class="topic" id="u4-g729">
+<h3>4.14 ITU-T G.729 (CS-ACELP at 8 kbps)</h3>
+<p class="hook">G.729 packs each 10 ms of speech into 80 bits, which is 8 kbps, and it is widely used in VoIP. <span class="hg">(10 ms = 80 bits = 8 kbps, bas yahi formula yaad rakho)</span></p>
+<div class="def"><b>Definition:</b> <mark>ITU-T G.729</mark> (1996) is a <mark>conjugate-structure ACELP</mark> (CS-ACELP) coder at 8 kbps. It works on 10 ms frames, each with two 5 ms subframes. It sends the LPC as line spectral pairs, the pitch lags, the algebraic (ACELP) codevectors and the gains, with a total of 80 bits per frame.</div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 190" width="720">
+<text class="s" x="240" y="26">Frame 1 = 10 ms = 80 samples</text>
+<path class="arr2" d="M40 36 H440"/>
+<rect x="40" y="50" width="200" height="40" rx="6"/><text x="140" y="75">SF 1 (5 ms)</text>
+<rect x="240" y="50" width="200" height="40" rx="6"/><text x="340" y="75">SF 2 (5 ms)</text>
+<rect class="dash" x="440" y="50" width="200" height="40" rx="6"/><text x="540" y="75">Look-ahead (5 ms)</text>
+<text class="s" x="40" y="110">0 ms</text>
+<text class="s" x="240" y="110">5</text>
+<text class="s" x="440" y="110">10</text>
+<text class="s" x="640" y="110">15 ms</text>
+<path class="arr2" d="M40 135 H640"/>
+<text class="s" x="340" y="160">Algorithmic delay = 10 ms frame + 5 ms look-ahead = 15 ms (120 samples)</text>
+</svg></div>
+<figcaption><b>Fig 4.51</b> · G.729 timing: a 10 ms frame with two 5 ms subframes; the 5 ms look-ahead makes the algorithmic delay 15 ms</figcaption>
+<p class="draw">✍ Draw it: a time axis 0 to 15 ms; first 10 ms split into two 5 ms boxes (SF 1, SF 2); a dashed 5 ms box for the look-ahead; a bracket under all 15 ms labelled algorithmic delay.</p></figure>
+
+<ul>
+<li><mark>Frame and subframes</mark>: 10 ms = 80 samples at 8 kHz; each subframe is 5 ms = 40 samples. The LPC is updated once per frame, and the pitch and codebook are searched per subframe.</li>
+<li><mark>Look-ahead and delay</mark>: 5 ms of future speech is used for the analysis, so the algorithmic delay is $10 + 5 = 15$ ms $= 120$ samples. Compare §4.10: G.728 has 0.625 ms.</li>
+<li><mark>LPC as LSPs</mark>: the 10th-order LPC is converted to line spectral frequencies (LSF, §3.5; G.729 calls them LSPs) and quantized with 18 bits: a switched, MA-predictive two-stage VQ with indices L0 (1 bit), L1 (7), L2 (5), L3 (5).</li>
+<li><mark>Pitch</mark>: subframe 1 sends an absolute lag $P_1$ with 8 bits. Its fractional lags run from 19 1/3 to 84 2/3 in steps of 1/3, and its integer lags run from 85 to 143. That is 197 + 59 = 256 codes = $2^8$. Subframe 2 sends $P_2$ with 5 bits, relative to $P_1$. A parity bit $P_0$ (1 bit) goes with $P_1$.</li>
+<li><mark>Fixed codebook</mark>: 4 pulses of $\pm 1$ on the ACELP tracks (§4.11): 13 position bits and 4 sign bits = 17 bits per subframe.</li>
+<li><mark>Gains</mark>: a two-stage gain codebook, GA (3 bits) and GB (4 bits) per subframe, so 7 bits per subframe.</li>
+<li><mark>Weighting filter</mark>: $W(z) = \dfrac{A(z/\gamma_1)}{A(z/\gamma_2)}$, with $\gamma_1$ and $\gamma_2$ adapted each frame.</li>
+<li><mark>Annex A</mark>: a reduced-complexity version of G.729 for cheaper hardware. It simplifies the weighting filter to a fixed form.</li>
+<li><mark>Annex B</mark>: voice activity detection (VAD: is this speech?), discontinuous transmission (DTX: send almost nothing in silence) and comfort noise generation (CNG: a soft background noise at the receiver, so silence does not sound dead). <span class="hg">(VAD = awaaz hai ya nahi, DTX = silence mein kam bits, CNG = halka background noise)</span></li>
+</ul>
+
+<div class="tw"><table>
+<tr><th>Item (per 10 ms frame)</th><th>Bits</th></tr>
+<tr><td>LSP quantizer, L0 1 + L1 7 + L2 5 + L3 5</td><td>18</td></tr>
+<tr><td>Pitch delay P1 (subframe 1)</td><td>8</td></tr>
+<tr><td>Parity P0</td><td>1</td></tr>
+<tr><td>Pitch delay P2 (subframe 2, relative)</td><td>5</td></tr>
+<tr><td>Fixed codebook C1 13 + signs S1 4 (subframe 1)</td><td>17</td></tr>
+<tr><td>Fixed codebook C2 13 + signs S2 4 (subframe 2)</td><td>17</td></tr>
+<tr><td>Gains GA1 3 + GB1 4 (subframe 1)</td><td>7</td></tr>
+<tr><td>Gains GA2 3 + GB2 4 (subframe 2)</td><td>7</td></tr>
+<tr><td><b>Total</b></td><td><b>80</b></td></tr>
+</table></div>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Frame: 80 bits</span><ul>
+<li><span>LSP: 18 bits</span></li>
+<li><span>Subframe 1: 33 bits</span><ul>
+<li><span>Pitch P1 8 + parity P0 1</span></li>
+<li><span>Codebook C1 + signs S1: 17</span></li>
+<li><span>Gains GA1 + GB1: 7</span></li>
+</ul></li>
+<li><span>Subframe 2: 29 bits</span><ul>
+<li><span>Pitch P2: 5</span></li>
+<li><span>Codebook C2 + signs S2: 17</span></li>
+<li><span>Gains GA2 + GB2: 7</span></li>
+</ul></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 4.52</b> · G.729 bit tree: 18 + 33 + 29 = 80 bits per 10 ms frame</figcaption>
+<p class="draw">✍ Draw it: root box Frame 80 bits; three children (LSP 18, Subframe 1 33, Subframe 2 29); under each subframe three leaves with their bit counts.</p></figure>
+
+<div class="ex"><b>Worked Example: Bit rate and delay of G.729</b>
+<div class="step">Bits per frame $= 18 + 33 + 29 = 80$, and frames per second $= 1 / 0.01 = 100$.</div>
+<div class="step">Bit rate $= 80 \times 100 = 8000$ bit/s $= 8$ kbps.</div>
+<div class="step">Algorithmic delay $= 10 + 5 = 15$ ms $= 15 \times 8 = 120$ samples.</div>
+<span class="ans">8 kbps (80 bits per 10 ms frame); algorithmic delay 15 ms (120 samples). Pitch lags $197 + 59 = 256 = 2^8$.</span>
+</div>
+
+<div class="tw"><table>
+<tr><th>Point</th><th>G.711</th><th>G.726</th><th>G.728</th><th>G.729</th></tr>
+<tr><td><b>Rate</b></td><td>64 kbps</td><td>40, 32, 24 or 16 kbps</td><td>16 kbps</td><td>8 kbps</td></tr>
+<tr><td><b>Technique</b></td><td>PCM (A-law / μ-law companding)</td><td>ADPCM</td><td>LD-CELP</td><td>CS-ACELP</td></tr>
+<tr><td><b>Frame / vector size</b></td><td>One sample at a time</td><td>One sample</td><td>5-sample vector (0.625 ms)</td><td>10 ms frame, 5 ms subframes</td></tr>
+<tr><td><b>Delay</b></td><td>No frame delay (sample by sample)</td><td>0.125 ms</td><td>0.625 ms (under 2 ms one-way)</td><td>15 ms</td></tr>
+<tr><td><b>Adaptation</b></td><td>None (fixed companding)</td><td>Backward (step size, predictor)</td><td>Backward (LPC, gain)</td><td>Forward (LSP, pitch and gains sent)</td></tr>
+<tr><td><b>Typical use</b></td><td>Telephone PCM (reference)</td><td>DECT at 32 kbps</td><td>Low-delay 16 kbps speech</td><td>VoIP</td></tr>
+</table></div>
+
+<div class="mn"><b>Mnemonic</b> "10, 80, 8": a 10 ms frame carries 80 bits, which is 8 kbps. "15 = 10 + 5": delay is frame plus look-ahead.</div>
+
+<div class="note"><b>Common mistake:</b> the 15 ms delay is the frame (10 ms) plus the look-ahead (5 ms). It is not the subframe length (5 ms). Also $P_2$ is a relative offset from $P_1$, not an absolute lag.</div>
+
+<div class="recall"><b>Quick recall</b> G.729 = CS-ACELP, 8 kbps; frame 10 ms = 80 bits; subframes 5 ms (40 samples); look-ahead 5 ms, delay 15 ms; LSP 18, P1 8, P0 1, P2 5, codebook 17 + 17, gains 7 + 7; Annex A reduced complexity, Annex B VAD/DTX/CNG.</div>
+<a class="top" href="#top">↑ top</a></section>

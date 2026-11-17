@@ -1,0 +1,70 @@
+<section class="topic" id="u3-das">
+<h3>3.5 Data acquisition system and its use in intelligent instrumentation</h3>
+<p class="hook">A data acquisition system (DAS) takes many sensor signals, turns them into numbers, and stores, shows and analyses them in a computer. <span class="hg">(bahut sensors, ek computer, ek record)</span></p>
+<div class="def"><b>Definition:</b> A <mark>data acquisition system</mark> is the set of hardware and software that measures physical phenomena with sensors, converts the signals to digital form, and performs conversion, storage, transmission and processing of the data.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Transducer<small>measures</small></div>
+<div class="n">Signal conditioner<small>amplify, filter</small></div>
+<div class="n">Multiplexer<small>one channel at a time</small></div>
+<div class="n">Sample and hold<small>holds the level</small></div>
+<div class="n">ADC<small>analog to digital</small></div>
+<div class="n hi">Computer<small>store, show, analyse</small></div>
+</div></div><figcaption><b>Fig 3.5</b> · Digital DAS: the measurement chain from sensor to computer</figcaption><p class="draw">✍ Draw it: six boxes in a row with arrows, the last box shaded; write one short label under each box.</p></figure>
+<ul>
+<li><mark>Four core parts</mark> (class notes): sensors, signal conditioning, analog-to-digital converter, and a computer with DAQ software for logging and analysis.</li>
+<li><mark>Compared with tape and paper</mark> (class notes): data acquisition is distinct from earlier recording to tape or paper charts. The signals are converted from analog to digital and then recorded to a digital medium such as ROM, flash media or hard disk drives.</li>
+<li><mark>Multi-channel signal conditioning</mark>: a typical DAS has several channels of conditioning circuitry between the sensors and the A/D subsystem, one channel per sensor.</li>
+<li><mark>Multiplexer</mark>: connects one of many channel inputs to the shared path at a time, so one ADC can serve many channels.</li>
+<li><mark>Sample and hold</mark>: a circuit between the multiplexer and the ADC that keeps the level steady during conversion. Fig 3.5 shows it as a block; its job is set out in 3.6.</li>
+<li><mark>What the computer does</mark>: stores the stream, scales the codes into engineering units, draws the waveform, and produces reports.</li>
+</ul>
+<h4>Single-channel and multi-channel</h4>
+<ul>
+<li><mark>Single-channel DAS</mark>: one sensor, one conditioner and one converter path. Used when one quantity is measured.</li>
+<li><mark>Multi-channel DAS</mark>: many sensors share the same ADC through a multiplexer, or each has its own conditioner. Used in testing a vehicle or a machine, where many points are measured together.</li>
+</ul>
+<div class="ex"><b>Example: data rate of an 8-channel DAS</b><div class="step">8 channels, each at 1 000 samples per second, each sample 12 bits.</div><div class="step">Bit rate: 8 × 1 000 × 12 = 96 000 bit/s = 96 kbit/s.</div><div class="step">Byte rate: 96 000 ÷ 8 = 12 000 B/s = 12 kB/s.</div><span class="ans">In one hour: 12 000 × 3 600 = 43.2 MB (rough; headers and timestamps not counted).</span></div>
+<h4>Analog DAS and digital DAS</h4>
+<p>The class notes divide DAS into analog and digital systems. The analog one has no ADC, so its output goes straight to display and recorders.</p>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 760 260" width="760">
+<rect x="20" y="95" width="120" height="60"/><text x="80" y="131">Transducer</text>
+<rect x="180" y="95" width="130" height="60"/><text x="245" y="121">Signal</text><text x="245" y="141">conditioner</text>
+<rect x="350" y="95" width="130" height="60"/><text x="415" y="131">Multiplexer</text>
+<rect class="hi" x="560" y="20" width="170" height="50"/><text x="645" y="50">Visual display</text>
+<rect x="560" y="105" width="170" height="50"/><text x="645" y="135">Graphic recorder</text>
+<rect x="560" y="190" width="170" height="50"/><text x="645" y="220">Magnetic recorder</text>
+<line class="arr" x1="140" y1="125" x2="180" y2="125"/>
+<line class="arr" x1="310" y1="125" x2="350" y2="125"/>
+<line class="arr" x1="480" y1="125" x2="560" y2="45"/>
+<line class="arr" x1="480" y1="125" x2="560" y2="130"/>
+<line class="arr" x1="480" y1="125" x2="560" y2="215"/>
+</svg></div><figcaption><b>Fig 3.6</b> · Analog DAS: no converter, the conditioned signal goes to three outputs</figcaption><p class="draw">✍ Draw it: three boxes in a row, one arrow between each pair, then a branch from the Multiplexer to three boxes stacked on the right.</p></figure>
+<div class="tw"><table>
+<tr><th>Point</th><th>Analog DAS</th><th>Digital DAS</th></tr>
+<tr><td>Conversion</td><td>None; the signal stays analog</td><td>ADC converts the signal to numbers</td></tr>
+<tr><td>Output</td><td>Visual display, graphic recorder, magnetic tape</td><td>Digital recorder, files on SSD or HDD, network</td></tr>
+<tr><td>Processing</td><td>Limited, by hand or by a separate instrument</td><td>By computer, any formula or filter</td></tr>
+<tr><td>Copies</td><td>Lose quality with each copy</td><td>Copied without loss</td></tr>
+<tr><td>Typical example</td><td>Paper chart recorder</td><td>PC with a DAQ card</td></tr>
+</table></div>
+<p>A digital DAS performs three operations (class notes): acquisition of the analog signals, conversion of the analog signals into digital data, and processing of the digital data.</p>
+<h4>What makes an instrument intelligent</h4>
+<ul>
+<li><mark>Self-calibration</mark>: the instrument checks its zero and gain against a reference and corrects them.</li>
+<li><mark>Linearisation</mark>: the instrument corrects a non-linear sensor output, using a stored table or a formula.</li>
+<li><mark>Auto-ranging</mark>: the instrument chooses the gain or measurement range by itself.</li>
+<li><mark>Diagnostics</mark>: the instrument detects faults such as a broken sensor wire.</li>
+<li><mark>Communication</mark>: the instrument sends its readings over a bus or network.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>Smart Lines Are Dependable, Connected</b> = Self-calibration, Linearisation, Auto-ranging, Diagnostics, Communication.</div>
+<h4>Uses</h4>
+<ul>
+<li>Product testing: automobiles, aircraft, medical devices, large machinery (class notes). Measured data replaced subjective opinions, such as a test driver's view of a suspension.</li>
+<li>Biomedical and aerospace applications (class notes).</li>
+<li>Six capabilities, present in different proportions: data recording, data storing, real-time visualisation, post-recording review, data analysis, and report generation.</li>
+</ul>
+<p>A data logger is a stand-alone DAS with its own memory and battery; the full comparison is in 3.12.</p>
+<div class="note"><b>Common mistake:</b> an analog DAS is not "a DAS with no sensor". The analog DAS also has a transducer; only the ADC is missing.</div>
+<div class="recall"><b>Quick recall</b> DAS = sensors, conditioning, multiplexer, ADC, computer; analog DAS has no ADC; intelligent instrument = self-calibration, linearisation, auto-ranging, diagnostics, communication.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

@@ -1,0 +1,2785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="description" content="Supervised, unsupervised and Bayesian learning explained from zero — every algorithm in BCG-321-V with intuition and maths.">
+<title>Machine Learning - I — Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,800&family=Public+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --brand:#6d28d9; --brand2:#4c1d95; --accent:#db2777;
+  --paper:#f7f4fe; --paper2:#f0ebfd; --card:#fffdff;
+  --ink:#241f1a;
+  --muted:color-mix(in srgb,var(--ink) 56%,var(--paper));
+  --rule:color-mix(in srgb,var(--brand) 15%,#d8d2c8);
+  --soft:color-mix(in srgb,var(--brand) 9%,var(--paper));
+  --mark:#ddd6fe; --good:#1f7a4d; --warn:#b3531f; --bad:#b3203a;
+  --maxw:880px;
+  --sh-sm:0 1px 2px rgba(40,28,16,.07);
+  --sh-md:0 14px 30px -16px rgba(40,28,16,.22),0 4px 10px -6px rgba(40,28,16,.12);
+  --sh-lg:0 28px 64px -26px rgba(40,28,16,.32),0 8px 20px -10px rgba(40,28,16,.16);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --disp:'Newsreader',Georgia,serif; --body:'Public Sans',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--body);color:var(--ink);line-height:1.8;font-size:17px;
+  background:var(--paper);
+  background-image:
+    radial-gradient(1200px 520px at 88% -8%, color-mix(in srgb,var(--brand) 16%,transparent),transparent 60%),
+    radial-gradient(900px 480px at -6% 4%, color-mix(in srgb,var(--accent) 13%,transparent),transparent 55%);
+  background-attachment:fixed;
+}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+img{max-width:100%}
+::selection{background:var(--mark);color:var(--ink)}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brand) 38%,#cfc8bd);border-radius:8px;border:3px solid var(--paper)}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--brand) 55%,#b8b0a4)}
+::-webkit-scrollbar-track{background:transparent}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:4px}
+
+/* ---- cover ---- */
+.cover{position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 62%,color-mix(in srgb,var(--brand2) 60%,#000) 100%);
+  border-bottom:3px solid color-mix(in srgb,var(--brand) 50%,#000);box-shadow:var(--sh-lg)}
+.cover::before{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;z-index:1;pointer-events:none;
+  background:linear-gradient(to top,color-mix(in srgb,var(--brand2) 60%,#000),transparent);opacity:.42}
+.cover::after{content:"";position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.26;mix-blend-mode:soft-light;filter:saturate(1.1)}
+.cover-inner{position:relative;z-index:2;max-width:var(--maxw);margin:0 auto;padding:54px 20px 46px}
+.cover .code{font-family:var(--mono);font-size:13px;letter-spacing:.32em;text-transform:uppercase;opacity:.92;font-weight:600}
+.cover h1{font-family:var(--disp);font-weight:800;font-size:clamp(2.3rem,6.4vw,4rem);line-height:1.02;margin:.28em 0 .1em;letter-spacing:-.015em;
+  text-shadow:0 2px 22px rgba(0,0,0,.22)}
+.cover .sub{font-size:1.06rem;max-width:52ch;opacity:.96}
+.cover .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.cover .chip{font-family:var(--mono);font-size:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);
+  padding:5px 11px;border-radius:999px;backdrop-filter:blur(3px);transition:.2s var(--ease)}
+.cover .chip:hover{background:rgba(255,255,255,.28);transform:translateY(-1px)}
+.cover-anim>*{opacity:0;transform:translateY(14px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
+.cover-anim>*:nth-child(1){animation-delay:.05s}.cover-anim>*:nth-child(2){animation-delay:.14s}
+.cover-anim>*:nth-child(3){animation-delay:.24s}.cover-anim>*:nth-child(4){animation-delay:.34s}
+@keyframes rise{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cover-anim>*{animation:none;opacity:1;transform:none}}
+
+/* ---- nav ---- */
+nav.bar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 86%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+nav.bar .wrap{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;scrollbar-width:none}
+nav.bar .wrap::-webkit-scrollbar{display:none}
+nav.bar a{flex:0 0 auto;font-family:var(--mono);font-size:12.5px;text-decoration:none;color:var(--muted);
+  padding:6px 11px;border-radius:8px;border:1px solid transparent;white-space:nowrap;transition:.18s}
+nav.bar a:hover{color:var(--ink);background:var(--soft)}
+nav.bar a.on{color:#fff;background:var(--brand);border-color:color-mix(in srgb,var(--brand) 60%,#000)}
+
+/* ---- sections ---- */
+section.unit{padding:46px 0 8px;scroll-margin-top:58px}
+.unit-head{margin-bottom:10px;padding-bottom:14px;border-bottom:2px solid var(--rule)}
+.unit-head .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--brand);font-weight:700}
+.unit-head .kicker::before{content:"";display:inline-block;width:16px;height:3px;background:var(--brand);border-radius:2px;margin-right:9px;vertical-align:middle}
+.unit-head h2{font-family:var(--disp);font-weight:800;font-size:clamp(1.7rem,4.2vw,2.5rem);margin:.16em 0 .12em;letter-spacing:-.01em;line-height:1.08}
+.unit-head .lede{color:var(--muted);font-size:1.03rem;margin:.2em 0 0;max-width:60ch}
+.topic{margin:38px 0}
+.topic h3{font-family:var(--disp);font-size:1.5rem;font-weight:700;margin:0 0 .35em;line-height:1.18;
+  padding-left:14px;border-left:5px solid var(--brand)}
+.topic h4{font-family:var(--disp);font-size:1.18rem;font-weight:700;margin:30px 0 .3em;color:color-mix(in srgb,var(--ink) 88%,var(--brand))}
+.topic h5{font-size:1.02rem;font-weight:700;margin:26px 0 .25em;color:var(--brand)}
+p{margin:14px 0}
+ul,ol{margin:14px 0;padding-left:24px}
+li{margin:11px 0}
+li::marker{color:var(--brand)}
+b,strong{color:#1a1611}
+mark{background:linear-gradient(transparent 55%,var(--mark) 55%);padding:0 1px;color:inherit;border-radius:2px}
+a.ref{color:var(--brand);text-decoration:none;border-bottom:1px dotted}
+code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1.5px 6px;border-radius:5px;color:#7a3b12}
+hr{border:0;border-top:1px solid var(--rule);margin:30px 0}
+
+/* ---- boxes ---- */
+.box{margin:18px 0;padding:15px 17px 15px 19px;border-radius:12px;border:1px solid var(--rule);
+  background:var(--card);position:relative;box-shadow:var(--sh-sm)}
+.box>:first-child{margin-top:0}.box>:last-child{margin-bottom:0}
+.box .lab{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  font-weight:700;margin-bottom:6px;padding:2px 8px;border-radius:6px}
+.box.def{border-left:5px solid var(--brand)}.box.def .lab{background:color-mix(in srgb,var(--brand) 16%,#fff);color:var(--brand)}
+.box.eli5{border-left:5px solid var(--good);background:color-mix(in srgb,var(--good) 7%,var(--card))}
+.box.eli5 .lab{background:color-mix(in srgb,var(--good) 16%,#fff);color:var(--good)}
+.box.warn{border-left:5px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+.box.warn .lab{background:color-mix(in srgb,var(--warn) 18%,#fff);color:var(--warn)}
+.box.tip{border-left:5px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.box.tip .lab{background:color-mix(in srgb,var(--accent) 20%,#fff);color:color-mix(in srgb,var(--accent) 70%,#000)}
+.hg{color:var(--muted);font-style:italic}
+
+/* ---- diagrams ---- */
+figure.diagram-fig{margin:22px 0;padding:18px 16px 12px;background:var(--card);border:1px solid var(--rule);border-radius:14px;
+  text-align:center;cursor:zoom-in;overflow:auto;box-shadow:var(--sh-sm);transition:transform .26s var(--ease),box-shadow .26s var(--ease)}
+figure.diagram-fig:hover{transform:translateY(-3px);box-shadow:var(--sh-md)}
+figure.diagram-fig figcaption{margin-top:12px;font-size:.86rem;color:var(--muted);font-family:var(--mono);text-align:center}
+figure.diagram-fig figcaption b{color:var(--brand)}
+.dgrid{display:grid;gap:10px;justify-content:center;align-items:stretch}
+.dbox{background:#fff;border:2px solid var(--brand);border-radius:10px;padding:10px 12px;font-size:.92rem;font-weight:600;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;box-shadow:var(--sh-sm)}
+.dbox.alt{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,#fff)}
+.dbox.fill{background:var(--brand);color:#fff;border-color:var(--brand)}
+.dbox.ghost{border-style:dashed;background:transparent;font-weight:500;color:var(--muted)}
+.dflow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.darrow{font-family:var(--mono);color:var(--brand);font-weight:800;font-size:1.2rem}
+.dlabel{font-family:var(--mono);font-size:.76rem;color:var(--muted)}
+.dstack{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+
+/* ---- steps (worked) ---- */
+.steps{counter-reset:s;margin:16px 0}
+.step{position:relative;padding:10px 12px 10px 44px;margin:8px 0;background:var(--card);border:1px solid var(--rule);border-radius:10px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;
+  background:var(--brand);color:#fff;font-family:var(--mono);font-size:.8rem;display:flex;align-items:center;justify-content:center;font-weight:700}
+.eq{font-family:var(--mono);background:var(--soft);padding:6px 10px;border-radius:6px;display:inline-block;margin:4px 0}
+
+/* ---- tables ---- */
+.tbl-wrap{overflow-x:auto;margin:20px 0;border:1px solid var(--rule);border-radius:12px;box-shadow:var(--sh-sm)}
+table{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+th,td{border:1px solid var(--rule);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:linear-gradient(180deg,var(--brand),color-mix(in srgb,var(--brand) 76%,#000));color:#fff;font-family:var(--disp);font-weight:700;font-size:.9rem}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--soft) 50%,var(--card))}
+td b{color:var(--brand)}
+
+/* ---- code ---- */
+pre{margin:16px 0;border-radius:12px;overflow:auto;border:1px solid #2c3a30;
+  background:linear-gradient(160deg,#1c2620,#141b16);color:#e9efe6;padding:14px 16px;font-size:13.5px;line-height:1.65}
+pre code{background:none;color:inherit;padding:0;font-family:var(--mono);font-variant-ligatures:none}
+pre .cmt{color:#8fb89a;font-style:italic}
+pre .str{color:#e3b341}
+pre .kw{color:#7fd1c3;font-weight:600}
+.codelead{margin:14px 0 -6px;font-size:.95rem}
+.codelead b{color:var(--brand)}
+
+/* ---- quick recall / cheat ---- */
+.qrevise{margin:26px 0 8px;padding:16px 18px;border-radius:14px;border:1px dashed var(--brand);
+  background:color-mix(in srgb,var(--brand) 7%,var(--card))}
+.qrevise .lab{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--brand)}
+.mnem{font-family:var(--mono);font-size:.92rem;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:4px 10px;display:inline-block;margin:4px 6px 4px 0}
+.mnem b{color:var(--brand)}
+
+.cheat{padding:46px 0 30px}
+.cheat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.cheat-card{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--brand);border-radius:12px;padding:14px 15px;box-shadow:var(--sh-sm);transition:transform .24s var(--ease),box-shadow .24s var(--ease)}
+.cheat-card:hover{transform:translateY(-4px);box-shadow:var(--sh-md)}
+.cheat-card h4{font-family:var(--disp);margin:0 0 .3em;font-size:1.05rem;color:var(--brand)}
+.cheat-card ul{margin:6px 0;padding-left:18px}
+.cheat-card li{margin:6px 0;font-size:.92rem}
+
+/* ---- footer ---- */
+footer{border-top:1px solid var(--rule);margin-top:40px;padding:24px 0 60px;color:var(--muted);font-size:.86rem;text-align:center}
+footer b{color:var(--brand)}
+
+/* ---- zoom lightbox ---- */
+#zoomov{position:fixed;inset:0;z-index:200;display:none;background:rgba(20,15,10,.92);cursor:zoom-out;
+  align-items:center;justify-content:center;touch-action:none}
+#zoomov.on{display:flex}
+#zoomov .stage{max-width:96vw;max-height:88vh;overflow:hidden;cursor:grab}
+#zoomov .stage>*{transform-origin:center center;transition:transform .04s linear}
+#zoomctl{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:201}
+#zoomctl button,#zoomx{font-family:var(--mono);background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);
+  border-radius:10px;width:46px;height:42px;font-size:1.1rem;cursor:pointer}
+#zoomx{position:fixed;top:16px;right:16px;z-index:201}
+#zoomctl button:hover,#zoomx:hover{background:rgba(255,255,255,.3)}
+#zoomx,#zoomctl{display:none}
+#zoomov.on~#zoomx,#zoomov.on~#zoomctl{display:flex}
+
+@media(max-width:560px){
+  body{font-size:16px}
+  .topic h3{font-size:1.3rem}
+  .cover-inner{padding:40px 18px 34px}
+}
+@media(prefers-reduced-motion:reduce){
+  figure.diagram-fig,.cheat-card,.cover .chip{transition:none}
+  figure.diagram-fig:hover,.cheat-card:hover,.cover .chip:hover{transform:none}
+}
+@media print{
+  nav.bar,#zoomov,#zoomctl,#zoomx,.cover-img{display:none!important}
+  body{background:#fff}
+  figure.diagram-fig{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="cover">
+<svg class="cover-img" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#fff" stroke-width="2" stroke-opacity=".4"><line x1="220" y1="130" x2="470" y2="100"/><line x1="220" y1="130" x2="470" y2="200"/><line x1="220" y1="130" x2="470" y2="300"/><line x1="220" y1="130" x2="470" y2="380"/><line x1="220" y1="230" x2="470" y2="100"/><line x1="220" y1="230" x2="470" y2="200"/><line x1="220" y1="230" x2="470" y2="300"/><line x1="220" y1="230" x2="470" y2="380"/><line x1="220" y1="330" x2="470" y2="100"/><line x1="220" y1="330" x2="470" y2="200"/><line x1="220" y1="330" x2="470" y2="300"/><line x1="220" y1="330" x2="470" y2="380"/><line x1="470" y1="100" x2="720" y2="170"/><line x1="470" y1="100" x2="720" y2="290"/><line x1="470" y1="200" x2="720" y2="170"/><line x1="470" y1="200" x2="720" y2="290"/><line x1="470" y1="300" x2="720" y2="170"/><line x1="470" y1="300" x2="720" y2="290"/><line x1="470" y1="380" x2="720" y2="170"/><line x1="470" y1="380" x2="720" y2="290"/></g><circle cx="220" cy="130" r="16" fill="#fff" fill-opacity=".55"/><circle cx="220" cy="230" r="16" fill="#fff" fill-opacity=".55"/><circle cx="220" cy="330" r="16" fill="#fff" fill-opacity=".55"/><circle cx="470" cy="100" r="16" fill="#fff" fill-opacity=".55"/><circle cx="470" cy="200" r="16" fill="#fff" fill-opacity=".55"/><circle cx="470" cy="300" r="16" fill="#fff" fill-opacity=".55"/><circle cx="470" cy="380" r="16" fill="#fff" fill-opacity=".55"/><circle cx="720" cy="170" r="16" fill="#fff" fill-opacity=".55"/><circle cx="720" cy="290" r="16" fill="#fff" fill-opacity=".55"/><circle cx="880" cy="360" r="6" fill="#fff" fill-opacity=".6"/><circle cx="930" cy="330" r="6" fill="#fff" fill-opacity=".6"/><circle cx="960" cy="300" r="6" fill="#fff" fill-opacity=".6"/><circle cx="1000" cy="280" r="6" fill="#fff" fill-opacity=".6"/><circle cx="1040" cy="240" r="6" fill="#fff" fill-opacity=".6"/><circle cx="1080" cy="210" r="6" fill="#fff" fill-opacity=".6"/><circle cx="1110" cy="180" r="6" fill="#fff" fill-opacity=".6"/><line x1="860" y1="380" x2="1130" y2="160" stroke="#fff" stroke-width="3" stroke-opacity=".7"/></svg>
+<div class="cover-inner cover-anim">
+<div class="code">BCG-321-V</div>
+<h1>Machine Learning - I</h1>
+<p class="sub">Supervised, unsupervised and Bayesian learning explained from zero — every algorithm in BCG-321-V with intuition and maths.</p>
+<div class="meta"><span class="chip">3 Credits</span><span class="chip">Theory 75 + Sessional 25</span><span class="chip">4 Units</span><span class="chip">Exam 3 Hours</span></div>
+</div>
+</header>
+<nav class="bar"><div class="wrap"><a href="#u1">U1</a><a href="#u2">U2</a><a href="#u3">U3</a><a href="#u4">U4</a><a href="#cheat">🎯 Cheat</a></div></nav>
+<main class="wrap">
+<section class="unit" id="u1">
+
+  <div class="unit-head">
+    <span class="kicker">Unit I</span>
+    <h2>Introduction to Machine Learning</h2>
+    <p class="lede">From Mitchell's definition to supervised/unsupervised/RL — every concept you need to answer 5–15 mark questions.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       TOPIC 1 — What is Machine Learning?
+  ══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>1 · What is Machine Learning?</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <b>Mitchell's Formal Definition (1997):</b> "A computer program is said to learn from <mark>experience E</mark> with respect to some class of <mark>tasks T</mark> and <mark>performance measure P</mark>, if its performance at tasks in T, as measured by P, improves with experience E."
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Think of teaching a child to recognise <b>roti vs paratha</b>. The <em>task (T)</em> = identify the bread. The <em>experience (E)</em> = seeing hundreds of examples. The <em>performance (P)</em> = how often the child gets it right. More examples → better accuracy. ML works the same way — instead of a child, it's an algorithm.
+    </div>
+
+    <h4>Mitchell's T / P / E — unpacked</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Letter</th><th>Stands for</th><th>Spam-filter example</th><th>Cricket-score predictor</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>T</b></td><td>Task</td><td>Classify email as spam / not-spam</td><td>Predict runs in next over</td></tr>
+          <tr><td><b>P</b></td><td>Performance</td><td>Accuracy (% correct classifications)</td><td>Mean Absolute Error</td></tr>
+          <tr><td><b>E</b></td><td>Experience</td><td>Labelled emails (spam / not-spam)</td><td>Historical match scorecards</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      ML ≠ programming explicit rules. Traditional code: <em>IF subject contains "offer" THEN spam</em>. ML: <em>show 10 000 emails → algorithm figures out the rules itself</em>.
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       TOPIC 2 — Perspectives & Issues
+  ══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>2 · Perspectives &amp; Issues in Machine Learning</h3>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox fill">Overfitting</div>
+        <div class="dbox fill">Bias–Variance Tradeoff</div>
+        <div class="dbox fill">Data Quality</div>
+        <div class="dbox">Too complex model<br>memorises noise</div>
+        <div class="dbox">Competing errors pulled in opposite directions</div>
+        <div class="dbox">Garbage in → garbage out</div>
+      </div>
+      <figcaption><b>Fig 1</b> · Three core ML issues every exam asks about</figcaption>
+    </figure>
+
+    <h4>2a · Overfitting &amp; Underfitting</h4>
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <b>Overfitting</b> <span class="hg">(matlab: model ne training data ratta maar liya)</span> — model learns noise/random fluctuations in training data; performs well on training set but <mark>poorly on unseen data</mark>.<br><br>
+      <b>Underfitting</b> — model is too simple; fails even on training data.
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      A student who <b>memorises all past UPSC papers word-for-word</b> but can't answer a rephrased question = overfitting. A student who didn't study at all = underfitting. The ideal student understands concepts = good generalisation.
+    </div>
+
+    <ul>
+      <li><mark>High training accuracy + low test accuracy</mark> → overfitting signal</li>
+      <li>Fixes: more data, regularisation (L1/L2), pruning, dropout, cross-validation</li>
+      <li>Underfitting fix: increase model complexity, more features, longer training</li>
+    </ul>
+
+    <h4>2b · Bias–Variance Tradeoff</h4>
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <b>Bias</b> = error from wrong assumptions in learning algorithm (underfitting → <mark>high bias</mark>).<br>
+      <b>Variance</b> = error from sensitivity to small training-data fluctuations (overfitting → <mark>high variance</mark>).<br>
+      <b>Total Error = Bias² + Variance + Irreducible Noise</b>
+    </div>
+
+    <div class="dflow">
+      <div class="dbox">Simple Model</div>
+      <span class="darrow">&rarr;</span>
+      <div class="dbox alt">High Bias<br>Low Variance</div>
+      <span class="darrow">&rarr;</span>
+      <div class="dbox ghost">Underfits</div>
+    </div>
+    <br>
+    <div class="dflow">
+      <div class="dbox">Complex Model</div>
+      <span class="darrow">&rarr;</span>
+      <div class="dbox alt">Low Bias<br>High Variance</div>
+      <span class="darrow">&rarr;</span>
+      <div class="dbox ghost">Overfits</div>
+    </div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      Students often say "reduce bias AND variance simultaneously." That's wrong — reducing one typically increases the other. The goal is to find the <b>sweet spot</b> (e.g., via cross-validation or ensemble methods like Random Forest).
+    </div>
+
+    <h4>2c · Data Quality Issues</h4>
+    <ul>
+      <li><b>Missing values</b> — imputation (mean/median/mode) or deletion</li>
+      <li><b>Noisy data</b> — outliers, measurement errors → smoothing, filtering</li>
+      <li><b>Imbalanced classes</b> — e.g., 99% non-fraud, 1% fraud → SMOTE, class weights</li>
+      <li><b>Irrelevant features</b> — feature selection reduces dimensionality</li>
+      <li><b>Insufficient data</b> — model cannot generalise; data augmentation helps</li>
+      <li><mark>Garbage in → garbage out</mark>: no algorithm compensates for bad data</li>
+    </ul>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Imagine training a Zomato delivery-time predictor on data where half the timestamps are wrong. Even the best algorithm will give useless predictions. Clean data &gt; fancy algorithm.
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       TOPIC 3 — Types of Machine Learning
+  ══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>3 · Types of Machine Learning</h3>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox fill">Supervised Learning</div>
+        <div class="dbox fill">Unsupervised Learning</div>
+        <div class="dbox fill">Reinforcement Learning</div>
+        <div class="dbox">Labelled data<br>(input + correct output)</div>
+        <div class="dbox">Unlabelled data<br>(find hidden patterns)</div>
+        <div class="dbox">Agent + Environment<br>+ Reward signal</div>
+        <div class="dbox alt">Classification<br>Regression</div>
+        <div class="dbox alt">Clustering<br>Dimensionality Reduction</div>
+        <div class="dbox alt">Game AI<br>Robot control</div>
+      </div>
+      <figcaption><b>Fig 2</b> · Three paradigms of ML — structure, data type, output</figcaption>
+    </figure>
+
+    <h4>3a · Supervised Learning</h4>
+    <div class="box def">
+      <span class="lab">Definition</span>
+      Algorithm learns from <mark>labelled training examples</mark> — each input X is paired with correct output Y. Goal: learn a mapping f(X) → Y that generalises to new inputs.
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Like a student solving practice problems <b>with an answer key</b>. The teacher (label) corrects each answer. Over time the student (model) learns the pattern.
+    </div>
+
+    <ul>
+      <li><b>Classification</b> — output is a discrete class label
+        <ul>
+          <li>Spam vs. not-spam email</li>
+          <li>Tumour: malignant or benign</li>
+          <li>Algorithms: Logistic Regression, Decision Tree, SVM, KNN, Naïve Bayes</li>
+        </ul>
+      </li>
+      <li><b>Regression</b> — output is a continuous value
+        <ul>
+          <li>House price prediction, stock closing price</li>
+          <li>Algorithms: Linear Regression, Polynomial Regression, Random Forest Regressor</li>
+        </ul>
+      </li>
+    </ul>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Aspect</th><th>Classification</th><th>Regression</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Output type</td><td>Discrete (categories)</td><td>Continuous (numbers)</td></tr>
+          <tr><td>Example</td><td>Is email spam? Yes/No</td><td>What is the price? ₹45 000</td></tr>
+          <tr><td>Metric</td><td>Accuracy, F1-score</td><td>MSE, MAE, R²</td></tr>
+          <tr><td>Common algorithms</td><td>SVM, Decision Tree</td><td>Linear Regression, SVR</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>3b · Unsupervised Learning</h4>
+    <div class="box def">
+      <span class="lab">Definition</span>
+      Algorithm receives <mark>only inputs X — no labels</mark>. Goal: discover hidden structure, patterns, or groupings in raw data.
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Imagine a Jio customer analyst handed a million user records with no categories. She groups users by usage patterns (heavy streamer, budget caller, data hoarder) without anyone telling her the group names. That's clustering — unsupervised learning in action.
+    </div>
+
+    <ul>
+      <li><b>Clustering</b> — group similar data points
+        <ul>
+          <li>Customer segmentation, document grouping</li>
+          <li>Algorithms: K-Means, DBSCAN, Hierarchical Clustering</li>
+        </ul>
+      </li>
+      <li><b>Dimensionality Reduction</b> — reduce features while retaining information
+        <ul>
+          <li>PCA (Principal Component Analysis), t-SNE, Autoencoders</li>
+          <li>Used for visualisation, compression, noise removal</li>
+        </ul>
+      </li>
+      <li><b>Association Rule Mining</b> — find co-occurrence rules
+        <ul>
+          <li>"Customers who buy bread also buy butter" — Market Basket Analysis</li>
+          <li>Apriori algorithm</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h4>3c · Reinforcement Learning (RL)</h4>
+    <div class="box def">
+      <span class="lab">Definition</span>
+      An <mark>agent</mark> interacts with an <mark>environment</mark>, takes actions, receives <mark>rewards (positive) or penalties (negative)</mark>, and learns a policy to maximise cumulative reward over time.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox fill">Agent</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Action (a)</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Environment</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">State (s') + Reward (r)</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Agent</div>
+      </div>
+      <figcaption><b>Fig 3</b> · RL feedback loop — agent acts, environment responds</figcaption>
+    </figure>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Teaching a dog tricks with <b>biscuits and scolding</b>. The dog (agent) tries actions; a correct sit gets a biscuit (reward +1); jumping on the owner gets a scold (reward −1). Over many trials, the dog learns the best policy — exactly how RL works.
+    </div>
+
+    <ul>
+      <li>Key terms: <mark>state</mark>, action, reward, policy (π), value function (V), Q-function</li>
+      <li>Examples: AlphaGo (board game), self-driving car steering, robot arm control, stock trading bot</li>
+      <li>Algorithms: Q-Learning, Deep Q-Network (DQN), Policy Gradient, REINFORCE</li>
+    </ul>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Supervised</th><th>Unsupervised</th><th>Reinforcement</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Labels</td><td>Required (labelled data)</td><td>Not required</td><td>Not required (reward signal)</td></tr>
+          <tr><td>Feedback</td><td>Immediate (correct answer)</td><td>None</td><td>Delayed reward</td></tr>
+          <tr><td>Goal</td><td>Predict output</td><td>Find structure</td><td>Maximise cumulative reward</td></tr>
+          <tr><td>Example</td><td>Spam filter</td><td>Customer segments</td><td>Chess-playing AI</td></tr>
+          <tr><td>Human analogy</td><td>Student with answer key</td><td>Explorer mapping new land</td><td>Child learning to walk by trial</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      Semi-supervised learning (uses <em>few labels + lots of unlabelled data</em>) and self-supervised learning (creates its own labels from raw data — used in GPT) are sometimes asked as bonus types. Don't confuse them with the main three.
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       TOPIC 4 — Data Representations
+  ══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>4 · Data Representations</h3>
+
+    <h4>4a · Numerical / Feature Vector Representation</h4>
+    <div class="box def">
+      <span class="lab">Definition</span>
+      Each data point (object/sample) is represented as a <mark>feature vector</mark> — an ordered list of numerical values, one per attribute. All rows form a <mark>feature matrix X</mark> of shape (n_samples × n_features).
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(5,1fr)">
+        <div class="dbox ghost"><span class="dlabel">Sample</span></div>
+        <div class="dbox ghost"><span class="dlabel">Age</span></div>
+        <div class="dbox ghost"><span class="dlabel">Income</span></div>
+        <div class="dbox ghost"><span class="dlabel">Hours/week</span></div>
+        <div class="dbox ghost"><span class="dlabel">Label Y</span></div>
+        <div class="dbox">x₁</div>
+        <div class="dbox">25</div>
+        <div class="dbox">50 000</div>
+        <div class="dbox">40</div>
+        <div class="dbox alt">1</div>
+        <div class="dbox">x₂</div>
+        <div class="dbox">32</div>
+        <div class="dbox">75 000</div>
+        <div class="dbox">35</div>
+        <div class="dbox alt">0</div>
+      </div>
+      <figcaption><b>Fig 4</b> · Feature matrix — rows = samples, columns = features, last col = label</figcaption>
+    </figure>
+
+    <ul>
+      <li><b>Feature</b> <span class="hg">(matlab: attribute/column)</span> — measurable property of a sample</li>
+      <li><b>Feature vector</b>: x = [x₁, x₂, … , xₙ] ∈ ℝⁿ</li>
+      <li><b>Feature engineering</b> — creating better features from raw data (e.g., "age × income" as interaction term)</li>
+      <li><b>Categorical features</b> must be encoded: One-Hot Encoding, Label Encoding, Ordinal Encoding</li>
+      <li><b>Normalisation / Standardisation</b> — scale features to same range (Min-Max: [0,1]; Z-score: mean=0, std=1)</li>
+    </ul>
+
+    <p class="codelead"><b>1 ·</b> Feature vector in Python (NumPy)</p>
+    <pre><code>import numpy as np
+
+# Feature matrix: 3 samples, 3 features
+X = np.array([
+    [25, 50000, 40],
+    [32, 75000, 35],
+    [45, 90000, 50]
+])
+
+# Label vector
+y = np.array([0, 1, 1])
+
+print("Shape:", X.shape)   # (3, 3)
+print("Feature vector x1:", X[0])  # [25 50000 40]
+</code></pre>
+
+    <h4>4b · Graph Representation</h4>
+    <div class="box def">
+      <span class="lab">Definition</span>
+      Data represented as a <mark>graph G = (V, E)</mark> where V = vertices (nodes, entities) and E = edges (relationships). Used when relationships between entities are as important as the entities themselves.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox fill">User A</div>
+        <div class="dbox fill">User B</div>
+        <div class="dbox fill">User C</div>
+        <div class="dbox alt">follows →</div>
+        <div class="dbox alt">← follows</div>
+        <div class="dbox alt">friends ↔</div>
+        <div class="dbox ghost">Node feature:<br>age, location</div>
+        <div class="dbox ghost">Edge feature:<br>since date</div>
+        <div class="dbox ghost">Graph-level:<br>community</div>
+      </div>
+      <figcaption><b>Fig 5</b> · Social network as graph — nodes=users, edges=relationships</figcaption>
+    </figure>
+
+    <ul>
+      <li><b>Directed graph</b> — edges have direction (Twitter follow); <b>Undirected</b> — bidirectional (Facebook friend)</li>
+      <li><b>Weighted graph</b> — edges have numeric weight (road distance, transaction amount)</li>
+      <li><b>Adjacency matrix</b> — n×n matrix; A[i][j]=1 if edge exists between node i and j</li>
+      <li><b>Adjacency list</b> — dictionary of neighbour lists; efficient for sparse graphs</li>
+      <li><b>Graph Neural Networks (GNNs)</b> — ML directly on graph-structured data</li>
+    </ul>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Representation</th><th>Best for</th><th>Example use-case</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Feature vectors (matrix)</td><td>Independent samples, tabular data</td><td>House price, iris classification</td></tr>
+          <tr><td>Graph (V, E)</td><td>Relational / networked data</td><td>Social network, molecule structure, knowledge graph</td></tr>
+          <tr><td>Sequence</td><td>Ordered temporal data</td><td>Time-series, NLP (text), audio</td></tr>
+          <tr><td>Image (pixel matrix)</td><td>Spatial 2D data</td><td>CNN for medical imaging, face recognition</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      WhatsApp group chat = graph. Each person = node. Each "who has each other's number" = edge. If you want to predict who will message whom next, a graph representation captures the social structure that a plain table of phone numbers cannot.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Social-network friend suggestions &amp; molecule property prediction</b> — LinkedIn/Facebook model users as graph nodes to recommend "people you may know", and Graph Neural Networks predict drug-molecule properties from atom-bond graphs in pharmaceutical research.</div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       TOPIC 5 — Applications of Machine Learning
+  ══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>5 · Applications of Machine Learning</h3>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="dbox fill">Healthcare</div>
+        <div class="dbox fill">Finance</div>
+        <div class="dbox fill">NLP</div>
+        <div class="dbox fill">Vision</div>
+        <div class="dbox">Disease diagnosis<br>Drug discovery</div>
+        <div class="dbox">Fraud detection<br>Credit scoring</div>
+        <div class="dbox">Chatbots<br>Sentiment analysis</div>
+        <div class="dbox">Face recognition<br>Object detection</div>
+        <div class="dbox alt">Recommendation</div>
+        <div class="dbox alt">Autonomous Vehicles</div>
+        <div class="dbox alt">Robotics</div>
+        <div class="dbox alt">Search Engines</div>
+      </div>
+      <figcaption><b>Fig 6</b> · ML application domains — exam-favourite examples</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Domain</th><th>ML Type used</th><th>Indian/everyday example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Email Spam Filtering</td><td>Supervised (Classification)</td><td>Gmail's spam folder</td></tr>
+          <tr><td>Product Recommendation</td><td>Unsupervised + Collaborative Filtering</td><td>Amazon / Flipkart "you may also like"</td></tr>
+          <tr><td>Medical Diagnosis</td><td>Supervised (Classification/Regression)</td><td>AI detecting diabetic retinopathy from eye scans</td></tr>
+          <tr><td>Fraud Detection</td><td>Supervised / Anomaly Detection</td><td>Paytm / UPI transaction anomaly alert</td></tr>
+          <tr><td>Speech Recognition</td><td>Supervised (Deep Learning)</td><td>Google Assistant, Alexa, Siri</td></tr>
+          <tr><td>Customer Segmentation</td><td>Unsupervised (Clustering)</td><td>Jio grouping subscribers by usage pattern</td></tr>
+          <tr><td>Self-Driving Cars</td><td>Reinforcement + Supervised</td><td>Tesla Autopilot</td></tr>
+          <tr><td>Natural Language Processing</td><td>Supervised + Self-supervised</td><td>ChatGPT, Google Translate</td></tr>
+          <tr><td>Stock Price Prediction</td><td>Supervised (Regression)</td><td>Zerodha / Groww analytics</td></tr>
+          <tr><td>Image Recognition</td><td>Supervised (CNN)</td><td>Aadhaar face match, DigiLocker document scan</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      For 10/15 mark questions on applications, mention: (1) the domain, (2) ML type used, (3) specific algorithm if known, (4) real product/company. Examiners reward concrete examples over vague statements.
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       QUICK RECALL
+  ══════════════════════════════════════════════════════════ -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick recall</span>
+
+    <b>Mitchell's T/P/E</b> — Task, Performance, Experience<br>
+    <span class="mnem"><b>TPE</b> → "The Program Evolves"</span>
+    <br><br>
+
+    <b>3 Types of ML</b> — Supervised · Unsupervised · Reinforcement<br>
+    <span class="mnem"><b>SUR</b> → "Students Understand Results"</span>
+    <br><br>
+
+    <b>Overfitting fixes</b> — More data · Regularisation · Pruning · Dropout · Cross-validation<br>
+    <span class="mnem"><b>MRPDC</b> → "More Rules, Please Don't Cram"</span>
+    <br><br>
+
+    <b>Data Quality Issues</b> — Missing · Noisy · Imbalanced · Irrelevant · Insufficient<br>
+    <span class="mnem"><b>MNIII</b> → "Many Noisy Items Impede Intelligence"</span>
+    <br><br>
+
+    <b>Bias vs Variance</b>:<br>
+    High Bias = Underfitting (simple model, consistent but wrong)<br>
+    High Variance = Overfitting (complex model, inconsistent)<br>
+    <span class="mnem"><b>BU · VO</b> → Bias-Underfits · Variance-Overfits</span>
+    <br><br>
+
+    <b>Graph G = (V, E)</b> — Vertices (entities) + Edges (relationships)<br>
+    <span class="mnem"><b>VERtex + EDge</b> → "VERED" (like 'varied' data)</span>
+    <br><br>
+
+    <b>Feature Vector</b> — x = [x₁, x₂, … , xₙ] ∈ ℝⁿ | Feature Matrix X: shape (n_samples, n_features)
+  </div>
+
+</section>
+
+<section class="unit" id="u2">
+
+  <div class="unit-head">
+    <span class="kicker">Unit II</span>
+    <h2>Supervised Learning — Regression &amp; Classification</h2>
+    <p class="lede">Teaching a machine using labelled examples — every algorithm here learns a function f(x)→y from training data.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  1. BIG PICTURE                                        -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Supervised Learning — Big Picture</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Labelled<br>Training Data<br><span class="dlabel">(X, y)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Learning<br>Algorithm</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Model<br>f(x)</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Predict<br>ŷ on new X</div>
+      </div>
+      <figcaption><b>Fig 1</b> · Supervised learning pipeline</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Supervised learning</mark>: given a dataset of (input, correct-answer) pairs, learn a mapping that generalises to unseen inputs.
+    </div>
+
+    <ul>
+      <li><b>Regression</b> — output is a <mark>continuous number</mark> (e.g., house price, temperature)</li>
+      <li><b>Classification</b> — output is a <mark>discrete class label</mark> (spam/not-spam, digit 0–9)</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Like a student who studies past exam papers <em>with answer keys</em> (training data) and then attempts a new paper (test data). Teacher = loss function that marks wrong answers.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  2. k-NN                                               -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>k-Nearest Neighbours (k-NN)</h3>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(5,1fr)">
+        <div class="dbox ghost">o</div>
+        <div class="dbox alt">x</div>
+        <div class="dbox ghost">o</div>
+        <div class="dbox ghost">o</div>
+        <div class="dbox ghost">o</div>
+        <div class="dbox alt">x</div>
+        <div class="dbox fill">?</div>
+        <div class="dbox alt">x</div>
+        <div class="dbox ghost">o</div>
+        <div class="dbox ghost">o</div>
+        <div class="dbox ghost">o</div>
+        <div class="dbox alt">x</div>
+        <div class="dbox ghost">o</div>
+        <div class="dbox ghost">o</div>
+        <div class="dbox ghost">o</div>
+      </div>
+      <figcaption><b>Fig 2</b> · <b>?</b> = unknown point; circled 3 nearest are all <b>x</b> → predicted class x (k=3)</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>k-NN</mark> is a <em>lazy learner</em> <span class="hg">(matlab — training mein kuch nahi seekhta, sab kuch prediction time par karta hai)</span>. To classify a new point, find its k nearest training points and take a majority vote (classification) or average (regression).
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Moving to a new city — you judge the area by the k closest neighbours' lifestyle. Posh neighbours → posh area. Ditto for data points.
+    </div>
+
+    <h4>Distance Metrics</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Metric</th><th>Formula</th><th>Use when</th></tr></thead>
+        <tbody>
+          <tr><td><mark>Euclidean</mark></td><td>√Σ(xᵢ−yᵢ)²</td><td>Continuous, same scale features</td></tr>
+          <tr><td><mark>Manhattan</mark></td><td>Σ|xᵢ−yᵢ|</td><td>Grid-like data, outlier-robust</td></tr>
+          <tr><td><mark>Minkowski</mark></td><td>(Σ|xᵢ−yᵢ|ᵖ)^(1/p)</td><td>Generalises both (p=2→Euclidean)</td></tr>
+          <tr><td><mark>Hamming</mark></td><td>Count of differing positions</td><td>Categorical / binary features</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Choosing k</h4>
+    <ul>
+      <li><b>Small k</b> (e.g., k=1) → low bias, high variance → <mark>overfitting</mark>, noisy boundaries</li>
+      <li><b>Large k</b> → high bias, low variance → <mark>underfitting</mark>, smooth but wrong boundaries</li>
+      <li>Rule of thumb: try <strong>k = √n</strong> (n = training samples); tune via cross-validation</li>
+      <li>Prefer <b>odd k</b> for binary classification to avoid ties</li>
+    </ul>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      k-NN has <strong>no training phase</strong> — all computation is at prediction time. It is <em>not</em> "trained". Memory and time complexity are O(n) per query.
+    </div>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      Always <mark>normalise features</mark> before k-NN — otherwise a feature with large numeric range (salary in lakhs vs age in years) dominates distance.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Recommender systems &amp; handwriting recognition</b> — k-NN powers "users like you also bought" item-based recommenders and is a classic baseline for classifying handwritten digits in the MNIST dataset by comparing pixel patterns to nearest labelled examples.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  3. DECISION TREES                                     -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Decision Trees</h3>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox fill">Root: Outlook?</div>
+        <div class="dgrid" style="grid-template-columns:repeat(3,1fr);margin-top:.5rem">
+          <div class="dbox">Sunny<br><span class="dlabel">→ Humidity?</span></div>
+          <div class="dbox alt">Overcast<br><span class="dlabel">→ YES</span></div>
+          <div class="dbox">Rainy<br><span class="dlabel">→ Wind?</span></div>
+        </div>
+      </div>
+      <figcaption><b>Fig 3</b> · Classic Play-Tennis decision tree (root splits on best feature)</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <mark>decision tree</mark> is a flowchart-like model where each internal node tests a feature, each branch is a possible value, and each leaf is a class label (or value for regression).
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Like "20 Questions" game — ask yes/no questions about a cricket match (pitch, weather, opposition) to decide: "Will India win?" Each question splits possibilities into smaller groups.
+    </div>
+
+    <h4>Entropy — Measuring Impurity</h4>
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Entropy</mark> H(S) measures disorder in a set S. Pure set (all one class) → H=0. Mixed 50-50 → H=1 (maximum).
+    </div>
+    <div class="steps">
+      <div class="step">Formula: <span class="eq">H(S) = −Σ pᵢ log₂(pᵢ)</span></div>
+      <div class="step">Example: 9 yes, 5 no → p₊=9/14, p₋=5/14 → <span class="eq">H = −(9/14)log₂(9/14) − (5/14)log₂(5/14) ≈ 0.940</span></div>
+    </div>
+
+    <h4>Information Gain (IG)</h4>
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Information Gain</mark> = reduction in entropy after splitting on a feature A.
+    </div>
+    <div class="steps">
+      <div class="step">Formula: <span class="eq">IG(S, A) = H(S) − Σᵥ (|Sᵥ|/|S|) · H(Sᵥ)</span></div>
+      <div class="step">Pick the feature with the <b>highest IG</b> as the split node</div>
+    </div>
+
+    <h4>ID3 Algorithm — Core Idea</h4>
+    <ul>
+      <li><b>I</b>terative <b>D</b>ichotomiser <b>3</b> — builds tree top-down, greedy</li>
+      <li>At each node: compute IG for every remaining feature → pick highest</li>
+      <li>Recurse on each subset; stop when: all same class, no features left, or set is empty</li>
+      <li>ID3 uses <mark>entropy + information gain</mark>; C4.5 uses gain ratio; CART uses <mark>Gini impurity</mark></li>
+    </ul>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Property</th><th>ID3</th><th>CART</th></tr></thead>
+        <tbody>
+          <tr><td>Split criterion</td><td>Information Gain</td><td>Gini Impurity</td></tr>
+          <tr><td>Output tree</td><td>Multi-way</td><td>Binary</td></tr>
+          <tr><td>Handles numeric</td><td>No (categorical only)</td><td>Yes</td></tr>
+          <tr><td>Pruning</td><td>No</td><td>Cost-complexity pruning</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Entropy formula uses log base <strong>2</strong> (gives bits). Some books use natural log (gives nats). Always clarify which base is asked; the base only scales the values, not the ranking of features.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Loan / credit approval &amp; medical diagnosis</b> — banks use decision trees to approve or reject loan applications because the if-then rules are transparent and auditable, and clinicians use them to support diagnostic decisions from patient symptoms.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  4. NAIVE BAYES                                        -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Naive Bayes Classifier</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Features<br>x₁, x₂, …, xₙ</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Bayes<br>Theorem</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">P(class | x)<br>→ argmax</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Predicted<br>Class</div>
+      </div>
+      <figcaption><b>Fig 4</b> · Naive Bayes decision flow</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Bayes Theorem</mark>: <span class="eq">P(C|X) = P(X|C) · P(C) / P(X)</span> where C = class, X = features.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Spam filter: you already know what fraction of emails are spam (prior). Given a new email with words "lottery", "winner", "free" — how likely is it spam? Naive Bayes multiplies per-word probabilities like they're independent cricket players — team score = product of individual scores.
+    </div>
+
+    <h4>The "Naive" Assumption</h4>
+    <ul>
+      <li><mark>Conditional independence</mark>: given class C, all features x₁…xₙ are independent</li>
+      <li>So: <span class="eq">P(X|C) = P(x₁|C) · P(x₂|C) · … · P(xₙ|C)</span></li>
+      <li>This is almost never true in real data — but the classifier works surprisingly well anyway</li>
+    </ul>
+
+    <h4>Decision Rule</h4>
+    <div class="steps">
+      <div class="step">Compute <span class="eq">P(C=k|X) ∝ P(C=k) · Π P(xᵢ|C=k)</span> for each class k</div>
+      <div class="step">Predict the class with highest posterior: <span class="eq">ŷ = argmax_k P(C=k) · Π P(xᵢ|C=k)</span></div>
+    </div>
+
+    <h4>Variants</h4>
+    <ul>
+      <li><b>Gaussian NB</b> — continuous features, assumes normal distribution per class</li>
+      <li><b>Multinomial NB</b> — word counts (text classification)</li>
+      <li><b>Bernoulli NB</b> — binary features (word present/absent)</li>
+    </ul>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      If any P(xᵢ|C) = 0 (feature never seen for that class), the whole product becomes 0. Fix: <mark>Laplace smoothing</mark> — add 1 to every count so no probability is zero.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Email spam filters &amp; sentiment analysis</b> — Naive Bayes is the classic engine behind spam detection (it underpins classic Bayesian filters like <mark>SpamAssassin</mark> and Paul Graham&apos;s 2002 &quot;A Plan for Spam&quot; word-based approach) and is widely used to tag product reviews or tweets as positive/negative.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  5. LINEAR REGRESSION                                  -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Linear Regression</h3>
+
+    <figure class="diagram-fig">
+      <svg viewBox="0 0 320 200" style="background:#f8f9fa;border-radius:6px">
+        <!-- Axes -->
+        <line x1="40" y1="170" x2="300" y2="170" stroke="#888" stroke-width="1.5"/>
+        <line x1="40" y1="170" x2="40" y2="20" stroke="#888" stroke-width="1.5"/>
+        <text x="305" y="174" font-size="12" fill="#555">x</text>
+        <text x="28" y="18" font-size="12" fill="#555">y</text>
+        <!-- Data points -->
+        <circle cx="70"  cy="145" r="4" fill="#5b8dd9"/>
+        <circle cx="100" cy="130" r="4" fill="#5b8dd9"/>
+        <circle cx="130" cy="115" r="4" fill="#5b8dd9"/>
+        <circle cx="160" cy="100" r="4" fill="#5b8dd9"/>
+        <circle cx="190" cy="88"  r="4" fill="#5b8dd9"/>
+        <circle cx="220" cy="72"  r="4" fill="#5b8dd9"/>
+        <circle cx="250" cy="60"  r="4" fill="#5b8dd9"/>
+        <circle cx="280" cy="48"  r="4" fill="#5b8dd9"/>
+        <!-- Regression line -->
+        <line x1="55" y1="153" x2="295" y2="42" stroke="#e05252" stroke-width="2.2"/>
+        <!-- Residual example -->
+        <line x1="160" y1="100" x2="160" y2="93" stroke="#e0a030" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <text x="165" y="98" font-size="9" fill="#c07000">residual</text>
+        <text x="195" y="65" font-size="11" fill="#e05252" font-style="italic">ŷ = β₀ + β₁x</text>
+        <text x="48" y="190" font-size="10" fill="#666">0</text>
+      </svg>
+      <figcaption><b>Fig 5</b> · Regression line (red) minimises sum of squared residuals (orange dashes)</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Linear Regression</mark> fits a straight line <span class="eq">ŷ = β₀ + β₁x₁ + … + βₙxₙ</span> through data to minimise prediction error.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Like drawing the best-fit line through your scatter plot in school — the line minimises total vertical distance from all points. Used by Zomato to predict delivery time from distance.
+    </div>
+
+    <h4>Least Squares — Objective</h4>
+    <div class="steps">
+      <div class="step">Residual for point i: <span class="eq">eᵢ = yᵢ − ŷᵢ</span></div>
+      <div class="step">Cost (RSS): <span class="eq">J(β) = Σ eᵢ² = Σ (yᵢ − β₀ − β₁xᵢ)²</span></div>
+      <div class="step">Closed-form solution: <span class="eq">β = (XᵀX)⁻¹ Xᵀy</span></div>
+    </div>
+
+    <h4>Key Formulas (Simple Linear Regression)</h4>
+    <div class="steps">
+      <div class="step">Slope: <span class="eq">β₁ = Σ(xᵢ−x̄)(yᵢ−ȳ) / Σ(xᵢ−x̄)²</span></div>
+      <div class="step">Intercept: <span class="eq">β₀ = ȳ − β₁x̄</span></div>
+    </div>
+
+    <h4>Assumptions (LINE)</h4>
+    <ul>
+      <li><b>L</b>inearity — true relationship is linear</li>
+      <li><b>I</b>ndependence — errors are independent</li>
+      <li><b>N</b>ormal errors — residuals normally distributed</li>
+      <li><b>E</b>qual variance — homoscedasticity</li>
+    </ul>
+    <div class="box tip"><span class="lab">Good to know</span>
+      Mnemonic for assumptions: <strong>LINE</strong> (Linearity, Independence, Normality, Equal variance). Check with residual plots before trusting the model.
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      R² (coefficient of determination) measures goodness of fit (0–1). High R² does NOT mean causation. Outliers can heavily distort the least-squares line.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>House-price &amp; sales forecasting</b> — real-estate platforms estimate property prices from features like area and location, and retailers project next-quarter sales from past trends, using linear regression as the baseline model.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  6. LOGISTIC REGRESSION                                -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Logistic Regression</h3>
+
+    <figure class="diagram-fig">
+      <svg viewBox="0 0 320 200" style="background:#f8f9fa;border-radius:6px">
+        <!-- Axes -->
+        <line x1="30" y1="170" x2="300" y2="170" stroke="#888" stroke-width="1.5"/>
+        <line x1="30" y1="170" x2="30"  y2="10"  stroke="#888" stroke-width="1.5"/>
+        <text x="304" y="174" font-size="11" fill="#555">z</text>
+        <text x="15"  y="12"  font-size="11" fill="#555">σ</text>
+        <!-- y=1 and y=0 lines -->
+        <line x1="30" y1="25"  x2="300" y2="25"  stroke="#ccc" stroke-dasharray="4,3" stroke-width="1"/>
+        <line x1="30" y1="160" x2="300" y2="160" stroke="#ccc" stroke-dasharray="4,3" stroke-width="1"/>
+        <text x="303" y="28"  font-size="9" fill="#888">1</text>
+        <text x="303" y="163" font-size="9" fill="#888">0</text>
+        <!-- Sigmoid curve points (z from -6 to 6 mapped to x=30..300) -->
+        <polyline fill="none" stroke="#5b8dd9" stroke-width="2.5"
+          points="30,158 55,156 80,150 100,142 115,132 130,118 150,95 165,78 180,65 200,50 220,40 250,30 280,27 300,26"/>
+        <!-- 0.5 line -->
+        <line x1="30" y1="92" x2="300" y2="92" stroke="#e05252" stroke-dasharray="5,3" stroke-width="1"/>
+        <text x="33" y="88" font-size="9" fill="#e05252">0.5</text>
+        <text x="130" y="190" font-size="10" fill="#555">σ(z) = 1/(1+e⁻ᶻ)</text>
+      </svg>
+      <figcaption><b>Fig 6</b> · Sigmoid function squashes any real z into (0,1) — read as probability</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Logistic Regression</mark> is a <em>classification</em> algorithm (despite the name). It applies a <mark>sigmoid</mark> function to a linear combination of features to output P(y=1|x) ∈ (0,1).
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Linear regression gives you a number from −∞ to +∞. Logistic squashes it into 0–1 with an S-shaped curve (sigmoid). Think of it as: "How confident am I that this WhatsApp message is spam?" — 0% to 100%.
+    </div>
+
+    <h4>Model &amp; Decision</h4>
+    <div class="steps">
+      <div class="step">Linear combination: <span class="eq">z = β₀ + β₁x₁ + … + βₙxₙ</span></div>
+      <div class="step">Sigmoid: <span class="eq">σ(z) = 1 / (1 + e⁻ᶻ)</span> → gives P(y=1|x)</div>
+      <div class="step">Predict class 1 if <span class="eq">σ(z) ≥ 0.5</span> (i.e., z ≥ 0), else class 0</div>
+    </div>
+
+    <h4>Loss Function — Log-Loss (Binary Cross Entropy)</h4>
+    <div class="steps">
+      <div class="step"><span class="eq">L = −(1/n) Σ [ yᵢ log(ŷᵢ) + (1−yᵢ) log(1−ŷᵢ) ]</span></div>
+      <div class="step">No closed form — minimised via <mark>Gradient Descent</mark></div>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Logistic Regression is a <strong>classifier</strong>, NOT a regression model. It predicts class probabilities, not continuous values. The word "regression" refers to the underlying linear equation, not the output type.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Aspect</th><th>Linear Regression</th><th>Logistic Regression</th></tr></thead>
+        <tbody>
+          <tr><td>Output</td><td>Continuous (−∞, +∞)</td><td>Probability [0, 1]</td></tr>
+          <tr><td>Task</td><td>Regression</td><td>Classification</td></tr>
+          <tr><td>Loss</td><td>Mean Squared Error</td><td>Log-Loss (Cross-Entropy)</td></tr>
+          <tr><td>Activation</td><td>None (identity)</td><td>Sigmoid</td></tr>
+          <tr><td>Decision boundary</td><td>N/A</td><td>Linear hyperplane</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Click-through &amp; disease-risk prediction</b> — ad and search platforms use logistic regression to predict whether a user will click an ad, and medical models use it to estimate a patient's probability of a condition (e.g., heart-disease risk).</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  7. SVM                                                -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Support Vector Machines (SVM)</h3>
+
+    <figure class="diagram-fig">
+      <svg viewBox="0 0 320 200" style="background:#f8f9fa;border-radius:6px">
+        <!-- Positive class dots -->
+        <circle cx="220" cy="50"  r="6" fill="#5b8dd9"/>
+        <circle cx="250" cy="80"  r="6" fill="#5b8dd9"/>
+        <circle cx="240" cy="35"  r="6" fill="#5b8dd9"/>
+        <circle cx="280" cy="60"  r="6" fill="#5b8dd9"/>
+        <!-- Negative class dots -->
+        <circle cx="60"  cy="130" r="6" fill="#e05252"/>
+        <circle cx="90"  cy="155" r="6" fill="#e05252"/>
+        <circle cx="70"  cy="110" r="6" fill="#e05252"/>
+        <circle cx="110" cy="145" r="6" fill="#e05252"/>
+        <!-- Decision boundary -->
+        <line x1="130" y1="20" x2="190" y2="185" stroke="#333" stroke-width="2.5"/>
+        <!-- Margins -->
+        <line x1="105" y1="20" x2="165" y2="185" stroke="#888" stroke-width="1.2" stroke-dasharray="5,3"/>
+        <line x1="155" y1="20" x2="215" y2="185" stroke="#888" stroke-width="1.2" stroke-dasharray="5,3"/>
+        <!-- Support vectors highlighted -->
+        <circle cx="110" cy="145" r="9" fill="none" stroke="#e05252" stroke-width="2"/>
+        <circle cx="220" cy="50"  r="9" fill="none" stroke="#5b8dd9" stroke-width="2"/>
+        <!-- Margin brace -->
+        <text x="158" y="100" font-size="10" fill="#333" font-weight="bold">←margin→</text>
+        <text x="145" y="190" font-size="9" fill="#333">max-margin hyperplane</text>
+      </svg>
+      <figcaption><b>Fig 7</b> · SVM finds the hyperplane with maximum margin; circled = support vectors</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>SVM</mark> finds the <mark>maximum-margin hyperplane</mark> that separates two classes. <mark>Support vectors</mark> are the training points closest to the hyperplane — they alone define it.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Imagine drawing a line between boys and girls on a cricket ground. SVM draws the line that is as far as possible from the nearest boy AND the nearest girl — maximising "safety margin". The boys/girls right at the boundary edge are the support vectors.
+    </div>
+
+    <h4>Key Concepts</h4>
+    <ul>
+      <li><b>Hyperplane</b>: <span class="eq">wᵀx + b = 0</span></li>
+      <li><b>Margin</b> = distance between the two margin hyperplanes = <span class="eq">2 / ‖w‖</span></li>
+      <li>Maximising margin ≡ minimising <span class="eq">‖w‖²/2</span> → quadratic optimisation</li>
+      <li><b>Hard-margin SVM</b>: assumes linearly separable data (no misclassification allowed)</li>
+      <li><b>Soft-margin SVM</b>: allows some misclassification via <mark>slack variables ξ</mark> and hyperparameter <b>C</b></li>
+    </ul>
+
+    <h4>Hyperparameter C</h4>
+    <ul>
+      <li>Large C → narrow margin, fewer errors, may <mark>overfit</mark></li>
+      <li>Small C → wider margin, more errors, may <mark>underfit</mark></li>
+    </ul>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Only <strong>support vectors</strong> matter for the decision boundary — removing non-support-vector training points does NOT change the hyperplane. This is SVM's key advantage over Logistic Regression.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Image &amp; text classification, bioinformatics</b> — SVMs were a leading method for handwritten-digit and face recognition, document/text categorisation, and protein/gene classification, performing strongly even on high-dimensional data.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  8. KERNEL METHODS                                     -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Nonlinearity &amp; Kernel Methods</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Input Space<br>x ∈ ℝⁿ<br><span class="dlabel">(not separable)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Φ(x)<br>Feature Map</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Feature Space ℝᵐ<br><span class="dlabel">(linearly separable)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Linear SVM<br>Decision</div>
+      </div>
+      <figcaption><b>Fig 8</b> · Kernel trick maps data to higher dimension without computing Φ explicitly</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      The <mark>kernel trick</mark>: compute the dot product Φ(x)·Φ(z) in a high-dimensional feature space using only a <mark>kernel function K(x,z)</mark> — without ever computing Φ explicitly. Avoids the "curse of dimensionality".
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      XY-plot mein points ek circle mein hain — linear line se separate nahi hote. Unhe 3D mein uthao (add z = x²+y²) — tab ek flat plane se alag kar sakte ho. Kernel trick does this jump to higher dimensions "for free" mathematically.
+    </div>
+
+    <h4>Common Kernel Functions</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Kernel</th><th>Formula K(x,z)</th><th>Best for</th></tr></thead>
+        <tbody>
+          <tr><td><mark>Linear</mark></td><td>xᵀz</td><td>Linearly separable data</td></tr>
+          <tr><td><mark>Polynomial</mark></td><td>(xᵀz + c)ᵈ</td><td>Moderate nonlinearity</td></tr>
+          <tr><td><mark>RBF / Gaussian</mark></td><td>exp(−γ‖x−z‖²)</td><td>General purpose, most popular</td></tr>
+          <tr><td><mark>Sigmoid</mark></td><td>tanh(αxᵀz + c)</td><td>Neural-network-like boundary</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>RBF Kernel — γ Parameter</h4>
+    <ul>
+      <li>Large γ → each point has small influence → complex boundary → <mark>overfitting</mark></li>
+      <li>Small γ → smoother, more generalised boundary → <mark>underfitting</mark></li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      RBF (Radial Basis Function) is the <strong>default kernel in sklearn's SVM</strong>. It can model any smooth decision boundary if C and γ are tuned correctly via grid search + cross-validation.
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      A valid kernel must satisfy <mark>Mercer's condition</mark> (the kernel matrix must be positive semi-definite). You cannot use an arbitrary function as a kernel.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  9. ALGORITHM COMPARISON TABLE                         -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Algorithm Comparison — All 6 Algorithms</h3>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Algorithm</th>
+            <th>Type</th>
+            <th>Key Idea</th>
+            <th>Hyperparameter(s)</th>
+            <th>Pros</th>
+            <th>Cons</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>k-NN</mark></td>
+            <td>Both</td>
+            <td>Vote from k neighbours</td>
+            <td>k, distance metric</td>
+            <td>Simple, no training</td>
+            <td>Slow prediction, needs normalisation</td>
+          </tr>
+          <tr>
+            <td><mark>Decision Tree</mark></td>
+            <td>Both</td>
+            <td>Recursive feature splits on IG</td>
+            <td>max_depth, min_samples</td>
+            <td>Interpretable, handles mixed data</td>
+            <td>Overfits easily</td>
+          </tr>
+          <tr>
+            <td><mark>Naive Bayes</mark></td>
+            <td>Classification</td>
+            <td>Bayes + independence assumption</td>
+            <td>Smoothing (α)</td>
+            <td>Fast, works well with text</td>
+            <td>Independence assumption rarely true</td>
+          </tr>
+          <tr>
+            <td><mark>Linear Regression</mark></td>
+            <td>Regression</td>
+            <td>Minimise sum of squared residuals</td>
+            <td>Regularisation (λ)</td>
+            <td>Interpretable coefficients</td>
+            <td>Assumes linearity, sensitive to outliers</td>
+          </tr>
+          <tr>
+            <td><mark>Logistic Regression</mark></td>
+            <td>Classification</td>
+            <td>Sigmoid on linear model</td>
+            <td>C (regularisation)</td>
+            <td>Probabilistic output, efficient</td>
+            <td>Linear boundary only</td>
+          </tr>
+          <tr>
+            <td><mark>SVM + Kernel</mark></td>
+            <td>Both</td>
+            <td>Max-margin hyperplane + kernel trick</td>
+            <td>C, kernel, γ</td>
+            <td>Effective in high dims, robust</td>
+            <td>Slow on large datasets, black-box</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  10. PYTHON SNIPPETS                                   -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Quick Python — sklearn Patterns</h3>
+
+    <p class="codelead"><b>1 ·</b> k-NN classifier</p>
+    <pre><code>from sklearn.neighbors import KNeighborsClassifier
+knn = KNeighborsClassifier(n_neighbors=5, metric='euclidean')
+knn.fit(X_train, y_train)
+print(knn.score(X_test, y_test))   # accuracy</code></pre>
+
+    <p class="codelead"><b>2 ·</b> Decision Tree with ID3-like criterion</p>
+    <pre><code>from sklearn.tree import DecisionTreeClassifier
+dt = DecisionTreeClassifier(criterion='entropy', max_depth=4)
+dt.fit(X_train, y_train)</code></pre>
+
+    <p class="codelead"><b>3 ·</b> Naive Bayes (Gaussian)</p>
+    <pre><code>from sklearn.naive_bayes import GaussianNB
+gnb = GaussianNB()
+gnb.fit(X_train, y_train)
+proba = gnb.predict_proba(X_test)</code></pre>
+
+    <p class="codelead"><b>4 ·</b> SVM with RBF kernel</p>
+    <pre><code>from sklearn.svm import SVC
+svm = SVC(kernel='rbf', C=1.0, gamma='scale')
+svm.fit(X_train, y_train)
+print(svm.support_vectors_.shape)  # count SVs</code></pre>
+
+    <p class="codelead"><b>5 ·</b> Logistic Regression</p>
+    <pre><code>from sklearn.linear_model import LogisticRegression
+lr = LogisticRegression(C=1.0, max_iter=1000)
+lr.fit(X_train, y_train)
+proba = lr.predict_proba(X_test)[:,1]  # P(y=1)</code></pre>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--  QUICK RECALL                                          -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick Recall — Unit II</span>
+
+    <ul>
+      <li>k-NN: <b>lazy learner</b>, vote from k neighbours, normalise features, odd k for binary</li>
+      <li>Distance order (continuous): Euclidean &rarr; Manhattan &rarr; Minkowski (general)</li>
+      <li>Decision Tree: entropy → IG → pick max IG → split → recurse (ID3)</li>
+      <li>Entropy = 0 (pure) to 1 (50-50); <span class="eq">H = −Σ p log₂p</span></li>
+      <li>Naive Bayes: Bayes theorem + conditional independence; fix zero-prob with Laplace smoothing</li>
+      <li>Linear Regression: minimise RSS; <span class="eq">β=(XᵀX)⁻¹Xᵀy</span></li>
+      <li>Logistic Regression: sigmoid squashes z to (0,1); log-loss; linear boundary</li>
+      <li>SVM: maximum margin; only support vectors matter; C controls margin vs error trade-off</li>
+      <li>Kernel trick: K(x,z) = Φ(x)·Φ(z); RBF most popular; γ controls smoothness</li>
+    </ul>
+
+    <span class="mnem"><b>LINE</b> → Linear regression assumptions: Linearity, Independence, Normality, Equal variance</span>
+    <span class="mnem"><b>KDE</b> → k-NN tuning: K value, Distance metric, Encode (normalise) features</span>
+    <span class="mnem"><b>IGS</b> → Decision Tree build: Information gain, Greedy split, Stop condition</span>
+    <span class="mnem"><b>PLRS</b> → SVM concepts: Planes (hyperplane), Large margin, Regularisation C, Support vectors</span>
+    <span class="mnem"><b>LPRS</b> → Kernels: Linear, Polynomial, RBF, Sigmoid</span>
+    <span class="mnem"><b>GMS</b> → Naive Bayes variants: Gaussian, Multinomial, Simplified Bernoulli</span>
+  </div>
+
+</section>
+
+<section class="unit" id="u3">
+
+  <div class="unit-head">
+    <span class="kicker">Unit III</span>
+    <h2>Unsupervised Learning</h2>
+    <p class="lede">Finding hidden structure in data — no labels, no teacher, just patterns.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 1. K-MEANS CLUSTERING -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>K-Means Clustering</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Think of sorting a pile of mixed daal (masoor, moong, chana) into K bowls. You guess where each bowl should sit, assign every grain to the nearest bowl, then slide each bowl to the average position of its grains. Repeat until bowls stop moving — that is K-means.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Initialize K centroids randomly</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Assign each point to nearest centroid</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Recompute centroid = mean of cluster</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost">Converged? Stop : Repeat</div>
+      </div>
+      <figcaption><b>Fig 1</b> · K-Means iteration loop</figcaption>
+    </figure>
+
+    <h4>Algorithm Steps (IARCR)</h4>
+    <ol>
+      <li><mark>Initialize</mark> K cluster centroids (random or K-Means++ seeding)</li>
+      <li><mark>Assign</mark> each point x<sub>i</sub> to cluster whose centroid is closest (Euclidean distance)</li>
+      <li><mark>Recompute</mark> centroid &mu;<sub>k</sub> = mean of all points in cluster k</li>
+      <li><mark>Check</mark> convergence — if centroids unchanged, stop</li>
+      <li><mark>Repeat</mark> steps 2–4 otherwise</li>
+    </ol>
+    <p>Mnemonic: <b>IARCR</b> → <em>I Always Recheck Clustering Results</em></p>
+
+    <h4>Objective Function (WCSS)</h4>
+    <div class="box def">
+      <span class="lab">Definition</span>
+      K-Means minimises <mark>Within-Cluster Sum of Squares (WCSS)</mark>:
+      <div class="steps">
+        <div class="step">
+          Sum of squared distances from each point to its assigned centroid
+          <span class="eq">J = &sum;<sub>k=1</sub><sup>K</sup> &sum;<sub>x&isin;C<sub>k</sub></sub> &Vert;x &minus; &mu;<sub>k</sub>&Vert;<sup>2</sup></span>
+        </div>
+        <div class="step">
+          Centroid update — gradient of J w.r.t &mu;<sub>k</sub> = 0 gives
+          <span class="eq">&mu;<sub>k</sub> = (1/|C<sub>k</sub>|) &sum;<sub>x&isin;C<sub>k</sub></sub> x</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      K-Means is <b>not</b> guaranteed to find the global minimum — it finds a local minimum depending on initialization. Also, K must be specified manually; it cannot discover K automatically.
+    </div>
+
+    <h4>Properties &amp; Limitations</h4>
+    <ul>
+      <li>Works well with <mark>spherical, equally-sized</mark> clusters</li>
+      <li>Sensitive to outliers (outlier pulls centroid far away)</li>
+      <li>Assumes <mark>Euclidean distance</mark>; fails for non-convex shapes</li>
+      <li>Time complexity: O(n &middot; K &middot; I &middot; d) — n points, K clusters, I iterations, d dimensions</li>
+      <li>Choosing K: <mark>Elbow method</mark> — plot WCSS vs K, pick the "elbow" bend</li>
+    </ul>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      <b>K-Means++</b> initialization: first centroid random, each subsequent centroid chosen with probability proportional to distance<sup>2</sup> from existing centroids. Reduces bad initializations dramatically.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Customer segmentation &amp; image colour quantization</b> — marketing teams cluster customers into segments by purchase behaviour for targeted campaigns, and K-Means reduces an image to K representative colours to compress it (palette reduction).</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 2. KERNEL K-MEANS -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Kernel K-Means</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Normal K-Means fails on ring-shaped or moon-shaped clusters (like two concentric circles). Kernel K-Means is like putting on 3D glasses — it projects data into a higher-dimensional space where those rings become linearly separable, then runs K-Means there.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Original 2D data (non-separable rings)</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Kernel &phi;(x) maps to high-D feature space</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">K-Means in feature space</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost">Cluster labels back in original space</div>
+      </div>
+      <figcaption><b>Fig 2</b> · Kernel K-Means pipeline</figcaption>
+    </figure>
+
+    <h4>Key Idea — Kernel Trick</h4>
+    <ul>
+      <li>Never compute &phi;(x) explicitly — use <mark>kernel function</mark> k(x, x') = &phi;(x)&middot;&phi;(x')</li>
+      <li>Distance in feature space expressed via kernel values only</li>
+      <li>Centroid update becomes weighted sum of kernel evaluations</li>
+    </ul>
+
+    <h4>Common Kernels</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Kernel</th><th>Formula</th><th>Use Case</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Linear</td><td>k(x,x') = x&middot;x'</td><td>Same as standard K-Means</td></tr>
+          <tr><td>RBF / Gaussian</td><td>k(x,x') = exp(&minus;&gamma;&Vert;x&minus;x'&Vert;<sup>2</sup>)</td><td>Non-convex, ring clusters</td></tr>
+          <tr><td>Polynomial</td><td>k(x,x') = (x&middot;x' + c)<sup>d</sup></td><td>Polynomial boundaries</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      Kernel K-Means objective is <b>still</b> WCSS but measured in the feature space &phi;. The centroids are never computed explicitly in original space — only in feature space.
+    </div>
+
+    <h4>K-Means vs Kernel K-Means</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>K-Means</th><th>Kernel K-Means</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Cluster shape</td><td>Spherical / convex</td><td>Any shape (non-convex, rings)</td></tr>
+          <tr><td>Distance</td><td>Euclidean in input space</td><td>Distance in kernel feature space</td></tr>
+          <tr><td>Centroid</td><td>Explicit mean vector</td><td>Implicit (kernel weighted sum)</td></tr>
+          <tr><td>Cost</td><td>O(nKd)</td><td>O(n<sup>2</sup>) kernel matrix</td></tr>
+          <tr><td>Hyper-parameter</td><td>K only</td><td>K + kernel params (&gamma; etc.)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 3. PCA -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Principal Component Analysis (PCA)</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      You have a 100-page student marksheet. PCA finds the 2 most informative "summary columns" (like overall score + practical-vs-theory gap) that together explain most of the variation among students — and throws away the rest. Like a CCTV that tilts to the angle where it can see the most spread in a crowd.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">High-dim data X (n&times;d)</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Center data (subtract mean)</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Covariance matrix &Sigma;</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Eigenvectors + Eigenvalues</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost">Top-k eigenvectors = Principal Components</div>
+      </div>
+      <figcaption><b>Fig 3</b> · PCA pipeline</figcaption>
+    </figure>
+
+    <h4>Algorithm Steps (CSEVP)</h4>
+    <ol>
+      <li><mark>Center</mark> the data: subtract column means</li>
+      <li><mark>Standardize</mark> (optional, if features have different units)</li>
+      <li><mark>Eigen-decompose</mark> the covariance matrix: &Sigma; = X<sup>T</sup>X / (n&minus;1)</li>
+      <li><mark>Variance</mark> captured by eigenvector proportional to its eigenvalue &lambda;<sub>i</sub></li>
+      <li><mark>Pick</mark> top k eigenvectors (principal components) and project data</li>
+    </ol>
+    <p>Mnemonic: <b>CSEVP</b> → <em>Can Students Efficiently Verify Projections?</em></p>
+
+    <h4>Variance Maximization</h4>
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>PCA finds directions (principal components) that maximise variance</mark> of the projected data.
+      <div class="steps">
+        <div class="step">
+          First PC: direction w<sub>1</sub> maximising Var(Xw<sub>1</sub>)
+          <span class="eq">w<sub>1</sub> = argmax<sub>&Vert;w&Vert;=1</sub> w<sup>T</sup>&Sigma;w</span>
+        </div>
+        <div class="step">
+          Solution: w<sub>1</sub> is the eigenvector of &Sigma; with largest eigenvalue &lambda;<sub>1</sub>
+          <span class="eq">&Sigma;w<sub>i</sub> = &lambda;<sub>i</sub>w<sub>i</sub></span>
+        </div>
+        <div class="step">
+          Explained variance ratio for component i
+          <span class="eq">EVR<sub>i</sub> = &lambda;<sub>i</sub> / &sum;<sub>j</sub>&lambda;<sub>j</sub></span>
+        </div>
+      </div>
+    </div>
+
+    <h4>Eigenvectors &amp; Eigenvalues — Intuition</h4>
+    <ul>
+      <li><mark>Eigenvector</mark>: direction that remains unchanged (only scaled) when the covariance matrix acts on it</li>
+      <li><mark>Eigenvalue</mark>: scale factor — tells how much variance lies along that direction</li>
+      <li>Eigenvectors of the covariance matrix are orthogonal (perpendicular to each other)</li>
+      <li>Rank them by eigenvalue (largest first) → rank 1 is PC1, rank 2 is PC2 …</li>
+    </ul>
+
+    <h4>Reconstruction &amp; Information Loss</h4>
+    <ul>
+      <li>Projection: Z = XW<sub>k</sub> (n&times;k compressed representation)</li>
+      <li>Reconstruction: X&#770; = ZW<sub>k</sub><sup>T</sup></li>
+      <li><mark>Reconstruction error</mark> = sum of discarded eigenvalues</li>
+      <li>Scree plot: plot eigenvalues in descending order; look for "elbow" to choose k</li>
+    </ul>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      PCA is <b>unsupervised</b> — it ignores class labels. It maximises variance, not class separability (that is LDA). Also PCA assumes <b>linear</b> structure; for nonlinear data use Kernel PCA.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Face recognition (eigenfaces), gene-expression analysis &amp; noise reduction</b> — PCA compresses face images into "eigenfaces" for recognition, summarises thousands of genes in bioinformatics studies, and denoises data by dropping low-variance components.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 4. KERNEL PCA -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Kernel PCA</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Normal PCA finds straight-line directions of spread. Kernel PCA finds curved directions — like unrolling a Swiss-roll shaped dataset into a flat sheet. Same kernel trick as Kernel K-Means.
+    </div>
+
+    <h4>Key Steps</h4>
+    <ol>
+      <li>Compute n&times;n <mark>kernel matrix</mark> K where K<sub>ij</sub> = k(x<sub>i</sub>, x<sub>j</sub>)</li>
+      <li>Center the kernel matrix: K&#771; = K &minus; 1<sub>n</sub>K &minus; K1<sub>n</sub> + 1<sub>n</sub>K1<sub>n</sub></li>
+      <li>Eigendecompose K&#771; → get top-k eigenvectors</li>
+      <li>Project data using eigenvectors of kernel matrix (not covariance matrix)</li>
+    </ol>
+
+    <h4>PCA vs Kernel PCA</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Aspect</th><th>PCA</th><th>Kernel PCA</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Structure captured</td><td>Linear</td><td>Non-linear</td></tr>
+          <tr><td>Matrix decomposed</td><td>Covariance (d&times;d)</td><td>Kernel matrix (n&times;n)</td></tr>
+          <tr><td>Cost</td><td>O(d<sup>3</sup>)</td><td>O(n<sup>3</sup>)</td></tr>
+          <tr><td>Reconstruction</td><td>Exact via W<sub>k</sub><sup>T</sup></td><td>Approximate (pre-image problem)</td></tr>
+          <tr><td>Kernel choice</td><td>N/A</td><td>RBF / Poly / etc.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      Kernel PCA scales as O(n<sup>3</sup>) — for large datasets use Nyström approximation or random Fourier features to approximate the kernel cheaply.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 5. MATRIX FACTORIZATION & COMPLETION -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Matrix Factorization &amp; Matrix Completion</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Netflix has a giant table: rows = users, columns = movies, cells = ratings — but 99% of cells are empty (you haven't rated every Bollywood film!). Matrix Factorization says: compress this sparse table into two thin tables (user-taste matrix U and movie-genre matrix V). Multiply them back to predict missing ratings. This is how Spotify/Netflix recommend songs/shows.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(5,1fr)">
+        <div class="dbox fill">R<br><span class="dlabel">n&times;m<br>Rating matrix</span></div>
+        <div class="dbox ghost">&asymp;</div>
+        <div class="dbox alt">U<br><span class="dlabel">n&times;k<br>User factors</span></div>
+        <div class="dbox ghost">&times;</div>
+        <div class="dbox">V<sup>T</sup><br><span class="dlabel">k&times;m<br>Item factors</span></div>
+      </div>
+      <figcaption><b>Fig 4</b> · Matrix Factorization: R &asymp; U &middot; V<sup>T</sup>, k &lt;&lt; min(n,m)</figcaption>
+    </figure>
+
+    <h4>Objective Function</h4>
+    <div class="box def">
+      <span class="lab">Definition</span>
+      Minimise <mark>reconstruction error</mark> only over observed entries (&Omega;):
+      <div class="steps">
+        <div class="step">
+          Loss over known ratings
+          <span class="eq">min<sub>U,V</sub> &sum;<sub>(i,j)&isin;&Omega;</sub> (R<sub>ij</sub> &minus; U<sub>i</sub>&middot;V<sub>j</sub>)<sup>2</sup> + &lambda;(&Vert;U&Vert;<sup>2</sup><sub>F</sub> + &Vert;V&Vert;<sup>2</sup><sub>F</sub>)</span>
+        </div>
+        <div class="step">
+          &lambda; term is L2 regularization to prevent overfitting
+        </div>
+      </div>
+    </div>
+
+    <h4>Matrix Completion</h4>
+    <ul>
+      <li><mark>Matrix Completion</mark>: recover a low-rank matrix from partial observations</li>
+      <li>Assumes true matrix is <mark>low-rank</mark> (few underlying factors explain everything)</li>
+      <li>Algorithms: ALS (Alternating Least Squares), SGD, Nuclear Norm Minimization</li>
+      <li>ALS: fix U, solve for V analytically; fix V, solve for U; alternate until convergence</li>
+    </ul>
+
+    <h4>Recommender Intuition (Latent Factors)</h4>
+    <ul>
+      <li>k latent factors capture hidden concepts — e.g., "comedy preference", "south-Indian cinema taste"</li>
+      <li>User vector U<sub>i</sub> = how much user i aligns with each latent factor</li>
+      <li>Item vector V<sub>j</sub> = how strongly movie j expresses each factor</li>
+      <li>Predicted rating: R&#770;<sub>ij</sub> = U<sub>i</sub> &middot; V<sub>j</sub></li>
+    </ul>
+
+    <h4>Variants</h4>
+    <ul>
+      <li><mark>SVD</mark>: singular value decomposition — exact factorization when no missing values</li>
+      <li><mark>NMF</mark> (Non-negative Matrix Factorization): U, V &ge; 0 — parts-based representation</li>
+      <li><mark>PMF</mark> (Probabilistic MF): Bayesian treatment for robustness</li>
+    </ul>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      Standard SVD cannot handle missing values directly. You need Matrix Factorization with masking (sum only over observed entries). Netflix Prize used this distinction heavily.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 6. ENSEMBLE METHODS OVERVIEW -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Ensemble Methods — Overview</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      One judge may be biased. A panel of 100 judges voting together is fairer. Ensemble methods combine many "weak" models so their errors cancel out and the group is smarter than any individual — like asking 100 Jio customer care agents and taking the majority answer.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox fill">Bagging<br><span class="dlabel">Parallel, bootstrap samples, variance reduction</span></div>
+        <div class="dbox alt">Boosting<br><span class="dlabel">Sequential, focus on mistakes, bias reduction</span></div>
+        <div class="dbox">Random Forest<br><span class="dlabel">Bagging + random feature subsets</span></div>
+      </div>
+      <figcaption><b>Fig 5</b> · Three main ensemble families</figcaption>
+    </figure>
+
+    <h4>Why Ensembles Work</h4>
+    <ul>
+      <li>Bias-Variance decomposition: Error = Bias<sup>2</sup> + Variance + Noise</li>
+      <li><mark>Bagging</mark> reduces Variance (by averaging independent models)</li>
+      <li><mark>Boosting</mark> reduces Bias (by correcting residuals sequentially)</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 7. BAGGING -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Bagging (Bootstrap Aggregating)</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Take the original dataset, draw 10 different random samples (with replacement — like picking chits from a bowl and putting each back). Train a separate model on each sample. Average their predictions. This is like 10 different coaching institutes each preparing students — take the average result.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Original Dataset D</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Bootstrap Sample D<sub>1</sub> … D<sub>B</sub></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Train model M<sub>1</sub> … M<sub>B</sub></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost">Aggregate: majority vote (class) / mean (regression)</div>
+      </div>
+      <figcaption><b>Fig 6</b> · Bagging pipeline</figcaption>
+    </figure>
+
+    <h4>Key Points</h4>
+    <ul>
+      <li><mark>Bootstrap sampling</mark>: sample n points with replacement — ~63% of originals appear at least once, ~37% are never picked (out-of-bag)</li>
+      <li>Models trained in <mark>parallel</mark> (independent of each other)</li>
+      <li>Out-of-Bag (OOB) samples ≈ 37% not chosen → free validation set</li>
+      <li>Base learner is usually a <mark>deep decision tree</mark> (high variance, low bias)</li>
+      <li>Aggregation: majority vote for classification; average for regression</li>
+    </ul>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      OOB error is a nearly unbiased estimate of test error — no need for separate cross-validation when using bagging/random forests.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 8. RANDOM FORESTS -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Random Forests</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Bagging with an extra twist: at each node split, instead of checking all d features, randomly check only &radic;d features. This forces trees to be different from each other — a forest of diverse trees beats a crowd of identical twins.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="dbox">Bootstrap D<sub>1</sub><br>+ random &radic;d features</div>
+        <div class="dbox alt">Bootstrap D<sub>2</sub><br>+ random &radic;d features</div>
+        <div class="dbox fill">Bootstrap D<sub>3</sub><br>+ random &radic;d features</div>
+        <div class="dbox ghost">… B trees total</div>
+      </div>
+      <figcaption><b>Fig 7</b> · Random Forest = Bagging + feature randomness at each split</figcaption>
+    </figure>
+
+    <h4>Two Sources of Randomness</h4>
+    <ol>
+      <li><mark>Bootstrap sampling</mark> — different data subsets per tree</li>
+      <li><mark>Feature subsampling</mark> at each split — typically &radic;d for classification, d/3 for regression</li>
+    </ol>
+
+    <h4>Advantages</h4>
+    <ul>
+      <li>Very low variance due to decorrelated trees</li>
+      <li>Handles high-dimensional data well</li>
+      <li>Built-in <mark>feature importance</mark>: rank features by average impurity decrease</li>
+      <li>Robust to outliers and missing values</li>
+      <li>Trains in parallel — fast on multi-core CPUs</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Fraud detection &amp; Kaggle-winning tabular models</b> — Random Forests are a go-to for flagging fraudulent credit-card/insurance transactions and rank among the strongest off-the-shelf models for structured/tabular data competitions.</div>
+
+    <h4>Hyperparameters</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Parameter</th><th>Typical value</th><th>Effect</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>n_estimators (B)</td><td>100–500</td><td>More trees → lower variance (diminishing returns)</td></tr>
+          <tr><td>max_features</td><td>&radic;d (classification)</td><td>Lower → more diversity, more bias</td></tr>
+          <tr><td>max_depth</td><td>None (full trees)</td><td>Shallow → more bias, faster</td></tr>
+          <tr><td>min_samples_leaf</td><td>1</td><td>Higher → smoother, more regularized</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Bagging vs Random Forest</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Aspect</th><th>Bagging</th><th>Random Forest</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Base learner</td><td>Any (usually trees)</td><td>Decision trees only</td></tr>
+          <tr><td>Feature sampling</td><td>All d features at each split</td><td>Random subset &radic;d at each split</td></tr>
+          <tr><td>Tree correlation</td><td>Higher (trees share features)</td><td>Lower (diverse trees)</td></tr>
+          <tr><td>Variance reduction</td><td>Good</td><td>Better</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 9. BOOSTING & ADABOOST -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Boosting &amp; AdaBoost</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      A student keeps taking a test. After each attempt, the teacher highlights the questions they got wrong and makes them practice those more. Next attempt focuses on the hard ones. Boosting is the same — each new model focuses on the mistakes of the previous ones. Like a cricket coach who replays only the deliveries the batsman played wrong.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Equal weights on all samples</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Train weak learner h<sub>t</sub></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Compute error &epsilon;<sub>t</sub></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Increase weight of misclassified</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost">Repeat T times; combine with weights &alpha;<sub>t</sub></div>
+      </div>
+      <figcaption><b>Fig 8</b> · AdaBoost sequential training loop</figcaption>
+    </figure>
+
+    <h4>AdaBoost Algorithm (WETUF)</h4>
+    <ol>
+      <li><mark>Weight init</mark>: w<sub>i</sub> = 1/n for all samples</li>
+      <li><mark>Evaluate</mark> weak learner h<sub>t</sub> — compute weighted error
+        <div class="steps"><div class="step"><span class="eq">&epsilon;<sub>t</sub> = &sum;<sub>i</sub> w<sub>i</sub> &middot; 1[h<sub>t</sub>(x<sub>i</sub>) &ne; y<sub>i</sub>]</span></div></div>
+      </li>
+      <li><mark>Tally</mark> learner weight:
+        <div class="steps"><div class="step"><span class="eq">&alpha;<sub>t</sub> = (1/2) ln((1&minus;&epsilon;<sub>t</sub>)/&epsilon;<sub>t</sub>)</span></div></div>
+      </li>
+      <li><mark>Update</mark> sample weights — misclassified get higher weight:
+        <div class="steps"><div class="step"><span class="eq">w<sub>i</sub> &larr; w<sub>i</sub> &middot; exp(&minus;&alpha;<sub>t</sub> y<sub>i</sub> h<sub>t</sub>(x<sub>i</sub>)) / Z<sub>t</sub></span></div></div>
+      </li>
+      <li><mark>Final</mark> strong classifier:
+        <div class="steps"><div class="step"><span class="eq">H(x) = sign( &sum;<sub>t=1</sub><sup>T</sup> &alpha;<sub>t</sub> h<sub>t</sub>(x) )</span></div></div>
+      </li>
+    </ol>
+    <p>Mnemonic: <b>WETUF</b> → <em>Weak teachers Err, Then Upgrade Feedback</em></p>
+
+    <h4>Understanding &alpha;<sub>t</sub></h4>
+    <ul>
+      <li>If &epsilon;<sub>t</sub> = 0.5 (random guessing) → &alpha;<sub>t</sub> = 0 (ignore this learner)</li>
+      <li>If &epsilon;<sub>t</sub> &lt; 0.5 (better than random) → &alpha;<sub>t</sub> &gt; 0 (positive contribution)</li>
+      <li>If &epsilon;<sub>t</sub> &rarr; 0 (near perfect) → &alpha;<sub>t</sub> &rarr; &infin; (dominant weight)</li>
+    </ul>
+
+    <h4>Properties of Boosting</h4>
+    <ul>
+      <li>Models trained <mark>sequentially</mark> (cannot parallelize easily)</li>
+      <li>Reduces both bias and variance</li>
+      <li>Sensitive to <mark>noisy data and outliers</mark> — outliers get amplified weights</li>
+      <li>Weak learner: typically a <mark>decision stump</mark> (1-level tree)</li>
+    </ul>
+
+    <h4>AdaBoost vs Gradient Boosting (note)</h4>
+    <ul>
+      <li>AdaBoost: re-weights samples, focuses on misclassified</li>
+      <li>Gradient Boosting: fits residuals (gradients of loss) — generalized boosting</li>
+    </ul>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      AdaBoost is <b>binary classification</b> originally (&plusmn;1 labels). For multi-class use SAMME. Also note: &epsilon;<sub>t</sub> must be &lt; 0.5 for AdaBoost to work — if a learner is worse than random, the algorithm fails.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Face detection &amp; XGBoost in credit scoring / Kaggle</b> — the Viola-Jones AdaBoost face detector ran in early digital cameras, and gradient-boosting (XGBoost) dominated Kaggle competitions and is widely used for credit-risk scoring and fraud detection.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- GRAND COMPARISON TABLE -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Ensemble Methods — Grand Comparison</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Bagging</th><th>Random Forest</th><th>AdaBoost (Boosting)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Training order</td><td>Parallel</td><td>Parallel</td><td>Sequential</td></tr>
+          <tr><td>Error reduced</td><td>Variance</td><td>Variance (more)</td><td>Bias (mainly)</td></tr>
+          <tr><td>Data sampling</td><td>Bootstrap</td><td>Bootstrap</td><td>Weighted (re-weighting)</td></tr>
+          <tr><td>Feature sampling</td><td>All d</td><td>&radic;d per split</td><td>All d</td></tr>
+          <tr><td>Base learner</td><td>Any (deep tree)</td><td>Deep tree</td><td>Weak (stump)</td></tr>
+          <tr><td>Outlier sensitivity</td><td>Low</td><td>Low</td><td>High</td></tr>
+          <tr><td>Overfitting risk</td><td>Low</td><td>Very low</td><td>Medium (more iterations)</td></tr>
+          <tr><td>Combination</td><td>Average / vote</td><td>Average / vote</td><td>Weighted vote (&alpha;<sub>t</sub>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- CODE SNIPPETS -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Python Snippets</h3>
+
+    <p class="codelead"><b>1 ·</b> K-Means in scikit-learn</p>
+    <pre><code>from sklearn.cluster import KMeans
+km = KMeans(n_clusters=3, init='k-means++', random_state=42)
+km.fit(X)
+labels   = km.labels_      # cluster assignment per sample
+centers  = km.cluster_centers_  # shape (3, n_features)
+inertia  = km.inertia_     # WCSS value</code></pre>
+
+    <p class="codelead"><b>2 ·</b> PCA in scikit-learn</p>
+    <pre><code>from sklearn.decomposition import PCA
+pca = PCA(n_components=2)
+Z   = pca.fit_transform(X)        # project to 2D
+evr = pca.explained_variance_ratio_  # variance captured per PC
+# cumulative: np.cumsum(evr)</code></pre>
+
+    <p class="codelead"><b>3 ·</b> Random Forest &amp; AdaBoost</p>
+    <pre><code>from sklearn.ensemble import RandomForestClassifier, AdaBoostClassifier
+from sklearn.tree import DecisionTreeClassifier
+
+rf = RandomForestClassifier(n_estimators=100, max_features='sqrt')
+rf.fit(X_train, y_train)
+
+ada = AdaBoostClassifier(
+    estimator=DecisionTreeClassifier(max_depth=1),
+    n_estimators=50, learning_rate=1.0)
+ada.fit(X_train, y_train)</code></pre>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- QUICK RECALL -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick Recall — Unit III</span>
+
+    <span class="mnem"><b>IARCR</b> → K-Means steps: Initialize · Assign · Recompute · Check · Repeat</span>
+
+    <span class="mnem"><b>CSEVP</b> → PCA steps: Center · Standardize · Eigen-decompose · Variance rank · Project</span>
+
+    <span class="mnem"><b>WETUF</b> → AdaBoost: Weight init · Evaluate error · Tally &alpha; · Update weights · Final H(x)</span>
+
+    <span class="mnem"><b>BRV</b> → Bagging Reduces Variance (parallel, bootstrap)</span>
+
+    <span class="mnem"><b>BSB</b> → Boosting Squashes Bias (sequential, re-weight)</span>
+
+    <span class="mnem"><b>RF = Bag + &radic;d</b> → Random Forest = Bagging with random feature subsets (&radic;d per split)</span>
+
+    <span class="mnem"><b>K²UV</b> → Matrix Factorization: K (kernel/data) ≈ U &times; V<sup>T</sup> (user × item latent factors)</span>
+
+    <span class="mnem"><b>WCSS</b> → Within-Cluster Sum of Squares = K-Means objective to minimise</span>
+
+    <span class="mnem"><b>EVR</b> → Explained Variance Ratio = &lambda;<sub>i</sub> / &sum;&lambda; — how much each PC contributes</span>
+  </div>
+
+</section>
+
+<section class="unit" id="u4">
+
+  <div class="unit-head">
+    <span class="kicker">Unit IV</span>
+    <h2>Techniques &amp; Applications</h2>
+    <p class="lede">Scalable ML on big data, Bayesian thinking, and the trends reshaping modern AI — deep learning &amp; transfer learning.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       TOPIC 1 — SCALABLE MACHINE LEARNING
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>1 · Scalable Machine Learning</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <strong>Scalable ML</strong> = designing learning algorithms so that training time and memory cost grow gracefully (sub-linearly, if possible) as data volume, dimensionality, or model complexity grows. Plain English: the algorithm should not crash or take weeks when you give it 100× more rows.
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Imagine your local kirana store switches to a Reliance Mart warehouse. The billing system (algorithm) must handle 10,000 items per hour, not 100. If the billing computer freezes every time the queue grows, it is <em>not scalable</em>. Scalable ML is building that superfast billing system.
+    </div>
+
+    <h4>Why Classical ML Breaks on Big Data</h4>
+    <ul>
+      <li><mark>RAM overflow</mark> — full dataset cannot fit in memory at once.</li>
+      <li><mark>O(n²) or O(n³) complexity</mark> in algorithms like kernel SVM, PCA on large matrices.</li>
+      <li>Single CPU/thread becomes the bottleneck.</li>
+      <li>Gradient descent needs multiple passes over data — one pass = hours on TB data.</li>
+    </ul>
+
+    <!-- Flow diagram: three pillars of scalable ML -->
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox fill">Big Data<br><span class="dlabel">TB/PB scale</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Mini-Batch<br><span class="dlabel">chunk training</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Parallelism<br><span class="dlabel">distribute work</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Scalable<br>Model</div>
+      </div>
+      <figcaption><b>Fig 1</b> · Three-pillar solution to big-data ML</figcaption>
+    </figure>
+
+    <h4>1.1 Big-Data ML</h4>
+    <ul>
+      <li>Data is <mark>distributed</mark> across a cluster (HDFS, S3, GCS).</li>
+      <li>Frameworks: <mark>Apache Spark MLlib</mark>, Dask, Horovod (for deep learning).</li>
+      <li>Key idea: <em>move computation to data</em>, not data to computation.</li>
+      <li><strong>MapReduce mindset</strong> — <em>Map</em>: apply function locally on each node; <em>Reduce</em>: aggregate results.</li>
+      <li>Spark MLlib supports logistic regression, decision trees, k-means, etc., natively on RDDs/DataFrames.</li>
+    </ul>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      "Big data" does not automatically mean deep learning. Classical algorithms (logistic regression, random forest) scaled via Spark are also big-data ML. Do not confuse <em>scalable</em> with <em>deep learning</em>.
+    </div>
+
+    <h4>1.2 Mini-Batch Gradient Descent</h4>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox alt">Full Dataset &nbsp;<span class="dlabel">Batch GD — 1 update per epoch</span></div>
+        <div class="dbox">Mini-batch (32–512 samples) &nbsp;<span class="dlabel">Mini-Batch GD — multiple updates per epoch ✓</span></div>
+        <div class="dbox ghost">Single sample &nbsp;<span class="dlabel">Stochastic GD — very noisy</span></div>
+      </div>
+      <figcaption><b>Fig 2</b> · Three flavours of gradient descent by batch size</figcaption>
+    </figure>
+
+    <ul>
+      <li>Instead of computing gradient over all <em>n</em> samples, use a <mark>mini-batch</mark> of size <em>B</em> (e.g., 64, 256).</li>
+      <li>Weight update rule:</li>
+    </ul>
+    <div class="steps">
+      <div class="step">Compute gradient on batch:
+        <span class="eq">∇L<sub>B</sub> = (1/B) Σ<sub>i∈B</sub> ∇L(xᵢ, yᵢ)</span>
+      </div>
+      <div class="step">Update weights (learning rate η):
+        <span class="eq">θ ← θ − η · ∇L<sub>B</sub></span>
+      </div>
+    </div>
+    <ul>
+      <li><strong>Advantages over full-batch:</strong> memory efficient; more updates per epoch; GPU vectorisation works well for fixed-size batches.</li>
+      <li><strong>Advantages over SGD:</strong> less noise; stable convergence; parallelisable.</li>
+      <li>Trade-off: batch size B — larger B = smoother but slower per-epoch learning; smaller B = noisier but more updates.</li>
+    </ul>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      Powers-of-2 batch sizes (32, 64, 128, 256) align with GPU memory architecture and run faster. B=32 is the most common default.
+    </div>
+
+    <h4>1.3 Parallelism in ML</h4>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>What is distributed</th>
+            <th>Example</th>
+            <th>Use case</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Data Parallelism</mark></td>
+            <td>Data split across workers; same model replicated</td>
+            <td>Horovod, PyTorch DDP</td>
+            <td>Large dataset, model fits in GPU RAM</td>
+          </tr>
+          <tr>
+            <td><mark>Model Parallelism</mark></td>
+            <td>Model split across workers; same data sent to all</td>
+            <td>GPipe, Megatron-LM</td>
+            <td>Model too large for one GPU (e.g., LLMs)</td>
+          </tr>
+          <tr>
+            <td><mark>Pipeline Parallelism</mark></td>
+            <td>Layers on different GPUs, micro-batches pipelined</td>
+            <td>GPipe</td>
+            <td>Very deep networks</td>
+          </tr>
+          <tr>
+            <td><mark>Task Parallelism</mark></td>
+            <td>Different hyperparameter trials in parallel</td>
+            <td>Ray Tune, Optuna</td>
+            <td>Hyperparameter search</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li><strong>Parameter Server</strong> pattern: central server holds weights; workers compute gradients and push to server; server aggregates and broadcasts updated weights.</li>
+      <li><strong>AllReduce</strong> pattern (modern, no central server): workers exchange gradients peer-to-peer using ring-allreduce — more fault-tolerant.</li>
+    </ul>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Data parallelism = 10 students each studying a different chapter of the same textbook, then pooling notes. Model parallelism = one very thick book split chapter-by-chapter between 10 students who must pass it forward. The first is faster when the book itself fits in one bag.
+    </div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      <mark>Data parallelism</mark> ≠ <mark>model parallelism</mark>. A common exam question asks "which type is used when model is too large?" — answer: <strong>model parallelism</strong>.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Apache Spark MLlib at internet scale &amp; large-model training</b> — companies run Spark MLlib to train recommendation and churn models on terabytes of logs across a cluster, and large language models like GPT are trained using data- and model-parallel GPU clusters.</div>
+  </div><!-- /topic 1 -->
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       TOPIC 2 — BAYESIAN LEARNING AND INFERENCE
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>2 · Bayesian Learning and Inference</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <strong>Bayesian Learning</strong> treats model parameters as <em>random variables</em> with probability distributions, not fixed unknowns. We start with a <mark>prior</mark> belief, observe data (the <mark>likelihood</mark>), and update to get a <mark>posterior</mark> belief. Every prediction carries uncertainty.
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Suppose you're a doctor. Before seeing the patient you already think "only 1 in 1000 people has this rare disease" — that is your <em>prior</em>. The test result (data) is the <em>likelihood</em>. After combining both, your updated belief "this patient has 5% chance of disease" is the <em>posterior</em>. Bayesian learning is exactly this mental update process for any machine learning model.
+    </div>
+
+    <!-- Diagram: Bayes update flow -->
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox ghost">Prior<br><span class="dlabel">P(θ)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Observe Data<br><span class="dlabel">X, y</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Posterior<br><span class="dlabel">P(θ|X,y)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Prediction<br><span class="dlabel">P(y*|X*)</span></div>
+      </div>
+      <figcaption><b>Fig 3</b> · Bayesian inference pipeline</figcaption>
+    </figure>
+
+    <h4>2.1 Bayes' Theorem</h4>
+    <div class="steps">
+      <div class="step">Core formula:
+        <span class="eq">P(θ | X) = P(X | θ) · P(θ) / P(X)</span>
+      </div>
+      <div class="step">In words:
+        <span class="eq">Posterior = (Likelihood × Prior) / Evidence</span>
+      </div>
+    </div>
+
+    <ul>
+      <li><mark>Prior P(θ)</mark> — our belief about parameters <em>before</em> seeing data. <span class="hg">(matlab: pehle se jo socha tha)</span></li>
+      <li><mark>Likelihood P(X|θ)</mark> — probability of observing data X given parameters θ. <span class="hg">(matlab: agar model θ ho, to data ka chance)</span></li>
+      <li><mark>Posterior P(θ|X)</mark> — updated belief after seeing data. This is what we want. <span class="hg">(matlab: data dekhne ke baad updated belief)</span></li>
+      <li><mark>Evidence P(X)</mark> — normalisation constant; often computed as an integral over all θ (intractable for complex models).</li>
+    </ul>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      Evidence P(X) does not depend on θ, so for comparison of hypotheses it is just a constant denominator. Many exam questions ignore it by writing Posterior ∝ Likelihood × Prior.
+    </div>
+
+    <h4>2.2 Maximum Likelihood Estimation (MLE)</h4>
+    <ul>
+      <li>Find θ that maximises <mark>P(X|θ)</mark> — ignores prior entirely.</li>
+      <li>Formula: <span class="eq">θ̂<sub>MLE</sub> = argmax<sub>θ</sub> P(X | θ)</span></li>
+      <li>Equivalent to minimising negative log-likelihood (used in logistic regression, linear regression).</li>
+      <li>No uncertainty; gives a point estimate.</li>
+      <li>Tends to <mark>overfit</mark> on small data because no regularisation from prior.</li>
+    </ul>
+
+    <h4>2.3 Maximum A Posteriori (MAP)</h4>
+    <ul>
+      <li>Find θ that maximises <mark>P(θ|X)</mark> = P(X|θ) · P(θ), i.e., includes prior.</li>
+      <li>Formula: <span class="eq">θ̂<sub>MAP</sub> = argmax<sub>θ</sub> P(X | θ) · P(θ)</span></li>
+      <li>If prior is Gaussian → MAP = Ridge Regression (L2 regularisation). If prior is Laplace → MAP = Lasso (L1).</li>
+      <li>Still a <em>point estimate</em>, not a full posterior distribution.</li>
+      <li>Better than MLE when data is scarce; prior acts as regulariser.</li>
+    </ul>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>MLE</th>
+            <th>MAP</th>
+            <th>Full Bayesian</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Uses Prior?</td>
+            <td>No</td>
+            <td>Yes</td>
+            <td>Yes</td>
+          </tr>
+          <tr>
+            <td>Output</td>
+            <td>Point estimate</td>
+            <td>Point estimate</td>
+            <td>Full distribution</td>
+          </tr>
+          <tr>
+            <td>Overfitting risk</td>
+            <td>High (small data)</td>
+            <td>Lower</td>
+            <td>Lowest</td>
+          </tr>
+          <tr>
+            <td>Computational cost</td>
+            <td>Low</td>
+            <td>Low</td>
+            <td>High (integration)</td>
+          </tr>
+          <tr>
+            <td>Uncertainty</td>
+            <td>No</td>
+            <td>No</td>
+            <td>Yes (credible intervals)</td>
+          </tr>
+          <tr>
+            <td>Equivalent to</td>
+            <td>Empirical loss min.</td>
+            <td>Regularised loss min.</td>
+            <td>Marginalise over θ</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>2.4 Naïve Bayes Classifier — Applied Bayesian Learning</h4>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="dbox">Class C</div>
+        <div class="dbox alt">Feature x₁</div>
+        <div class="dbox alt">Feature x₂</div>
+        <div class="dbox alt">Feature x₃</div>
+      </div>
+      <figcaption><b>Fig 4</b> · Naïve Bayes: class generates features independently (conditional independence)</figcaption>
+    </figure>
+
+    <ul>
+      <li><mark>Assumption</mark>: features are conditionally independent given class — "naïve" simplification.</li>
+      <li>Formula: <span class="eq">P(C | x₁…xₙ) ∝ P(C) · Π P(xᵢ | C)</span></li>
+      <li>Prior = class frequency P(C); likelihood = per-feature conditionals learned from data.</li>
+      <li>Works well for <mark>text classification</mark> (spam detection), despite the independence assumption being violated in reality.</li>
+      <li>Very fast to train — O(n·d) where d = features.</li>
+      <li>Variants: Gaussian NB (continuous), Multinomial NB (word counts), Bernoulli NB (binary features).</li>
+    </ul>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      Gmail's spam filter historically used Naïve Bayes. It classifies crores of emails per second — proof that a simple Bayesian model can scale to big data when engineered right.
+    </div>
+
+    <h4>2.5 Bayesian Inference Methods (when full posterior is needed)</h4>
+    <ul>
+      <li><mark>Markov Chain Monte Carlo (MCMC)</mark> — sample from posterior using chains; accurate but slow.</li>
+      <li><mark>Variational Inference (VI)</mark> — approximate posterior with a simpler family (e.g., Gaussian); faster, used in deep generative models.</li>
+      <li><mark>Conjugate Priors</mark> — choose prior so posterior has the same family (e.g., Beta prior + Binomial likelihood → Beta posterior). Analytically tractable; closed-form solution.</li>
+    </ul>
+  </div><!-- /topic 2 -->
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       TOPIC 3 — RECENT TRENDS: DEEP LEARNING AT A GLANCE
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>3 · Recent Trends — Deep Learning at a Glance</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <strong>Deep Learning</strong> = a class of machine learning using <mark>artificial neural networks</mark> with many hidden layers (<em>deep</em> = 3+ layers). The network automatically learns hierarchical feature representations from raw data — no hand-crafted features needed.
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Teaching a child to recognise a cat: first they learn edges (stripes/fur), then shapes (eyes, ears), then the whole face, then "cat". Deep learning does exactly this — each layer of neurons learns increasingly abstract features automatically.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox ghost">Input Layer<br><span class="dlabel">raw pixels / words</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Hidden Layer 1<br><span class="dlabel">edges, patterns</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Hidden Layer 2<br><span class="dlabel">shapes, parts</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Hidden Layer N<br><span class="dlabel">abstract concepts</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Output<br><span class="dlabel">class / value</span></div>
+      </div>
+      <figcaption><b>Fig 5</b> · Deep neural network — hierarchical feature learning</figcaption>
+    </figure>
+
+    <h4>3.1 Key Building Blocks</h4>
+    <ul>
+      <li><mark>Neuron / Perceptron</mark>: weighted sum of inputs + bias → activation function → output.</li>
+      <li>Formula: <span class="eq">y = f(Σ wᵢxᵢ + b)</span></li>
+      <li><mark>Activation Functions</mark>: ReLU (most used: max(0,x)), Sigmoid (0–1, for binary), Softmax (probabilities for multi-class), Tanh (–1 to 1).</li>
+      <li><mark>Backpropagation</mark>: compute gradient of loss w.r.t. each weight using chain rule; then update via gradient descent.</li>
+      <li><mark>Regularisation</mark>: Dropout (randomly zero-out neurons), Batch Norm, L2 weight decay — prevent overfitting.</li>
+    </ul>
+
+    <h4>3.2 Major Architectures (know at a glance)</h4>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Architecture</th>
+            <th>Full form</th>
+            <th>Best for</th>
+            <th>Key idea</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>ANN / MLP</mark></td>
+            <td>Multilayer Perceptron</td>
+            <td>Tabular data</td>
+            <td>Fully connected layers</td>
+          </tr>
+          <tr>
+            <td><mark>CNN</mark></td>
+            <td>Convolutional Neural Network</td>
+            <td>Images, video</td>
+            <td>Shared convolutional filters, pooling</td>
+          </tr>
+          <tr>
+            <td><mark>RNN / LSTM</mark></td>
+            <td>Recurrent / Long Short-Term Memory</td>
+            <td>Sequences, time-series, NLP</td>
+            <td>Hidden state carries past context; gates control memory</td>
+          </tr>
+          <tr>
+            <td><mark>Transformer</mark></td>
+            <td>—</td>
+            <td>NLP, vision, audio</td>
+            <td>Self-attention; parallelisable; basis of GPT, BERT</td>
+          </tr>
+          <tr>
+            <td><mark>GAN</mark></td>
+            <td>Generative Adversarial Network</td>
+            <td>Image synthesis, deepfakes</td>
+            <td>Generator vs discriminator adversarial game</td>
+          </tr>
+          <tr>
+            <td><mark>Autoencoder</mark></td>
+            <td>—</td>
+            <td>Dimensionality reduction, anomaly detection</td>
+            <td>Encode to bottleneck, decode to reconstruct</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      RNN and LSTM are different. <mark>LSTM</mark> solves the <em>vanishing gradient problem</em> of simple RNNs using three gates (input, forget, output). For a 5-mark question, name the gates and say "forget gate selectively erases old information."
+    </div>
+
+    <h4>3.3 Why Deep Learning Now? (Enabling Factors)</h4>
+    <ul>
+      <li><mark>Big Data</mark> — ImageNet (14M images), CommonCrawl (TB of text) — deep models need massive data.</li>
+      <li><mark>GPUs &amp; TPUs</mark> — massively parallel matrix multiplication on GPU accelerated training 100–1000×.</li>
+      <li><mark>Better Algorithms</mark> — ReLU activation, Dropout, Batch Normalisation, Adam optimiser.</li>
+      <li><mark>Open Frameworks</mark> — TensorFlow, PyTorch made implementation accessible.</li>
+    </ul>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      The 3 factors that revived deep learning: <strong>Data, Compute, Algorithms</strong> — remember as <strong>DCA</strong>. Examiners love "why did deep learning succeed in the 2010s?"
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Speech assistants, self-driving perception &amp; medical imaging</b> — CNNs power image recognition in self-driving cars and tumour detection from scans, RNN/Transformer models drive speech assistants and machine translation (Google Translate), and Transformers underlie ChatGPT.</div>
+  </div><!-- /topic 3 -->
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       TOPIC 4 — TRANSFER LEARNING
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>4 · Transfer Learning</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <strong>Transfer Learning</strong> = reusing a model trained on a large source task/domain as a starting point for a different (but related) target task, instead of training from scratch. <span class="hg">(matlab: ek kaam ka seekha hua model doosre kaam mein lagao)</span>
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      A doctor who trained in general medicine can specialise in cardiology faster than someone who never studied medicine. They "transfer" their medical knowledge. Similarly, a model trained on ImageNet (millions of images) already knows edges/shapes — it just needs a small amount of data to adapt to, say, detecting X-ray abnormalities.
+    </div>
+
+    <!-- Flow diagram -->
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox fill">Pre-trained Model<br><span class="dlabel">e.g. ResNet-50 on ImageNet</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Freeze early layers<br><span class="dlabel">generic features fixed</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Replace / Fine-tune<br>final layers<br><span class="dlabel">task-specific head</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Train on<br>small dataset<br><span class="dlabel">target domain</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Target Model<br><span class="dlabel">e.g. disease detector</span></div>
+      </div>
+      <figcaption><b>Fig 6</b> · Transfer learning pipeline — freeze + fine-tune</figcaption>
+    </figure>
+
+    <h4>4.1 Why Transfer Learning?</h4>
+    <ul>
+      <li>Training large deep models from scratch needs <strong>millions of labelled samples</strong> and weeks of GPU time — expensive and often impossible for domain-specific tasks.</li>
+      <li>Target datasets are often small (medical images, rare languages).</li>
+      <li>Transfer learning gives <mark>high accuracy with small data</mark> and <mark>reduced training time</mark>.</li>
+    </ul>
+
+    <h4>4.2 Types / Strategies</h4>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Strategy</th>
+            <th>What changes</th>
+            <th>When to use</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Feature Extraction</mark></td>
+            <td>Only final classifier layer re-trained; all other weights frozen</td>
+            <td>Very small target dataset; source &amp; target domains similar</td>
+          </tr>
+          <tr>
+            <td><mark>Fine-Tuning</mark></td>
+            <td>All (or later) layers unfrozen and trained with low LR on target data</td>
+            <td>Medium target dataset; domains somewhat different</td>
+          </tr>
+          <tr>
+            <td><mark>Domain Adaptation</mark></td>
+            <td>Model adapted to handle domain shift (source ≠ target distribution)</td>
+            <td>Different data distributions (e.g., photos → sketches)</td>
+          </tr>
+          <tr>
+            <td><mark>Multi-Task Learning</mark></td>
+            <td>Model trained simultaneously on multiple related tasks; shared layers</td>
+            <td>Related tasks with shared low-level features</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>4.3 Popular Pre-trained Models</h4>
+    <ul>
+      <li><strong>Vision:</strong> <mark>ResNet</mark> (image classification), <mark>VGG</mark>, <mark>EfficientNet</mark> — pre-trained on ImageNet (1000 classes, 1.2M images).</li>
+      <li><strong>NLP:</strong> <mark>BERT</mark> (Google, bidirectional Transformer), <mark>GPT</mark> (OpenAI, generative), <mark>RoBERTa</mark> — pre-trained on CommonCrawl/Wikipedia.</li>
+      <li><strong>Multi-modal:</strong> CLIP (image + text), Whisper (audio).</li>
+    </ul>
+
+    <p class="codelead"><b>1 ·</b> PyTorch — loading a pre-trained ResNet and replacing final layer</p>
+    <pre><code>import torch
+import torchvision.models as models
+import torch.nn as nn
+
+# Load pre-trained ResNet-18
+model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)  # legacy: pretrained=True
+
+# Freeze all layers
+for param in model.parameters():
+    param.requires_grad = False
+
+# Replace final fully-connected layer (10 target classes)
+model.fc = nn.Linear(model.fc.in_features, 10)
+
+# Only model.fc parameters will be trained
+optimizer = torch.optim.Adam(model.fc.parameters(), lr=1e-3)</code></pre>
+
+    <h4>4.4 Negative Transfer</h4>
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      <mark>Negative transfer</mark> occurs when the source and target tasks are too dissimilar — transferring knowledge actually <em>hurts</em> performance. Example: using a model trained on car images to detect microscopic bacteria — the low-level features have nothing in common. Solution: either train from scratch or choose a closer source domain.
+    </div>
+
+    <h4>4.5 Transfer Learning vs Related Concepts</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Concept</th>
+            <th>Key distinction</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Transfer Learning</mark></td>
+            <td>Use a pre-trained model; source and target tasks may differ</td>
+          </tr>
+          <tr>
+            <td><mark>Fine-Tuning</mark></td>
+            <td>A <em>technique within</em> transfer learning — unfreeze and retrain layers</td>
+          </tr>
+          <tr>
+            <td><mark>Multi-task Learning</mark></td>
+            <td>Train on multiple tasks simultaneously; knowledge shared implicitly</td>
+          </tr>
+          <tr>
+            <td><mark>Few-shot Learning</mark></td>
+            <td>Learn from very few examples (1-shot, 5-shot); uses meta-learning</td>
+          </tr>
+          <tr>
+            <td><mark>Zero-shot Learning</mark></td>
+            <td>Generalise to unseen classes without any examples (uses semantic descriptions)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div><!-- /topic 4 -->
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       TOPIC 5 — RECENT TRENDS IN CLASSIFICATION METHODS
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>5 · Recent Trends in Learning &amp; Classification Methods</h3>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox fill">Ensemble Evolution<br><span class="dlabel">XGBoost, LightGBM</span></div>
+        <div class="dbox alt">AutoML<br><span class="dlabel">NAS, HPO</span></div>
+        <div class="dbox">Explainable AI (XAI)<br><span class="dlabel">SHAP, LIME</span></div>
+        <div class="dbox ghost">Federated Learning<br><span class="dlabel">privacy-first ML</span></div>
+        <div class="dbox">Self-supervised Learning<br><span class="dlabel">contrastive, masked</span></div>
+        <div class="dbox alt">Foundation Models<br><span class="dlabel">LLMs, GPT-4, Gemini</span></div>
+      </div>
+      <figcaption><b>Fig 7</b> · Six major recent trends in ML (2018–2025)</figcaption>
+    </figure>
+
+    <h4>5.1 Advanced Ensemble Methods</h4>
+    <ul>
+      <li><mark>XGBoost</mark> (Extreme Gradient Boosting) — regularised boosted trees; won most Kaggle competitions 2014–2018; handles missing values natively.</li>
+      <li><mark>LightGBM</mark> — histogram-based GBM by Microsoft; much faster for large data (leaf-wise growth).</li>
+      <li><mark>CatBoost</mark> — handles categorical features directly; by Yandex.</li>
+      <li>Still the <em>go-to choice</em> for tabular data — often beats deep learning on structured datasets.</li>
+    </ul>
+
+    <h4>5.2 AutoML (Automated Machine Learning)</h4>
+    <ul>
+      <li>Automates the full ML pipeline: feature engineering → model selection → hyperparameter tuning.</li>
+      <li><mark>Neural Architecture Search (NAS)</mark>: automatically design NN architectures (e.g., EfficientNet found via NAS).</li>
+      <li>Tools: Google AutoML, H2O.ai, Auto-sklearn, TPOT.</li>
+    </ul>
+
+    <h4>5.3 Explainable AI (XAI)</h4>
+    <ul>
+      <li>Deep models are "black boxes" — regulators and users demand explanations.</li>
+      <li><mark>SHAP</mark> (SHapley Additive exPlanations): assigns feature importance based on cooperative game theory; model-agnostic.</li>
+      <li><mark>LIME</mark> (Local Interpretable Model-agnostic Explanations): fits a simple linear model locally around a prediction.</li>
+    </ul>
+
+    <h4>5.4 Federated Learning</h4>
+    <ul>
+      <li>Train a global model across many devices without centralising raw data.</li>
+      <li>Each device trains locally → sends only <mark>model updates (gradients)</mark>, not raw data → server aggregates.</li>
+      <li>Used by Google for Gboard (keyboard next-word prediction) — your WhatsApp messages never leave your phone.</li>
+      <li>Key advantage: <mark>data privacy</mark>, compliant with GDPR.</li>
+    </ul>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Imagine 10 hospital chains each having patient records. They cannot share records due to privacy laws. Federated learning lets each hospital train on its own data and share only the "what I learned" (gradient), not the "patient details." The central server combines all the learnings — everyone benefits without anyone's data leaving their building.
+    </div>
+
+    <h4>5.5 Self-Supervised Learning</h4>
+    <ul>
+      <li>Labels are generated automatically from the data itself — no human annotation needed.</li>
+      <li><mark>Masked Language Modelling</mark> (BERT): hide a word, predict it from context — no labels needed, just raw text.</li>
+      <li><mark>Contrastive Learning</mark> (SimCLR, MoCo): augment the same image two ways → treat as "positive pair"; pull representations together, push different images apart.</li>
+      <li>Enables learning from <strong>billions of unlabelled samples</strong> — critical for LLMs and vision foundation models.</li>
+    </ul>
+
+    <h4>5.6 Foundation Models &amp; Large Language Models (LLMs)</h4>
+    <ul>
+      <li><mark>Foundation models</mark>: massive models pre-trained on broad data, adaptable to many downstream tasks via prompting or fine-tuning.</li>
+      <li>Examples: GPT-4 (OpenAI), Gemini (Google), LLaMA (Meta), Claude (Anthropic).</li>
+      <li>Key property: <mark>emergent capabilities</mark> — abilities not explicitly trained for appear at large scale (e.g., arithmetic, code generation).</li>
+      <li>Deployed via <mark>prompt engineering</mark>, <mark>RAG</mark> (Retrieval-Augmented Generation), or <mark>fine-tuning</mark>.</li>
+    </ul>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      Examiners may ask "difference between fine-tuning and prompt engineering." Fine-tuning <em>changes model weights</em>; prompt engineering <em>does not</em> — it only crafts the input to guide the frozen model's behaviour.
+    </div>
+  </div><!-- /topic 5 -->
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       QUICK RECALL
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick recall — Unit IV</span>
+
+    <ul>
+      <li>Scalable ML pillars — <span class="mnem"><b>MPD</b> → Mini-batch · Parallelism · Distributed frameworks</span></li>
+      <li>Parallelism types — <span class="mnem"><b>DMPT</b> → Data · Model · Pipeline · Task</span></li>
+      <li>Bayesian equation parts — <span class="mnem"><b>PLPE</b> → Prior · Likelihood · Posterior · Evidence</span></li>
+      <li>MLE vs MAP — <span class="mnem"><b>"MLE ignores, MAP includes"</b> (the prior)</span></li>
+      <li>DL success factors — <span class="mnem"><b>DCA</b> → Data · Compute · Algorithms</span></li>
+      <li>Transfer learning strategies — <span class="mnem"><b>FFMD</b> → Feature-extract · Fine-tune · Multi-task · Domain-adapt</span></li>
+      <li>Recent trends — <span class="mnem"><b>XAFESF</b> → XAI · AutoML · Federated · Ensemble(XGBoost) · Self-supervised · Foundation models</span></li>
+      <li>NB variants — <span class="mnem"><b>GMB</b> → Gaussian · Multinomial · Bernoulli</span></li>
+      <li>LSTM gates — <span class="mnem"><b>IFO</b> → Input · Forget · Output</span></li>
+      <li>Conjugate prior shortcut — <span class="mnem">Beta + Binomial → Beta (same family, closed form)</span></li>
+    </ul>
+  </div>
+
+</section>
+
+<section class="cheat" id="cheat">
+  <div class="unit-head">
+    <span class="kicker">Revision</span>
+    <h2>Cheat Sheet &amp; Quick Revision</h2>
+    <p class="lede">last-look one-pager — BCG-321-V Machine Learning-I</p>
+  </div>
+  <div class="cheat-grid">
+
+    <!-- UNIT I -->
+    <div class="cheat-card">
+      <h4>Unit I · Introduction to ML</h4>
+      <ul>
+        <li><b>ML def:</b> system learns from data without being explicitly programmed (Arthur Samuel, 1959)</li>
+        <li><b>AI ⊃ ML ⊃ DL</b> — nested hierarchy; DL uses deep neural nets</li>
+        <li><b>Types:</b> Supervised (labeled) | Unsupervised (unlabeled) | Reinforcement (reward/penalty) | Semi-supervised</li>
+        <li><b>Supervised</b> → predict output; <b>Unsupervised</b> → find structure; <b>RL</b> → agent + env + reward</li>
+        <li><b>Batch vs Online:</b> Batch = train once on full data; Online = update model incrementally</li>
+        <li><b>Overfitting:</b> low train error, high test error — model memorised noise</li>
+        <li><b>Underfitting:</b> high error on both — model too simple</li>
+        <li><b>Bias-Variance tradeoff:</b> MSE = Bias² + Variance + Irreducible noise</li>
+        <li><b>Cross-validation:</b> k-fold — split data k parts, rotate test fold, average score</li>
+        <li><b>Train/Val/Test split:</b> 60/20/20 or 70/15/15 (no peeking at test till end)</li>
+        <li><b>Feature engineering:</b> normalisation, standardisation, one-hot encoding, PCA</li>
+        <li><b>No Free Lunch theorem:</b> no single model best for all problems</li>
+        <li><b>Data preprocessing steps:</b> collect → clean → transform → split → model → evaluate</li>
+      </ul>
+      <span class="mnem"><b>BOSS</b> &rarr; Batch/Online · Overfitting · Supervised types · Split strategies</span>
+    </div>
+
+    <!-- UNIT II -->
+    <div class="cheat-card">
+      <h4>Unit II · Supervised Learning</h4>
+      <ul>
+        <li><b>Linear Regression:</b> <span class="eq">ŷ = β₀ + β₁x₁ + … + βₙxₙ</span> — minimise MSE</li>
+        <li><b>Cost (MSE):</b> <span class="eq">J = (1/2m) Σ(ŷᵢ − yᵢ)²</span></li>
+        <li><b>Gradient Descent:</b> <span class="eq">β := β − α · ∂J/∂β</span> ; α = learning rate</li>
+        <li><b>Normal Equation:</b> <span class="eq">β = (XᵀX)⁻¹ Xᵀy</span> — closed-form, no iteration</li>
+        <li><b>R² (R-squared):</b> <span class="eq">1 − SS_res/SS_tot</span> ; 1 = perfect fit</li>
+        <li><b>Ridge (L2):</b> adds λΣβ² — shrinks, keeps all features</li>
+        <li><b>Lasso (L1):</b> adds λΣ|β| — shrinks + zeroes features (feature selection)</li>
+        <li><b>Logistic Regression:</b> <span class="eq">σ(z) = 1/(1+e⁻ᶻ)</span> — output = P(y=1)</li>
+        <li><b>Log-Loss:</b> <span class="eq">−Σ[y log(ŷ) + (1−y)log(1−ŷ)]</span></li>
+        <li><b>Decision Tree:</b> split on highest Info Gain / lowest Gini; prone to overfit → prune</li>
+        <li><b>Gini:</b> <span class="eq">1 − Σpᵢ²</span> ; <b>Entropy:</b> <span class="eq">−Σpᵢ log₂pᵢ</span></li>
+        <li><b>SVM:</b> find max-margin hyperplane; kernel trick for non-linear; C = margin vs misclassification</li>
+        <li><b>KNN:</b> classify by majority vote of k nearest neighbours; lazy learner; sensitive to scale</li>
+        <li><b>Naive Bayes:</b> <span class="eq">P(C|X) ∝ P(C)·ΠP(xᵢ|C)</span> — assumes feature independence</li>
+        <li><b>Random Forest:</b> ensemble of trees + bagging + random features → low variance</li>
+        <li><b>Confusion Matrix:</b> TP, TN, FP, FN → Accuracy, Precision, Recall, F1</li>
+        <li><b>F1:</b> <span class="eq">2·P·R/(P+R)</span> — harmonic mean of Precision &amp; Recall</li>
+        <li><b>ROC-AUC:</b> TPR vs FPR curve; AUC=1 perfect, AUC=0.5 random</li>
+        <li><b>Multiclass strategies:</b> OvR (One-vs-Rest) | OvO (One-vs-One)</li>
+      </ul>
+      <span class="mnem"><b>GLSDK-NR</b> &rarr; Gradient descent · Linear/Logistic · SVM · Decision tree · KNN · Naive Bayes · Random forest</span>
+      <span class="mnem"><b>FRAP</b> &rarr; F1 · Recall · Accuracy · Precision (confusion-matrix metrics)</span>
+    </div>
+
+    <!-- UNIT III -->
+    <div class="cheat-card">
+      <h4>Unit III · Unsupervised Learning</h4>
+      <ul>
+        <li><b>No labels</b> — find hidden structure in raw data</li>
+        <li><b>K-Means:</b> assign to nearest centroid → recompute centroid → repeat; minimise WCSS</li>
+        <li><b>WCSS:</b> <span class="eq">Σ Σ ||xᵢ − μₖ||²</span> — within-cluster sum of squares</li>
+        <li><b>Elbow method:</b> plot WCSS vs k; pick k at elbow bend</li>
+        <li><b>Silhouette score:</b> <span class="eq">(b−a)/max(a,b)</span> ; range [−1,1], higher = better clusters</li>
+        <li><b>K-Means limitation:</b> assumes spherical clusters, sensitive to outliers &amp; initialisation</li>
+        <li><b>K-Means++ init:</b> probabilistic seed selection to avoid bad start</li>
+        <li><b>Hierarchical clustering:</b> agglomerative (bottom-up) | divisive (top-down); dendrogram</li>
+        <li><b>Linkage methods:</b> Single (min dist) | Complete (max dist) | Average | Ward (min variance)</li>
+        <li><b>DBSCAN:</b> density-based; finds arbitrary shapes; labels noise points; params: ε (radius), minPts</li>
+        <li><b>Core/Border/Noise:</b> Core ≥ minPts in ε; Border reachable from core; Noise = neither</li>
+        <li><b>PCA (dim reduction):</b> find principal components (directions of max variance); eigen-decomp of cov matrix</li>
+        <li><b>PCA steps:</b> standardise → cov matrix → eigenvectors/values → sort → project</li>
+        <li><b>Explained variance ratio:</b> pick components covering ~95% variance</li>
+        <li><b>t-SNE:</b> non-linear dim reduction for 2D/3D visualisation; not for reconstruction</li>
+        <li><b>Association rules:</b> Apriori — Support, Confidence, Lift</li>
+        <li><b>Support:</b> <span class="eq">P(A∩B)</span> ; <b>Confidence:</b> <span class="eq">P(B|A)</span> ; <b>Lift:</b> <span class="eq">Conf/(P(B))</span></li>
+        <li><b>Lift &gt; 1</b> → positive association; <b>Lift = 1</b> → independent</li>
+      </ul>
+      <span class="mnem"><b>KHPD-A</b> &rarr; K-Means · Hierarchical · PCA · DBSCAN · Apriori</span>
+      <span class="mnem"><b>SCL</b> &rarr; Support · Confidence · Lift (association rule metrics)</span>
+    </div>
+
+    <!-- UNIT IV -->
+    <div class="cheat-card">
+      <h4>Unit IV · Techniques &amp; Applications</h4>
+      <ul>
+        <li><b>Ensemble methods:</b> combine weak learners → strong learner; types: Bagging, Boosting, Stacking</li>
+        <li><b>Bagging:</b> parallel models on bootstrap samples; reduces variance (e.g. Random Forest)</li>
+        <li><b>Boosting:</b> sequential; each model fixes previous errors; reduces bias (AdaBoost, Gradient Boost, XGBoost)</li>
+        <li><b>AdaBoost:</b> misclassified samples get higher weight next round</li>
+        <li><b>Gradient Boosting:</b> fit new tree to residuals of previous trees</li>
+        <li><b>XGBoost:</b> regularised GB; handles missing values; L1+L2 regularisation</li>
+        <li><b>Neural Network (ANN):</b> input → hidden layers → output; activation fn introduces non-linearity</li>
+        <li><b>Activations:</b> Sigmoid σ | ReLU max(0,x) | Tanh | Softmax (multi-class output)</li>
+        <li><b>Backpropagation:</b> chain rule to compute ∂Loss/∂w; update weights via GD</li>
+        <li><b>Regularisation:</b> Dropout (randomly zero neurons), L1/L2, Early stopping, Data augmentation</li>
+        <li><b>Batch / Mini-batch / Stochastic GD:</b> full / subset / one-sample per update</li>
+        <li><b>Optimisers:</b> SGD → Momentum → RMSProp → Adam (adaptive lr; most popular)</li>
+        <li><b>Hyperparameter tuning:</b> Grid Search | Random Search | Bayesian Optimisation</li>
+        <li><b>Feature selection:</b> Filter (correlation, chi²) | Wrapper (RFE) | Embedded (Lasso, tree importance)</li>
+        <li><b>Imbalanced data:</b> Oversampling (SMOTE) | Undersampling | Class weights | Use F1/AUC not Accuracy</li>
+        <li><b>SMOTE:</b> Synthetic Minority Over-sampling TEchnique — interpolate between minority samples</li>
+        <li><b>Pipeline:</b> chain preprocessing + model; prevent data leakage</li>
+        <li><b>Applications:</b> Spam detection (NB/LR) | Image classification (CNN) | Recommendation (CF/MF) | Anomaly detection (Isolation Forest, Autoencoder) | NLP (TF-IDF, Word2Vec)</li>
+        <li><b>Model deployment:</b> pickle/joblib serialise → REST API (Flask/FastAPI) → monitor drift</li>
+      </ul>
+      <span class="mnem"><b>BAGS-BX</b> &rarr; Bagging · AdaBoost · Gradient Boost · Stacking · Boosting · XGBoost</span>
+      <span class="mnem"><b>SRAM</b> &rarr; SGD · RMSProp · Adam · Momentum (optimisers in order of complexity)</span>
+      <span class="mnem"><b>FWE</b> &rarr; Filter · Wrapper · Embedded (feature selection methods)</span>
+    </div>
+
+  </div>
+</section>
+
+</main>
+<footer>
+<p><b>Machine Learning - I</b> · BCG-321-V · Semester V · BCA (Data Science)</p>
+<p>Reading notes — built from the official syllabus. Diagrams are tap-to-zoom.</p>
+</footer>
+<div id="zoomov"><div class="stage"></div></div>
+<button id="zoomx" title="Close">✕</button>
+<div id="zoomctl"><button id="zoomout" title="Zoom out">−</button><button id="zoomin" title="Zoom in">+</button></div>
+<script>
+(function(){
+  // scroll-spy
+  var links=[].slice.call(document.querySelectorAll('nav.bar a'));
+  var map={};links.forEach(function(a){var id=a.getAttribute('href').slice(1);var s=document.getElementById(id);if(s)map[id]=a;});
+  var ids=Object.keys(map);
+  function spy(){
+    var y=window.scrollY+90,cur=ids[0];
+    ids.forEach(function(id){var s=document.getElementById(id);if(s&&s.offsetTop<=y)cur=id;});
+    links.forEach(function(a){a.classList.remove('on');});
+    if(map[cur])map[cur].classList.add('on');
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+
+  // syntax tint (warm) — built via RegExp ctor (literal /re/ has broken before)
+  var KW=new RegExp('\\b(public|private|protected|static|void|class|interface|extends|implements|new|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|throws|import|package|final|abstract|this|super|int|double|float|char|boolean|long|short|byte|String|true|false|null|def|lambda|from|as|with|print|in|not|and|or|None|True|False)\\b','g');
+  [].slice.call(document.querySelectorAll('pre code')).forEach(function(c){
+    if(c.dataset.lit)return;c.dataset.lit=1;
+    var h=c.innerHTML;
+    h=h.replace(/(\/\/[^\n]*|#[^\n]*)/g,'<span class="cmt">$1</span>');
+    h=h.replace(/(&quot;[^&\n]*&quot;|&#39;[^&\n]*&#39;)/g,'<span class="str">$1</span>');
+    h=h.replace(KW,'<span class="kw">$1</span>');
+    c.innerHTML=h;
+  });
+
+  // zoom lightbox
+  var ov=document.getElementById('zoomov'),stage=ov.querySelector('.stage'),sc=1,ox=0,oy=0,drag=false,sx=0,sy=0;
+  function apply(){stage.firstElementChild.style.transform='scale('+sc+') translate('+ox+'px,'+oy+'px)';}
+  function open(fig){
+    var clone=fig.cloneNode(true);clone.style.cursor='';clone.style.margin='0';clone.style.maxWidth='none';
+    stage.innerHTML='';stage.appendChild(clone);sc=1;ox=0;oy=0;apply();ov.classList.add('on');
+  }
+  function close(){ov.classList.remove('on');stage.innerHTML='';}
+  [].slice.call(document.querySelectorAll('figure.diagram-fig')).forEach(function(f){
+    f.addEventListener('click',function(){open(f);});
+  });
+  ov.addEventListener('click',function(e){if(e.target===ov||e.target===stage)close();});
+  document.getElementById('zoomx').addEventListener('click',close);
+  document.getElementById('zoomin').addEventListener('click',function(e){e.stopPropagation();sc=Math.min(8,sc+.4);apply();});
+  document.getElementById('zoomout').addEventListener('click',function(e){e.stopPropagation();sc=Math.max(.4,sc-.4);apply();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  stage.addEventListener('wheel',function(e){e.preventDefault();sc=Math.min(8,Math.max(.4,sc+(e.deltaY<0?.25:-.25)));apply();},{passive:false});
+  stage.addEventListener('pointerdown',function(e){drag=true;sx=e.clientX-ox;sy=e.clientY-oy;stage.style.cursor='grabbing';});
+  window.addEventListener('pointermove',function(e){if(!drag)return;ox=e.clientX-sx;oy=e.clientY-sy;apply();});
+  window.addEventListener('pointerup',function(){drag=false;stage.style.cursor='grab';});
+})();
+</script>
+</body>
+</html>

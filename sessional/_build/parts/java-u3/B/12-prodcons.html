@@ -1,0 +1,83 @@
+<section class="topic" id="u3-prodcons">
+<h3>3.12 Producer-consumer problem</h3>
+<p class="hook">One thread makes items, another thread uses them, and both share one slot. They must take turns: no taking from an empty slot, no overwriting a full one. <span class="hg">(banane wala aur use karne wala, ek hi jagah par, bari bari se)</span></p>
+<div class="def"><b>Definition:</b> The <mark>producer-consumer problem</mark> is the problem of coordinating a producer thread, which puts items into a shared buffer, and a consumer thread, which takes items out. The producer must wait when the buffer is full, the consumer must wait when it is empty, and each must wake the other when it changes the buffer.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Producer thread</div>
+<div class="ar">put() waits while full</div>
+<div class="n hi">One shared slot</div>
+<div class="ar">take() waits while empty</div>
+<div class="n">Consumer thread</div>
+</div></div>
+<figcaption><b>Fig 3.49</b> · Single-slot buffer between a producer and a consumer</figcaption><p class="draw">✍ Draw it: three boxes left to right, Producer, the shared slot in the middle, Consumer, with a labelled arrow on each side.</p></figure>
+<ul>
+<li>The problem has two failures: the consumer can read an empty buffer, and the producer can overwrite an item that was not taken yet.</li>
+<li>The buffer's methods are <mark>synchronized</mark>, so only one thread at a time changes it (see 3.11).</li>
+<li>A thread that cannot continue calls <mark>wait()</mark>. It releases the lock and sleeps until another thread calls <mark>notify()</mark> or <mark>notifyAll()</mark>.</li>
+<li><mark>notify()</mark> wakes one waiting thread. <mark>notifyAll()</mark> wakes all of them, and is safer when several producers or consumers wait on the same object.</li>
+<li><code>wait()</code>, <code>notify()</code> and <code>notifyAll()</code> belong to the <code>Object</code> class. They must be called inside synchronized code, otherwise Java throws <code>IllegalMonitorStateException</code>.</li>
+<li>Put the <code>wait()</code> inside a <code>while</code> loop that tests the condition again after waking. A thread can wake up and still find the condition false.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="boxes c2">
+<div class="b hi"><b>Producer loop</b>1. If the slot is full, call <code>wait()</code>.<br>2. Store the item and set full to true.<br>3. Call <code>notify()</code> to wake the consumer.</div>
+<div class="b"><b>Consumer loop</b>1. If the slot is empty, call <code>wait()</code>.<br>2. Take the item and set full to false.<br>3. Call <code>notify()</code> to wake the producer.</div>
+</div></div>
+<figcaption><b>Fig 3.50</b> · The producer and consumer steps, with wait() and notify() as the hand-over</figcaption><p class="draw">✍ Draw it: two cards side by side, Producer loop and Consumer loop, three numbered steps on each card.</p></figure>
+<div class="tw"><table>
+<tr><th>Basis</th><th>wait()</th><th>sleep(ms)</th></tr>
+<tr><td>Defined in</td><td>Object class</td><td>Thread class (static method)</td></tr>
+<tr><td>Lock</td><td>Releases the lock on the object</td><td>Keeps any lock it holds</td></tr>
+<tr><td>Must be called</td><td>Inside synchronized code</td><td>Anywhere</td></tr>
+<tr><td>Thread wakes when</td><td>notify() or notifyAll() is called, or the time given to wait(ms) ends</td><td>The time ends, or another thread calls interrupt()</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> <b>Wait lets the lock go, sleep keeps it.</b></div>
+<p>Program: a single slot, a producer thread that puts 1 to 5, and <code>main</code> as the consumer. All prints happen inside the synchronized methods, so each "Consumed" line comes before the next "Produced" line. The output is the same on every run.</p>
+<pre class="code" data-file="ProdConsDemo.java"><code><span class="k">class</span> SingleSlot {
+    <span class="k">int</span> item; <span class="k">boolean</span> full = false;              <span class="c">// full: true while an item waits</span>
+    <span class="k">synchronized</span> <span class="k">void</span> put(<span class="k">int</span> v) <span class="k">throws</span> InterruptedException {
+        <span class="k">while</span> (full) wait();                     <span class="c">// slot busy: wait for consumer</span>
+        item = v; full = true;
+        System.out.println("Produced " + v);
+        notify();                                <span class="c">// wake the consumer</span>
+    }
+    <span class="k">synchronized</span> <span class="k">void</span> take() <span class="k">throws</span> InterruptedException {
+        <span class="k">while</span> (!full) wait();                    <span class="c">// slot empty: wait for producer</span>
+        full = false;
+        System.out.println("Consumed " + item);
+        notify();                                <span class="c">// wake the producer</span>
+    }
+}
+<span class="k">class</span> ProducerThread <span class="k">extends</span> Thread {
+    SingleSlot slot;
+    ProducerThread(SingleSlot slot) { <span class="k">this</span>.slot = slot; }
+    <span class="k">public</span> <span class="k">void</span> run() {
+        <span class="k">try</span> {
+            <span class="k">for</span> (<span class="k">int</span> i = 1; i &lt;= 5; i++) slot.put(i);
+        } <span class="k">catch</span> (InterruptedException e) { System.out.println("Producer interrupted"); }
+    }
+}
+<span class="k">public</span> <span class="k">class</span> ProdConsDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) <span class="k">throws</span> InterruptedException {
+        SingleSlot slot = <span class="k">new</span> SingleSlot();
+        ProducerThread p = <span class="k">new</span> ProducerThread(slot);
+        p.start();
+        <span class="k">for</span> (<span class="k">int</span> i = 1; i &lt;= 5; i++) slot.take();    <span class="c">// main thread is the consumer</span>
+        p.join();
+        System.out.println("All 5 items done");
+    }
+}</code></pre>
+<pre class="out">Produced 1
+Consumed 1
+Produced 2
+Consumed 2
+Produced 3
+Consumed 3
+Produced 4
+Consumed 4
+Produced 5
+Consumed 5
+All 5 items done</pre>
+<p>A single slot is the simplest case. A real buffer has several slots, and the same wait and notify steps apply.</p>
+<div class="note"><b>Common mistake:</b> calling <code>wait()</code> or <code>notify()</code> outside a synchronized method or block throws <code>IllegalMonitorStateException</code>. The call must be made while the thread holds the object's lock.</div>
+<div class="recall"><b>Quick recall</b> Producer waits when full, consumer waits when empty. wait() releases the lock and sleeps, notify() wakes one waiter, notifyAll() wakes all. Use them only inside synchronized code, inside a while loop.</div>
+<a class="top" href="#top">↑ top</a></section>

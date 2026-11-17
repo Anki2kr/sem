@@ -1,0 +1,123 @@
+<section class="topic" id="u3-pca">
+<h3>3.5 Principal Component Analysis (PCA)</h3>
+<p class="hook">Data 10 dimensions mein ho sakta hai, par uska zyada tar "phailaav" 2 ya 3 seedhi directions mein hota hai. PCA woh directions dhoondhta hai, aur axes ko unpar ghuma deta hai. <span class="hg">(axes ghumao, phailaav pakdo)</span></p>
+<div class="def"><b>Definition:</b> <mark>Principal Component Analysis</mark> is an orthogonal (rotation-like) transformation that converts possibly correlated variables into a set of linearly uncorrelated variables called <mark>principal components</mark> (PCs). <mark>PC1</mark> has the largest possible variance; each next PC has the largest variance possible among directions perpendicular to the earlier ones.</div>
+
+<h4>Idea in plain words</h4>
+<ul>
+<li>Rotate the axes of the p-variable space to new axes (PCs) that are ordered by variance: PC1 captures the most information, PC2 the next most, and so on.</li>
+<li>PCs are <mark>orthogonal</mark>, so their correlation is zero. Keeping only the first p PCs gives a p-dimensional view of the data.</li>
+<li>Class slides (quoted): PC1 variance 9.88, PC2 variance 3.03, zero correlation between them. The slide's original variances were V1 = 6.67 and V2 = 6.24; their sum, 12.91, equals 9.88 + 3.03, so rotating the axes keeps the total variance.</li>
+</ul>
+<figure class="fig"><div class="canvas">
+<svg class="sv" viewBox="0 0 380 370" width="380">
+<path class="arr" d="M50 340 H360"/><path class="arr" d="M50 340 V20"/>
+<text class="s" x="366" y="344">X1</text><text class="l" x="56" y="24">X2</text>
+<text class="s" x="90.0" y="356">2</text>
+<text class="s" x="130.0" y="356">4</text>
+<text class="s" x="170.0" y="356">6</text>
+<text class="s" x="210.0" y="356">8</text>
+<text class="s" x="250.0" y="356">10</text>
+<text class="s" x="290.0" y="356">12</text>
+<text class="s" x="330.0" y="356">14</text>
+<text class="s" x="30" y="304.0">2</text>
+<text class="s" x="30" y="264.0">4</text>
+<text class="s" x="30" y="224.0">6</text>
+<text class="s" x="30" y="184.0">8</text>
+<text class="s" x="30" y="144.0">10</text>
+<text class="s" x="30" y="104.0">12</text>
+<text class="s" x="30" y="64.0">14</text>
+<text class="s" x="30" y="24.0">16</text>
+<line class="acc" x1="143.1" y1="70.4" x2="276.9" y2="269.6"/>
+<text class="l" x="289.8" y="286.9">PC1</text>
+<line class="dash" x1="110.4" y1="236.9" x2="309.6" y2="103.1"/>
+<text class="l" x="326.9" y="98.2">PC2</text>
+<circle class="dot" cx="130.0" cy="120.0" r="6"/>
+<text class="l" x="140.0" y="125.0">(4,11)</text>
+<circle class="dot" cx="210.0" cy="260.0" r="6"/>
+<text class="l" x="220.0" y="265.0">(8,4)</text>
+<circle class="dot" cx="310.0" cy="240.0" r="6"/>
+<text class="l" x="320.0" y="245.0">(13,5)</text>
+<circle class="dot" cx="190.0" cy="60.0" r="6"/>
+<text class="l" x="200.0" y="65.0">(7,14)</text>
+<circle class="none acc" cx="210.0" cy="170.0" r="5"/>
+<text class="l" x="160" y="160">mean</text>
+</svg></div><figcaption><b>Fig 3.11</b> · The four points of the numerical below, with the mean and the two PC directions through it</figcaption><p class="draw">✍ Draw it: axes 0 to 14 (X1) and 0 to 16 (X2); four dots; the mean in the middle; a solid line through the mean going down-right (PC1) and a dashed line going up-right (PC2), perpendicular to it.</p></figure>
+
+<h4>Eigenvalues and eigenvectors in plain words</h4>
+<ul>
+<li>An <mark>eigenvector</mark> is a special direction: when the matrix acts on it, it keeps its direction and is only stretched or squished. Class slides: "coefficients of the PC" (a PC is a line, and a line needs coefficients).</li>
+<li>The <mark>eigenvalue</mark> is the stretch factor. For a covariance matrix it is the <b>variance along that eigenvector</b>, so the largest eigenvalue belongs to PC1.</li>
+<li>The slides say eigenvalues are "% variation explained"; strictly, $\lambda_i$ is an amount of variance, and the percentage is $\lambda_i / \sum_j \lambda_j$.</li>
+</ul>
+
+<h4>Steps (numbered; slides and notes combined)</h4>
+<ol>
+<li><mark>Standardise</mark> if the variables have different units or spreads (slides: changing one variable from km to cm multiplies its variance and it can dominate PC1). Here all values are in one unit, so this step is skipped.</li>
+<li>Compute the means and the covariance matrix S (divisor $N - 1$).</li>
+<li>Solve $\det(S - \lambda I) = 0$ for the eigenvalues $\lambda$.</li>
+<li>For each $\lambda$, solve $(S - \lambda I)u = 0$ for $u$, then normalise: $e = u / \lVert u \rVert$.</li>
+<li>Sort the eigenvalues from largest to smallest; the unit eigenvector of the largest is PC1.</li>
+<li>Choose p by the explained variance $\lambda_i / \sum_j \lambda_j$ (the slides mention keeping, for example, 70 % of the total variance; no fixed rule exists).</li>
+<li>Build F with the p eigenvectors as rows and compute $X_{new} = F\,(X - \bar{X})$: each column is one example in p dimensions.</li>
+</ol>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Data matrix X (N examples, n features)</div>
+<div class="n">Standardise if units differ; compute means</div>
+<div class="n">Covariance matrix S (divisor N minus 1)</div>
+<div class="n">Eigenvalues from det(S minus lambda I) = 0</div>
+<div class="n">Eigenvectors, normalised; sort by eigenvalue</div>
+<div class="n d">Enough variance kept? (no: keep one more PC)</div>
+<div class="n hi">Project: X_new = F times (X minus mean)</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.12</b> · PCA steps as a flowchart</figcaption><p class="draw">✍ Draw it: oval, parallelogram, four process boxes, a diamond (no exit goes back up to the eigenvector box), highlighted projection box, oval.</p></figure>
+
+<h4>Full numerical (class notes): four points, reduce 2-D to 1-D</h4>
+<div class="tw"><table><tr><th>Example</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+<tr><td>X1</td><td>4</td><td>8</td><td>13</td><td>7</td></tr>
+<tr><td>X2</td><td>11</td><td>4</td><td>5</td><td>14</td></tr></table></div>
+
+<div class="ex"><b>Example</b> · values rounded to 4 decimals
+<div class="step"><b>Step 2, means:</b> $\bar{X}_1 = \frac{4+8+13+7}{4} = 8$, $\bar{X}_2 = \frac{11+4+5+14}{4} = 8.5$.</div>
+<div class="step"><b>Deviations:</b> $X_1 - 8 = (-4, 0, 5, -1)$ and $X_2 - 8.5 = (2.5, -4.5, -3.5, 5.5)$.</div>
+<div class="step"><b>Step 2, covariance</b> (divisor $N-1 = 3$): $\mathrm{Cov}(X_1,X_1) = \frac{16+0+25+1}{3} = 14$; $\mathrm{Cov}(X_1,X_2) = \frac{-10+0-17.5-5.5}{3} = -11$; $\mathrm{Cov}(X_2,X_2) = \frac{6.25+20.25+12.25+30.25}{3} = 23$.
+$$S = \begin{bmatrix} 14 & -11 \\ -11 & 23 \end{bmatrix}$$</div>
+<div class="step"><b>Step 3, eigenvalues:</b> $\det(S - \lambda I) = (14-\lambda)(23-\lambda) - 121 = \lambda^2 - 37\lambda + 201 = 0$, so $\lambda = \frac{37 \pm \sqrt{565}}{2}$, giving $\lambda_1 = 30.3849$ and $\lambda_2 = 6.6151$.</div>
+<div class="step"><b>Step 4, eigenvector of $\lambda_1$:</b> the first row gives $(14-\lambda_1)u_1 - 11u_2 = 0$, so $u = (11,\ 14-\lambda_1) = (11,\ -16.3849)$. Length $\lVert u \rVert = \sqrt{121 + 268.46} = 19.7348$.
+$$e_1 = \begin{bmatrix} 0.5574 \\ -0.8303 \end{bmatrix}, \qquad e_2 = \begin{bmatrix} 0.8303 \\ 0.5574 \end{bmatrix}$$
+(e2 is perpendicular to e1; its sign is a free choice.)</div>
+<div class="step"><b>Step 6, explained variance:</b> PC1 $= \dfrac{30.3849}{37} = 82.12\,\%$; PC2 $= \dfrac{6.6151}{37} = 17.88\,\%$. PC1 alone is above the 70 % example in the slides, so keep p = 1.</div>
+<div class="step"><b>Step 7, PC1 scores</b> $e_1^T(x - \bar{x})$ for each example: first example $0.5574(4-8) - 0.8303(11-8.5) = -4.3054$ with the rounded $e_1$; using the unrounded eigenvector gives $-4.3052$, which is the value in the table:</div>
+<div class="tw"><table><tr><th></th><th>Ex 1 (4,11)</th><th>Ex 2 (8,4)</th><th>Ex 3 (13,5)</th><th>Ex 4 (7,14)</th></tr>
+<tr><td>PC1 score</td><td>-4.3052</td><td>3.7361</td><td>5.6928</td><td>-5.1238</td></tr></table></div>
+<div class="step"><b>Check:</b> the sum of squares of the four PC1 scores is 91.15, and $91.15 / 3 = 30.38 \approx \lambda_1 = 30.3849$ (divisor $N - 1 = 3$).</div>
+<div class="step"><b>One-point reconstruction</b> from PC1 only: $\bar{x} + (-4.3052)\,e_1 = (5.60, 12.07)$, against the original $(4, 11)$. The loss is the PC2 part that was dropped.</div>
+<span class="ans">Reduced data: the four points become the single numbers -4.3052, 3.7361, 5.6928, -5.1238 on the PC1 axis.</span></div>
+
+<figure class="fig"><div class="canvas">
+<svg class="sv" viewBox="0 0 320 260" width="320">
+<path class="arr" d="M40 220 H300"/><path class="arr" d="M40 220 V25"/>
+<rect class="hi" x="90.0" y="68.1" width="60" height="151.9"/>
+<text x="120.0" y="58.1">30.38</text>
+<text class="s" x="120.0" y="42.1">82.1 %</text>
+<text class="s" x="120.0" y="240">PC1</text>
+<rect class="none acc" x="220.0" y="186.9" width="60" height="33.1"/>
+<text x="250.0" y="176.9">6.62</text>
+<text class="s" x="250.0" y="160.9">17.9 %</text>
+<text class="s" x="250.0" y="240">PC2</text>
+<text class="s" x="160" y="22">eigenvalue (variance) per PC</text>
+</svg></div><figcaption><b>Fig 3.13</b> · Scree plot of the numerical: bar height is the eigenvalue, the label gives the share of total variance</figcaption><p class="draw">✍ Draw it: a baseline, two bars (the first one about 4.6 times taller than the second), a label above each with its eigenvalue and percentage.</p></figure>
+
+<h4>Advantages and limitations</h4>
+<div class="tw"><table><tr><th>Advantages</th><th>Limitations</th></tr>
+<tr><td>Removes correlation between features (multicollinearity)</td><td>Linear only: curved structure is missed (topic 3.6)</td></tr>
+<tr><td>Reduces storage and training cost; can suppress noise in low-variance directions</td><td>Components are mixtures of the originals, hard to interpret</td></tr>
+<tr><td>Gives a 2-D or 3-D picture of high-dimensional data</td><td>Scale-dependent: standardise first</td></tr>
+<tr><td>Simple eigen-computation, no labels needed</td><td>Unsupervised: highest variance is not always the most useful direction for a classifier; no fixed rule for how many PCs (slides)</td></tr></table></div>
+
+<div class="mn"><b>Mnemonic</b> SCESP for the steps: <b>S</b>tandardise, <b>C</b>ovariance, <b>E</b>igen (values, then vectors), <b>S</b>ort, <b>P</b>roject.</div>
+<div class="note"><b>Common mistake:</b> the notes' graphical illustration measures spread by <i>range</i>, and the notes themselves warn that real PCA uses <i>variance</i> (the first PC is the direction of maximum variance). Also: the notes' covariance uses divisor $N-1$; the footnote's alternative divisor N gives the same eigenvectors with eigenvalues scaled by $(N-1)/N$.</div>
+<div class="recall"><b>Quick recall</b> PCA rotates the axes to directions of maximum variance; eigenvalues are variances, eigenvectors are the PCs; keep the PCs with the largest share of variance and project.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

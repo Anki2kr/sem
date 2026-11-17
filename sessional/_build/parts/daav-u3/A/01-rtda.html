@@ -1,0 +1,41 @@
+<section class="topic" id="u3-rtda">
+<h3>3.1 Real-time data acquisition</h3>
+<p class="hook">Real-time acquisition means the reading, the processing and the response all happen while the event is still going on, not hours later. <span class="hg">(jab ho raha hai, usi waqt pakdo)</span></p>
+<div class="def"><b>Definition:</b> <mark>Real-time data acquisition</mark> is collecting sensor data and processing it within a fixed time limit, called the <mark>deadline</mark>, so that the result is available while the physical process is still running.</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Timer tick (fixed interval)</div>
+<div class="n">Read sensor (take a sample)</div>
+<div class="n">Convert with ADC</div>
+<div class="n">Process: scale, filter, check limits</div>
+<div class="n hi">Output: display, alarm or control action</div>
+<div class="n">Log the sample to memory</div>
+<div class="n t">Wait for next tick, then repeat</div>
+</div></div><figcaption><b>Fig 3.1</b> · One cycle of a real-time acquisition loop: every step must finish before the next tick</figcaption><p class="draw">✍ Draw it: oval at top, 5 process boxes in a column with arrows, a shaded box for the output step, oval at the bottom; arrow back up to the top oval for the loop.</p></figure>
+<ul>
+<li><mark>Deadline</mark>: the time allowed for one full cycle. With a sampling rate $f_s$ the sample period is $T_s = \frac{1}{f_s}$, and the whole loop must finish within $T_s$. <span class="hg">(agla sample kab aayega)</span></li>
+<li><mark>Hard real time</mark>: missing a deadline is a failure, for example a patient ventilator alarm or an airbag controller.</li>
+<li><mark>Soft real time</mark>: an occasional late result is tolerable, for example a live chart on a laptop screen.</li>
+<li><mark>Latency</mark>: the delay between the event and the output. It must be small enough for the use.</li>
+<li><mark>Sampling rate</mark>: samples per second. The sampling theorem gives the minimum: $f_s \ge 2 f_{max}$, where $f_{max}$ is the highest frequency in the signal.</li>
+<li><mark>Steady timing</mark>: the gap between samples must stay the same (small jitter). Uneven gaps distort any frequency measured from the data.</li>
+<li><mark>Buffer</mark>: data keeps arriving while the processor is busy, so samples wait in memory until they are handled.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Point</th><th>Real-time acquisition</th><th>Offline (batch) acquisition</th></tr>
+<tr><td>When the data is used</td><td>While the process runs</td><td>After the test, or later</td></tr>
+<tr><td>Deadline</td><td>Fixed and must be met</td><td>None</td></tr>
+<tr><td>Response</td><td>Can raise an alarm or drive a control output</td><td>Analysis only</td></tr>
+<tr><td>Main design concern</td><td>Timing and latency</td><td>Storage size and file format</td></tr>
+<tr><td>Example</td><td>ICU patient monitor</td><td>Weather readings downloaded next day</td></tr>
+</table></div>
+<p>Examples from practice:</p>
+<ul>
+<li><mark>Patient monitor</mark>: ECG and oxygen readings are drawn live, and an alarm sounds when a limit is crossed.</li>
+<li><mark>Industrial process</mark>: a furnace temperature loop reads a thermocouple and changes the heater power on every cycle.</li>
+<li><mark>Weather station</mark>: temperature, humidity and wind are sampled at regular intervals, shown live and also logged for later study.</li>
+</ul>
+<div class="ex"><b>Example: sampling rate for a vibration sensor</b><div class="step">Highest frequency in the signal: 2 kHz.</div><div class="step">Minimum sampling rate: $f_s \ge 2 \times 2\ \text{kHz} = 4\ \text{kS/s}$.</div><div class="step">Chosen rate: 10 kS/s (a safe margin above the minimum, a design choice).</div><div class="step">Sample period: $T_s = \frac{1}{10\,000} = 100\ \mu\text{s}$.</div><span class="ans">Each cycle of read, convert, process and output must take less than 100 µs.</span></div>
+<div class="note"><b>Common mistake:</b> real time does not mean fast. A very fast system that sometimes misses its deadline is not real-time. The test is "on time every time".</div>
+<div class="recall"><b>Quick recall</b> Real time = result before the deadline; deadline = $1/f_s$; minimum rate $f_s \ge 2 f_{max}$; hard real time = a miss is a failure, soft = a late result is tolerated.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

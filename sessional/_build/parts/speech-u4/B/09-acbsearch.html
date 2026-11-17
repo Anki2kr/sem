@@ -1,0 +1,49 @@
+<section class="topic" id="u4-acbsearch">
+<h3>4.9 Adaptive codebook search</h3>
+<p class="hook">The coder first makes a rough guess of the pitch lag from the signal, then tests the nearby lags one by one in the analysis-by-synthesis loop and keeps the one that fits best. <span class="hg">(pehle rough pitch, phir paas wale lags ka asli test)</span></p>
+<div class="def"><b>Definition:</b> <mark>Adaptive codebook search</mark> finds the lag $T$ and gain $\beta$ that minimise the weighted error between the target $x$ and the synthesised adaptive codevector $\beta\,y_T$, where $y_T = H\,v_T$ is the adaptive codevector passed through the weighted synthesis filter (impulse response $h$, matrix $H$).</div>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n">Open-loop pitch $T_{ol}$ (rough, once per frame)</div>
+<div class="n">Candidate lags near $T_{ol}$ (integer, then fractional)</div>
+<div class="n">For each $T$: build $v_T$, filter to $y_T = Hv_T$</div>
+<div class="n hi">Score $\dfrac{(x^T y_T)^2}{y_T^T y_T}$ and keep the best $T$</div>
+<div class="n">Gain $\beta = \dfrac{x^T y_T}{y_T^T y_T}$ and new target $x_2 = x - \beta\,y_T$</div>
+<div class="n t">Fixed-codebook search on $x_2$ (§4.5, §4.11)</div>
+</div></div>
+<figcaption><b>Fig 4.41</b> · Adaptive codebook search: open-loop pitch, closed-loop lag test, gain, then the target update for the fixed codebook</figcaption>
+<p class="draw">✍ Draw it: six boxes top to bottom: open-loop pitch, candidate lags, filter to y_T, score and best T (highlight), gain and new target, fixed-codebook search (oval).</p></figure>
+
+<ul>
+<li><mark>Open-loop pitch</mark>: a rough lag is estimated directly from the speech (for example from the autocorrelation peak), without any codebook. It is cheap, but it is not exact enough alone.</li>
+<li><mark>Closed-loop search</mark>: the lags near the open-loop value are tested with the real synthesis filter. This is the step that matches the decoder's output. <span class="hg">(closed loop = decoder jaisa output bana kar check karna)</span></li>
+<li><mark>Why the criterion has a square</mark>: for a gain $\beta$ the error is $\lVert x - \beta y \rVert^2$. Setting its derivative to zero gives $\beta = \frac{x^T y}{y^T y}$. Putting this back gives the minimum error $\lVert x \rVert^2 - \frac{(x^T y)^2}{y^T y}$, so the lag to choose is the one that <b>maximises</b> $\frac{(x^T y)^2}{y^T y}$.</li>
+<li><mark>Positive gain only</mark>: candidates with $x^T y \le 0$ are skipped, because in the usual scheme the adaptive gain is kept positive.</li>
+<li><mark>Fractional lag</mark>: once the best integer lag is found, the fractional positions next to it are tested in the same way (G.729 uses 1/3-sample steps).</li>
+<li><mark>Target update</mark>: the adaptive part is removed from the target, $x_2 = x - \beta\,y_T$. The fixed codebook then searches only for what is left.</li>
+<li><mark>Relative lag coding</mark>: in G.729 the first subframe sends its lag $P_1$ with 8 bits. The second subframe sends $P_2$ with only 5 bits, as an offset from $P_1$ (Fig 4.42). The second lag is near the first one, so 3 bits are saved.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">P1: 8 bits, absolute lag (subframe 1)</div>
+<div class="ar">offset</div>
+<div class="n">P2: 5 bits, relative to P1 (subframe 2)</div>
+</div></div>
+<figcaption><b>Fig 4.42</b> · G.729 lag coding: the first subframe gives an absolute lag, the second only an offset (saves 3 bits)</figcaption>
+<p class="draw">✍ Draw it: two boxes side by side with an arrow between them labelled offset; write 8 bits under the first and 5 bits under the second.</p></figure>
+
+<div class="ex"><b>Worked Example: Choosing the lag (N = 4, toy values, 4 decimal places)</b>
+<div class="step">Target $x = [0.8,\ 0.5,\ -0.2,\ 0.4]$, weighted synthesis response $h = [1,\ 0.5,\ 0.25]$. Past buffer as in §4.8. Candidate lags $T = 3, 4, 5$.</div>
+<div class="step">Lag $T = 3$: $v_3 = [0.3, 0.9, -0.4, 0.3]$ (periodic extension), $y_3 = Hv_3 = [0.3, 1.05, 0.125, 0.325]$. Then $x^T y_3 = 0.8700$, $y_3^T y_3 = 1.3138$, score $= 0.8700^2 / 1.3138 = 0.5761$.</div>
+<div class="step">Lag $T = 4$: $v_4 = [-0.6, 0.3, 0.9, -0.4]$, $y_4 = [-0.6, 0, 0.9, 0.125]$. Here $x^T y_4 = -0.6100 \lt 0$, so this lag is skipped.</div>
+<div class="step">Lag $T = 5$: $v_5 = [0.1, -0.6, 0.3, 0.9]$, $y_5 = [0.1, -0.55, 0.025, 0.9]$. Then $x^T y_5 = 0.1600$, $y_5^T y_5 = 1.1231$, score $= 0.0228$.</div>
+<div class="step">Best lag is $T = 3$. Gain $\beta = 0.8700 / 1.3138 = 0.6622$. New target $x_2 = x - 0.6622\,y_3 = [0.6013, -0.1953, -0.2828, 0.1848]$.</div>
+<span class="ans">Best lag $T = 3$ (score 0.5761); $\beta = 0.6622$; $x_2 = [0.6013, -0.1953, -0.2828, 0.1848]$. Check: $x_2^T y_3 \approx 0$.</span>
+</div>
+
+<div class="mn"><b>Mnemonic</b> "L-F-S-G-T": Lag test, Filter the candidate, Score it, Gain from the best, Target update for the fixed codebook.</div>
+
+<div class="note"><b>Common mistake:</b> the score must use the filtered vector $y_T = Hv_T$, which is what the decoder actually outputs, not the raw codevector $v_T$. The raw codevector ignores the synthesis filter, so the best lag can come out different.</div>
+
+<div class="recall"><b>Quick recall</b> Open-loop pitch gives a rough lag; closed loop tests $T$ with score $(x^T y_T)^2 / (y_T^T y_T)$; gain $\beta = x^T y_T / (y_T^T y_T)$; target $x_2 = x - \beta y_T$ goes to the fixed codebook. G.729: $P_1$ 8 bits, $P_2$ 5 bits relative.</div>
+<a class="top" href="#top">↑ top</a></section>

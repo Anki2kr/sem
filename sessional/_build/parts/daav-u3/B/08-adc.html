@@ -1,0 +1,154 @@
+<section class="topic" id="u3-adc">
+<h3>3.8 Signal converters: ADC</h3>
+<p class="hook">An ADC turns a voltage into a number. Resolution is how many steps the input range is split into. <span class="hg">(voltage ko number mein badalna)</span></p>
+<div class="def"><b>Definition:</b> An <mark>analog-to-digital converter (ADC)</mark> takes a continuous voltage, <mark>samples</mark> it at regular instants, <mark>quantizes</mark> each sample to the nearest of 2^n levels, and <mark>encodes</mark> the level as an n-bit binary code.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 320" width="680">
+<line x1="50" y1="40" x2="50" y2="260"/>
+<line x1="50" y1="260" x2="650" y2="260"/>
+<text class="l" x="24" y="64">5 V</text>
+<text class="l" x="24" y="264">0 V</text>
+<text class="r" x="640" y="290">time</text>
+<text class="l" x="60" y="34">dashed: analog input   solid: 3-bit output</text>
+<text class="l" x="500" y="34">LSB = 0.625 V</text>
+<polyline class="none dash" points="60.0,160.0 69.7,150.0 79.3,140.0 89.0,130.3 98.7,121.0 108.3,112.0 118.0,103.6 127.7,95.8 137.3,88.7 147.0,82.3 156.7,76.9 166.3,72.3 176.0,68.7 185.7,66.1 195.3,64.5 205.0,64.0 214.7,64.5 224.3,66.1 234.0,68.7 243.7,72.3 253.3,76.9 263.0,82.3 272.7,88.7 282.3,95.8 292.0,103.6 301.7,112.0 311.3,121.0 321.0,130.3 330.7,140.0 340.3,150.0 350.0,160.0 359.7,170.0 369.3,180.0 379.0,189.7 388.7,199.0 398.3,208.0 408.0,216.4 417.7,224.2 427.3,231.3 437.0,237.7 446.7,243.1 456.3,247.7 466.0,251.3 475.7,253.9 485.3,255.5 495.0,256.0 504.7,255.5 514.3,253.9 524.0,251.3 533.7,247.7 543.3,243.1 553.0,237.7 562.7,231.3 572.3,224.2 582.0,216.4 591.7,208.0 601.3,199.0 611.0,189.7 620.7,180.0 630.3,170.0 640.0,160.0"/>
+<polyline class="none acc" points="60.0,160.0 96.2,160.0 96.2,135.0 132.5,135.0 132.5,85.0 168.8,85.0 168.8,85.0 205.0,85.0 205.0,85.0 241.2,85.0 241.2,85.0 277.5,85.0 277.5,85.0 313.8,85.0 313.8,135.0 350.0,135.0 350.0,160.0 386.2,160.0 386.2,185.0 422.5,185.0 422.5,235.0 458.8,235.0 458.8,260.0 495.0,260.0 495.0,260.0 531.2,260.0 531.2,260.0 567.5,260.0 567.5,235.0 603.8,235.0 603.8,185.0 640.0,185.0"/>
+</svg></div><figcaption><b>Fig 3.44</b> · Sampling and quantization: a 3-bit ADC (8 levels) on a 0 to 5 V sine; each step is one LSB = 0.625 V</figcaption><p class="draw">✍ Draw it: axes first; dashed sine curve from 2.5 V centre to 0.1 V and 4.9 V peaks; then the solid staircase, flat across each sample, jumping to the nearest level.</p></figure>
+<h4>Three steps: sampling, quantization, encoding</h4>
+<ol>
+<li><mark>Sampling</mark>: read the input at instants spaced 1/fs apart. fs is the sampling rate in samples per second (Hz).</li>
+<li><mark>Quantization</mark>: round each sample to the nearest of 2^n levels. The difference is the quantization error.</li>
+<li><mark>Encoding</mark>: write the level number in binary using n bits.</li>
+</ol>
+<ul>
+<li><mark>Resolution</mark>: n bits give 2^n levels. 8-bit gives 256, 10-bit gives 1024, 12-bit gives 4096.</li>
+<li><mark>LSB</mark> (least significant bit, one step): LSB = V_FS / 2^n, where V_FS is the full-scale range.</li>
+<li><mark>Quantization error</mark>: at most ±½ LSB when the ADC rounds to the nearest level.</li>
+<li><mark>Sampling theorem</mark>: fs ≥ 2 f_max. Below this rate a false, lower frequency appears in the samples (aliasing). Designers usually sample several times above 2 f_max; that margin is a design choice, not part of the theorem.</li>
+<li><mark>Multiplexed ADC</mark>: one ADC shared by many channels through a multiplexer (see the last heading of this topic).</li>
+</ul>
+<div class="ex"><b>Example: 10-bit ADC on 0 to 5 V</b>
+<div class="step">Levels = 2^10 = 1024.</div>
+<div class="step">LSB = 5 V / 1024 = 4.8828 mV.</div>
+<div class="step">Maximum quantization error = ±½ LSB = ±2.44 mV.</div>
+<div class="step">Input 3.3 V: code = round(3.3 V / 4.8828 mV) = round(675.84) = 676.</div>
+<div class="step">676 in binary = 1010100100.</div>
+<div class="step">Quantized voltage = 676 × 4.8828 mV = 3.3008 V. Error = 3.3000 - 3.3008 = -0.78 mV, inside ±2.44 mV.</div>
+<span class="ans">Code 676 (1010100100); LSB 4.8828 mV; error -0.78 mV (rounded to 2 decimals).</span></div>
+<div class="ex"><b>Example: sampling a 1 kHz tone</b>
+<div class="step">Minimum rate = 2 × 1 kHz = 2 kHz (sampling theorem).</div>
+<div class="step">Chosen rate fs = 10 kHz gives 10 samples per cycle, one sample every 100 µs.</div>
+<span class="ans">fs = 10 kHz is five times the minimum of 2 kHz.</span></div>
+<h4>Flash ADC (parallel)</h4>
+<ul>
+<li>Input is compared with 2^n - 1 reference levels at the same time.</li>
+<li>3-bit flash needs 7 comparators; 8-bit flash needs 255.</li>
+<li>Fastest type (one comparison step), but the hardware and power grow quickly with n.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Analog input Vin</div>
+<div class="n">Resistor ladder gives 2^n - 1 reference levels</div>
+<div class="n">2^n - 1 comparators compare all at once</div>
+<div class="n">Priority encoder</div>
+<div class="n io">n-bit binary output</div>
+</div></div><figcaption><b>Fig 3.45</b> · Flash ADC: all comparators work in parallel, then an encoder gives the binary code</figcaption><p class="draw">✍ Draw it: input at top, reference ladder and comparator bank as one box, encoder box, binary output at bottom.</p></figure>
+<h4>Successive approximation (SAR)</h4>
+<ul>
+<li>A binary search: the SAR sets one bit at a time, starting from the MSB (most significant bit).</li>
+<li>Each trial value from the DAC is compared with Vin; the bit is kept if the trial is less than or equal to Vin, otherwise cleared.</li>
+<li>Takes n clock cycles per conversion. Uses one comparator, one DAC and a SAR register. Common in data acquisition.</li>
+</ul>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 440 270" width="440">
+<line x1="60" y1="60" x2="200" y2="60"/>
+<text class="l" x="30" y="66">Vin</text>
+<polygon points="200,40 200,110 250,75"/>
+<text x="225" y="28">comparator</text>
+<text x="210" y="64">+</text>
+<text x="205" y="101">-</text>
+<line x1="250" y1="75" x2="300" y2="75"/>
+<rect x="300" y="55" width="100" height="40"/>
+<text x="350" y="80">SAR logic</text>
+<line class="arr" x1="350" y1="95" x2="350" y2="145"/>
+<rect x="300" y="145" width="100" height="40"/>
+<text x="350" y="170">SAR register</text>
+<line class="arr" x1="300" y1="176" x2="160" y2="176"/>
+<rect x="60" y="140" width="100" height="40"/>
+<text x="110" y="165">DAC</text>
+<line x1="160" y1="150" x2="175" y2="150"/>
+<line x1="175" y1="150" x2="175" y2="100"/>
+<line x1="175" y1="100" x2="200" y2="100"/>
+<line class="arr" x1="350" y1="185" x2="350" y2="215"/>
+<text x="350" y="240">n-bit output code</text>
+</svg></div><figcaption><b>Fig 3.46</b> · Successive approximation ADC: the DAC output is compared with Vin, one bit at a time</figcaption><p class="draw">✍ Draw it: comparator triangle at top left; DAC box bottom left; SAR register and SAR logic on the right; arrows: comparator to logic, logic to register, register to DAC, DAC back to comparator.</p></figure>
+<div class="ex"><b>Example: 4-bit SAR, Vfs = 5 V, Vin = 3.3 V</b>
+<div class="step">Bit weights for 5 V: 2.5 V, 1.25 V, 0.625 V, 0.3125 V (MSB first).</div>
+<div class="tw"><table>
+<tr><th>Step</th><th>Code tried</th><th>Trial voltage</th><th>Trial at most Vin?</th><th>Bit kept</th></tr>
+<tr><td>1</td><td>1000</td><td>2.5000 V</td><td>yes</td><td>1</td></tr>
+<tr><td>2</td><td>1100</td><td>3.7500 V</td><td>no</td><td>0</td></tr>
+<tr><td>3</td><td>1010</td><td>3.1250 V</td><td>yes</td><td>1</td></tr>
+<tr><td>4</td><td>1011</td><td>3.4375 V</td><td>no</td><td>0</td></tr>
+</table></div>
+<span class="ans">Output 1010 = 10, which is 3.125 V. Four clock cycles for a 4-bit conversion.</span></div>
+<h4>Dual-slope (integrating) ADC</h4>
+<ul>
+<li>Phase 1: the input is integrated for a fixed time t1.</li>
+<li>Phase 2: a reference of opposite polarity is integrated until the integrator output returns to zero. The time t2 is counted.</li>
+<li>Slow, because it has two phases. Integration averages out noise: if t1 is a whole number of 20 ms periods (one cycle of 50 Hz mains), mains hum is rejected.</li>
+</ul>
+<div class="def"><b>Result:</b> $$V_{in} = V_{ref}\,\frac{t_2}{t_1}$$</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 300" width="680">
+<line x1="50" y1="240" x2="650" y2="240"/>
+<line x1="50" y1="40" x2="50" y2="240"/>
+<text class="l" x="24" y="46">output</text>
+<polyline class="none acc" points="60.0,240.0 471.8,120.0 620.0,240.0"/>
+<text class="s" x="265" y="268">phase 1: input, time t1 = 1000 counts</text>
+<text class="s" x="545" y="268">phase 2: reference, t2 = 360</text>
+<text class="s" x="472" y="106">peak</text>
+</svg></div><figcaption><b>Fig 3.47</b> · Dual-slope ADC: the integrator output rises for the fixed time t1, then falls until it reaches zero after t2</figcaption><p class="draw">✍ Draw it: time axis; one rising ramp to a peak; then a falling ramp to zero; mark t1 under the first ramp and t2 under the second.</p></figure>
+<div class="ex"><b>Example</b>
+<div class="step">Vref = 2.5 V, t1 = 1000 clock counts, t2 = 360 clock counts measured.</div>
+<div class="step">Vin = Vref × t2/t1 = 2.5 × 360/1000 = 0.9 V.</div>
+<span class="ans">Vin = 0.9 V.</span></div>
+<h4>Counter (ramp) ADC</h4>
+<ul>
+<li>A counter drives a DAC. The count rises by one each clock cycle until the DAC output reaches Vin; the count is the output code.</li>
+<li>Simple and cheap, but slow: up to 2^n - 1 clock cycles per conversion.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">Reset counter to 0</div>
+<div class="n">Increase counter by 1 (repeat the compare)</div>
+<div class="n d">DAC output at least Vin?</div>
+<div class="n t">Stop: count = digital output</div>
+</div></div><figcaption><b>Fig 3.48</b> · Counter ADC: increase and compare repeat until the DAC output reaches Vin</figcaption><p class="draw">✍ Draw it: oval Start, four process or decision boxes top to bottom, oval Stop; draw a loop arrow from the decision "No" back to the increase box.</p></figure>
+<div class="ex"><b>Example: 8-bit counter ADC, Vfs = 5 V, Vin = 3.3 V</b>
+<div class="step">LSB = 5 V / 256 = 19.53 mV.</div>
+<div class="step">Count 168: DAC = 168 × 19.53 mV = 3.2813 V, less than 3.3 V, so continue.</div>
+<div class="step">Count 169: DAC = 169 × 19.53 mV = 3.3008 V, at least 3.3 V, so stop.</div>
+<span class="ans">Output 169 (10101001). Worst case is 255 clock cycles.</span></div>
+<h4>Comparison of the four ADC types</h4>
+<div class="tw"><table>
+<tr><th>Type</th><th>Method</th><th>Clock cycles per conversion</th><th>Speed</th><th>Hardware</th><th>Typical use</th></tr>
+<tr><td>Flash</td><td>All comparators at once</td><td>About 1</td><td>Fastest</td><td>2^n - 1 comparators</td><td>Very high-speed sampling</td></tr>
+<tr><td>SAR</td><td>Binary search with a DAC</td><td>n</td><td>Medium to fast</td><td>One comparator, DAC, register</td><td>General data acquisition</td></tr>
+<tr><td>Dual-slope</td><td>Integrate, then de-integrate</td><td>Two phases, count depends on input</td><td>Slow</td><td>Integrator, counter</td><td>Digital multimeters, noisy places</td></tr>
+<tr><td>Counter (ramp)</td><td>Count until DAC matches Vin</td><td>Up to 2^n - 1</td><td>Slow</td><td>Counter, DAC, comparator</td><td>Simple low-cost systems</td></tr>
+</table></div>
+<h4>DAC in brief</h4>
+<ul>
+<li>A DAC turns a digital code D into a voltage: $V_{out} = V_{ref}\,\frac{D}{2^n}$ (unipolar form).</li>
+<li>Used for control outputs such as set-points and actuator drive, and inside SAR and counter ADCs.</li>
+</ul>
+<h4>Multiplexed ADC</h4>
+<ul>
+<li>A multiplexer connects one of many analog inputs to the single ADC at a time. One ADC then serves N channels, which is cheaper than one ADC per channel.</li>
+<li>The class notes give two options: a single converter per channel, or one multiplexed ADC shared by several channels (the notes say both are used).</li>
+<li>The notes' analog block diagram feeds the multiplexer output to three devices: visual display, graphic recorder and magnetic recorder. The digital recorder is the last block of the digital chain, not a fourth multiplexer output.</li>
+<li>Cost: the channels are sampled one after another. With R conversions per second and N channels, each channel gets R/N samples per second.</li>
+<li>Example (assumed rate): 100,000 conversions per second shared by 8 channels gives 12,500 samples per second per channel.</li>
+<li>Chain in the class notes (digital DAS): transducer, signal conditioner, multiplexer, signal converter, A/D converter, digital recorder. A programmer sends timing to the multiplexer, converter and ADC.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>F-S-D-C</b>: Flash (all at once, 2^n - 1 comparators), SAR (Steps: n trials), Dual slope (two slopes), Counter (Count up to 2^n - 1).</div>
+<div class="note"><b>Common mistake:</b> the class notes say the multiplexer "acts as a parallel to serial converter". That wording is loose. A multiplexer is a many-to-one selector: it selects one channel at a time and does not convert analog to digital. Write it as: many inputs, one output, one selected at a time.</div>
+<div class="recall"><b>Quick recall</b> Levels = 2^n; LSB = V_FS / 2^n; error at most ±½ LSB; fs ≥ 2 f_max. SAR takes n steps; flash uses 2^n - 1 comparators; counter takes up to 2^n - 1 cycles.</div>
+<a class="top" href="#top">↑ top</a></section>

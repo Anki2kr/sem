@@ -1,0 +1,189 @@
+<section class="topic" id="u4-console">
+<h3>4.4 Reading from and writing to the console</h3>
+<p class="hook">Keyboard input in Java comes in four sizes: one byte, one line, one token, or one password. Pick the tool by what you want back. <span class="hg">(byte, line, token, password)</span></p>
+<div class="def"><b>Definition:</b> <mark>Console input</mark> is reading data typed at the keyboard. The ways are <mark>System.in.read()</mark> (one byte), a <mark>BufferedReader</mark> around System.in (whole lines), a <mark>Scanner</mark> (typed tokens and lines, from java.util) and a <mark>Console</mark> (java.io, mainly for passwords). <mark>Console output</mark> uses System.out with print, println and printf.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Reading from the keyboard</span><ul>
+<li><span>System.in.read()<br>one byte</span></li>
+<li><span>BufferedReader<br>readLine(), one line</span></li>
+<li><span>Scanner<br>next, nextInt, nextLine</span></li>
+<li><span>Console<br>readLine, readPassword</span></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 4.10</b> · Four ways to read keyboard input, each returns a different amount of data</figcaption>
+<p class="draw">✍ Draw it: one root box, four leaf boxes under it. Write the method and the amount it reads in each leaf.</p></figure>
+
+<h4>(a) System.in.read(): one byte at a time</h4>
+<ul>
+<li>It returns an <mark>int</mark> holding the byte value. Cast it with <code>(char)</code> to see the letter.</li>
+<li>It returns -1 at end of input.</li>
+<li>It reads one byte per call, so it is not practical for whole words. It throws IOException, so the method needs <code>throws IOException</code> or a try block.</li>
+</ul>
+<p>Input typed: A</p>
+<pre class="code" data-file="ConsoleReadByte.java" data-stdin="A"><code><span class="k">import</span> java.io.*;
+
+<span class="k">public</span> <span class="k">class</span> ConsoleReadByte {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) <span class="k">throws</span> IOException {
+        System.out.println("Enter a character:");
+        <span class="k">int</span> ch = System.in.read();          <span class="c">// reads ONE byte, returns int</span>
+        System.out.println("Character: " + (<span class="k">char</span>) ch);
+    }
+}</code></pre>
+<pre class="out">Enter a character:
+Character: A</pre>
+
+<h4>(b) BufferedReader with InputStreamReader: whole lines</h4>
+<ul>
+<li><mark>InputStreamReader</mark> converts the bytes of System.in into characters.</li>
+<li><mark>BufferedReader</mark> wraps it, buffers the data and gives <mark>readLine()</mark>, which returns one whole line as a String. It returns null at end of input.</li>
+<li>readLine() always returns a String. For a number, convert it with <code>Integer.parseInt()</code>.</li>
+<li>readLine() throws IOException.</li>
+</ul>
+<p>Input typed: Amit, then 20</p>
+<pre class="code" data-file="ConsoleBufferedReader.java" data-stdin="Amit|20"><code><span class="k">import</span> java.io.*;
+
+<span class="k">public</span> <span class="k">class</span> ConsoleBufferedReader {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) <span class="k">throws</span> IOException {
+        BufferedReader br = <span class="k">new</span> BufferedReader(<span class="k">new</span> InputStreamReader(System.in));
+        System.out.println("Enter your name:");
+        String name = br.readLine();                 <span class="c">// whole line as String</span>
+        System.out.println("Enter your age:");
+        <span class="k">int</span> age = Integer.parseInt(br.readLine());   <span class="c">// String to int</span>
+        System.out.println("Welcome " + name + ", next year you will be " + (age + 1));
+    }
+}</code></pre>
+<pre class="out">Enter your name:
+Enter your age:
+Welcome Amit, next year you will be 21</pre>
+
+<h4>(c) Scanner: tokens and lines</h4>
+<ul>
+<li>Import it with <code>import java.util.Scanner;</code>. Scanner(System.in) throws no checked exception. Scanner(File), used for files, throws FileNotFoundException, which is checked.</li>
+<li><mark>next()</mark> reads one token, up to the next space. <mark>nextLine()</mark> reads the rest of the current line, spaces included, and can return an empty string.</li>
+<li><mark>nextInt()</mark>, nextFloat(), nextDouble(), nextBoolean() and nextLong() read one typed value.</li>
+<li>After nextInt() the Enter key (newline) is still in the input. A nextLine() call then reads that empty newline. Fix: call nextLine() once more to eat it (Fig 4.11).</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">User types 20, then Enter</div>
+<div class="n">nextInt() reads 20 and stops before the newline</div>
+<div class="n hi">The newline stays in the input</div>
+<div class="n">Extra nextLine() reads the empty rest of that line</div>
+<div class="n">Next nextLine() reads New Delhi</div>
+<div class="n t">Done</div>
+</div></div>
+<figcaption><b>Fig 4.11</b> · Why the first nextLine() after nextInt() returns an empty string</figcaption>
+<p class="draw">✍ Draw it: two ovals (start and end), four boxes in a column between them, the second box highlighted.</p></figure>
+<p>Input typed: Amit Kumar, then 20, then New Delhi</p>
+<pre class="code" data-file="ConsoleScannerDemo.java" data-stdin="Amit Kumar|20|New Delhi"><code><span class="k">import</span> java.util.Scanner;
+
+<span class="k">public</span> <span class="k">class</span> ConsoleScannerDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        Scanner sc = <span class="k">new</span> Scanner(System.in);
+        String first = sc.next();            <span class="c">// one token: "Amit"</span>
+        String rest = sc.nextLine();         <span class="c">// rest of the same line: " Kumar"</span>
+        System.out.println("next(): [" + first + "]");
+        System.out.println("rest of line: [" + rest + "]");
+        <span class="k">int</span> age = sc.nextInt();              <span class="c">// leaves the newline behind</span>
+        sc.nextLine();                       <span class="c">// eat the leftover newline</span>
+        String city = sc.nextLine();         <span class="c">// whole line</span>
+        System.out.println("age: " + age + ", city: " + city);
+        sc.close();
+    }
+}</code></pre>
+<pre class="out">next(): [Amit]
+rest of line: [ Kumar]
+age: 20, city: New Delhi</pre>
+<div class="tw"><table>
+<tr><th>Method</th><th>Reads</th><th>Returns</th></tr>
+<tr><td>next()</td><td>one token (up to whitespace)</td><td>String</td></tr>
+<tr><td>nextLine()</td><td>rest of the line, spaces included</td><td>String</td></tr>
+<tr><td>nextInt()</td><td>one integer token</td><td>int</td></tr>
+<tr><td>nextFloat() / nextDouble()</td><td>one decimal token</td><td>float / double</td></tr>
+<tr><td>nextBoolean() / nextLong()</td><td>one boolean / long token</td><td>boolean / long</td></tr>
+</table></div>
+<div class="note"><b>Common mistake:</b> Without the extra nextLine() in the program above, the output is <code>age: 20, city: </code> with an empty city. The newline after 20 was read as the city.</div>
+
+<h4>(d) Console: passwords and prompts</h4>
+<ul>
+<li><mark>System.console()</mark> returns a Console object, or null when the program is not attached to an interactive terminal. For example, it is null when input and output are redirected (as in the output below), and it can be null inside some IDEs (the class notes mention this).</li>
+<li><mark>readLine(prompt)</mark> shows the prompt and returns a String.</li>
+<li><mark>readPassword(prompt)</mark> returns a char[] and does not show the typed characters. A char[] can be overwritten after use. A String stays in memory until the garbage collector removes it.</li>
+<li>Always check for null before using the Console.</li>
+</ul>
+<pre class="code" data-file="ConsoleFallbackDemo.java"><code><span class="k">import</span> java.io.Console;
+
+<span class="k">public</span> <span class="k">class</span> ConsoleFallbackDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        Console con = System.console();
+        <span class="k">if</span> (con == <span class="k">null</span>) {
+            System.out.println("Console is not available (not a terminal)");
+            <span class="k">return</span>;
+        }
+        String name = con.readLine("Enter name: ");
+        <span class="k">char</span>[] pass = con.readPassword("Enter password: ");
+        con.printf("Welcome %s, password has %d characters%n", name, pass.length);
+    }
+}</code></pre>
+<pre class="out">Console is not available (not a terminal)</pre>
+<p>The output above is the fallback that runs when System.console() is null. In a real terminal, the program shows Enter name:, reads the name, then reads the password without showing it, and prints the welcome line.</p>
+
+<h4>(e) Which input method to use</h4>
+<div class="tw"><table>
+<tr><th>Method</th><th>Package</th><th>Reads</th><th>Checked exception</th><th>Typical use</th></tr>
+<tr><td>System.in.read()</td><td>java.io</td><td>one byte</td><td>IOException</td><td>single characters</td></tr>
+<tr><td>BufferedReader.readLine()</td><td>java.io</td><td>one line</td><td>IOException</td><td>text lines, long input</td></tr>
+<tr><td>Scanner</td><td>java.util</td><td>tokens and lines</td><td>none for Scanner(System.in); Scanner(File) throws FileNotFoundException</td><td>numbers and words</td></tr>
+<tr><td>Console</td><td>java.io</td><td>one line or password</td><td>none</td><td>passwords, real terminal only</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> Byte, Line, Token, Password: System.in.read() gets a byte, BufferedReader gets a line, Scanner gets a token, Console gets a password.</div>
+
+<h4>(f) Console output: print, println and printf</h4>
+<ul>
+<li><mark>print()</mark> writes the value and leaves the cursor on the same line.</li>
+<li><mark>println()</mark> writes the value and moves to the next line.</li>
+<li><mark>printf()</mark> writes formatted text. It adds a newline only if the format has %n.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Basis</th><th>print()</th><th>println()</th><th>printf()</th></tr>
+<tr><td>Purpose</td><td>Displays output</td><td>Displays output</td><td>Displays formatted output</td></tr>
+<tr><td>Newline</td><td>Does not add a newline</td><td>Adds a newline</td><td>Newline only when %n is given</td></tr>
+<tr><td>Use</td><td>Simple output on one line</td><td>Line-based output</td><td>Formatting values with specifiers</td></tr>
+</table></div>
+<div class="tw"><table>
+<tr><th>Specifier</th><th>Meaning</th><th>Example</th></tr>
+<tr><td>%d</td><td>integer</td><td>%d with 20 gives 20</td></tr>
+<tr><td>%f</td><td>floating-point, 6 digits after the point by default</td><td>%.2f with 85.567 gives 85.57</td></tr>
+<tr><td>%s</td><td>String</td><td>%s with Rahul gives Rahul</td></tr>
+<tr><td>%c</td><td>character</td><td>%c with 'A' gives A</td></tr>
+<tr><td>%b</td><td>boolean</td><td>%b with true gives true</td></tr>
+<tr><td>%x</td><td>hexadecimal integer</td><td>%x with 255 gives ff</td></tr>
+<tr><td>%n</td><td>line separator for the platform</td><td>ends the line</td></tr>
+</table></div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">%<small>starts every specifier</small></div>
+<div class="n">.2<small>precision: 2 digits after point</small></div>
+<div class="n hi">f<small>conversion: floating point</small></div>
+</div></div>
+<figcaption><b>Fig 4.12</b> · Anatomy of the format specifier %.2f</figcaption>
+<p class="draw">✍ Draw it: three boxes in a row, labelled %, .2 and f, each with one line under it.</p></figure>
+<pre class="code" data-file="PrintfDemo.java"><code><span class="k">public</span> <span class="k">class</span> PrintfDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        String name = "Rahul";
+        <span class="k">int</span> age = 20;
+        <span class="k">double</span> marks = 85.567;
+        System.out.print("Hello ");            <span class="c">// no newline</span>
+        System.out.print("Java");
+        System.out.println();                  <span class="c">// ends the line</span>
+        System.out.println("Hello again");
+        System.out.printf("Name: %s%nAge: %d%nMarks: %.2f%n", name, age, marks);
+        System.out.printf("Char: %c, Bool: %b, Hex of 255: %x%n", 'A', <span class="k">true</span>, 255);
+    }
+}</code></pre>
+<pre class="out">Hello Java
+Hello again
+Name: Rahul
+Age: 20
+Marks: 85.57
+Char: A, Bool: true, Hex of 255: ff</pre>
+<div class="ex"><b>Example</b><div class="step">Value 85.567 with %.2f: keep two digits after the point, 85.56.</div><div class="step">The third digit is 7, which is 5 or more, so round up.</div><span class="ans">Output 85.57.</span></div>
+<div class="note"><b>Common mistake:</b> printf("%d", 85.5) compiles but fails at run time with IllegalFormatConversionException (d != java.lang.Double). Use %f or %.2f for a double, and %d only for an integer.</div>
+<div class="recall"><b>Quick recall</b> Keyboard: System.in.read() gives one byte, BufferedReader.readLine() one line, Scanner next and nextInt tokens (add nextLine() after nextInt()), Console a password. Output: print no newline, println newline, printf formatted with %n for a newline.</div>
+<a class="top" href="#top">↑ top</a></section>

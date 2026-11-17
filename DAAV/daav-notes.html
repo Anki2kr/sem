@@ -1,0 +1,3190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="description" content="Big Data, data science, DAQ hardware and data analysis — the full BCD-301-V journey from sensors to MapReduce.">
+<title>Data Acquisition, Analysis &amp; Visualization — Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --brand:#0f766e; --brand2:#0a544e; --accent:#c2410c;
+  --paper:#eef9f6; --paper2:#e6f5f0; --card:#ffffff;
+  --ink:#241f1a;
+  --muted:color-mix(in srgb,var(--ink) 56%,var(--paper));
+  --rule:color-mix(in srgb,var(--brand) 15%,#d8d2c8);
+  --soft:color-mix(in srgb,var(--brand) 9%,var(--paper));
+  --mark:#99f6e4; --good:#1f7a4d; --warn:#b3531f; --bad:#b3203a;
+  --maxw:880px;
+  --sh-sm:0 1px 2px rgba(40,28,16,.07);
+  --sh-md:0 14px 30px -16px rgba(40,28,16,.22),0 4px 10px -6px rgba(40,28,16,.12);
+  --sh-lg:0 28px 64px -26px rgba(40,28,16,.32),0 8px 20px -10px rgba(40,28,16,.16);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --disp:'Bricolage Grotesque',system-ui,sans-serif; --body:'IBM Plex Sans',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--body);color:var(--ink);line-height:1.8;font-size:17px;
+  background:var(--paper);
+  background-image:
+    radial-gradient(1200px 520px at 88% -8%, color-mix(in srgb,var(--brand) 16%,transparent),transparent 60%),
+    radial-gradient(900px 480px at -6% 4%, color-mix(in srgb,var(--accent) 13%,transparent),transparent 55%);
+  background-attachment:fixed;
+}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+img{max-width:100%}
+::selection{background:var(--mark);color:var(--ink)}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brand) 38%,#cfc8bd);border-radius:8px;border:3px solid var(--paper)}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--brand) 55%,#b8b0a4)}
+::-webkit-scrollbar-track{background:transparent}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:4px}
+
+/* ---- cover ---- */
+.cover{position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 62%,color-mix(in srgb,var(--brand2) 60%,#000) 100%);
+  border-bottom:3px solid color-mix(in srgb,var(--brand) 50%,#000);box-shadow:var(--sh-lg)}
+.cover::before{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;z-index:1;pointer-events:none;
+  background:linear-gradient(to top,color-mix(in srgb,var(--brand2) 60%,#000),transparent);opacity:.42}
+.cover::after{content:"";position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.26;mix-blend-mode:soft-light;filter:saturate(1.1)}
+.cover-inner{position:relative;z-index:2;max-width:var(--maxw);margin:0 auto;padding:54px 20px 46px}
+.cover .code{font-family:var(--mono);font-size:13px;letter-spacing:.32em;text-transform:uppercase;opacity:.92;font-weight:600}
+.cover h1{font-family:var(--disp);font-weight:800;font-size:clamp(2.3rem,6.4vw,4rem);line-height:1.02;margin:.28em 0 .1em;letter-spacing:-.015em;
+  text-shadow:0 2px 22px rgba(0,0,0,.22)}
+.cover .sub{font-size:1.06rem;max-width:52ch;opacity:.96}
+.cover .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.cover .chip{font-family:var(--mono);font-size:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);
+  padding:5px 11px;border-radius:999px;backdrop-filter:blur(3px);transition:.2s var(--ease)}
+.cover .chip:hover{background:rgba(255,255,255,.28);transform:translateY(-1px)}
+.cover-anim>*{opacity:0;transform:translateY(14px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
+.cover-anim>*:nth-child(1){animation-delay:.05s}.cover-anim>*:nth-child(2){animation-delay:.14s}
+.cover-anim>*:nth-child(3){animation-delay:.24s}.cover-anim>*:nth-child(4){animation-delay:.34s}
+@keyframes rise{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cover-anim>*{animation:none;opacity:1;transform:none}}
+
+/* ---- nav ---- */
+nav.bar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 86%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+nav.bar .wrap{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;scrollbar-width:none}
+nav.bar .wrap::-webkit-scrollbar{display:none}
+nav.bar a{flex:0 0 auto;font-family:var(--mono);font-size:12.5px;text-decoration:none;color:var(--muted);
+  padding:6px 11px;border-radius:8px;border:1px solid transparent;white-space:nowrap;transition:.18s}
+nav.bar a:hover{color:var(--ink);background:var(--soft)}
+nav.bar a.on{color:#fff;background:var(--brand);border-color:color-mix(in srgb,var(--brand) 60%,#000)}
+
+/* ---- sections ---- */
+section.unit{padding:46px 0 8px;scroll-margin-top:58px}
+.unit-head{margin-bottom:10px;padding-bottom:14px;border-bottom:2px solid var(--rule)}
+.unit-head .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--brand);font-weight:700}
+.unit-head .kicker::before{content:"";display:inline-block;width:16px;height:3px;background:var(--brand);border-radius:2px;margin-right:9px;vertical-align:middle}
+.unit-head h2{font-family:var(--disp);font-weight:800;font-size:clamp(1.7rem,4.2vw,2.5rem);margin:.16em 0 .12em;letter-spacing:-.01em;line-height:1.08}
+.unit-head .lede{color:var(--muted);font-size:1.03rem;margin:.2em 0 0;max-width:60ch}
+.topic{margin:38px 0}
+.topic h3{font-family:var(--disp);font-size:1.5rem;font-weight:700;margin:0 0 .35em;line-height:1.18;
+  padding-left:14px;border-left:5px solid var(--brand)}
+.topic h4{font-family:var(--disp);font-size:1.18rem;font-weight:700;margin:30px 0 .3em;color:color-mix(in srgb,var(--ink) 88%,var(--brand))}
+.topic h5{font-size:1.02rem;font-weight:700;margin:26px 0 .25em;color:var(--brand)}
+p{margin:14px 0}
+ul,ol{margin:14px 0;padding-left:24px}
+li{margin:11px 0}
+li::marker{color:var(--brand)}
+b,strong{color:#1a1611}
+mark{background:linear-gradient(transparent 55%,var(--mark) 55%);padding:0 1px;color:inherit;border-radius:2px}
+a.ref{color:var(--brand);text-decoration:none;border-bottom:1px dotted}
+code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1.5px 6px;border-radius:5px;color:#7a3b12}
+hr{border:0;border-top:1px solid var(--rule);margin:30px 0}
+
+/* ---- boxes ---- */
+.box{margin:18px 0;padding:15px 17px 15px 19px;border-radius:12px;border:1px solid var(--rule);
+  background:var(--card);position:relative;box-shadow:var(--sh-sm)}
+.box>:first-child{margin-top:0}.box>:last-child{margin-bottom:0}
+.box .lab{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  font-weight:700;margin-bottom:6px;padding:2px 8px;border-radius:6px}
+.box.def{border-left:5px solid var(--brand)}.box.def .lab{background:color-mix(in srgb,var(--brand) 16%,#fff);color:var(--brand)}
+.box.eli5{border-left:5px solid var(--good);background:color-mix(in srgb,var(--good) 7%,var(--card))}
+.box.eli5 .lab{background:color-mix(in srgb,var(--good) 16%,#fff);color:var(--good)}
+.box.warn{border-left:5px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+.box.warn .lab{background:color-mix(in srgb,var(--warn) 18%,#fff);color:var(--warn)}
+.box.tip{border-left:5px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.box.tip .lab{background:color-mix(in srgb,var(--accent) 20%,#fff);color:color-mix(in srgb,var(--accent) 70%,#000)}
+.hg{color:var(--muted);font-style:italic}
+
+/* ---- diagrams ---- */
+figure.diagram-fig{margin:22px 0;padding:18px 16px 12px;background:var(--card);border:1px solid var(--rule);border-radius:14px;
+  text-align:center;cursor:zoom-in;overflow:auto;box-shadow:var(--sh-sm);transition:transform .26s var(--ease),box-shadow .26s var(--ease)}
+figure.diagram-fig:hover{transform:translateY(-3px);box-shadow:var(--sh-md)}
+figure.diagram-fig figcaption{margin-top:12px;font-size:.86rem;color:var(--muted);font-family:var(--mono);text-align:center}
+figure.diagram-fig figcaption b{color:var(--brand)}
+.dgrid{display:grid;gap:10px;justify-content:center;align-items:stretch}
+.dbox{background:#fff;border:2px solid var(--brand);border-radius:10px;padding:10px 12px;font-size:.92rem;font-weight:600;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;box-shadow:var(--sh-sm)}
+.dbox.alt{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,#fff)}
+.dbox.fill{background:var(--brand);color:#fff;border-color:var(--brand)}
+.dbox.ghost{border-style:dashed;background:transparent;font-weight:500;color:var(--muted)}
+.dflow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.darrow{font-family:var(--mono);color:var(--brand);font-weight:800;font-size:1.2rem}
+.dlabel{font-family:var(--mono);font-size:.76rem;color:var(--muted)}
+.dstack{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+
+/* ---- steps (worked) ---- */
+.steps{counter-reset:s;margin:16px 0}
+.step{position:relative;padding:10px 12px 10px 44px;margin:8px 0;background:var(--card);border:1px solid var(--rule);border-radius:10px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;
+  background:var(--brand);color:#fff;font-family:var(--mono);font-size:.8rem;display:flex;align-items:center;justify-content:center;font-weight:700}
+.eq{font-family:var(--mono);background:var(--soft);padding:6px 10px;border-radius:6px;display:inline-block;margin:4px 0}
+
+/* ---- tables ---- */
+.tbl-wrap{overflow-x:auto;margin:20px 0;border:1px solid var(--rule);border-radius:12px;box-shadow:var(--sh-sm)}
+table{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+th,td{border:1px solid var(--rule);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:linear-gradient(180deg,var(--brand),color-mix(in srgb,var(--brand) 76%,#000));color:#fff;font-family:var(--disp);font-weight:700;font-size:.9rem}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--soft) 50%,var(--card))}
+td b{color:var(--brand)}
+
+/* ---- code ---- */
+pre{margin:16px 0;border-radius:12px;overflow:auto;border:1px solid #2c3a30;
+  background:linear-gradient(160deg,#1c2620,#141b16);color:#e9efe6;padding:14px 16px;font-size:13.5px;line-height:1.65}
+pre code{background:none;color:inherit;padding:0;font-family:var(--mono);font-variant-ligatures:none}
+pre .cmt{color:#8fb89a;font-style:italic}
+pre .str{color:#e3b341}
+pre .kw{color:#7fd1c3;font-weight:600}
+.codelead{margin:14px 0 -6px;font-size:.95rem}
+.codelead b{color:var(--brand)}
+
+/* ---- quick recall / cheat ---- */
+.qrevise{margin:26px 0 8px;padding:16px 18px;border-radius:14px;border:1px dashed var(--brand);
+  background:color-mix(in srgb,var(--brand) 7%,var(--card))}
+.qrevise .lab{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--brand)}
+.mnem{font-family:var(--mono);font-size:.92rem;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:4px 10px;display:inline-block;margin:4px 6px 4px 0}
+.mnem b{color:var(--brand)}
+
+.cheat{padding:46px 0 30px}
+.cheat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.cheat-card{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--brand);border-radius:12px;padding:14px 15px;box-shadow:var(--sh-sm);transition:transform .24s var(--ease),box-shadow .24s var(--ease)}
+.cheat-card:hover{transform:translateY(-4px);box-shadow:var(--sh-md)}
+.cheat-card h4{font-family:var(--disp);margin:0 0 .3em;font-size:1.05rem;color:var(--brand)}
+.cheat-card ul{margin:6px 0;padding-left:18px}
+.cheat-card li{margin:6px 0;font-size:.92rem}
+
+/* ---- footer ---- */
+footer{border-top:1px solid var(--rule);margin-top:40px;padding:24px 0 60px;color:var(--muted);font-size:.86rem;text-align:center}
+footer b{color:var(--brand)}
+
+/* ---- zoom lightbox ---- */
+#zoomov{position:fixed;inset:0;z-index:200;display:none;background:rgba(20,15,10,.92);cursor:zoom-out;
+  align-items:center;justify-content:center;touch-action:none}
+#zoomov.on{display:flex}
+#zoomov .stage{max-width:96vw;max-height:88vh;overflow:hidden;cursor:grab}
+#zoomov .stage>*{transform-origin:center center;transition:transform .04s linear}
+#zoomctl{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:201}
+#zoomctl button,#zoomx{font-family:var(--mono);background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);
+  border-radius:10px;width:46px;height:42px;font-size:1.1rem;cursor:pointer}
+#zoomx{position:fixed;top:16px;right:16px;z-index:201}
+#zoomctl button:hover,#zoomx:hover{background:rgba(255,255,255,.3)}
+#zoomx,#zoomctl{display:none}
+#zoomov.on~#zoomx,#zoomov.on~#zoomctl{display:flex}
+
+@media(max-width:560px){
+  body{font-size:16px}
+  .topic h3{font-size:1.3rem}
+  .cover-inner{padding:40px 18px 34px}
+}
+@media(prefers-reduced-motion:reduce){
+  figure.diagram-fig,.cheat-card,.cover .chip{transition:none}
+  figure.diagram-fig:hover,.cheat-card:hover,.cover .chip:hover{transform:none}
+}
+@media print{
+  nav.bar,#zoomov,#zoomctl,#zoomx,.cover-img{display:none!important}
+  body{background:#fff}
+  figure.diagram-fig{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="cover">
+<svg class="cover-img" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#fff" fill="none" stroke-width="3" stroke-opacity=".7"><g><rect x="120" y="300" width="40" height="90" rx="4"/><rect x="180" y="260" width="40" height="130" rx="4"/><rect x="240" y="210" width="40" height="180" rx="4"/><rect x="300" y="250" width="40" height="140" rx="4"/><rect x="360" y="180" width="40" height="210" rx="4"/></g><line x1="720" y1="150" x2="860" y2="110" stroke-opacity=".45"/><line x1="860" y1="110" x2="1000" y2="170" stroke-opacity=".45"/><line x1="720" y1="150" x2="820" y2="260" stroke-opacity=".45"/><line x1="820" y1="260" x2="960" y2="300" stroke-opacity=".45"/><line x1="1000" y1="170" x2="960" y2="300" stroke-opacity=".45"/><line x1="720" y1="150" x2="700" y2="300" stroke-opacity=".45"/><line x1="700" y1="300" x2="820" y2="260" stroke-opacity=".45"/></g><circle cx="720" cy="150" r="13" fill="#fff" fill-opacity=".55"/><circle cx="860" cy="110" r="13" fill="#fff" fill-opacity=".55"/><circle cx="1000" cy="170" r="13" fill="#fff" fill-opacity=".55"/><circle cx="820" cy="260" r="13" fill="#fff" fill-opacity=".55"/><circle cx="960" cy="300" r="13" fill="#fff" fill-opacity=".55"/><circle cx="700" cy="300" r="13" fill="#fff" fill-opacity=".55"/><g stroke="#fff" fill="none" stroke-width="3" stroke-opacity=".7" stroke-opacity=".55"><ellipse cx="540" cy="180" rx="46" ry="16"/><path d="M494 180 v70 a46 16 0 0 0 92 0 v-70"/></g></svg>
+<div class="cover-inner cover-anim">
+<div class="code">BCD-301-V</div>
+<h1>Data Acquisition, Analysis &amp; Visualization</h1>
+<p class="sub">Big Data, data science, DAQ hardware and data analysis — the full BCD-301-V journey from sensors to MapReduce.</p>
+<div class="meta"><span class="chip">3 Credits</span><span class="chip">Theory 75 + Sessional 25</span><span class="chip">4 Units</span><span class="chip">Exam 3 Hours</span></div>
+</div>
+</header>
+<nav class="bar"><div class="wrap"><a href="#u1">U1</a><a href="#u2">U2</a><a href="#u3">U3</a><a href="#u4">U4</a><a href="#cheat">🎯 Cheat</a></div></nav>
+<main class="wrap">
+<section class="unit" id="u1">
+
+  <div class="unit-head">
+    <span class="kicker">Unit I</span>
+    <h2>Introduction to Big Data</h2>
+    <p class="lede">What Big Data is, its defining characteristics, types, sources, and the ecosystem of technologies that tame it.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ 1. What is Big Data -->
+  <div class="topic">
+    <h3>What is Big Data?</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>Big Data</mark> refers to datasets so large, fast-moving, or diverse that <mark>traditional database tools</mark> (like MySQL or Excel) cannot capture, store, manage, and analyze them within a tolerable time.
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Imagine Jio records every call, every MB used, and every recharge of 45 crore users — every second. No single Excel sheet, no single server can hold or process that. That scale = Big Data.
+    </div>
+
+    <ul>
+      <li>The term was popularized by analyst firms (Gartner, McKinsey) around 2001–2011.</li>
+      <li>Size alone is NOT the definition — it is also the <em>complexity</em> and <em>speed</em> of data.</li>
+      <li>Rule of thumb: data that <em>cannot fit on one machine</em> and needs a <em>cluster</em> to process.</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ 2. The V's -->
+  <div class="topic">
+    <h3>Characteristics — The 5 V's of Big Data</h3>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(5,1fr)">
+        <div class="dbox fill">Volume<br><span class="dlabel">Scale of data</span></div>
+        <div class="dbox alt">Velocity<br><span class="dlabel">Speed of data</span></div>
+        <div class="dbox fill">Variety<br><span class="dlabel">Forms of data</span></div>
+        <div class="dbox alt">Veracity<br><span class="dlabel">Trust in data</span></div>
+        <div class="dbox fill">Value<br><span class="dlabel">Worth of data</span></div>
+      </div>
+      <figcaption><b>Fig 1</b> · The 5 V's — every Big Data system is judged on all five axes</figcaption>
+    </figure>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      Mnemonic: <b>VV VVV</b> or remember <b>"V<sup>5</sup>"</b>. Some syllabi add a 6th V — Variability (data meaning shifts). Stick to 5 unless your paper says otherwise.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>V</th>
+            <th>Meaning</th>
+            <th>Indian / Everyday Analogy</th>
+            <th>Exam Keyword</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Volume</mark></td>
+            <td>Sheer size — petabytes, exabytes of data generated</td>
+            <td>IRCTC tickets booked across India in a year — billions of records</td>
+            <td>Petabyte, Exabyte, scale-out storage</td>
+          </tr>
+          <tr>
+            <td><mark>Velocity</mark></td>
+            <td>Speed at which data arrives and must be processed</td>
+            <td>WhatsApp — 100 billion messages per day; fraud must be detected in milliseconds</td>
+            <td>Real-time, streaming, batch vs stream</td>
+          </tr>
+          <tr>
+            <td><mark>Variety</mark></td>
+            <td>Different formats: text, image, video, sensor logs, JSON</td>
+            <td>A hospital has X-rays (images), prescriptions (text), ECG (sensor streams) — all different</td>
+            <td>Structured, semi-structured, unstructured</td>
+          </tr>
+          <tr>
+            <td><mark>Veracity</mark></td>
+            <td>Trustworthiness and accuracy of data; dealing with noise and inconsistency</td>
+            <td>Social media rumors vs verified news — same topic, different reliability</td>
+            <td>Data quality, uncertainty, provenance</td>
+          </tr>
+          <tr>
+            <td><mark>Value</mark></td>
+            <td>The insight and business worth extracted from data</td>
+            <td>Amazon recommending the exact product you were about to search — revenue from data</td>
+            <td>Analytics, ROI, actionable insight</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      Examiners often ask "Which V is MOST important?" — answer: all five together define Big Data; no single V alone is sufficient. Some ask "Define veracity" — say it is about <em>data quality and trustworthiness</em>, not just size.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Flipkart Big Billion Days / Amazon Great Indian Festival</b> — sale events push all 5 V's at once: huge order Volume, real-time Velocity of clicks and payments, Variety of product, image and log data, Veracity checks on fraud orders, and Value via personalised offers.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ 3. Types -->
+  <div class="topic">
+    <h3>Types of Big Data</h3>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox fill">Structured<br><span class="dlabel">Rows &amp; columns</span></div>
+        <div class="dbox alt">Semi-structured<br><span class="dlabel">Tags / keys</span></div>
+        <div class="dbox ghost">Unstructured<br><span class="dlabel">No fixed schema</span></div>
+      </div>
+      <figcaption><b>Fig 2</b> · Three types of data by structure — unstructured is ~80 % of all data generated</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Definition</th>
+            <th>Examples</th>
+            <th>Stored in</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Structured</mark></td>
+            <td>Fixed schema, rows and columns, easily queried with SQL</td>
+            <td>Bank transactions, IRCTC reservation table, student marks sheet</td>
+            <td>RDBMS (MySQL, Oracle)</td>
+          </tr>
+          <tr>
+            <td><mark>Semi-structured</mark></td>
+            <td>No rigid schema but has tags/markers that separate elements; self-describing</td>
+            <td>JSON, XML, CSV with varying columns, email headers, HTML</td>
+            <td>NoSQL, Hive, document stores</td>
+          </tr>
+          <tr>
+            <td><mark>Unstructured</mark></td>
+            <td>No predefined model; cannot be stored in rows and columns as-is</td>
+            <td>WhatsApp voice notes, YouTube videos, medical X-rays, satellite images, social media posts</td>
+            <td>HDFS, object storage, data lakes</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ 4. Sources -->
+  <div class="topic">
+    <h3>Sources of Big Data</h3>
+
+    <ul>
+      <li><b>Social media</b> — Facebook, Instagram, Twitter/X posts, likes, shares (text + images + video)</li>
+      <li><b>Machine / sensor data</b> — IoT devices, weather stations, smart meters, factory sensors (Industrial IoT)</li>
+      <li><b>Transaction data</b> — e-commerce orders, ATM transactions, UPI payments on PhonePe/GPay</li>
+      <li><b>Web logs</b> — every click, page view, and server request recorded by web servers</li>
+      <li><b>Mobile data</b> — GPS location, app usage, call records (CDRs) from telecom networks like Airtel/Jio</li>
+      <li><b>Scientific / research data</b> — genomics (human genome ≈ 3 billion base pairs: ~750 MB packed, a few GB as raw FASTQ), telescope surveys (SKA telescope = exabytes/year)</li>
+      <li><b>Government / open data</b> — Aadhaar biometrics, census records, satellite imagery from ISRO</li>
+      <li><b>Enterprise systems</b> — ERP logs, CRM records, supply-chain data from companies like TCS, Infosys</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ 5. Enabling Technologies -->
+  <div class="topic">
+    <h3>Enabling Technologies for Big Data</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Like a dabbawala system — you need tiffin boxes (storage), delivery routes (networking), sorters (processing), and a coordinator (resource manager). Big Data needs similar specialized tools at each stage.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Ingest<br><span class="dlabel">Kafka / Flume</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Store<br><span class="dlabel">HDFS / S3</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Process<br><span class="dlabel">MapReduce / Spark</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Serve / Query<br><span class="dlabel">Hive / HBase</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Visualize<br><span class="dlabel">Tableau / Power BI</span></div>
+      </div>
+      <figcaption><b>Fig 3</b> · Big Data pipeline — data flows left to right through specialized layers</figcaption>
+    </figure>
+
+    <ul>
+      <li><mark>Distributed storage</mark> — HDFS, Amazon S3, Google Cloud Storage: spread data across many commodity servers</li>
+      <li><mark>Distributed computing</mark> — Apache Hadoop (MapReduce), Apache Spark: process data in parallel</li>
+      <li><mark>Stream processing</mark> — Apache Kafka, Apache Flink, Spark Streaming: handle real-time velocity</li>
+      <li><mark>NoSQL databases</mark> — MongoDB, Cassandra, HBase, Neo4j: handle variety (schema-less or flexible schema)</li>
+      <li><mark>Cloud platforms</mark> — AWS, Azure, GCP: on-demand elastic scaling; pay-per-use</li>
+      <li><mark>Data warehouses / lakes</mark> — Snowflake, Databricks Delta Lake: unified analytics at scale</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ 6. Integrating Diverse Data -->
+  <div class="topic">
+    <h3>Integrating Diverse Data</h3>
+
+    <ul>
+      <li><b>Data integration</b> = combining data from multiple sources into a unified view for analysis.</li>
+      <li>Challenges: different formats (JSON vs XML vs CSV), different schemas, data silos, inconsistent naming.</li>
+      <li>Approaches:
+        <ul>
+          <li><mark>ETL (Extract-Transform-Load)</mark> — extract from source, transform to common format, load to warehouse. Traditional approach.</li>
+          <li><mark>ELT (Extract-Load-Transform)</mark> — load raw data first, transform inside the data lake. Modern Big Data approach.</li>
+          <li><mark>Data federation</mark> — query multiple sources without moving data (virtual integration).</li>
+          <li><mark>Data lake</mark> — central repository that stores all data in raw form; schema applied on read.</li>
+        </ul>
+      </li>
+      <li>Tools: Apache NiFi (data flow), Talend, Informatica, Apache Kafka (real-time integration).</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Banks &amp; insurers with Informatica/Talend</b> — they integrate core banking, ATM, card, and CRM systems into one warehouse so a single customer-360 view powers cross-sell and fraud checks. Netflix moved to an ELT/data-lake model, loading raw event data first and transforming inside the lake.</div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      ETL vs ELT: in ETL the transform happens <em>before</em> loading (old approach, rigid). In ELT transform happens <em>after</em> loading into the lake (flexible, suits Big Data). The order of T and L is the key difference.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ 7. Hadoop Ecosystem -->
+  <div class="topic">
+    <h3>Introduction to Hadoop — HDFS, MapReduce, YARN</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>Apache Hadoop</mark> is an open-source framework for <mark>distributed storage and processing</mark> of large datasets across clusters of commodity (cheap, standard) hardware using a simple programming model.
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Think of a cricket team. The captain (NameNode / ResourceManager) assigns fielding positions. Each fielder (DataNode / NodeManager) covers their zone. If one fielder is injured, another covers — that is Hadoop's fault tolerance.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox fill">Applications (Hive, Pig, HBase, Spark)</div>
+        <div class="dbox alt">YARN — Resource Management</div>
+        <div class="dbox">MapReduce — Processing Engine</div>
+        <div class="dbox fill">HDFS — Distributed File System (Storage)</div>
+      </div>
+      <figcaption><b>Fig 4</b> · Hadoop stack — each layer builds on the one below</figcaption>
+    </figure>
+
+    <h4>HDFS — Hadoop Distributed File System</h4>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:1fr 2fr">
+        <div class="dbox fill">NameNode<br><span class="dlabel">Metadata master</span></div>
+        <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="dbox alt">DataNode 1<br><span class="dlabel">Block A, B</span></div>
+          <div class="dbox alt">DataNode 2<br><span class="dlabel">Block B, C</span></div>
+          <div class="dbox alt">DataNode 3<br><span class="dlabel">Block A, C</span></div>
+        </div>
+      </div>
+      <figcaption><b>Fig 5</b> · HDFS architecture — NameNode holds metadata; DataNodes hold replicated blocks</figcaption>
+    </figure>
+
+    <ul>
+      <li><mark>NameNode</mark> — master node; stores <em>metadata</em> (where each block lives). Single point of truth.</li>
+      <li><mark>DataNode</mark> — worker nodes; store actual data blocks (default block size: <b>128 MB</b>).</li>
+      <li><mark>Replication factor</mark> — each block copied 3 times by default across different nodes for <em>fault tolerance</em>.</li>
+      <li>Write-once, read-many model — optimized for batch reads, not random writes.</li>
+      <li>Files split into blocks; blocks distributed across DataNodes automatically.</li>
+    </ul>
+
+    <h4>MapReduce — Processing Model</h4>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Input<br><span class="dlabel">HDFS blocks</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Map<br><span class="dlabel">key-value pairs</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Shuffle &amp; Sort<br><span class="dlabel">group by key</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Reduce<br><span class="dlabel">aggregate</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Output<br><span class="dlabel">HDFS result</span></div>
+      </div>
+      <figcaption><b>Fig 6</b> · MapReduce data flow — Map runs in parallel on each block; Reduce aggregates</figcaption>
+    </figure>
+
+    <ul>
+      <li><mark>Map phase</mark> — each worker processes its local block and emits (key, value) pairs.</li>
+      <li><mark>Shuffle and Sort</mark> — framework automatically groups all values for the same key together.</li>
+      <li><mark>Reduce phase</mark> — reducer receives (key, list-of-values) and produces the final output.</li>
+      <li>Classic example: word count — Map emits (word, 1) for every word; Reduce sums counts per word.</li>
+    </ul>
+
+    <p class="codelead"><b>1 ·</b> MapReduce Word Count — conceptual Python pseudocode</p>
+    <pre><code># MAP function (runs on each block)
+def mapper(line):
+    for word in line.split():
+        emit(word, 1)
+
+# REDUCE function (runs per unique key)
+def reducer(word, counts):
+    emit(word, sum(counts))
+</code></pre>
+
+    <h4>YARN — Yet Another Resource Negotiator</h4>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox fill">Resource Manager<br><span class="dlabel">Cluster-level scheduler</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Application Master<br><span class="dlabel">Per-job coordinator</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Node Manager × N<br><span class="dlabel">Per-node executor</span></div>
+      </div>
+      <figcaption><b>Fig 7</b> · YARN components — separates resource management from computation</figcaption>
+    </figure>
+
+    <ul>
+      <li><mark>Resource Manager</mark> — global scheduler; allocates cluster resources (CPU, RAM) across applications.</li>
+      <li><mark>Application Master</mark> — per-application coordinator; negotiates resources, monitors tasks.</li>
+      <li><mark>Node Manager</mark> — per-node agent; launches and monitors containers (units of resource).</li>
+      <li>YARN decoupled resource management from MapReduce, allowing Spark, Tez, etc. to run on the same cluster.</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Yahoo and Facebook</b> were the earliest large-scale Hadoop adopters — Yahoo ran Hadoop on thousands of nodes to build its web-search index, and Facebook used Hadoop/Hive warehouses to analyse user activity logs at petabyte scale.</div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      In Hadoop 1.x there was no YARN — the JobTracker did both scheduling and monitoring (single point of failure). YARN was introduced in <b>Hadoop 2.x</b> to fix scalability and support multiple processing engines.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ 8. Open-Source Ecosystem -->
+  <div class="topic">
+    <h3>Open-Source Big Data Ecosystem</h3>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox ghost">Visualization &amp; BI — Tableau, Grafana, Superset</div>
+        <div class="dbox alt">Query &amp; SQL — Hive, Pig, Presto, Impala, Drill</div>
+        <div class="dbox fill">Processing — Spark, Flink, Storm, MapReduce</div>
+        <div class="dbox alt">NoSQL &amp; Serving — HBase, Cassandra, MongoDB, Neo4j</div>
+        <div class="dbox">Ingestion — Kafka, Flume, Sqoop, NiFi</div>
+        <div class="dbox fill">Storage — HDFS, S3, Ceph</div>
+        <div class="dbox alt">Cluster &amp; Resources — YARN, Kubernetes, Zookeeper</div>
+      </div>
+      <figcaption><b>Fig 8</b> · Open-source Big Data ecosystem layers (bottom = foundation, top = consumer)</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th>Layer</th>
+            <th>One-line purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Apache Kafka</mark></td>
+            <td>Ingestion / Streaming</td>
+            <td>Distributed message queue for real-time data streams</td>
+          </tr>
+          <tr>
+            <td><mark>Apache Flume</mark></td>
+            <td>Ingestion</td>
+            <td>Collect and move log data into HDFS</td>
+          </tr>
+          <tr>
+            <td><mark>Apache Sqoop</mark></td>
+            <td>Ingestion</td>
+            <td>Transfer data between RDBMS and HDFS (SQL &harr; Hadoop)</td>
+          </tr>
+          <tr>
+            <td><mark>Apache Hive</mark></td>
+            <td>Query</td>
+            <td>SQL-like (HiveQL) queries on HDFS data; good for batch analytics</td>
+          </tr>
+          <tr>
+            <td><mark>Apache Pig</mark></td>
+            <td>Processing</td>
+            <td>High-level scripting (Pig Latin) for data transformation</td>
+          </tr>
+          <tr>
+            <td><mark>Apache Spark</mark></td>
+            <td>Processing</td>
+            <td>In-memory distributed compute; 100× faster than MapReduce</td>
+          </tr>
+          <tr>
+            <td><mark>Apache HBase</mark></td>
+            <td>NoSQL / Serving</td>
+            <td>Column-family NoSQL DB on top of HDFS; random read/write</td>
+          </tr>
+          <tr>
+            <td><mark>Apache Zookeeper</mark></td>
+            <td>Coordination</td>
+            <td>Distributed coordination service (leader election, config sync)</td>
+          </tr>
+          <tr>
+            <td><mark>Apache Oozie</mark></td>
+            <td>Workflow</td>
+            <td>Workflow scheduler for Hadoop jobs</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ 9. NoSQL -->
+  <div class="topic">
+    <h3>Introduction to NoSQL and Why It Exists</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>NoSQL</mark> (Not Only SQL) databases are non-relational data stores designed for <mark>horizontal scalability</mark>, flexible schemas, and high performance on big-data workloads where traditional RDBMS struggles.
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      A traditional SQL database is like a strict school attendance register — every student must fill the same columns. NoSQL is like a WhatsApp group — everyone posts differently (text, photo, video, GIF); structure is flexible.
+    </div>
+
+    <h4>Why NoSQL? — Limitations of RDBMS at Scale</h4>
+
+    <ul>
+      <li><mark>Scalability</mark> — RDBMS scales vertically (bigger server), which is expensive and has limits. NoSQL scales horizontally (add more cheap nodes).</li>
+      <li><mark>Schema flexibility</mark> — Big data often has evolving or inconsistent schemas; NoSQL allows schema-on-read.</li>
+      <li><mark>High velocity writes</mark> — RDBMS ACID guarantees slow down write throughput; NoSQL trades some consistency for speed.</li>
+      <li><mark>Unstructured / semi-structured data</mark> — SQL tables cannot natively store JSON, graphs, or sparse data.</li>
+      <li>Introduced concept: <mark>BASE</mark> (Basically Available, Soft state, Eventually consistent) vs ACID.</li>
+    </ul>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      The <mark>CAP Theorem</mark> (Brewer's theorem): a distributed system can guarantee only 2 of 3 — Consistency, Availability, Partition tolerance. NoSQL systems typically choose AP (available + partition-tolerant) or CP.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>RDBMS (SQL)</th>
+            <th>NoSQL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Schema</td>
+            <td>Fixed (schema-on-write)</td>
+            <td>Flexible (schema-on-read or schema-less)</td>
+          </tr>
+          <tr>
+            <td>Scalability</td>
+            <td>Vertical (scale-up)</td>
+            <td>Horizontal (scale-out)</td>
+          </tr>
+          <tr>
+            <td>Transactions</td>
+            <td>ACID</td>
+            <td>BASE (eventual consistency)</td>
+          </tr>
+          <tr>
+            <td>Query language</td>
+            <td>Standard SQL</td>
+            <td>Varies per database (no universal standard)</td>
+          </tr>
+          <tr>
+            <td>Best for</td>
+            <td>Structured, transactional data</td>
+            <td>Large-scale, varied, high-velocity data</td>
+          </tr>
+          <tr>
+            <td>Examples</td>
+            <td>MySQL, PostgreSQL, Oracle</td>
+            <td>MongoDB, Cassandra, Redis, Neo4j</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Amazon DynamoDB</b> was born from Amazon's need for an always-available shopping-cart store during peak load; the original Dynamo paper directly inspired modern NoSQL. <b>Netflix</b> runs Apache Cassandra to serve viewing data to a global audience without a single point of failure.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ 10. Aggregate Data Models -->
+  <div class="topic">
+    <h3>Aggregate Data Models — The 4 Types of NoSQL</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      An <mark>aggregate</mark> is a collection of related data that is treated as a unit — the natural boundary of access in NoSQL, unlike normalized rows in SQL.
+    </div>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      Mnemonic for 4 NoSQL types: <b>KDCG</b> — <b>K</b>ey-Value, <b>D</b>ocument, <b>C</b>olumn-family, <b>G</b>raph. Or: <b>"Keep Data Clean &amp; Graphed"</b>.
+    </div>
+
+    <h4>1. Key-Value Store</h4>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:1fr 2fr">
+        <div class="dbox fill">Key<br><span class="dlabel">"user:101"</span></div>
+        <div class="dbox alt">Value<br><span class="dlabel">{ name:"Ankit", city:"Delhi" } (any blob)</span></div>
+      </div>
+      <figcaption><b>Fig 9</b> · Key-Value model — simplest NoSQL; value is opaque to the database</figcaption>
+    </figure>
+
+    <ul>
+      <li>Simplest NoSQL model — like a <em>dictionary / hashmap</em> at massive scale.</li>
+      <li>Value can be anything: string, JSON, binary; DB does not interpret value.</li>
+      <li>Operations: <code>GET(key)</code>, <code>PUT(key, value)</code>, <code>DELETE(key)</code>.</li>
+      <li>Best for: <mark>session management</mark>, caching, shopping carts, user preferences.</li>
+      <li>Examples: <b>Redis</b> (in-memory, blazing fast), <b>Amazon DynamoDB</b>, <b>Riak</b>.</li>
+    </ul>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Like a school locker room — each student (key) has a locker (value). The school doesn't care what's inside the locker; it just opens the right one on request.
+    </div>
+
+    <h4>2. Document Store</h4>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:1fr 2fr">
+        <div class="dbox fill">Document ID<br><span class="dlabel">"order_5521"</span></div>
+        <div class="dbox alt">JSON Document<br><span class="dlabel">{ item, qty, address: { city, pin } }</span></div>
+      </div>
+      <figcaption><b>Fig 10</b> · Document model — value is a rich, queryable document (usually JSON/BSON)</figcaption>
+    </figure>
+
+    <ul>
+      <li>Like key-value but the value is a <mark>structured document</mark> (JSON / BSON / XML) that the DB can query inside.</li>
+      <li>Documents can be <em>nested</em> and have <em>varying fields</em> — no fixed schema required.</li>
+      <li>Best for: <mark>content management</mark>, e-commerce product catalogs, user profiles, event logging.</li>
+      <li>Examples: <b>MongoDB</b> (most popular), <b>CouchDB</b>, <b>Amazon DocumentDB</b>.</li>
+    </ul>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Like a filing cabinet where each folder (document) can contain different papers. You can search inside the folder, not just find the folder by its label.
+    </div>
+
+    <p class="codelead"><b>2 ·</b> MongoDB document example</p>
+    <pre><code>{
+  "_id": "order_5521",
+  "customer": "Rahul",
+  "items": [
+    { "name": "Chai", "qty": 2, "price": 20 },
+    { "name": "Biscuit", "qty": 1, "price": 10 }
+  ],
+  "address": { "city": "Mumbai", "pin": "400001" }
+}
+</code></pre>
+
+    <h4>3. Column-Family Store (Wide-Column)</h4>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="dbox fill">Row Key<br><span class="dlabel">"user:101"</span></div>
+        <div class="dbox alt">Column Family: profile<br><span class="dlabel">name, email, age</span></div>
+        <div class="dbox ghost">Column Family: activity<br><span class="dlabel">last_login, clicks</span></div>
+      </div>
+      <figcaption><b>Fig 11</b> · Column-family model — data grouped into column families; sparse storage</figcaption>
+    </figure>
+
+    <ul>
+      <li>Data organized by <mark>column families</mark> — groups of related columns stored together on disk.</li>
+      <li>Each row can have different columns; sparse storage — empty cells take no space.</li>
+      <li>Optimized for <em>read/write of specific columns</em> across many rows (analytical queries).</li>
+      <li>Best for: <mark>time-series data</mark>, IoT sensor readings, recommendation engines, audit logs.</li>
+      <li>Examples: <b>Apache Cassandra</b> (highly available, no single point of failure), <b>Apache HBase</b> (on HDFS), <b>Google Bigtable</b> (original).</li>
+    </ul>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Like a cricket scoreboard — each player (row) has runs, wickets, boundaries (columns). You can quickly query "all players' runs" without reading their full profile.
+    </div>
+
+    <h4>4. Graph Database</h4>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox fill">Node: Ankit<br><span class="dlabel">Person</span></div>
+        <div class="dbox ghost">&mdash; FOLLOWS &rarr;<br><span class="dlabel">Edge/Relationship</span></div>
+        <div class="dbox alt">Node: Priya<br><span class="dlabel">Person</span></div>
+      </div>
+      <figcaption><b>Fig 12</b> · Graph model — entities as nodes, relationships as edges with properties</figcaption>
+    </figure>
+
+    <ul>
+      <li>Data modeled as <mark>nodes</mark> (entities) and <mark>edges</mark> (relationships) with properties on both.</li>
+      <li>Relationships are first-class citizens — stored explicitly, not computed via JOINs.</li>
+      <li>Traversal of relationships is extremely fast (no expensive JOIN operations).</li>
+      <li>Best for: <mark>social networks</mark> (who follows whom), fraud detection (chain of transactions), recommendation engines, knowledge graphs.</li>
+      <li>Examples: <b>Neo4j</b> (most popular, uses Cypher query language), <b>Amazon Neptune</b>, <b>JanusGraph</b>.</li>
+    </ul>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Like a WhatsApp contact list on a map — each person is a dot (node), each "knows" relationship is a line (edge). Finding "friends of friends" is just following lines, not doing complex lookups.
+    </div>
+
+    <h4>Comparison: All 4 NoSQL Models at a Glance</h4>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Data unit</th>
+            <th>Query strength</th>
+            <th>Use case</th>
+            <th>Example DB</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Key-Value</mark></td>
+            <td>Key + opaque value</td>
+            <td>Exact key lookup (O(1))</td>
+            <td>Cache, session, cart</td>
+            <td>Redis, DynamoDB</td>
+          </tr>
+          <tr>
+            <td><mark>Document</mark></td>
+            <td>JSON/BSON document</td>
+            <td>Field-level queries, nested</td>
+            <td>CMS, catalog, profiles</td>
+            <td>MongoDB, CouchDB</td>
+          </tr>
+          <tr>
+            <td><mark>Column-family</mark></td>
+            <td>Row + column families</td>
+            <td>Column scans, time range</td>
+            <td>IoT, time-series, logs</td>
+            <td>Cassandra, HBase</td>
+          </tr>
+          <tr>
+            <td><mark>Graph</mark></td>
+            <td>Nodes + edges + properties</td>
+            <td>Relationship traversal</td>
+            <td>Social net, fraud, reco</td>
+            <td>Neo4j, Neptune</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      Column-family is NOT the same as a column-oriented (columnar) analytical database like Redshift or Vertica. Column-family is a NoSQL data model; columnar is a storage layout optimization for OLAP. Do not confuse them.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ Quick Recall -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick recall</span>
+
+    <b>5 V's of Big Data:</b>
+    <span class="mnem"><b>VV VVV</b> → Volume, Velocity, Variety, Veracity, Value</span>
+
+    <b>3 Types of Data:</b>
+    <span class="mnem"><b>SSU</b> → Structured, Semi-structured, Unstructured</span>
+
+    <b>Hadoop core trio:</b>
+    <span class="mnem"><b>HMY</b> → HDFS (store), MapReduce (process), YARN (manage)</span>
+
+    <b>MapReduce phases:</b>
+    <span class="mnem"><b>MSSR</b> → Map → Shuffle → Sort → Reduce</span>
+
+    <b>4 NoSQL aggregate models:</b>
+    <span class="mnem"><b>KDCG</b> → Key-Value, Document, Column-family, Graph</span>
+    <span class="mnem"><b>"Keep Data Clean &amp; Graphed"</b></span>
+
+    <b>ETL vs ELT:</b>
+    <span class="mnem">In <b>ETL</b> — Transform before Load (old). In <b>ELT</b> — Load first, Transform inside lake (Big Data way).</span>
+
+    <b>NoSQL vs RDBMS:</b>
+    <span class="mnem">RDBMS = <b>ACID</b> + vertical scale + fixed schema. NoSQL = <b>BASE</b> + horizontal scale + flexible schema.</span>
+
+    <b>YARN components:</b>
+    <span class="mnem"><b>RAN</b> → Resource Manager, Application Master, Node Manager</span>
+  </div>
+
+</section>
+
+<section class="unit" id="u2">
+
+  <div class="unit-head">
+    <span class="kicker">Unit II</span>
+    <h2>Big Data Modeling &amp; Management</h2>
+    <p class="lede">How organisations extract value from massive datasets — strategy, science components, process steps, and the pillars of managing Big Data at scale.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 1 — Getting Value Out of Big Data
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Getting Value Out of Big Data</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Think of Big Data like a giant <em>dabbawala ledger</em>: thousands of delivery records exist, but raw records are worthless unless someone analyses patterns, spots delays, and acts on them. "Value" = turning raw records into actionable insight.
+    </div>
+
+    <p><mark>Big Data</mark> alone has no value. Value is unlocked only when data is collected, cleaned, analysed, and decisions are made from it. <span class="hg">(matlab — sirf data rakhne se kuch nahi hota, use samajhna padta hai)</span></p>
+
+    <ul>
+      <li><strong>Descriptive value</strong> — what happened? (sales reports, dashboards)</li>
+      <li><strong>Predictive value</strong> — what will happen? (demand forecasting, churn prediction)</li>
+      <li><strong>Prescriptive value</strong> — what should we do? (recommendation engines, route optimisation)</li>
+      <li><strong>Discovery value</strong> — unknown patterns revealed (fraud detection, drug discovery)</li>
+    </ul>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      Gartner's classic 3V model (Volume, Velocity, Variety) was later extended to 5V by adding <mark>Veracity</mark> (data trustworthiness) and <mark>Value</mark> (the end-goal). Some syllabi cite 7V adding Variability and Visualisation.
+    </div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      "Big Data" does not just mean large volume. Even a small but high-velocity real-time stream (stock ticks) qualifies. Always mention multiple V's when defining Big Data.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 2 — Building a Big Data Strategy
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Building a Big Data Strategy</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Business Goal</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Data Audit</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Tech Selection</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Team Build</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Pilot &amp; Scale</div>
+      </div>
+      <figcaption><b>Fig 2.1</b> · Five-step Big Data Strategy pipeline</figcaption>
+    </figure>
+
+    <ol>
+      <li><strong>Define business goals first</strong> — strategy must be business-driven, not technology-driven.</li>
+      <li><strong>Audit existing data</strong> — what data do you already have? what's missing?</li>
+      <li><strong>Choose the right technology stack</strong> — Hadoop, Spark, NoSQL, Cloud (AWS/GCP/Azure).</li>
+      <li><strong>Build a cross-functional team</strong> — data engineers, scientists, analysts, domain experts.</li>
+      <li><strong>Pilot → Measure → Scale</strong> — start small, prove ROI, then scale.</li>
+    </ol>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      A <mark>Big Data strategy</mark> is an organisation's plan for acquiring, managing, and using large/complex datasets to achieve specific business outcomes, aligned with governance, security, and cost constraints.
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Like Jio planning its 4G rollout: first they decided the business goal (mass internet penetration), audited spectrum availability, chose LTE technology, hired engineers, ran a pilot in Mumbai, then scaled across India. Same logic for Big Data strategy.
+    </div>
+
+    <ul>
+      <li>Strategy must address <strong>governance</strong> (who owns data), <strong>privacy</strong> (GDPR/PDPA compliance), and <strong>cost</strong> (cloud vs on-prem).</li>
+      <li>A <mark>data-driven culture</mark> is as important as technology — humans must trust and act on data.</li>
+      <li>Strategy evolves: regular reviews prevent the plan from becoming stale.</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 3 — Five Components of Data Science
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>The Five Components of Data Science</h3>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(5,1fr)">
+        <div class="dbox">1. Domain<br>Knowledge</div>
+        <div class="dbox alt">2. Statistics &amp;<br>Mathematics</div>
+        <div class="dbox fill">3. Computer<br>Science</div>
+        <div class="dbox alt">4. Data<br>Engineering</div>
+        <div class="dbox ghost">5. Comm &amp;<br>Visualisation</div>
+      </div>
+      <figcaption><b>Fig 2.2</b> · Five Components of Data Science (remember: <b>DSCEC</b>)</figcaption>
+    </figure>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      Data Science is an interdisciplinary field that uses scientific methods, algorithms, and systems to extract <mark>knowledge and insights</mark> from structured and unstructured data.
+    </div>
+
+    <ol>
+      <li><strong>Domain Knowledge</strong> — understanding the business/scientific context (e.g., a medical data scientist needs clinical knowledge).</li>
+      <li><strong>Statistics &amp; Mathematics</strong> — probability, linear algebra, hypothesis testing, regression.</li>
+      <li><strong>Computer Science / Programming</strong> — Python, R, SQL, ML frameworks (sklearn, TensorFlow).</li>
+      <li><strong>Data Engineering</strong> — pipelines, ETL, Hadoop, Spark, cloud storage.</li>
+      <li><strong>Communication &amp; Visualisation</strong> — translating results to stakeholders via charts, dashboards (Tableau, Power BI).</li>
+    </ol>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      A cricket analyst needs: domain (cricket rules), stats (batting average, strike rate), coding (Python scripts), data pipelines (ball-by-ball feeds), and charts to present to selectors. Miss any one component — insights fail.
+    </div>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      Mnemonic: <strong>DS-CEC</strong> — <em>D</em>omain, <em>S</em>tatistics, <em>C</em>omputer Science, <em>E</em>ngineering, <em>C</em>ommunication.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 4 — The Five P's of Data Science
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>The Five P's of Data Science</h3>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox fill">Purpose <span class="dlabel">Why?</span></div>
+        <div class="dbox alt">People <span class="dlabel">Who?</span></div>
+        <div class="dbox">Process <span class="dlabel">How?</span></div>
+        <div class="dbox alt">Platforms <span class="dlabel">With what?</span></div>
+        <div class="dbox ghost">Programmability <span class="dlabel">Code?</span></div>
+      </div>
+      <figcaption><b>Fig 2.3</b> · Five P's — the pillars of any Data Science initiative</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>P</th>
+            <th>What it covers</th>
+            <th>Indian/everyday analogy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Purpose</strong></td>
+            <td>The business problem / goal driving the project. Without clear purpose, data efforts are wasted.</td>
+            <td>IRCTC: reduce ticket-booking failures during Tatkal rush</td>
+          </tr>
+          <tr>
+            <td><strong>People</strong></td>
+            <td>Data scientists, engineers, domain experts, stakeholders, and end-users involved.</td>
+            <td>A cricket analytics team: statistician + coach + video analyst + selector</td>
+          </tr>
+          <tr>
+            <td><strong>Process</strong></td>
+            <td>Workflows: data collection → cleaning → analysis → modelling → deployment → monitoring.</td>
+            <td>Zomato delivery: order received → assigned → picked → delivered → rated</td>
+          </tr>
+          <tr>
+            <td><strong>Platforms</strong></td>
+            <td>Hardware + software infrastructure: Hadoop, Spark, AWS, GCP, Azure, databases.</td>
+            <td>Jio's servers and fibre network = their platform for serving 400M users</td>
+          </tr>
+          <tr>
+            <td><strong>Programmability</strong></td>
+            <td>Ability to automate, customise, and extend using code (APIs, scripts, ML pipelines).</td>
+            <td>WhatsApp Business API — companies program automated replies at scale</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      Students confuse "Platforms" (infrastructure) with "Process" (workflow steps). Platforms = <em>the tools/hardware</em>; Process = <em>the sequence of activities</em>.
+    </div>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      Mnemonic: <strong>PP-PPP</strong> or simply <strong>"5P"</strong> — <em>P</em>urpose, <em>P</em>eople, <em>P</em>rocess, <em>P</em>latforms, <em>P</em>rogrammability.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 5 — Steps in the Data Science Process
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Steps in the Data Science Process</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">1. Problem<br>Definition</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">2. Data<br>Collection</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">3. Data<br>Cleaning</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">4. EDA</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">5. Modelling</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">6. Evaluation</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost">7. Deployment</div>
+      </div>
+      <figcaption><b>Fig 2.4</b> · Seven-step Data Science Process (PDCEMDE)</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <strong>Step 1 — Problem Definition</strong>: Translate business question into a data/analytics problem. Define success metrics (KPIs). <span class="eq">e.g., "Reduce customer churn by 10% in Q3"</span>
+      </div>
+      <div class="step">
+        <strong>Step 2 — Data Collection / Acquisition</strong>: Gather data from databases, APIs, web scraping, sensors, surveys. <mark>Ingestion</mark> pipelines bring raw data in. <span class="hg">(matlab — data ko system mein laana)</span>
+      </div>
+      <div class="step">
+        <strong>Step 3 — Data Cleaning / Pre-processing</strong>: Handle missing values, remove duplicates, fix data types, normalise. <span class="eq">~80% of a data scientist's actual time is spent here.</span>
+      </div>
+      <div class="step">
+        <strong>Step 4 — Exploratory Data Analysis (EDA)</strong>: Visualise distributions, correlations, outliers. Use histograms, box plots, heatmaps. Generates hypotheses.
+      </div>
+      <div class="step">
+        <strong>Step 5 — Modelling</strong>: Select algorithm (regression, classification, clustering), train on data, tune hyperparameters.
+      </div>
+      <div class="step">
+        <strong>Step 6 — Evaluation</strong>: Measure model performance using accuracy, precision, recall, F1, RMSE, AUC-ROC. Compare against baseline.
+      </div>
+      <div class="step">
+        <strong>Step 7 — Deployment &amp; Monitoring</strong>: Push model to production (REST API, batch job). Monitor for <mark>data drift</mark> and retraining needs.
+      </div>
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Imagine a doctor diagnosing a patient: (1) Understand complaint, (2) Run tests/collect data, (3) Discard irrelevant results, (4) Study the reports, (5) Diagnose (model), (6) Second opinion (evaluate), (7) Prescribe + follow up. Same 7 steps.
+    </div>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      Mnemonic: <strong>PD-CEMED</strong> — <em>P</em>roblem, <em>D</em>ata collection, <em>C</em>leaning, <em>E</em>DA, <em>M</em>odelling, <em>E</em>valuation, <em>D</em>eployment.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 6 — Big Data Modeling and Management Overview
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Big Data Modeling &amp; Management — Overview</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>Big Data Management</mark> is the organisation, administration, and governance of large volumes of structured and unstructured data so that it remains accessible, reliable, and secure. It covers ingestion, storage, quality, operations, scalability, and security.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox fill">Data Ingestion</div>
+        <div class="dbox alt">Data Storage</div>
+        <div class="dbox">Data Quality</div>
+        <div class="dbox alt">Data Operations</div>
+        <div class="dbox fill">Scalability</div>
+        <div class="dbox ghost">Security</div>
+      </div>
+      <figcaption><b>Fig 2.5</b> · Six pillars of Big Data Management (ISSQOS)</figcaption>
+    </figure>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      Mnemonic for the six pillars: <strong>IS-SQOS</strong> — <em>I</em>ngestion, <em>S</em>torage, <em>S</em>cability, <em>Q</em>uality, <em>O</em>perations, <em>S</em>ecurity.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 7 — Data Ingestion
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Data Ingestion</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>Data ingestion</mark> is the process of importing, transferring, loading, and processing data for immediate use or storage in a database or data warehouse. <span class="hg">(matlab — baahar se data andar laana)</span>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Batch Ingestion</strong></td>
+            <td>Data collected and loaded at scheduled intervals. <mark>Higher latency</mark>, cheaper.</td>
+            <td>Bank EOD transaction files loaded to data warehouse nightly</td>
+          </tr>
+          <tr>
+            <td><strong>Real-time / Stream Ingestion</strong></td>
+            <td>Data ingested continuously as it is generated. <mark>Low latency</mark>.</td>
+            <td>Ola GPS location updates every second; Twitter firehose</td>
+          </tr>
+          <tr>
+            <td><strong>Micro-batch Ingestion</strong></td>
+            <td>Small batches at very short intervals (seconds). Middle ground.</td>
+            <td>Apache Spark Structured Streaming (trigger every 10 s)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li>Common tools: <strong>Apache Kafka</strong> (real-time), <strong>Apache Flume</strong> (log ingestion), <strong>AWS Kinesis</strong>, <strong>Apache Sqoop</strong> (RDBMS → Hadoop).</li>
+      <li>Ingestion must handle <mark>schema evolution</mark> (columns added/removed) and back-pressure (when consumers are slower than producers).</li>
+      <li>Data is typically staged in a <strong>landing zone / raw zone</strong> before transformation.</li>
+    </ul>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Think of Mumbai's local train system: passengers (data) enter from many stations (sources) — batch = all passengers boarding at Churchgate at 9 AM; real-time = continuous boarding at every station every minute. The railway network = ingestion pipeline.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Apache Kafka was built at LinkedIn</b> to ingest the firehose of user-activity events (clicks, page views, connections) into its analytics and feed systems. Uber and many ride-hailing apps similarly stream live GPS pings through Kafka for real-time matching and ETAs.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 8 — Data Storage
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Data Storage</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>Data storage</mark> in the Big Data context refers to the repositories and systems that hold large volumes of data in a form suitable for processing, querying, and long-term retention.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Storage Type</th>
+            <th>Best for</th>
+            <th>Examples</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Data Lake</strong></td>
+            <td>Raw, schema-on-read, all formats (JSON, CSV, images, video)</td>
+            <td>AWS S3, Azure Data Lake, HDFS</td>
+          </tr>
+          <tr>
+            <td><strong>Data Warehouse</strong></td>
+            <td>Structured, schema-on-write, BI queries</td>
+            <td>Amazon Redshift, Google BigQuery, Snowflake</td>
+          </tr>
+          <tr>
+            <td><strong>NoSQL Database</strong></td>
+            <td>High-velocity, flexible schema, horizontal scale</td>
+            <td>MongoDB (document), Cassandra (wide-column), Redis (key-value), Neo4j (graph)</td>
+          </tr>
+          <tr>
+            <td><strong>HDFS</strong></td>
+            <td>Distributed file storage for Hadoop ecosystem</td>
+            <td>Stores blocks (128 MB default) across DataNodes</td>
+          </tr>
+          <tr>
+            <td><strong>NewSQL</strong></td>
+            <td>SQL semantics + horizontal scalability</td>
+            <td>Google Spanner, CockroachDB</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li><strong>HDFS architecture</strong>: <mark>NameNode</mark> (metadata) + multiple <mark>DataNodes</mark> (actual data blocks, replicated 3x by default).</li>
+      <li><strong>Data Lake vs Data Warehouse</strong>: Lake = raw dump, Warehouse = processed &amp; structured. Modern pattern: <em>Lakehouse</em> (Delta Lake) combines both.</li>
+      <li>Storage tiers: <em>Hot</em> (frequent access, costly) → <em>Warm</em> → <em>Cold/Archive</em> (rare access, cheap, e.g., Amazon Glacier).</li>
+    </ul>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      A <mark>Data Lake</mark> stores any format including unstructured data (images, logs). A <mark>Data Warehouse</mark> stores only structured/relational data. Do not mix them up.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 9 — Data Quality
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Data Quality</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>Data quality</mark> is the degree to which data is accurate, complete, consistent, timely, and fit for its intended use. Poor data quality leads to wrong decisions — "garbage in, garbage out."
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Meaning</th>
+            <th>Check</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Accuracy</strong></td>
+            <td>Data matches real-world values</td>
+            <td>Validate against trusted source</td>
+          </tr>
+          <tr>
+            <td><strong>Completeness</strong></td>
+            <td>No missing values for required fields</td>
+            <td>Count nulls / NaN</td>
+          </tr>
+          <tr>
+            <td><strong>Consistency</strong></td>
+            <td>Same data across systems agrees</td>
+            <td>Cross-system reconciliation</td>
+          </tr>
+          <tr>
+            <td><strong>Timeliness</strong></td>
+            <td>Data is available when needed</td>
+            <td>SLA / latency monitoring</td>
+          </tr>
+          <tr>
+            <td><strong>Uniqueness</strong></td>
+            <td>No duplicate records</td>
+            <td>Deduplication, primary key checks</td>
+          </tr>
+          <tr>
+            <td><strong>Validity</strong></td>
+            <td>Data conforms to defined formats/ranges</td>
+            <td>Regex / range checks</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li>Data quality is enforced by <strong>Data Quality Frameworks</strong> (Great Expectations, Apache Griffin).</li>
+      <li>Techniques: <mark>data profiling</mark>, <mark>data cleansing</mark>, <mark>data enrichment</mark>, master data management (MDM).</li>
+      <li><strong>Data lineage</strong> — tracking data's origin and transformations — is key for debugging quality issues.</li>
+    </ul>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Ola driver's GPS gives wrong location sometimes (accuracy failure). If location is missing entirely, that's completeness failure. If Ola app shows one location but maps app shows another, that's consistency failure.
+    </div>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      Mnemonic for 6 quality dimensions: <strong>ACCTVU</strong> — <em>A</em>ccuracy, <em>C</em>ompleteness, <em>C</em>onsistency, <em>T</em>imeliness, <em>V</em>alidity, <em>U</em>niqueness.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 10 — Data Operations
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Data Operations (DataOps)</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>Data Operations</mark> (DataOps) is the collection of practices, processes, and technologies that improve the speed, quality, and reliability of data analytics. It applies DevOps principles to data pipelines. <span class="hg">(matlab — data pipelines ko DevOps ki tarah manage karna)</span>
+    </div>
+
+    <ul>
+      <li><strong>ETL / ELT processes</strong> — Extract, Transform, Load (or Load then Transform in cloud).</li>
+      <li><strong>Data pipeline orchestration</strong> — Apache Airflow, Prefect, Luigi schedule and monitor jobs.</li>
+      <li><strong>Version control for data</strong> — DVC (Data Version Control), Delta Lake time-travel.</li>
+      <li><strong>Monitoring &amp; alerting</strong> — track pipeline failures, data drift, SLA breaches.</li>
+      <li><strong>CI/CD for data</strong> — automated testing of pipelines before deployment.</li>
+      <li><strong>Data catalogue</strong> — Apache Atlas, AWS Glue Data Catalog — metadata store for discoverability.</li>
+    </ul>
+
+    <p>Key operations on data include: <mark>CRUD</mark> (Create, Read, Update, Delete), aggregation, joining, filtering, and transformation at scale.</p>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      DataOps is like a well-managed kitchen in a restaurant (Swiggy cloud kitchen): chefs (pipelines) have clear recipes (workflows), a head chef (Airflow) schedules tasks, quality checks happen before dishes go out, and if something burns, an alarm fires immediately.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 11 — Data Scalability
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Data Scalability</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>Scalability</mark> is the ability of a system to handle growing amounts of data and user load without degrading performance.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>How it works</th>
+            <th>Trade-off</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Vertical Scaling (Scale-Up)</strong></td>
+            <td>Add more CPU/RAM/disk to a single machine.</td>
+            <td>Has hardware limits; single point of failure.</td>
+          </tr>
+          <tr>
+            <td><strong>Horizontal Scaling (Scale-Out)</strong></td>
+            <td>Add more machines to a cluster. <mark>Preferred for Big Data.</mark></td>
+            <td>Complexity in coordination (distributed systems).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li><strong>Hadoop / HDFS</strong> scales horizontally — add commodity servers to the cluster.</li>
+      <li><strong>Sharding</strong> — split a database horizontally across nodes (each node holds a subset of rows).</li>
+      <li><strong>Partitioning</strong> — divide data by key (date, region) for parallel query execution.</li>
+      <li><strong>Replication</strong> — maintain copies of data on multiple nodes for fault tolerance and read scaling.</li>
+      <li><strong>CAP Theorem</strong>: In a distributed system, you can only guarantee two of three — <mark>Consistency</mark>, <mark>Availability</mark>, <mark>Partition tolerance</mark>.</li>
+      <li>Auto-scaling in cloud: AWS Auto Scaling, GKE Horizontal Pod Autoscaler.</li>
+    </ul>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      WhatsApp handling 2 billion users: they did NOT buy one super-computer (vertical). They added thousands of servers worldwide (horizontal scale-out). Same principle.
+    </div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      <em>Sharding</em> = splitting rows across nodes (horizontal partition). <em>Partitioning</em> in a single DB = splitting a table logically by key/range. Both improve performance but are different concepts.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 12 — Data Security
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Data Security</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>Data security</mark> is the set of practices and technologies that protect digital information from unauthorised access, corruption, or theft throughout its entire lifecycle.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="dbox fill">Authentication<br><span class="dlabel">Who are you?</span></div>
+        <div class="dbox alt">Authorisation<br><span class="dlabel">What can you do?</span></div>
+        <div class="dbox">Encryption<br><span class="dlabel">At-rest &amp; in-transit</span></div>
+        <div class="dbox ghost">Auditing<br><span class="dlabel">Who did what?</span></div>
+      </div>
+      <figcaption><b>Fig 2.6</b> · Four pillars of Data Security (AAEE)</figcaption>
+    </figure>
+
+    <ul>
+      <li><strong>Authentication</strong> — verifying identity (username/password, OAuth, MFA, Kerberos in Hadoop).</li>
+      <li><strong>Authorisation / Access Control</strong> — RBAC (Role-Based), ABAC (Attribute-Based). Apache Ranger &amp; Apache Sentry for Hadoop.</li>
+      <li><strong>Encryption at rest</strong> — data stored in encrypted form (AES-256). HDFS Transparent Data Encryption (TDE).</li>
+      <li><strong>Encryption in transit</strong> — TLS/SSL on all data transfers between nodes.</li>
+      <li><strong>Data masking / Anonymisation</strong> — hide PII for development/testing (tokenisation, k-anonymity).</li>
+      <li><strong>Audit logging</strong> — every access and modification logged for compliance (GDPR, HIPAA, IT Act India).</li>
+      <li><strong>Network security</strong> — VPC, firewalls, VPN tunnels for Big Data clusters.</li>
+    </ul>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Your Aadhaar data: authentication = fingerprint/OTP, authorisation = only bank can see account-linked fields, encryption = data stored scrambled in UIDAI servers, audit = every check logged. Same four layers in Big Data security.
+    </div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      Authentication ≠ Authorisation. Authentication = <em>proving identity</em>. Authorisation = <em>determining permissions</em>. You are authenticated once but authorised differently per resource.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 13 — Real Big Data Management Applications
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Real Big Data Management Applications</h3>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Domain</th>
+            <th>Application</th>
+            <th>Big Data role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>E-commerce (Flipkart/Amazon)</strong></td>
+            <td>Product recommendations, demand forecasting</td>
+            <td>Clickstream data → Spark ML → real-time personalisation</td>
+          </tr>
+          <tr>
+            <td><strong>Healthcare</strong></td>
+            <td>Patient monitoring, drug discovery</td>
+            <td>IoT sensor streams → Kafka → ML anomaly detection</td>
+          </tr>
+          <tr>
+            <td><strong>Banking / Finance (SBI, HDFC)</strong></td>
+            <td>Fraud detection, credit scoring</td>
+            <td>Transactions → HDFS → Spark ML → real-time alert</td>
+          </tr>
+          <tr>
+            <td><strong>Telecom (Jio, Airtel)</strong></td>
+            <td>Network optimisation, churn prediction</td>
+            <td>Call detail records → Hadoop → predictive analytics</td>
+          </tr>
+          <tr>
+            <td><strong>Social Media (Meta/Twitter)</strong></td>
+            <td>News feed ranking, sentiment analysis</td>
+            <td>Petabytes of posts → deep learning models → feed algorithm</td>
+          </tr>
+          <tr>
+            <td><strong>Smart Cities</strong></td>
+            <td>Traffic management, energy grid</td>
+            <td>CCTV + IoT → stream processing → dynamic signal control</td>
+          </tr>
+          <tr>
+            <td><strong>Agriculture (India — Kisan portals)</strong></td>
+            <td>Crop yield prediction, weather advisory</td>
+            <td>Satellite data + soil sensors → ML models → farmer alerts via SMS</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Every time you open Hotstar and it suggests a show, or Paytm flags a suspicious transaction, or Google Maps reroutes you around traffic — Big Data management (ingestion + storage + quality + security) is silently working behind the scenes.
+    </div>
+
+    <p>Key takeaway: <mark>Big Data management</mark> is not just about storing data — it is the complete lifecycle of acquiring, maintaining, securing, and deriving value from data at massive scale.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       WORKED EXAMPLE — Data Science process applied
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Worked Example — Data Science Process on Real Problem</h3>
+    <p class="codelead"><b>1 ·</b> Predicting customer churn for a telecom company (like Airtel)</p>
+    <div class="steps">
+      <div class="step"><strong>Step 1 — Problem</strong>: "Which customers will cancel in the next 30 days?" → binary classification. <span class="eq">Target: Churn = 1 or 0</span></div>
+      <div class="step"><strong>Step 2 — Data Collection</strong>: CDRs (call detail records), usage stats, complaint logs, payment history via Kafka stream + batch HDFS load.</div>
+      <div class="step"><strong>Step 3 — Cleaning</strong>: Remove duplicate CDRs, impute missing usage minutes (median), fix date format inconsistencies.</div>
+      <div class="step"><strong>Step 4 — EDA</strong>: Churners have higher complaint count &amp; lower average monthly usage. Correlation heatmap shows: <span class="eq">corr(complaints, churn) = 0.62</span></div>
+      <div class="step"><strong>Step 5 — Modelling</strong>: Train Random Forest on 70% data. Features: usage, complaints, tenure, plan type.</div>
+      <div class="step"><strong>Step 6 — Evaluation</strong>: <span class="eq">Accuracy = 87%, AUC-ROC = 0.91, Precision = 0.84, Recall = 0.79</span></div>
+      <div class="step"><strong>Step 7 — Deployment</strong>: REST API deployed; daily batch scoring; retention team contacts top-100 at-risk customers each day.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       CODE SNIPPET — Python skeleton for Data Science pipeline
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Code Snapshot — Minimal Data Science Pipeline (Python)</h3>
+    <p class="codelead"><b>1 ·</b> Load → Clean → Model → Evaluate</p>
+<pre><code>import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import classification_report
+
+# Step 2: Load
+df = pd.read_csv("telecom.csv")
+
+# Step 3: Clean
+df.dropna(subset=["usage_mins"], inplace=True)
+df["plan"] = df["plan"].str.strip().str.lower()
+
+# Step 5: Model
+X = df[["usage_mins", "complaints", "tenure"]]
+y = df["churn"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3)
+clf = RandomForestClassifier(n_estimators=100, random_state=42)
+clf.fit(X_train, y_train)
+
+# Step 6: Evaluate
+print(classification_report(y_test, clf.predict(X_test)))
+</code></pre>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       QUICK RECALL
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick recall</span>
+
+    <span class="mnem"><b>5V</b> → Volume, Velocity, Variety, Veracity, Value</span>
+
+    <span class="mnem"><b>DS-CEC</b> → Domain, Statistics, Computer Science, Engineering, Communication (Five Components)</span>
+
+    <span class="mnem"><b>5P</b> → Purpose, People, Process, Platforms, Programmability (Five P's)</span>
+
+    <span class="mnem"><b>PD-CEMED</b> → Problem, Data-collection, Cleaning, EDA, Modelling, Evaluation, Deployment (7 steps)</span>
+
+    <span class="mnem"><b>IS-SQOS</b> → Ingestion, Storage, Scalability, Quality, Operations, Security (6 Big Data pillars)</span>
+
+    <span class="mnem"><b>ACCTVU</b> → Accuracy, Completeness, Consistency, Timeliness, Validity, Uniqueness (6 Data Quality dimensions)</span>
+
+    <span class="mnem"><b>CAP</b> → Consistency, Availability, Partition-tolerance (pick 2 of 3)</span>
+
+    <span class="mnem"><b>ETL</b> → Extract, Transform, Load (DataOps core operation)</span>
+
+    <span class="mnem"><b>HDFS</b> → NameNode (metadata) + DataNodes (blocks, 3x replication)</span>
+
+    <span class="mnem"><b>Lake vs Warehouse</b> → Lake = raw any-format schema-on-read; Warehouse = structured schema-on-write</span>
+  </div>
+
+</section>
+
+<section class="unit" id="u3">
+
+  <div class="unit-head">
+    <span class="kicker">Unit III</span>
+    <h2>Data Acquisition Systems</h2>
+    <p class="lede">From the physical world to digital data — how sensors, signal conditioners, ADCs and loggers work together to capture reality.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 1. REAL-TIME DATA ACQUISITION -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>1 · Real-Time Data Acquisition</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Physical World<br><span class="dlabel">temp, pressure, light</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Sensor / Transducer</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Signal Conditioning</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">ADC</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Computer / Logger</div>
+      </div>
+      <figcaption><b>Fig 1</b> · Real-time data acquisition pipeline</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Real-time data acquisition</mark> is the process of continuously measuring physical signals from the environment <em>as they happen</em> — no delay between the event and its capture — and converting them into digital data for immediate processing or storage.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Think of a smart electricity meter on your house (like BSES or MSEDCL smart meters). Every few seconds it reads your power consumption and sends it to the utility — that is real-time acquisition. It does not wait till the end of the month.
+    </div>
+
+    <ul>
+      <li><mark>Real-time</mark> = data captured and available within a bounded, predictable time after the event.</li>
+      <li>Used when delayed data is useless: ICU patient monitors, car engine ECU, industrial automation.</li>
+      <li>Key requirement: <strong>determinism</strong> — the system must guarantee maximum response time.</li>
+      <li>Contrast with <em>batch acquisition</em>: data collected, stored, then processed later (e.g., weather station download once a day).</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      Real-time does NOT necessarily mean "fast". It means <em>predictable and timely</em>. A system that responds within 1 second every time is real-time; one that sometimes responds in 5 ms and sometimes never is not.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 2. TRANSDUCERS -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>2 · Transducers — Sensor Basics</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <mark>transducer</mark> converts one form of energy into another. In instrumentation, it converts a physical quantity (heat, pressure, light, motion) into an electrical signal (voltage, current, resistance).
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      A microphone in your phone is a transducer — it converts sound waves (pressure) into electrical signals. Reverse: the speaker converts electrical signals back into sound.
+    </div>
+
+    <h4>Active vs Passive Transducers</h4>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Active Transducer</th>
+            <th>Passive Transducer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>External power</td>
+            <td>Not required — self-generating</td>
+            <td>Required</td>
+          </tr>
+          <tr>
+            <td>Output</td>
+            <td>Generates its own EMF/voltage/current</td>
+            <td>Changes R, L, or C</td>
+          </tr>
+          <tr>
+            <td>Examples</td>
+            <td>Thermocouple, piezoelectric, photovoltaic</td>
+            <td>RTD, thermistor, strain gauge, LDR, LVDT</td>
+          </tr>
+          <tr>
+            <td>Signal strength</td>
+            <td>Usually low (needs amplification)</td>
+            <td>Depends on excitation</td>
+          </tr>
+          <tr>
+            <td>Mnemonic key</td>
+            <td><strong>A</strong>ctive → <strong>A</strong>utonomous (no external power)</td>
+            <td><strong>P</strong>assive → needs a <strong>P</strong>ower push</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Key Sensor Examples</h4>
+    <ul>
+      <li><strong>Thermocouple</strong> — active; two dissimilar metals; generates voltage proportional to temperature difference (Seebeck effect).</li>
+      <li><strong>RTD (Resistance Temperature Detector)</strong> — passive; resistance increases with temperature (positive coefficient, usually platinum).</li>
+      <li><strong>Thermistor</strong> — passive; large resistance change per °C; NTC (negative temp coefficient) most common.</li>
+      <li><strong>Strain Gauge</strong> — passive; resistance changes when stretched; used in load cells and pressure sensors.</li>
+      <li><strong>Piezoelectric</strong> — active; generates charge/voltage when mechanical stress applied; used in microphones, accelerometers.</li>
+      <li><strong>LDR (Light Dependent Resistor)</strong> — passive; resistance decreases as light increases.</li>
+      <li><strong>LVDT (Linear Variable Differential Transformer)</strong> — passive; measures linear displacement; very accurate.</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Car engine sensors</b> — a thermistor reports coolant temperature and a piezoelectric knock sensor detects engine vibration; both feed the ECU. <b>Digital weighing scales</b> at shops use a strain-gauge load cell to turn weight into a voltage.</div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Students confuse <em>sensor</em> and <em>transducer</em>. A transducer converts energy form; a sensor detects and responds to a physical stimulus. All sensors are transducers, but not all transducers are sensors (e.g., a speaker is a transducer but not a sensor).
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 3. INSTRUMENTATION SYSTEMS -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>3 · Instrumentation Systems &amp; Their Types</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      An <mark>instrumentation system</mark> measures, monitors, and controls physical variables. It consists of sensing elements, signal-conditioning circuits, display/recording units, and sometimes a feedback control loop.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="dbox">Sensing Element<br><span class="dlabel">Transducer</span></div>
+        <div class="dbox alt">Signal Conditioner<br><span class="dlabel">Amp / Filter</span></div>
+        <div class="dbox">Data Conversion<br><span class="dlabel">ADC / DAC</span></div>
+        <div class="dbox fill">Output Device<br><span class="dlabel">Display / Logger / Controller</span></div>
+      </div>
+      <figcaption><b>Fig 2</b> · Generic blocks of an instrumentation system</figcaption>
+    </figure>
+
+    <h4>Types of Instrumentation Systems</h4>
+    <ul>
+      <li><strong>Mechanical</strong> — purely mechanical elements (Bourdon tube pressure gauge). No electronics.</li>
+      <li><strong>Electrical/Electronic</strong> — use electrical transducers + electronic circuits. More sensitive and accurate.</li>
+      <li><strong>Pneumatic</strong> — use compressed air as signal medium. Safe in explosive environments (oil refineries).</li>
+      <li><strong>Optical / Photonic</strong> — use light (fibre optic sensors, laser-based measurement). Immune to EM interference.</li>
+      <li><strong>Digital / Intelligent</strong> — microprocessor/microcontroller-based. Self-calibrating, auto-ranging, network-capable. Includes <mark>DAS</mark>.</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Oil refineries and chemical plants</b> still use pneumatic instrumentation (3–15 psi air-pressure transmitters) in explosive zones where electrical sparks are dangerous, while the control room runs a digital SCADA system to monitor the whole plant.</div>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      Mnemonic: <strong>ME POD</strong> → <strong>M</strong>echanical, <strong>E</strong>lectrical, <strong>P</strong>neumatic, <strong>O</strong>ptical, <strong>D</strong>igital.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 4. DATA ACQUISITION SYSTEM (DAS) -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>4 · Data Acquisition System (DAS) — Overview &amp; Uses</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <mark>Data Acquisition System (DAS)</mark> is a collection of hardware and software that automatically senses, collects, processes, stores, and displays data from multiple physical sources in real time. It bridges the physical world and the digital computer.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Imagine a cricket match with 10 sensors around the ground measuring ball speed, bat angle, humidity, wind. A DAS collects all these simultaneously, converts them to numbers, and shows them on the commentator's screen — live. That's a DAS.
+    </div>
+
+    <h4>Uses in Intelligent Instrumentation</h4>
+    <ul>
+      <li><strong>Industrial automation</strong> — monitor temperature, pressure, flow in factories.</li>
+      <li><strong>Medical / healthcare</strong> — ECG, patient vital sign monitoring (ICU).</li>
+      <li><strong>Environmental monitoring</strong> — air quality, seismic activity, flood alerts.</li>
+      <li><strong>Aerospace &amp; defence</strong> — flight data recorders, missile tracking.</li>
+      <li><strong>Research laboratories</strong> — precise multi-channel measurement experiments.</li>
+      <li><strong>Power systems</strong> — SCADA (Supervisory Control and Data Acquisition) for grid monitoring.</li>
+      <li><strong>Automotive</strong> — engine ECU, vehicle diagnostics (OBD-II).</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      "Intelligent instrumentation" = instrumentation system with built-in microprocessor that can self-diagnose, auto-calibrate, communicate over a network, and take corrective action. DAS is the data-collection backbone of any intelligent instrument.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 5. BLOCKS OF A DAS — DETAILED -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>5 · Detailed Study of Each Block of a DAS</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Transducers / Sensors</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Signal Conditioner<br><span class="dlabel">amp, filter, bridge</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Multiplexer<br><span class="dlabel">MUX</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Sample &amp; Hold</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">ADC</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Computer / CPU<br><span class="dlabel">process, store, display</span></div>
+      </div>
+      <figcaption><b>Fig 3</b> · Complete DAS block diagram (left to right)</figcaption>
+    </figure>
+
+    <h4>Block 1 — Transducers / Sensors</h4>
+    <ul>
+      <li>First stage: physical quantity → electrical signal (covered in Section 2).</li>
+      <li>A DAS typically handles <em>multiple channels</em> simultaneously (e.g., 64 sensors).</li>
+      <li>Output is usually a small analogue voltage or current (mV range for thermocouples).</li>
+    </ul>
+
+    <h4>Block 2 — Signal Conditioner</h4>
+    <ul>
+      <li>Prepares the raw transducer signal for conversion — covered in detail in Section 6.</li>
+      <li>Functions: <strong>amplification</strong>, <strong>filtering</strong>, <strong>linearisation</strong>, <strong>bridge completion</strong>, <strong>isolation</strong>.</li>
+      <li><mark>Amplification</mark> is critical: a thermocouple gives ~40 µV/°C — must be boosted to 0–5 V range for ADC.</li>
+      <li><strong>Filtering</strong> removes noise (low-pass filter removes high-frequency EMI).</li>
+    </ul>
+
+    <h4>Block 3 — Multiplexer (MUX)</h4>
+    <ul>
+      <li>A <mark>multiplexer</mark> selects one of N input channels and routes it to a single ADC — saves cost (one ADC instead of N).</li>
+      <li>Controlled by digital select lines from the CPU.</li>
+      <li>Scan rate: how fast the MUX switches through all channels. Must be fast enough to catch signal changes.</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      MUX is like a railway junction switcher — many train tracks (sensors), one main track (ADC). The controller decides which track to connect at any moment.
+    </div>
+
+    <h4>Block 4 — Sample-and-Hold (S/H) Circuit</h4>
+    <ul>
+      <li>Captures a snapshot of the analogue signal and holds it constant while the ADC converts it.</li>
+      <li>Prevents <mark>aperture error</mark> — if the signal changes during conversion, the digital value would be wrong.</li>
+      <li>Essential for fast-changing signals.</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Like hitting "pause" on a video frame. S/H freezes the voltage at a precise instant so the ADC has time to measure it accurately.
+    </div>
+
+    <h4>Block 5 — Analog-to-Digital Converter (ADC)</h4>
+    <ul>
+      <li>Converts the held analogue voltage to a binary number.</li>
+      <li>Key parameters: <strong>resolution</strong> (bits), <strong>conversion time</strong>, <strong>range</strong>, <strong>accuracy</strong>.</li>
+      <li>Covered in detail in Section 7.</li>
+    </ul>
+
+    <h4>Block 6 — Computer / Microprocessor</h4>
+    <ul>
+      <li>Controls the entire DAS: sequences MUX, triggers S/H, reads ADC, processes data.</li>
+      <li>Runs software for <strong>calibration</strong>, <strong>linearisation</strong>, <strong>storage</strong>, <strong>display</strong>, and <strong>communication</strong>.</li>
+      <li>May implement alarms, PID control, data logging, network upload.</li>
+    </ul>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      In a DAS block diagram, the order is: Sensor → Signal Conditioner → MUX → S/H → ADC → Computer. Many students place ADC before S/H — wrong. S/H must come before ADC (to freeze the signal).
+    </div>
+
+    <h4>Mnemonic for DAS blocks</h4>
+    <div class="box tip"><span class="lab">Good to know</span>
+      <strong>T-S-M-S-A-C</strong> → <strong>T</strong>ransducer, <strong>S</strong>ignal Conditioner, <strong>M</strong>ux, <strong>S</strong>ample-Hold, <strong>A</strong>DC, <strong>C</strong>omputer. <br>Memory hook: "<em>The Smart Machine Saves All Computations</em>"
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 6. SIGNAL CONDITIONERS — DA AND IA -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>6 · Signal Conditioners — Difference Amplifier &amp; Instrumentation Amplifier</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <mark>signal conditioner</mark> takes a raw transducer output (often small, noisy, or non-linear) and converts it to a clean, amplified signal suitable for an ADC (typically 0–5 V or ±10 V).
+    </div>
+
+    <h4>6a · Difference Amplifier (DA)</h4>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="dbox">V1 (+)<br><span class="dlabel">Input 1</span></div>
+        <div class="dbox fill">Op-Amp<br><span class="dlabel">DA circuit</span></div>
+        <div class="dbox alt">Vout = A(V1−V2)<br><span class="dlabel">Output</span></div>
+        <div class="dbox">V2 (−)<br><span class="dlabel">Input 2</span></div>
+        <div class="dbox ghost"></div>
+        <div class="dbox ghost"></div>
+      </div>
+      <figcaption><b>Fig 4</b> · Difference Amplifier concept</figcaption>
+    </figure>
+
+    <ul>
+      <li>Built from a single <strong>op-amp</strong> with four resistors.</li>
+      <li>Output: <span class="eq">V<sub>out</sub> = A(V<sub>1</sub> − V<sub>2</sub>)</span> where A is the gain set by resistor ratio.</li>
+      <li><mark>Common-mode rejection</mark> — rejects noise that appears equally on both inputs (e.g., 50 Hz mains interference).</li>
+      <li>Gain formula (equal resistors R1, R2): <span class="eq">A = R<sub>2</sub>/R<sub>1</sub></span></li>
+      <li><strong>Limitation</strong>: input impedance is not very high; CMRR depends on resistor matching. Not ideal for low-level transducer signals.</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Like subtracting the background noise from a WhatsApp voice note. If both ears hear the same noise, subtracting cancels it; only the actual voice (difference) remains.
+    </div>
+
+    <h4>6b · Instrumentation Amplifier (IA)</h4>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dflow">
+          <div class="dbox">Buffer (Op-amp 1)<br><span class="dlabel">V1 input</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox fill">Difference Stage<br><span class="dlabel">Op-amp 3</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox alt">V<sub>out</sub></div>
+        </div>
+        <div class="dflow">
+          <div class="dbox">Buffer (Op-amp 2)<br><span class="dlabel">V2 input</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox ghost"></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox ghost"></div>
+        </div>
+      </div>
+      <figcaption><b>Fig 5</b> · Instrumentation Amplifier — 3 op-amp topology</figcaption>
+    </figure>
+
+    <ul>
+      <li>Built from <strong>three op-amps</strong>: two input buffers (unity or gain) + one difference stage.</li>
+      <li>Gain set by a <em>single external resistor R<sub>G</sub></em>: <span class="eq">A = 1 + 2R/R<sub>G</sub></span></li>
+      <li>Key advantages over DA:</li>
+    </ul>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>Difference Amplifier (DA)</th>
+            <th>Instrumentation Amplifier (IA)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Input impedance</td>
+            <td>Low (set by R1)</td>
+            <td>Very high (buffer op-amps)</td>
+          </tr>
+          <tr>
+            <td>CMRR</td>
+            <td>Moderate (depends on resistor matching)</td>
+            <td>Very high (80–120 dB typical)</td>
+          </tr>
+          <tr>
+            <td>Gain setting</td>
+            <td>Two pairs of resistors</td>
+            <td>Single resistor R<sub>G</sub></td>
+          </tr>
+          <tr>
+            <td>Suitability</td>
+            <td>General purpose</td>
+            <td>Transducer signal amplification</td>
+          </tr>
+          <tr>
+            <td>Op-amps used</td>
+            <td>1</td>
+            <td>3</td>
+          </tr>
+          <tr>
+            <td>Example IC</td>
+            <td>General op-amp (741, LM358)</td>
+            <td>INA128, AD620</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li>IA is the <strong>preferred</strong> signal conditioner in DAS because transducer signals are tiny (µV–mV) and noisy.</li>
+      <li><mark>CMRR</mark> <span class="hg">(Common Mode Rejection Ratio — sama-noise ko reject karna)</span> is the most important IA spec for noisy environments.</li>
+    </ul>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Difference amplifier ≠ Instrumentation amplifier. IA is a special precision version of DA with 3 op-amps, very high input impedance, and single-resistor gain adjustment. Questions often ask "why IA is preferred over DA in DAS" — answer: high input impedance + high CMRR + easy gain setting.
+    </div>
+
+    <h4>Other Signal Conditioning Functions</h4>
+    <ul>
+      <li><strong>Filtering</strong> — low-pass (anti-aliasing) filter before ADC to remove frequencies above Nyquist.</li>
+      <li><strong>Linearisation</strong> — thermocouples have non-linear V vs T curves; software or analog circuits correct this.</li>
+      <li><strong>Bridge circuits</strong> (Wheatstone bridge) — used with resistive sensors (strain gauge, RTD) to convert resistance change to voltage.</li>
+      <li><strong>Isolation</strong> — galvanic isolation (optocoupler/transformer) protects the computer from high-voltage signals.</li>
+      <li><strong>Current-to-voltage (I/V)</strong> — 4–20 mA industrial standard signal → voltage for ADC.</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>ECG / EEG patient monitors</b> rely on instrumentation amplifiers (e.g., the AD620) because the body's signals are tiny (microvolt–millivolt) and ride on large 50 Hz mains interference — the IA's very high CMRR cancels the common-mode noise and amplifies only the true heart signal.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 7. ADC AND SAMPLE-AND-HOLD -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>7 · Signal Converters — ADC &amp; Sample-and-Hold</h3>
+
+    <h4>7a · Sample-and-Hold (S/H) — Deep Dive</h4>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Analogue Input<br><span class="dlabel">V<sub>in</sub>(t)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Switch (Sample)<br><span class="dlabel">closes briefly</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Hold Capacitor<br><span class="dlabel">C<sub>H</sub></span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">ADC Input<br><span class="dlabel">stable V</span></div>
+      </div>
+      <figcaption><b>Fig 6</b> · Sample-and-Hold circuit</figcaption>
+    </figure>
+
+    <ul>
+      <li><strong>Sample mode</strong>: switch closed; capacitor charges to V<sub>in</sub>.</li>
+      <li><strong>Hold mode</strong>: switch opens; capacitor retains voltage while ADC converts.</li>
+      <li>Key specs: <mark>acquisition time</mark> (time to charge C), <mark>droop rate</mark> (how fast C leaks), <mark>aperture jitter</mark> (timing uncertainty).</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      A buffer op-amp is placed after the hold capacitor to prevent the ADC input current from discharging the capacitor (droop).
+    </div>
+
+    <h4>7b · Analog-to-Digital Converter (ADC)</h4>
+
+    <div class="box def"><span class="lab">Definition</span>
+      An <mark>ADC</mark> converts a continuous analogue voltage into a discrete binary number. The number of bits determines resolution: an n-bit ADC produces 2<sup>n</sup> possible values.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      An ADC is like a Jio plan chooser: you pick the closest plan tier to the actual data you need. 8-bit ADC has 256 tiers (steps). 12-bit has 4096 tiers — much finer granularity.
+    </div>
+
+    <h4>Key ADC Parameters</h4>
+    <ul>
+      <li><strong>Resolution</strong> — number of bits; an 8-bit ADC: 2<sup>8</sup> = 256 steps; 12-bit: 4096 steps.</li>
+      <li><strong>Sampling rate</strong> — samples per second (SPS or Hz). Must satisfy <mark>Nyquist theorem</mark>: f<sub>s</sub> ≥ 2 × f<sub>max</sub>.</li>
+      <li><strong>Quantisation error</strong> — error due to rounding; max = ±½ LSB.</li>
+      <li><strong>Full-scale range (FSR)</strong> — voltage range (e.g., 0–5 V).</li>
+      <li><strong>LSB value</strong>: <span class="eq">LSB = FSR / 2<sup>n</sup></span></li>
+    </ul>
+
+    <h4>Types of ADC</h4>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ADC Type</th>
+            <th>Speed</th>
+            <th>Resolution</th>
+            <th>Principle</th>
+            <th>Used In</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Flash (Parallel)</mark></td>
+            <td>Fastest</td>
+            <td>Low (6–8 bit)</td>
+            <td>2<sup>n</sup>−1 comparators in parallel</td>
+            <td>Oscilloscopes, video</td>
+          </tr>
+          <tr>
+            <td>Successive Approximation (SAR)</td>
+            <td>Medium</td>
+            <td>8–16 bit</td>
+            <td>Binary search using DAC + comparator</td>
+            <td>DAS, microcontrollers</td>
+          </tr>
+          <tr>
+            <td>Dual-slope (Integrating)</td>
+            <td>Slow</td>
+            <td>High (12–20 bit)</td>
+            <td>Integrate, then ramp down and count</td>
+            <td>Digital multimeters</td>
+          </tr>
+          <tr>
+            <td>Sigma-Delta (Σ-Δ)</td>
+            <td>Slow-medium</td>
+            <td>Very high (16–24 bit)</td>
+            <td>Oversampling + noise shaping</td>
+            <td>Audio, precision instruments</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      For DAS, <strong>SAR ADC</strong> is most common — good balance of speed, resolution, and low cost. ADC0804 (8-bit SAR) is a classic DAS chip you may see in practicals.
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      <mark>Nyquist theorem</mark>: sampling frequency must be AT LEAST twice the highest signal frequency. If you sample 1 kHz signal at 1.5 kHz → aliasing (false frequencies appear). You must sample at ≥ 2 kHz.
+    </div>
+
+    <h4>Quantisation and Resolution — Worked Example</h4>
+    <div class="steps">
+      <div class="step">Given: 8-bit ADC, FSR = 0–5 V. Find LSB size. <span class="eq">LSB = 5 V / 2<sup>8</sup> = 5/256 ≈ 19.5 mV</span></div>
+      <div class="step">Input voltage V<sub>in</sub> = 2.5 V. Digital output code = <span class="eq">2.5 / 19.5 mV ≈ 128 (decimal) = 1000 0000 (binary)</span></div>
+      <div class="step">Quantisation error = ±½ LSB = ±9.75 mV (always present, cannot be eliminated)</div>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Audio recording</b> uses a Sigma-Delta ADC — CD-quality sound is sampled at 44.1 kHz, 16-bit (over twice the ~20 kHz hearing range, satisfying Nyquist). A <b>digital multimeter</b> uses a slow but accurate dual-slope ADC, and a <b>flash ADC</b> sits in oscilloscopes where speed matters most.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 8. PRESSURE AND TEMPERATURE MEASUREMENT DAS APPLICATION -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>8 · Application Design — Pressure &amp; Temperature Measurement Using DAS</h3>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dflow">
+          <div class="dbox">Thermocouple<br><span class="dlabel">Temperature sensor</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox alt">IA (AD620)<br><span class="dlabel">0–40 mV → 0–5 V</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox ghost">MUX Ch 0</div>
+        </div>
+        <div class="dflow">
+          <div class="dbox">Piezo Pressure Sensor<br><span class="dlabel">Pressure transducer</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox alt">IA + Wheatstone Bridge<br><span class="dlabel">0–10 mV → 0–5 V</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox ghost">MUX Ch 1</div>
+        </div>
+        <div class="dflow">
+          <div class="dbox ghost">MUX Ch 0 / Ch 1</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox">S/H</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox">12-bit SAR ADC</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox fill">Microcontroller<br><span class="dlabel">Display / Log / Alarm</span></div>
+        </div>
+      </div>
+      <figcaption><b>Fig 7</b> · Dual-channel DAS for temperature and pressure</figcaption>
+    </figure>
+
+    <h4>Temperature Channel</h4>
+    <ul>
+      <li><strong>Sensor</strong>: K-type thermocouple — output ~40 µV/°C; for 0–1000 °C range: 0–40 mV.</li>
+      <li><strong>Signal conditioning</strong>: Instrumentation Amplifier (e.g., AD620 / INA128) with gain ≈ 125 → 0–5 V.</li>
+      <li><strong>Linearisation</strong>: thermocouple is non-linear; done digitally by CPU using lookup table (NIST standard).</li>
+      <li><strong>Cold junction compensation</strong>: thermocouple output depends on temperature difference; reference junction (at known temp) compensated in software.</li>
+    </ul>
+
+    <h4>Pressure Channel</h4>
+    <ul>
+      <li><strong>Sensor</strong>: Piezoresistive pressure sensor (e.g., MPX2100) — uses 4-resistor Wheatstone bridge; output 0–10 mV for 0–100 kPa.</li>
+      <li><strong>Signal conditioning</strong>: Wheatstone bridge excited by constant voltage; bridge imbalance → differential mV → IA amplifies to 0–5 V.</li>
+      <li><strong>IA gain</strong>: <span class="eq">A = 5 V / 10 mV = 500</span></li>
+    </ul>
+
+    <h4>Multiplexing &amp; Conversion</h4>
+    <ul>
+      <li>MUX (e.g., CD4052) alternates between temperature and pressure channels — controlled by microcontroller.</li>
+      <li>S/H freezes signal; 12-bit SAR ADC converts (4096 steps over 0–5 V → 1.22 mV resolution).</li>
+      <li>CPU reads digital code, applies calibration and linearisation, displays in °C and kPa.</li>
+      <li>Alarms triggered if T &gt; set threshold or P exceeds safe limit.</li>
+    </ul>
+
+    <h4>Design Parameters Summary</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Parameter</th>
+            <th>Temperature Channel</th>
+            <th>Pressure Channel</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Sensor</td>
+            <td>K-type thermocouple</td>
+            <td>MPX2100 piezoresistive</td>
+          </tr>
+          <tr>
+            <td>Raw output</td>
+            <td>0–40 mV</td>
+            <td>0–10 mV</td>
+          </tr>
+          <tr>
+            <td>IA gain</td>
+            <td>~125</td>
+            <td>~500</td>
+          </tr>
+          <tr>
+            <td>Conditioned output</td>
+            <td>0–5 V</td>
+            <td>0–5 V</td>
+          </tr>
+          <tr>
+            <td>ADC bits</td>
+            <td>12-bit</td>
+            <td>12-bit</td>
+          </tr>
+          <tr>
+            <td>Special processing</td>
+            <td>Linearisation + cold junction comp.</td>
+            <td>Offset correction</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      A 15-mark question may ask you to "design a DAS for pressure and temperature measurement." Include: choice of sensors, signal conditioner (IA with gain), MUX, S/H, ADC type, CPU processing (linearisation, calibration, display, alarms). Draw Fig 7 type block diagram.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 9. DATA LOGGER -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>9 · The Data Logger</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <mark>data logger</mark> is a standalone electronic device that automatically records measurements (time-stamped) from sensors over time and stores them in internal memory or removable media for later analysis — without requiring a connected computer.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Like a dashcam in a truck — it records everything (speed, GPS, temperature inside the cargo hold) all day long even when no one is watching. Later, the manager downloads the data to check what happened. That is a data logger.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox">Multiple Sensors<br><span class="dlabel">T, P, humidity, V, I</span></div>
+        <div class="dbox alt">DAS Front-End<br><span class="dlabel">SC + MUX + ADC</span></div>
+        <div class="dbox fill">Microcontroller<br><span class="dlabel">CPU + RTC</span></div>
+        <div class="dbox ghost"></div>
+        <div class="dbox">Storage<br><span class="dlabel">SD card / Flash / EEPROM</span></div>
+        <div class="dbox alt">Communication<br><span class="dlabel">USB / WiFi / GSM / RS-232</span></div>
+      </div>
+      <figcaption><b>Fig 8</b> · Data logger internal architecture</figcaption>
+    </figure>
+
+    <h4>Key Features of a Data Logger</h4>
+    <ul>
+      <li><mark>Autonomous operation</mark> — works without a PC; battery powered.</li>
+      <li><strong>Real-Time Clock (RTC)</strong> — timestamps every reading; critical for trend analysis.</li>
+      <li><strong>Storage</strong> — SD card, USB flash, internal EEPROM; capacity determines logging duration.</li>
+      <li><strong>Programmable scan rate</strong> — log every second, minute, hour depending on requirement.</li>
+      <li><strong>Multi-channel</strong> — logs temperature, pressure, humidity, voltage, current simultaneously.</li>
+      <li><strong>Communication</strong> — USB (download), RS-232, Bluetooth, WiFi, GSM for remote monitoring.</li>
+      <li><strong>Alarm/trigger</strong> — can start logging only when a threshold is crossed (event-driven).</li>
+    </ul>
+
+    <h4>Data Logger vs DAS</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>DAS (Data Acquisition System)</th>
+            <th>Data Logger</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Computer required</td>
+            <td>Yes (usually PC-based)</td>
+            <td>No — standalone</td>
+          </tr>
+          <tr>
+            <td>Real-time processing</td>
+            <td>Yes — immediate analysis</td>
+            <td>Usually post-processing (download &amp; analyse)</td>
+          </tr>
+          <tr>
+            <td>Cost</td>
+            <td>Higher</td>
+            <td>Lower</td>
+          </tr>
+          <tr>
+            <td>Portability</td>
+            <td>Lower (lab/plant setup)</td>
+            <td>High — battery operated, compact</td>
+          </tr>
+          <tr>
+            <td>Primary use</td>
+            <td>Control, real-time monitoring</td>
+            <td>Long-term unattended recording</td>
+          </tr>
+          <tr>
+            <td>Example</td>
+            <td>NI DAQ board + LabVIEW PC</td>
+            <td>Onset HOBO, Fluke 1744, Arduino logger</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Applications of Data Loggers</h4>
+    <ul>
+      <li><strong>Cold chain monitoring</strong> — vaccine refrigerators, food transport temperature logging.</li>
+      <li><strong>Building energy audits</strong> — electricity (kWh), HVAC performance over weeks.</li>
+      <li><strong>Environmental</strong> — soil moisture, rainfall, weather stations in remote areas.</li>
+      <li><strong>Industrial</strong> — machine vibration, motor temperature during unattended night shifts.</li>
+      <li><strong>Automotive</strong> — fleet vehicle diagnostics (OBD-II data loggers).</li>
+    </ul>
+
+    <p class="codelead"><b>1 ·</b> Simple Arduino-based data logger sketch (conceptual)</p>
+    <pre><code>// Arduino Data Logger — Temperature to SD Card
+#include &lt;SD.h&gt;
+#include &lt;RTClib.h&gt;
+
+RTC_DS3231 rtc;
+File logFile;
+
+void setup() {
+  SD.begin(10);          // CS pin 10
+  rtc.begin();
+  logFile = SD.open("log.csv", FILE_WRITE);
+  logFile.println("DateTime,TempC");
+}
+
+void loop() {
+  DateTime now = rtc.now();
+  int raw = analogRead(A0);          // thermocouple via IA
+  float tempC = raw * (5.0/1023.0) * 100.0; // LM35 scale
+  logFile.print(now.timestamp());
+  logFile.print(",");
+  logFile.println(tempC);
+  logFile.flush();
+  delay(60000);          // log every minute
+}
+</code></pre>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      In exams, data logger questions often ask to "list features" or "compare DAS and data logger." Use the table above. A 5-mark answer needs 5 distinct points; a 10-mark answer needs diagram + explanation of each block.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- QUICK RECALL -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick Recall — Unit III</span>
+
+    <ul>
+      <li><span class="mnem"><b>T-S-M-S-A-C</b> → Transducer, Signal Conditioner, MUX, Sample-Hold, ADC, Computer</span> — DAS blocks in order. <em>"The Smart Machine Saves All Computations"</em></li>
+      <li><span class="mnem"><b>ME POD</b> → Mechanical, Electrical, Pneumatic, Optical, Digital</span> — types of instrumentation systems.</li>
+      <li><span class="mnem"><b>Active = Autonomous</b></span> — active transducer needs no external power (thermocouple, piezo). Passive needs power supply (RTD, thermistor, strain gauge, LDR, LVDT).</li>
+      <li><span class="mnem"><b>IA beats DA</b> → High Z + High CMRR + Single R<sub>G</sub></span> — three reasons IA is preferred in DAS.</li>
+      <li><span class="mnem"><b>Nyquist: f<sub>s</sub> ≥ 2f<sub>max</sub></b></span> — sample at least twice the signal frequency or get aliasing.</li>
+      <li><span class="mnem"><b>LSB = FSR / 2<sup>n</sup></b></span> — smallest detectable voltage step of an ADC.</li>
+      <li><span class="mnem"><b>S/H before ADC — always</b></span> — freeze signal first, then convert. Prevents aperture error.</li>
+      <li><span class="mnem"><b>Logger = DAS − PC + RTC + SD</b></span> — standalone, timestamped, battery-powered.</li>
+      <li><span class="mnem"><b>Flash &gt; SAR &gt; Dual-slope</b></span> — speed order (Flash fastest, Dual-slope slowest but highest accuracy).</li>
+      <li>Temperature DAS: K-thermocouple → IA (gain 125) → 0–5 V → 12-bit ADC → CPU linearises via NIST table.</li>
+      <li>Pressure DAS: Piezoresistive bridge → IA (gain 500) → 0–5 V → 12-bit ADC.</li>
+    </ul>
+  </div>
+
+</section>
+
+<section class="unit" id="u4">
+
+  <div class="unit-head">
+    <span class="kicker">Unit IV</span>
+    <h2>Data Analysis</h2>
+    <p class="lede">Core ML techniques (classification, regression, clustering, association, graph) plus the MapReduce/YARN engine that powers them at big-data scale.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 1 — OVERVIEW OF DATA ANALYSIS TECHNIQUES
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Data Analysis Techniques — Big Picture</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <strong>Data analysis</strong> is the process of inspecting, transforming, and modelling data to discover useful information, draw conclusions, and support decisions. Five major technique families cover virtually every analytical task.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(5,1fr)">
+        <div class="dbox fill">Classification<br><span class="dlabel">Predict category</span></div>
+        <div class="dbox alt">Regression<br><span class="dlabel">Predict number</span></div>
+        <div class="dbox">Clustering<br><span class="dlabel">Find groups</span></div>
+        <div class="dbox alt">Association<br><span class="dlabel">Find rules</span></div>
+        <div class="dbox fill">Graph Analysis<br><span class="dlabel">Find relations</span></div>
+      </div>
+      <figcaption><b>Fig 1</b> · Five core data-analysis technique families</figcaption>
+    </figure>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Think of a <strong>cricket team selection meeting</strong>: classification says "batsman or bowler?", regression says "how many runs will he score?", clustering groups players by playing style, association finds "players who bat well also bowl medium-pace", graph analysis maps who passes to whom on the field.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Technique</th><th>Output</th><th>Supervised?</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Classification</td><td>Discrete label</td><td>Yes</td><td>Spam / Not-spam email</td></tr>
+          <tr><td>Regression</td><td>Continuous value</td><td>Yes</td><td>House price prediction</td></tr>
+          <tr><td>Clustering</td><td>Group IDs</td><td>No</td><td>Customer segmentation</td></tr>
+          <tr><td>Association Analysis</td><td>If-Then rules</td><td>No</td><td>Market-basket (bread → butter)</td></tr>
+          <tr><td>Graph Analysis</td><td>Paths / centrality</td><td>Either</td><td>Social-network influencers</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      Mnemonic for five techniques: <strong>CReCo-A-G</strong> — <em>C</em>lassification, <em>R</em>egression, <em>C</em>lustering, <em>A</em>ssociation, <em>G</em>raph.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 2 — CLASSIFICATION
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Classification</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Classification</mark> assigns an input record to one of a finite set of predefined <strong>classes (labels)</strong>. A model is trained on labelled examples and then applied to unseen data. <span class="hg">(matlab: naya data dekho aur bolo kis category mein hai)</span>
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Training Data<br><span class="dlabel">(labelled)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Learning Algorithm</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Model / Classifier</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Predicted Class<br><span class="dlabel">(new data)</span></div>
+      </div>
+      <figcaption><b>Fig 2</b> · Classification pipeline</figcaption>
+    </figure>
+
+    <h4>Key Concepts</h4>
+    <ul>
+      <li><mark>Supervised learning</mark> — labelled training set required.</li>
+      <li><strong>Binary classification</strong> — two classes (Yes/No, 0/1).</li>
+      <li><strong>Multi-class classification</strong> — three or more classes (dog/cat/bird).</li>
+      <li><strong>Feature vector</strong> — set of attributes used to describe each record.</li>
+      <li><strong>Decision boundary</strong> — the line/surface that separates classes in feature space.</li>
+    </ul>
+
+    <h4>Popular Algorithms</h4>
+    <ul>
+      <li><strong>Decision Tree</strong> — tree of attribute tests; easy to interpret.</li>
+      <li><strong>Naïve Bayes</strong> — probabilistic; uses Bayes' theorem; fast on text.</li>
+      <li><strong>k-Nearest Neighbours (kNN)</strong> — classify by majority vote of k closest training points.</li>
+      <li><strong>Support Vector Machine (SVM)</strong> — finds maximum-margin hyperplane.</li>
+      <li><strong>Random Forest</strong> — ensemble of decision trees; reduces overfitting.</li>
+      <li><strong>Neural Network / Deep Learning</strong> — multiple hidden layers; powerful for images/text.</li>
+    </ul>
+
+    <h4>Evaluation Metrics</h4>
+    <ul>
+      <li><strong>Accuracy</strong> = (TP + TN) / Total</li>
+      <li><strong>Precision</strong> = TP / (TP + FP) — how many predicted positives are truly positive</li>
+      <li><strong>Recall (Sensitivity)</strong> = TP / (TP + FN) — how many actual positives were caught</li>
+      <li><strong>F1-Score</strong> = 2 × (Precision × Recall) / (Precision + Recall)</li>
+      <li><strong>Confusion Matrix</strong> — TP, TN, FP, FN in a 2×2 grid</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Think of a <strong>postal sorting machine</strong> (like India Post): it looks at the PIN code on an envelope (features) and places it in the correct city bin (class). The machine was trained by humans who sorted thousands of letters correctly first.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Gmail spam filter</b> classifies each incoming email as spam or not-spam from features like sender and keywords. The same idea powers bank card-fraud flags (fraud / genuine) and medical screening tools that label scans as normal or suspicious.</div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Classification is <em>always supervised</em> — it requires labelled data. Do not confuse with Clustering (unsupervised). Exam may ask: "What is the difference?" — answer is the presence/absence of labels.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 3 — REGRESSION
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Regression</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Regression</mark> predicts a <strong>continuous numeric output</strong> (not a category) from one or more input features. It models the relationship between dependent and independent variables. <span class="hg">(matlab: ek number predict karna — price, temperature, salary)</span>
+    </div>
+
+    <h4>Types of Regression</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>Equation</th><th>When to Use</th></tr></thead>
+        <tbody>
+          <tr><td>Simple Linear</td><td>y = mx + c</td><td>One predictor, linear trend</td></tr>
+          <tr><td>Multiple Linear</td><td>y = b0 + b1x1 + b2x2 + …</td><td>Multiple predictors</td></tr>
+          <tr><td>Polynomial</td><td>y = b0 + b1x + b2x² + …</td><td>Curved (non-linear) trend</td></tr>
+          <tr><td>Logistic</td><td>P(y=1) = 1/(1+e^−z)</td><td>Binary outcome (0/1) — despite "regression" name, used for classification!</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Key Concepts</h4>
+    <ul>
+      <li><strong>Dependent variable (y)</strong> — what we predict.</li>
+      <li><strong>Independent variables (x)</strong> — input features (predictors).</li>
+      <li><strong>Residual (error)</strong> — difference between actual and predicted value.</li>
+      <li><strong>Least Squares Method</strong> — minimises sum of squared residuals to fit the best line.</li>
+      <li><mark>Overfitting</mark> — model fits training data too well, fails on new data; cured by regularisation (Ridge / Lasso).</li>
+    </ul>
+
+    <h4>Evaluation Metrics</h4>
+    <ul>
+      <li><strong>MAE</strong> (Mean Absolute Error) — average of |actual − predicted|</li>
+      <li><strong>MSE</strong> (Mean Squared Error) — average of (actual − predicted)²</li>
+      <li><strong>RMSE</strong> — √MSE; same unit as output variable</li>
+      <li><strong>R² (R-squared)</strong> — proportion of variance explained; closer to 1 = better</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      <strong>Jio recharge planning:</strong> if you plot "days since last recharge" (x) vs "data consumed today" (y) and draw the best straight line through the points, that line is linear regression. You can now predict tomorrow's data usage.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Property price estimators</b> like Zillow's "Zestimate" use regression on features (area, location, bedrooms) to predict a continuous house price. Retailers and power utilities use the same approach for demand forecasting — predicting tomorrow's sales or load.</div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      <strong>Logistic Regression</strong> has "regression" in the name but outputs a <em>probability / class label</em> — it is used for <em>classification</em>, not continuous prediction. Exams love to ask this!
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 4 — CLUSTERING
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Clustering</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Clustering</mark> is an <strong>unsupervised</strong> technique that groups data points so that items in the same cluster are more similar to each other than to items in other clusters — with <em>no predefined labels</em>. <span class="hg">(matlab: apne aap groups banana bina kisi ne bataye)</span>
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox fill">Cluster 1<br><span class="dlabel">similar items</span></div>
+        <div class="dbox alt">Cluster 2<br><span class="dlabel">similar items</span></div>
+        <div class="dbox">Cluster 3<br><span class="dlabel">similar items</span></div>
+      </div>
+      <figcaption><b>Fig 3</b> · Data partitioned into 3 clusters (k=3)</figcaption>
+    </figure>
+
+    <h4>Types of Clustering</h4>
+    <ul>
+      <li><strong>Partitional</strong> — divides data into k non-overlapping subsets (e.g., k-Means).</li>
+      <li><strong>Hierarchical</strong> — builds a tree (dendrogram); Agglomerative (bottom-up) or Divisive (top-down).</li>
+      <li><strong>Density-based</strong> — clusters = dense regions; handles arbitrary shapes (e.g., DBSCAN).</li>
+      <li><strong>Model-based</strong> — assumes data generated by statistical models (e.g., Gaussian Mixture).</li>
+    </ul>
+
+    <h4>k-Means Algorithm (most exam-tested)</h4>
+    <div class="steps">
+      <div class="step">Choose k — number of clusters <span class="eq">k = 3</span></div>
+      <div class="step">Randomly initialise k centroids</div>
+      <div class="step">Assign each point to nearest centroid using Euclidean distance <span class="eq">d = √Σ(xi − ci)²</span></div>
+      <div class="step">Recompute centroid = mean of all points in cluster</div>
+      <div class="step">Repeat steps 3–4 until centroids stop moving (convergence)</div>
+    </div>
+
+    <h4>Evaluation</h4>
+    <ul>
+      <li><strong>Inertia / WCSS</strong> (Within-Cluster Sum of Squares) — lower = tighter clusters.</li>
+      <li><strong>Silhouette Score</strong> — ranges −1 to +1; higher = better separation.</li>
+      <li><strong>Elbow Method</strong> — plot WCSS vs k; choose k at the "elbow" bend.</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Imagine <strong>dabbawala system</strong>: they don't know customers' names (no labels). They group tiffins by pickup locality — all Dadar tiffins together, all Andheri tiffins together. That's clustering — natural groups emerge from proximity.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Customer segmentation</b> — banks and telecoms (e.g., Airtel) cluster users by spend and usage into groups like "high-value", "price-sensitive", and "at-risk" to target offers. Spotify groups songs/listeners by listening patterns to build playlists.</div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      k-Means requires you to <em>choose k in advance</em> and is sensitive to outliers and initial centroid position. DBSCAN does NOT require k and handles noise — know this difference for exam questions.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 5 — ASSOCIATION ANALYSIS
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Association Analysis (Market-Basket / Apriori)</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Association analysis</mark> discovers interesting <strong>if-then relationships</strong> (association rules) among items in large transaction databases. Classic use-case: <strong>market-basket analysis</strong> — "customers who buy bread also buy butter." <span class="hg">(matlab: kaun si cheezein saath-saath kharidi jaati hain)</span>
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Transaction DB<br><span class="dlabel">T1:{bread,milk}<br>T2:{bread,butter}<br>T3:{milk,butter,bread}</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Frequent Itemsets<br><span class="dlabel">{bread,butter}: sup=2</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Association Rules<br><span class="dlabel">bread → butter<br>conf=100%</span></div>
+      </div>
+      <figcaption><b>Fig 4</b> · Association analysis pipeline</figcaption>
+    </figure>
+
+    <h4>Key Measures</h4>
+    <ul>
+      <li><mark>Support</mark> — fraction of transactions containing an itemset.<br>
+        <span class="eq">Support(A→B) = |A∪B| / |Total transactions|</span></li>
+      <li><mark>Confidence</mark> — fraction of A-transactions that also contain B.<br>
+        <span class="eq">Confidence(A→B) = Support(A∪B) / Support(A)</span></li>
+      <li><strong>Lift</strong> — how much more likely B is given A, compared to random.<br>
+        <span class="eq">Lift(A→B) = Confidence(A→B) / Support(B)</span><br>
+        Lift &gt; 1 = positive correlation; Lift = 1 = independent; Lift &lt; 1 = negative.</li>
+    </ul>
+
+    <h4>Apriori Algorithm</h4>
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Apriori principle</mark>: "If an itemset is frequent, then all of its <strong>subsets must also be frequent</strong>." Conversely, if a subset is infrequent, no superset can be frequent — prune them early!
+    </div>
+
+    <div class="steps">
+      <div class="step">Set minimum support (min_sup) and minimum confidence (min_conf)</div>
+      <div class="step">Scan DB → find all frequent 1-itemsets (L1)</div>
+      <div class="step">Generate candidate k-itemsets (Ck) from Lk-1 × Lk-1 (self-join)</div>
+      <div class="step">Prune candidates whose subsets are infrequent (Apriori property)</div>
+      <div class="step">Scan DB → count support of remaining candidates → keep frequent → Lk</div>
+      <div class="step">Repeat 3–5 until no new frequent itemsets</div>
+      <div class="step">Generate rules from frequent itemsets where confidence ≥ min_conf</div>
+    </div>
+
+    <h4>Worked Example</h4>
+    <p class="codelead"><b>1 ·</b> Transactions and Apriori pass 1</p>
+    <pre><code>Transactions:
+  T1: {Bread, Milk}
+  T2: {Bread, Butter, Beer}
+  T3: {Milk, Butter, Beer}
+  T4: {Bread, Milk, Butter, Beer}
+  T5: {Bread, Milk, Butter}
+
+min_sup = 0.6 (3 out of 5 transactions)
+
+1-itemsets and support:
+  Bread  = 4/5 = 0.8  ✓ frequent
+  Milk   = 4/5 = 0.8  ✓ frequent
+  Butter = 4/5 = 0.8  ✓ frequent
+  Beer   = 3/5 = 0.6  ✓ frequent
+
+2-itemsets (candidates from L1):
+  {Bread, Milk}   = 3/5 = 0.6  ✓
+  {Bread, Butter} = 3/5 = 0.6  ✓
+  {Milk, Butter}  = 3/5 = 0.6  ✓
+
+Rule: Bread → Butter
+  Confidence = sup({Bread,Butter}) / sup({Bread})
+             = 0.6 / 0.8 = 0.75 = 75%
+</code></pre>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      <strong>BigBazaar trolley story:</strong> the store manager notices that people who put "Maggi" in their trolley also put "Ketchup". He places them on adjacent shelves. That placement decision was made using association analysis — Maggi → Ketchup rule.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Amazon's "Frequently bought together"</b> and supermarket shelf-placement decisions are built on association/market-basket analysis — finding which products co-occur in carts so they can be bundled or placed nearby.</div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      <strong>High confidence does not mean high lift.</strong> If 90% of all transactions contain butter anyway, a rule X → butter with 90% confidence has Lift ≈ 1 — meaning no real association. Always check Lift &gt; 1 for a meaningful rule.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 6 — GRAPH ANALYSIS
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Graph Analysis</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Graph analysis</mark> models data as a <strong>network of nodes (vertices) and edges (links)</strong>, then applies algorithms to understand structure, find patterns, and measure importance of entities. <span class="hg">(matlab: log aur unke connections ko map karna — jaise WhatsApp groups)</span>
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox fill">Node A<br><span class="dlabel">entity</span></div>
+        <div class="dbox ghost">Node B<br><span class="dlabel">entity</span></div>
+        <div class="dbox alt">Node C<br><span class="dlabel">entity</span></div>
+      </div>
+      <figcaption><b>Fig 5</b> · Simple graph: A–B–C nodes with edges (A→B, B→C, A→C)</figcaption>
+    </figure>
+
+    <h4>Key Terminology</h4>
+    <ul>
+      <li><strong>Node / Vertex</strong> — an entity (person, web page, city).</li>
+      <li><strong>Edge</strong> — relationship between two nodes (directed or undirected).</li>
+      <li><strong>Degree</strong> — number of edges connected to a node; In-degree (incoming), Out-degree (outgoing) in directed graphs.</li>
+      <li><mark>Centrality</mark> — measures importance of a node.</li>
+    </ul>
+
+    <h4>Types of Centrality</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Centrality</th><th>Meaning</th><th>Real-world analogy</th></tr></thead>
+        <tbody>
+          <tr><td>Degree Centrality</td><td>Most connected node</td><td>Most-followed Twitter user</td></tr>
+          <tr><td>Betweenness Centrality</td><td>Node on most shortest paths</td><td>Mumbai railway junction — remove it, city stops</td></tr>
+          <tr><td>Closeness Centrality</td><td>Node closest on average to all others</td><td>Best-located hospital</td></tr>
+          <tr><td>PageRank</td><td>Importance based on who links to you</td><td>Google's web-page ranking algorithm</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Common Graph Analysis Tasks</h4>
+    <ul>
+      <li><strong>Community Detection</strong> — finding densely connected subgroups (e.g., friend circles).</li>
+      <li><strong>Shortest Path</strong> — Dijkstra's / BFS for routing (GPS navigation).</li>
+      <li><strong>Link Prediction</strong> — predicting future edges ("People you may know").</li>
+      <li><strong>Anomaly Detection</strong> — spotting unusual connection patterns (fraud rings).</li>
+      <li><strong>Graph Traversal</strong> — BFS (breadth-first) and DFS (depth-first).</li>
+    </ul>
+
+    <h4>Applications</h4>
+    <ul>
+      <li>Social networks — influence analysis, community detection.</li>
+      <li>Web — PageRank, crawling.</li>
+      <li>Fraud detection — detecting suspicious transaction networks.</li>
+      <li>Biology — protein interaction networks.</li>
+      <li>Transport — optimising route networks.</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      <strong>WhatsApp group structure:</strong> each user = node, each message connection = edge. Graph analysis finds: who is the "superconnector" (high betweenness), which sub-group chats the most (community detection), and if you remove that one person — does the group die?
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Google's PageRank</b> ranks web pages by who links to them. <b>Facebook/LinkedIn "People You May Know"</b> uses link prediction on the friendship graph, and banks run graph analysis to spot fraud rings of accounts that transact in suspicious loops.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 7 — MAPREDUCE WORKFLOWS
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>MapReduce — Concept &amp; Workflow</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>MapReduce</mark> is a <strong>parallel programming model</strong> (Google, 2004) for processing massive datasets on a cluster of commodity machines. It divides work into two phases: <strong>Map</strong> (split and transform) and <strong>Reduce</strong> (aggregate). Apache Hadoop implements this model.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Input Data<br><span class="dlabel">HDFS blocks</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">MAP Phase<br><span class="dlabel">emit (key, value)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">SHUFFLE &amp; SORT<br><span class="dlabel">group by key</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">REDUCE Phase<br><span class="dlabel">aggregate values</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Output<br><span class="dlabel">HDFS result</span></div>
+      </div>
+      <figcaption><b>Fig 6</b> · MapReduce four-phase pipeline</figcaption>
+    </figure>
+
+    <h4>Four Phases Explained</h4>
+    <ul>
+      <li><strong>Map Phase</strong> — each mapper reads an HDFS block; applies user-defined map function; emits <em>(key, value)</em> pairs. Runs in parallel on all nodes.</li>
+      <li><strong>Shuffle Phase</strong> — framework collects all identical keys from all mappers; transfers them across the network to the appropriate reducer node.</li>
+      <li><strong>Sort Phase</strong> — values for each key are sorted before being passed to the reducer (often combined with Shuffle). <span class="hg">(matlab: ek hi key ke saare values ek jagah laao, sorted order mein)</span></li>
+      <li><strong>Reduce Phase</strong> — reducer receives <em>(key, list_of_values)</em>; applies aggregation (sum, count, average, etc.); writes final output to HDFS.</li>
+    </ul>
+
+    <h4>Word-Count — Classic Example</h4>
+    <p class="codelead"><b>1 ·</b> Map function (Python pseudocode)</p>
+    <pre><code>def map(line):
+    for word in line.split():
+        emit(word, 1)
+
+# Input: "cat sat cat"
+# Output: ("cat",1) ("sat",1) ("cat",1)
+</code></pre>
+
+    <p class="codelead"><b>2 ·</b> After Shuffle &amp; Sort</p>
+    <pre><code># Reducer receives:
+("cat", [1, 1])
+("sat", [1])
+</code></pre>
+
+    <p class="codelead"><b>3 ·</b> Reduce function</p>
+    <pre><code>def reduce(key, values):
+    emit(key, sum(values))
+
+# Output: ("cat", 2)  ("sat", 1)
+</code></pre>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      <strong>School attendance roll-call across classrooms:</strong> each teacher (mapper) marks attendance in their own class and submits a list of "present" names. The office (shuffle/sort) collects all lists and groups by name. The principal (reducer) counts total days present per student. Done in parallel — all classes simultaneously.
+    </div>
+
+    <h4>Key Properties of MapReduce</h4>
+    <ul>
+      <li><mark>Data locality</mark> — move computation to data, not data to computation; reduces network I/O.</li>
+      <li><strong>Fault tolerance</strong> — if a mapper/reducer fails, the framework re-runs it on another node automatically.</li>
+      <li><strong>Scalability</strong> — add more nodes = linear speedup (horizontal scaling).</li>
+      <li><strong>Combiner</strong> (optional mini-reducer) — runs locally on mapper output to reduce shuffle data volume.</li>
+      <li><strong>Partitioner</strong> — controls which reducer gets which keys (default: hash(key) % numReducers).</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Google invented MapReduce</b> to rebuild its web-search index across thousands of machines (counting links and words on billions of pages). The open-source Hadoop version was then used widely for log analysis, e.g. counting events across huge web/server log files.</div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      MapReduce is <em>not suitable</em> for iterative algorithms (ML training), real-time streaming, or low-latency queries because each job reads/writes HDFS from disk. For iterative tasks, Spark (in-memory) is preferred.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 8 — ANATOMY OF A MAPREDUCE JOB RUN
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Anatomy of a MapReduce Job Run</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A <strong>MapReduce job</strong> is the complete unit of work submitted by a user. Understanding how it runs end-to-end — from client submission to final output — is a core exam topic. The components differ between <em>classic Hadoop (v1)</em> and <em>YARN (Hadoop v2+)</em>.
+    </div>
+
+    <h4>Classic MapReduce (Hadoop v1) — Components</h4>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox fill">Client<br><span class="dlabel">submits job</span></div>
+        <div class="dbox alt">JobTracker (Master)<br><span class="dlabel">schedules, monitors all jobs</span></div>
+        <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="dbox">TaskTracker 1<br><span class="dlabel">runs map/reduce tasks</span></div>
+          <div class="dbox">TaskTracker 2<br><span class="dlabel">runs map/reduce tasks</span></div>
+          <div class="dbox">TaskTracker 3<br><span class="dlabel">runs map/reduce tasks</span></div>
+        </div>
+      </div>
+      <figcaption><b>Fig 7</b> · Classic Hadoop v1 architecture (single JobTracker)</figcaption>
+    </figure>
+
+    <h4>Classic MR — Step-by-Step Job Run</h4>
+    <div class="steps">
+      <div class="step"><strong>Step 1 — Submit:</strong> Client calls <code>job.submit()</code>; sends JAR + config to HDFS; asks JobTracker for a new job ID.</div>
+      <div class="step"><strong>Step 2 — Job Initialisation:</strong> JobTracker retrieves input splits from HDFS metadata; creates one map task per split; creates reduce tasks per config.</div>
+      <div class="step"><strong>Step 3 — Task Assignment:</strong> TaskTrackers send heartbeats to JobTracker; JobTracker assigns map/reduce tasks to idle TaskTrackers (preferring data-local nodes).</div>
+      <div class="step"><strong>Step 4 — Map Execution:</strong> TaskTracker launches a JVM for the map task; task reads its HDFS block; outputs intermediate (key, value) pairs to local disk.</div>
+      <div class="step"><strong>Step 5 — Shuffle &amp; Sort:</strong> Reducers fetch intermediate data from all mappers over HTTP; sort and merge by key.</div>
+      <div class="step"><strong>Step 6 — Reduce Execution:</strong> Reduce task processes sorted groups; writes output to HDFS.</div>
+      <div class="step"><strong>Step 7 — Job Completion:</strong> JobTracker marks job SUCCEEDED; client polling detects completion; results available in HDFS output directory.</div>
+    </div>
+
+    <h4>Classic MR — Key Roles</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Component</th><th>Role</th><th>Limitation</th></tr></thead>
+        <tbody>
+          <tr><td><mark>Client</mark></td><td>Submits job, monitors progress</td><td>—</td></tr>
+          <tr><td><mark>JobTracker</mark></td><td>Single master: resource mgmt + job scheduling + monitoring</td><td>Single point of failure; scalability bottleneck</td></tr>
+          <tr><td><mark>TaskTracker</mark></td><td>Worker node: executes map/reduce task slots</td><td>Fixed number of slots; poor resource utilisation</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      In classic Hadoop, <strong>JobTracker does everything</strong> — scheduling AND resource management AND monitoring. This is its biggest weakness (SPOF + scalability). YARN was invented to split these responsibilities.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 9 — CLASSIC MAPREDUCE vs YARN
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Classic MapReduce vs YARN (Hadoop v2+)</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>YARN</mark> (Yet Another Resource Negotiator), introduced in Hadoop 2.x, separates resource management from job scheduling. It solves the JobTracker bottleneck and enables <strong>multiple frameworks</strong> (Spark, Tez, MR) to share the same cluster.
+    </div>
+
+    <h4>YARN Architecture</h4>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox fill">Client<br><span class="dlabel">submits application</span></div>
+        <div class="dgrid" style="grid-template-columns:repeat(2,1fr)">
+          <div class="dbox alt">ResourceManager (Master)<br><span class="dlabel">global resource scheduling only</span></div>
+          <div class="dbox alt">ApplicationMaster<br><span class="dlabel">per-job: task scheduling + monitoring</span></div>
+        </div>
+        <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="dbox">NodeManager 1<br><span class="dlabel">manages containers</span></div>
+          <div class="dbox">NodeManager 2<br><span class="dlabel">manages containers</span></div>
+          <div class="dbox">NodeManager 3<br><span class="dlabel">manages containers</span></div>
+        </div>
+      </div>
+      <figcaption><b>Fig 8</b> · YARN architecture: ResourceManager + per-job ApplicationMaster</figcaption>
+    </figure>
+
+    <h4>YARN — Step-by-Step Job Run</h4>
+    <div class="steps">
+      <div class="step"><strong>Step 1 — Submit:</strong> Client submits to <strong>ResourceManager (RM)</strong>; RM assigns Application ID.</div>
+      <div class="step"><strong>Step 2 — AM Launch:</strong> RM asks a <strong>NodeManager (NM)</strong> to launch an <strong>ApplicationMaster (AM)</strong> container for this job.</div>
+      <div class="step"><strong>Step 3 — Resource Request:</strong> AM negotiates with RM for containers (CPU + RAM) to run tasks.</div>
+      <div class="step"><strong>Step 4 — Container Launch:</strong> RM grants containers; AM tells respective NodeManagers to launch task containers.</div>
+      <div class="step"><strong>Step 5 — Task Execution:</strong> Map and reduce tasks run inside containers; AM monitors progress via heartbeats from NMs.</div>
+      <div class="step"><strong>Step 6 — Completion:</strong> AM reports job completion to RM; RM updates job history; containers released.</div>
+    </div>
+
+    <h4>YARN — Key Roles</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>YARN Component</th><th>Role</th><th>Classic Equivalent</th></tr></thead>
+        <tbody>
+          <tr><td><mark>ResourceManager</mark></td><td>Cluster-wide resource allocation only (no job monitoring)</td><td>Part of JobTracker</td></tr>
+          <tr><td><mark>ApplicationMaster</mark></td><td>Per-job scheduling, monitoring, fault recovery (runs in cluster)</td><td>Part of JobTracker</td></tr>
+          <tr><td><mark>NodeManager</mark></td><td>Launch/monitor containers on one node; report to RM</td><td>TaskTracker</td></tr>
+          <tr><td><strong>Container</strong></td><td>Resource unit (CPU + memory slice) where tasks run</td><td>Task slot</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Classic MR vs YARN — Full Comparison</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Aspect</th><th>Classic Hadoop (v1)</th><th>YARN (Hadoop v2+)</th></tr></thead>
+        <tbody>
+          <tr><td>Master for resources</td><td>JobTracker (does everything)</td><td>ResourceManager (only resources)</td></tr>
+          <tr><td>Job monitoring</td><td>JobTracker</td><td>ApplicationMaster (per job)</td></tr>
+          <tr><td>Worker</td><td>TaskTracker</td><td>NodeManager</td></tr>
+          <tr><td>Execution unit</td><td>Fixed map/reduce slots</td><td>Dynamic containers (CPU + RAM)</td></tr>
+          <tr><td>SPOF (single point of failure)</td><td>Yes — JobTracker</td><td>RM can have HA standby; AM per job</td></tr>
+          <tr><td>Scalability</td><td>~4,000 nodes max</td><td>10,000+ nodes</td></tr>
+          <tr><td>Multi-framework</td><td>No — MapReduce only</td><td>Yes — Spark, Tez, MR, etc.</td></tr>
+          <tr><td>Resource model</td><td>Slot-based (fixed CPU/RAM)</td><td>Container-based (fine-grained)</td></tr>
+          <tr><td>Cluster utilisation</td><td>Low (idle slots)</td><td>High (dynamic allocation)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      <strong>Restaurant analogy:</strong> Classic MR = one manager (JobTracker) who takes orders, assigns tables, monitors cooking, handles billing — overwhelmed when busy. YARN = head waiter (ResourceManager) only allocates tables; each table's personal waiter (ApplicationMaster) handles that one order; kitchen staff (NodeManager) cook.
+    </div>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      YARN's ApplicationMaster runs <em>inside the cluster</em>, not on the client machine. This means the client can disconnect after submission — the AM keeps the job running. In classic MR, if the client disconnected, the JobTracker still managed it, but less cleanly.
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      <strong>TaskTracker → NodeManager</strong> and <strong>JobTracker → ResourceManager + ApplicationMaster</strong>. Exams often ask: "What replaces the JobTracker in YARN?" Answer: <em>ResourceManager + ApplicationMaster together</em> replace JobTracker's combined role.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       QUICK RECALL
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick Recall — Unit IV</span>
+
+    <strong>5 Analysis Techniques:</strong>
+    <span class="mnem"><b>CReCo-AG</b> → Classification, Regression, Clustering, Association, Graph</span>
+
+    <strong>Association Rules 3 Measures:</strong>
+    <span class="mnem"><b>SCL</b> → Support, Confidence, Lift</span>
+
+    <strong>Apriori Principle:</strong>
+    <span class="mnem"><b>"Subset ka baap frequent hoga tabhi superset frequent"</b> — if {A,B} infrequent → {A,B,C} can never be frequent → prune!</span>
+
+    <strong>MapReduce phases:</strong>
+    <span class="mnem"><b>M-S-S-R</b> → Map → Shuffle → Sort → Reduce</span>
+
+    <strong>Classic MR roles:</strong>
+    <span class="mnem"><b>C-JT-TT</b> → Client, JobTracker, TaskTracker</span>
+
+    <strong>YARN roles:</strong>
+    <span class="mnem"><b>C-RM-AM-NM</b> → Client, ResourceManager, ApplicationMaster, NodeManager</span>
+
+    <strong>YARN splits JobTracker into:</strong>
+    <span class="mnem"><b>RM + AM</b> → ResourceManager (cluster resources) + ApplicationMaster (per-job management)</span>
+
+    <strong>k-Means steps:</strong>
+    <span class="mnem"><b>IACRC</b> → Init centroids → Assign points → Compute new centroids → Repeat → Converge</span>
+
+    <strong>Graph centrality types:</strong>
+    <span class="mnem"><b>DBCP</b> → Degree, Betweenness, Closeness, PageRank</span>
+
+    <strong>Regression metrics:</strong>
+    <span class="mnem"><b>MMRR</b> → MAE, MSE, RMSE, R-squared</span>
+  </div>
+
+</section>
+
+<section class="cheat" id="cheat">
+  <div class="unit-head">
+    <span class="kicker">Revision</span>
+    <h2>Cheat Sheet &amp; Quick Revision</h2>
+    <p class="lede">last-look one-pager — BCD-301-V Data Acquisition, Analysis &amp; Visualization</p>
+  </div>
+  <div class="cheat-grid">
+
+    <!-- UNIT I -->
+    <div class="cheat-card">
+      <h4>Unit I · Introduction to Big Data</h4>
+      <ul>
+        <li><b>Big Data</b> = datasets too large/complex for traditional RDBMS to capture, store, manage, analyse in acceptable time.</li>
+        <li><b>5 V's</b> — <span class="mnem"><b>VVVVV</b> &rarr; Volume · Velocity · Variety · Veracity · Value</span></li>
+        <li><b>Volume</b> = scale (TB–ZB); <b>Velocity</b> = speed of generation/processing; <b>Variety</b> = structured/semi/unstructured; <b>Veracity</b> = trustworthiness/noise; <b>Value</b> = business insight extracted.</li>
+        <li><b>Structured</b> = tabular (SQL); <b>Semi-structured</b> = XML/JSON; <b>Unstructured</b> = text/image/video.</li>
+        <li><b>Batch processing</b> — process large stored data periodically (MapReduce, Hadoop); <b>Stream processing</b> — real-time, event-by-event (Spark Streaming, Flink, Kafka).</li>
+        <li><b>Hadoop ecosystem</b>: HDFS (storage) + MapReduce (processing) + YARN (resource mgr) + Hive/Pig/HBase (tools).</li>
+        <li><b>HDFS</b>: NameNode (metadata) + DataNodes (blocks, default 128 MB); replication factor = 3.</li>
+        <li><b>MapReduce phases</b>: Input &rarr; Map &rarr; Shuffle/Sort &rarr; Reduce &rarr; Output.</li>
+        <li><b>NoSQL types</b>: Key-Value (Redis), Document (MongoDB), Column-family (Cassandra, HBase), Graph (Neo4j).</li>
+        <li><b>CAP theorem</b>: can guarantee only 2 of 3 — <span class="mnem"><b>CAP</b> &rarr; Consistency · Availability · Partition-tolerance</span></li>
+        <li><b>BASE</b> (NoSQL) vs <b>ACID</b> (RDBMS): <span class="mnem"><b>BASE</b> &rarr; Basically Available · Soft-state · Eventually consistent</span></li>
+        <li>Hadoop vs RDBMS: Hadoop = schema-on-read, horizontal scale, commodity hardware; RDBMS = schema-on-write, vertical scale, structured only.</li>
+        <li><b>Data Lake</b> = raw data in native format; <b>Data Warehouse</b> = processed, schema-on-write, analytics-ready.</li>
+        <li>Exam trap: Veracity is the 4th V, NOT Volume. Value is sometimes omitted in 4-V models — state both versions if asked.</li>
+      </ul>
+    </div>
+
+    <!-- UNIT II -->
+    <div class="cheat-card">
+      <h4>Unit II · Big Data Modeling &amp; Management</h4>
+      <ul>
+        <li><b>Data Science</b> = getting value/insight out of Big Data (stats + computing + domain).</li>
+        <li><b>5 Components of DS</b>: <span class="mnem"><b>DS-CEC</b> &rarr; Data · Statistics · Computing · Engineering · Communication</span>.</li>
+        <li><b>5 P's of DS</b>: <span class="mnem"><b>PPPPP</b> &rarr; Purpose · People · Process · Platforms · Programmability</span>.</li>
+        <li><b>DS Process (7 steps)</b>: Frame problem &rarr; Collect &rarr; Clean/process &rarr; Explore (EDA) &rarr; Model &rarr; Evaluate &rarr; Deploy/communicate.</li>
+        <li><b>Big Data Strategy</b>: align to business goals &rarr; pick use-cases &rarr; data sources &rarr; tech stack &rarr; governance &rarr; ROI.</li>
+        <li><b>6 Management pillars</b>: <span class="mnem"><b>I-SQOSS</b> &rarr; Ingestion · Storage · Quality · Operations · Scalability · Security</span>.</li>
+        <li><b>Ingestion</b>: batch (Sqoop) vs streaming (Kafka/Flume); <b>Storage</b>: HDFS / NoSQL / data lake vs warehouse.</li>
+        <li><b>Data Quality</b> dimensions: Accuracy, Completeness, Consistency, Timeliness, Validity, Uniqueness.</li>
+        <li><b>Data Operations (DataOps)</b>: pipelines, scheduling, monitoring, lineage.</li>
+        <li><b>Scalability</b>: horizontal scale-out, partition/shard, replicate; <b>CAP</b> = Consistency · Availability · Partition-tolerance (pick 2).</li>
+        <li><b>Security</b>: authentication, authorization, encryption (at-rest/in-transit), auditing, masking.</li>
+        <li>Exam trap: this unit is the <b>data-science process + 6 management pillars</b>, NOT DBMS schema/normalization (that's a different subject).</li>
+      </ul>
+    </div>
+
+    <!-- UNIT III -->
+    <div class="cheat-card">
+      <h4>Unit III · Data Acquisition Systems</h4>
+      <ul>
+        <li><b>Data Acquisition (DAQ)</b> = process of sampling signals from real-world sources and converting to digital values for processing.</li>
+        <li><b>DAQ system components</b>: <span class="mnem"><b>STAD</b> &rarr; Sensor · Transducer · ADC · DAQ hardware · Driver/Software</span></li>
+        <li><b>Sensor</b> = detects physical quantity; <b>Transducer</b> = converts energy form (temp &rarr; voltage).</li>
+        <li><b>ADC (Analog-to-Digital Converter)</b>: converts continuous analogue signal &rarr; discrete digital values.</li>
+        <li><b>Sampling rate</b> (Nyquist theorem): must sample at &ge; 2 × f<sub>max</sub> to avoid aliasing. <span class="eq">f<sub>s</sub> &ge; 2f<sub>max</sub></span></li>
+        <li><b>Aliasing</b> = distortion from undersampling; prevented by anti-aliasing filter before ADC.</li>
+        <li><b>Resolution (bits)</b>: n-bit ADC &rarr; 2<sup>n</sup> levels. 8-bit = 256 levels; 16-bit = 65,536 levels.</li>
+        <li><b>Web scraping</b>: extracting data from websites (BeautifulSoup, Scrapy, Selenium). Respect robots.txt.</li>
+        <li><b>API data acquisition</b>: REST API calls (GET/POST) return JSON/XML; rate limits apply.</li>
+        <li><b>ETL pipeline</b>: Extract (source) &rarr; Transform (clean/enrich) &rarr; Load (warehouse/lake).</li>
+        <li><b>IoT data flow</b>: Sensor &rarr; Edge Device &rarr; Gateway &rarr; Cloud &rarr; Analytics.</li>
+        <li><b>Apache Kafka</b>: distributed message queue; Producer &rarr; Topic (partitions) &rarr; Consumer Group; retains messages by offset.</li>
+        <li><b>Kafka key terms</b>: Broker (server), Topic (category), Partition (parallel unit), Offset (position), Consumer Group (parallel consumers).</li>
+        <li><b>Flume</b>: data ingestion tool for log/event data into HDFS; Agent = Source + Channel + Sink.</li>
+        <li><b>Sqoop</b>: bulk import/export between RDBMS and HDFS (structured data only).</li>
+        <li>Exam trap: Nyquist rate = 2 × max frequency, NOT 2 × sampling frequency.</li>
+        <li><span class="mnem"><b>FCS</b> &rarr; Flume=logs · Kafka=streams · Sqoop=SQL</span></li>
+      </ul>
+    </div>
+
+    <!-- UNIT IV -->
+    <div class="cheat-card">
+      <h4>Unit IV · Data Analysis</h4>
+      <ul>
+        <li><b>Data Analysis types</b>: <span class="mnem"><b>PDPD</b> &rarr; Predictive · Descriptive · Prescriptive · Diagnostic</span></li>
+        <li><b>Descriptive</b> = what happened (mean, median, mode, std dev); <b>Diagnostic</b> = why; <b>Predictive</b> = what will happen (ML models); <b>Prescriptive</b> = what to do (optimisation).</li>
+        <li><b>Mean</b> = &Sigma;x / n; <b>Median</b> = middle value; <b>Mode</b> = most frequent.</li>
+        <li><b>Variance</b> = &Sigma;(x - &mu;)&sup2; / n; <b>Std Dev</b> = &radic;Variance. <span class="eq">&sigma; = &radic;[&Sigma;(x-&mu;)&sup2;/n]</span></li>
+        <li><b>Correlation</b>: Pearson r = Cov(X,Y) / (&sigma;X &middot; &sigma;Y); range [-1, +1]. r=+1 perfect positive, r=0 no linear relation.</li>
+        <li><b>Regression</b>: Linear: <span class="eq">y = mx + c</span> (m = slope, c = intercept); minimises sum of squared residuals (OLS).</li>
+        <li><b>Classification vs Regression</b>: Classification = discrete output (spam/not-spam); Regression = continuous output (price).</li>
+        <li><b>ML workflow</b>: <span class="mnem"><b>CDMTE</b> &rarr; Collect · Clean · Model · Train · Evaluate</span></li>
+        <li><b>Train/Test split</b>: typically 80/20 or 70/30; cross-validation = k-fold (k=10 common).</li>
+        <li><b>Confusion matrix</b>: TP, FP, FN, TN. <span class="eq">Accuracy = (TP+TN)/(TP+TN+FP+FN)</span></li>
+        <li><span class="eq">Precision = TP/(TP+FP)</span>; <span class="eq">Recall = TP/(TP+FN)</span>; <span class="eq">F1 = 2&middot;P&middot;R/(P+R)</span></li>
+        <li><b>Overfitting</b> = model memorises training data, fails on test; fix: regularisation (L1/L2), more data, dropout.</li>
+        <li><b>Underfitting</b> = model too simple, poor on both sets; fix: more features, complex model.</li>
+        <li><b>Clustering (unsupervised)</b>: K-Means — choose K, assign to nearest centroid, update centroid, repeat until convergence.</li>
+        <li><b>K-Means steps</b>: <span class="mnem"><b>IACR</b> &rarr; Initialise · Assign · Compute-centroid · Repeat</span></li>
+        <li><b>Decision Tree</b>: splits on feature with highest Information Gain (ID3) or lowest Gini Impurity (CART).</li>
+        <li><span class="eq">Entropy H = -&Sigma; p&middot;log&sub2;(p)</span>; <span class="eq">Gini = 1 - &Sigma;p&sup2;</span></li>
+        <li><b>Apache Spark</b>: in-memory distributed computation; RDD (Resilient Distributed Dataset) = immutable, partitioned collection; faster than MapReduce for iterative ML.</li>
+        <li><b>Spark MLlib</b>: built-in ML library; supports classification, regression, clustering, collaborative filtering.</li>
+        <li><b>Data wrangling / preprocessing</b>: handle missing values (imputation/drop), normalise (Min-Max: <span class="eq">x' = (x-min)/(max-min)</span>), encode categoricals (one-hot).</li>
+        <li><b>Standardisation (Z-score)</b>: <span class="eq">z = (x - &mu;) / &sigma;</span>; mean=0, std=1 after transform.</li>
+        <li>Exam trap: Correlation ≠ Causation. High r does not imply one variable causes the other.</li>
+        <li><b>Precision</b> penalises False Positives; <b>Recall</b> penalises False Negatives. <span class="hg">(FNR = 1 − Recall; FDR = 1 − Precision)</span></li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+</main>
+<footer>
+<p><b>Data Acquisition, Analysis &amp; Visualization</b> · BCD-301-V · Semester V · BCA (Data Science)</p>
+<p>Reading notes — built from the official syllabus. Diagrams are tap-to-zoom.</p>
+</footer>
+<div id="zoomov"><div class="stage"></div></div>
+<button id="zoomx" title="Close">✕</button>
+<div id="zoomctl"><button id="zoomout" title="Zoom out">−</button><button id="zoomin" title="Zoom in">+</button></div>
+<script>
+(function(){
+  // scroll-spy
+  var links=[].slice.call(document.querySelectorAll('nav.bar a'));
+  var map={};links.forEach(function(a){var id=a.getAttribute('href').slice(1);var s=document.getElementById(id);if(s)map[id]=a;});
+  var ids=Object.keys(map);
+  function spy(){
+    var y=window.scrollY+90,cur=ids[0];
+    ids.forEach(function(id){var s=document.getElementById(id);if(s&&s.offsetTop<=y)cur=id;});
+    links.forEach(function(a){a.classList.remove('on');});
+    if(map[cur])map[cur].classList.add('on');
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+
+  // syntax tint (warm) — built via RegExp ctor (literal /re/ has broken before)
+  var KW=new RegExp('\\b(public|private|protected|static|void|class|interface|extends|implements|new|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|throws|import|package|final|abstract|this|super|int|double|float|char|boolean|long|short|byte|String|true|false|null|def|lambda|from|as|with|print|in|not|and|or|None|True|False)\\b','g');
+  [].slice.call(document.querySelectorAll('pre code')).forEach(function(c){
+    if(c.dataset.lit)return;c.dataset.lit=1;
+    var h=c.innerHTML;
+    h=h.replace(/(\/\/[^\n]*|#[^\n]*)/g,'<span class="cmt">$1</span>');
+    h=h.replace(/(&quot;[^&\n]*&quot;|&#39;[^&\n]*&#39;)/g,'<span class="str">$1</span>');
+    h=h.replace(KW,'<span class="kw">$1</span>');
+    c.innerHTML=h;
+  });
+
+  // zoom lightbox
+  var ov=document.getElementById('zoomov'),stage=ov.querySelector('.stage'),sc=1,ox=0,oy=0,drag=false,sx=0,sy=0;
+  function apply(){stage.firstElementChild.style.transform='scale('+sc+') translate('+ox+'px,'+oy+'px)';}
+  function open(fig){
+    var clone=fig.cloneNode(true);clone.style.cursor='';clone.style.margin='0';clone.style.maxWidth='none';
+    stage.innerHTML='';stage.appendChild(clone);sc=1;ox=0;oy=0;apply();ov.classList.add('on');
+  }
+  function close(){ov.classList.remove('on');stage.innerHTML='';}
+  [].slice.call(document.querySelectorAll('figure.diagram-fig')).forEach(function(f){
+    f.addEventListener('click',function(){open(f);});
+  });
+  ov.addEventListener('click',function(e){if(e.target===ov||e.target===stage)close();});
+  document.getElementById('zoomx').addEventListener('click',close);
+  document.getElementById('zoomin').addEventListener('click',function(e){e.stopPropagation();sc=Math.min(8,sc+.4);apply();});
+  document.getElementById('zoomout').addEventListener('click',function(e){e.stopPropagation();sc=Math.max(.4,sc-.4);apply();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  stage.addEventListener('wheel',function(e){e.preventDefault();sc=Math.min(8,Math.max(.4,sc+(e.deltaY<0?.25:-.25)));apply();},{passive:false});
+  stage.addEventListener('pointerdown',function(e){drag=true;sx=e.clientX-ox;sy=e.clientY-oy;stage.style.cursor='grabbing';});
+  window.addEventListener('pointermove',function(e){if(!drag)return;ox=e.clientX-sx;oy=e.clientY-sy;apply();});
+  window.addEventListener('pointerup',function(){drag=false;stage.style.cursor='grab';});
+})();
+</script>
+</body>
+</html>

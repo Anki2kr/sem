@@ -1,0 +1,1054 @@
+<section class="unit" id="u4">
+<h2><span class="uno">Unit IV</span>Data Analysis</h2>
+<p class="unit-sub">Data analysis techniques (classification, regression, clustering, association analysis, graph analysis) and how MapReduce runs them: workflows, the anatomy of a job run, and classic MapReduce.</p>
+
+<section class="topic" id="u4-analysis">
+<h3>4.1 Data analysis: introduction</h3>
+<p class="hook">Data analysis answers a question with data. The first decision is the type of question, because the type of question picks the technique. <span class="hg">(sawaal kis tarah ka hai, usi se technique chuni jaati hai)</span></p>
+<div class="def"><b>Definition:</b> <mark>Data analysis</mark> is the process of inspecting, cleaning, transforming and modelling data to find useful information, to answer a question and to support a decision.</div>
+<p><mark>Steps of the analysis</mark> (the same five steps as the data science process in Unit II, section 2.5):</p>
+<ol>
+<li><mark>Acquire</mark>: collect the data from its sources.</li>
+<li><mark>Prepare</mark>: remove duplicates, fill or drop missing values, correct invalid values.</li>
+<li><mark>Analyse</mark>: explore the data (summary statistics, plots), choose a technique, build the model and test it.</li>
+<li><mark>Report</mark>: show the results in a form the decision maker can read.</li>
+<li><mark>Act</mark>: take the decision and measure its effect.</li>
+</ol>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Data analysis techniques</span><ul>
+<li><span>Supervised learning <small>(labelled data)</small></span><ul>
+<li><span>Classification <small>(output is a category)</small></span><ul><li><span>Decision tree</span></li><li><span>Naive Bayes</span></li></ul></li>
+<li><span>Regression <small>(output is a number)</small></span><ul><li><span>Linear regression</span></li></ul></li>
+</ul></li>
+<li><span>Unsupervised learning <small>(no labels)</small></span><ul>
+<li><span>Clustering</span><ul><li><span>k-means</span></li><li><span>Hierarchical</span></li></ul></li>
+<li><span>Association rules</span><ul><li><span>Apriori</span></li></ul></li>
+</ul></li>
+<li><span>Recommendation</span><ul><li><span>Collaborative filtering</span></li></ul></li>
+<li><span>Graph analysis</span><ul><li><span>PageRank</span></li><li><span>Shortest path</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 4.1</b> · Map of the techniques in this unit, grouped by what kind of data they use</figcaption><p class="draw">✍ Draw it: one root box at top, four boxes under it (supervised, unsupervised, recommendation, graph). Under supervised, two boxes (classification, regression). Under unsupervised, two boxes (clustering, association). Add the leaf names in small text.</p></figure>
+<ul>
+<li><mark>Supervised learning</mark>: every training example has a label, the correct answer. The algorithm learns the mapping from input to label. The notes split it into <mark>classification</mark> (categorical output) and <mark>regression</mark> (numerical output).</li>
+<li><mark>Unsupervised learning</mark>: no labels. The algorithm looks for structure in the data, such as groups (clustering) or items that occur together (association rules).</li>
+<li><mark>Reinforcement learning</mark>: the algorithm learns by taking actions in an environment and getting feedback. It is named in the notes but is not a technique of this unit.</li>
+<li><mark>Semi-supervised learning</mark>: a few labels are used together with many unlabelled points. The notes call it useful for novelty detection.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Point of comparison</th><th>Supervised</th><th>Unsupervised</th></tr>
+<tr><td>Input data</td><td>Labelled (input and correct output)</td><td>Unlabelled (input only)</td></tr>
+<tr><td>Goal</td><td>Predict the output for new inputs</td><td>Find structure in the data</td></tr>
+<tr><td>Examples</td><td>Decision tree, linear regression</td><td>k-means, Apriori</td></tr>
+<tr><td>Evaluation</td><td>Compare predictions with known labels (accuracy, RMSE)</td><td>No labels to compare with; judge the groups or rules by their meaning and measures such as support</td></tr>
+</table></div>
+<p><mark>Four types of analytics</mark>: the same data can be analysed to answer four different questions. Each type needs more work than the one before it.</p>
+<figure class="fig"><div class="canvas"><div class="boxes c4">
+<div class="b"><b>Descriptive</b>What happened?<br>Summary of past sales by city.</div>
+<div class="b"><b>Diagnostic</b>Why did it happen?<br>Sales fell where stock ran out.</div>
+<div class="b"><b>Predictive</b>What will happen?<br>Forecast of next month's demand.</div>
+<div class="b hi"><b>Prescriptive</b>What should we do?<br>Restock plan for each city.</div>
+</div></div><figcaption><b>Fig 4.2</b> · The four types of analytics in order of effort</figcaption><p class="draw">✍ Draw it: four boxes in a row, each with its name on top and the question below it. Shade the last box.</p></figure>
+<div class="tw"><table>
+<tr><th>Type</th><th>Question it answers</th><th>Typical technique</th></tr>
+<tr><td>Descriptive</td><td>What happened?</td><td>Averages, counts, charts</td></tr>
+<tr><td>Diagnostic</td><td>Why did it happen?</td><td>Drill-down, correlation, comparison of groups</td></tr>
+<tr><td>Predictive</td><td>What will happen?</td><td>Classification, regression</td></tr>
+<tr><td>Prescriptive</td><td>What should be done?</td><td>Optimisation and rules built on a predictive model</td></tr>
+</table></div>
+<div class="ex"><b>Example: the 5 bills of the notes (section 4.5)</b><div class="step">Descriptive: diapers are in 4 of the 5 bills, beer in 3.</div><div class="step">Predictive: of the bills with diapers, 3 of 4 also contain beer, so the rule Diapers gives Beer has confidence 0.75.</div><div class="step">Prescriptive: place beer near diapers and offer a bundle.</div><span class="ans">Each step uses the output of the one before it. Only the last step changes what the shop does.</span></div>
+<div class="mn"><b>Mnemonic</b> <b>Category, Number, Group, Basket</b>: classification predicts a category, regression predicts a number, clustering forms groups, association finds the items in a basket that go together.</div>
+<div class="note"><b>Common mistake:</b> calling clustering a classification. Classification needs labelled examples. Clustering works on unlabelled data and creates the groups itself.</div>
+<div class="recall"><b>Quick recall</b> Labels given: supervised (classification, regression). No labels: unsupervised (clustering, association). Four analytics: descriptive, diagnostic, predictive, prescriptive.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-classify">
+<h3>4.2 Classification</h3>
+<p class="hook">A classifier learns from records whose class is already known, then names the class of a new record. <span class="hg">(purane labelled records se naya record ka class batana)</span></p>
+<div class="def"><b>Definition:</b> <mark>Classification</mark> is a supervised learning task in which a model learned from labelled records assigns each new record to one of a fixed set of <mark>classes</mark> (categories). The output is categorical.</div>
+<p><mark>Steps of building and testing a classifier</mark>:</p>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Labelled records<small>input with known class</small></div>
+<div class="n">Split: 80% train, 20% test</div>
+<div class="n">Train the model on the 80%</div>
+<div class="n">Predict the class of each test record</div>
+<div class="n">Compare with the known classes</div>
+<div class="n hi">Accuracy and confusion matrix</div>
+</div></div><figcaption><b>Fig 4.3</b> · Train and test flow of a classifier</figcaption><p class="draw">✍ Draw it: six boxes down the page with arrows between them. Put the test records on their own side so they never reach the training step.</p></figure>
+<ul>
+<li><mark>Training set</mark>: the part of the labelled data used to build the model (80% in the notes' example).</li>
+<li><mark>Test set</mark>: the part held back. It is used only to measure the model on records it has not seen.</li>
+<li><mark>Validation set</mark>: a third part used to tune the model. The notes use a plain train and test split.</li>
+</ul>
+<p><mark>k-fold cross-validation</mark> is used when the data set is small. The notes give these steps:</p>
+<ol>
+<li>Split the data randomly into k subsets (for example 5).</li>
+<li>Keep one subset aside and train the model on the other k minus 1 subsets.</li>
+<li>Test the model on the subset kept aside and record the error.</li>
+<li>Repeat until every subset has been the test set once.</li>
+<li>Average the k recorded errors. This average is the cross-validation error.</li>
+</ol>
+<h4>Decision tree</h4>
+<p class="hook">A decision tree asks one question at each node and follows the answer down to a leaf that gives the class. <span class="hg">(har node par ek sawal, jawab ke hisaab se aage)</span></p>
+<div class="def"><b>Definition:</b> A <mark>decision tree</mark> is a tree-like model in which each internal node tests one variable, each branch is one outcome of the test, and each leaf (terminal node) gives a class. It can perform classification or regression.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 600 260" width="600">
+<line class="arr" x1="300" y1="60" x2="205" y2="110"/>
+<line class="arr" x1="300" y1="60" x2="500" y2="110"/>
+<line class="arr" x1="205" y1="150" x2="110" y2="200"/>
+<line class="arr" x1="205" y1="150" x2="290" y2="200"/>
+<rect x="205" y="20" width="190" height="40" rx="8"/><text class="b" x="300" y="45">Out of shampoo?</text>
+<rect x="130" y="110" width="150" height="40" rx="8"/><text class="b" x="205" y="135">Is it raining?</text>
+<rect x="430" y="110" width="140" height="40" rx="8"/><text x="500" y="135">Do not go</text>
+<rect x="40" y="200" width="140" height="40" rx="8"/><text x="110" y="225">Do not go</text>
+<rect class="hi" x="230" y="200" width="120" height="40" rx="8"/><text class="b" x="290" y="225">Go</text>
+<text class="s" x="222" y="80">Yes</text>
+<text class="s" x="445" y="80">No</text>
+<text class="s" x="118" y="168">Yes</text>
+<text class="s" x="250" y="168">No</text>
+</svg></div><figcaption><b>Fig 4.4</b> · Decision tree from the class notes: the day is a go day only if the shampoo is finished and it is not raining</figcaption><p class="draw">✍ Draw it: root box at top, a Yes branch to the left and a No branch to the right. Under "Is it raining?" draw Yes to a Do not go box and No to a Go box. Label each arrow.</p></figure>
+<p><mark>Parts of a tree</mark>: the <mark>root node</mark> is the first test at the top. <mark>Internal nodes</mark> are the later tests. <mark>Branches</mark> are the outcomes of a test. <mark>Leaf nodes</mark> (terminal nodes) hold the final class. A tree with at most two children at each node is a binary tree.</p>
+<p><mark>Steps to build a decision tree</mark> (notes):</p>
+<ol>
+<li><mark>Choose a variable</mark> for the node. Pick the variable that separates the classes best, measured by information gain (below).</li>
+<li><mark>Assign the data to nodes</mark>. Each branch gets the records that have that outcome. Repeat the choice on each child node until no useful split is left.</li>
+<li><mark>Prune the tree</mark>. Remove branches that do not improve accuracy on new data. A pruned tree is smaller and overfits less.</li>
+</ol>
+<p><mark>Measures for choosing a variable</mark>:</p>
+<ul>
+<li><mark>Entropy</mark>: $H(S) = -\sum p_i \log_2 p_i$, where $p_i$ is the share of records in class $i$. Entropy is 0 for a pure node and 1 for a 50-50 split of two classes.</li>
+<li><mark>Information gain</mark>: $IG(S,A) = H(S) - \sum_v \frac{|S_v|}{|S|} H(S_v)$, the drop in entropy when the data is split on variable $A$.</li>
+</ul>
+<div class="ex"><b>Worked example: 9 days, class = go to market</b>
+<div class="tw"><table>
+<tr><th>Day</th><th>Out of shampoo</th><th>Raining</th><th>Go to market</th></tr>
+<tr><td>1</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>2</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+<tr><td>3</td><td>No</td><td>Yes</td><td>No</td></tr>
+<tr><td>4</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>5</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+<tr><td>6</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>7</td><td>No</td><td>No</td><td>No</td></tr>
+<tr><td>8</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+<tr><td>9</td><td>No</td><td>No</td><td>No</td></tr>
+</table></div>
+<div class="step">Entropy of all 9 days: 3 Yes and 6 No. $H(S) = -\frac{3}{9}\log_2\frac{3}{9} - \frac{6}{9}\log_2\frac{6}{9} = 0.9183$</div>
+<div class="step">Split on Out of shampoo. Yes: 5 days (3 Yes, 2 No), entropy $0.9710$. No: 4 days (all No), entropy 0. $IG(S,\text{Shampoo}) = 0.9183 - \frac{5}{9}(0.9710) - \frac{4}{9}(0) = 0.3789$</div>
+<div class="step">Split on Raining. Yes: 3 days (all No), entropy 0. No: 6 days (3 Yes, 3 No), entropy 1. $IG(S,\text{Raining}) = 0.9183 - \frac{3}{9}(0) - \frac{6}{9}(1) = 0.2516$</div>
+<div class="step">Shampoo has the higher gain (0.3789 against 0.2516), so it becomes the root.</div>
+<div class="step">Under Shampoo = Yes, the 5 days split on Raining. Raining = Yes gives days 1 and 6 (both No). Raining = No gives days 2, 5 and 8 (all Yes). Both are pure leaves, so the tree stops. This is the tree in Fig 4.4.</div>
+<span class="ans">New day with shampoo finished and no rain: follow Yes, then No, to the leaf "Go". Answer: go to the market.</span></div>
+<div class="note"><b>Common mistake:</b> reading the notes' algorithm list. The third algorithm is written as "Zero (developed by J.R. Quinlan)". The name is garbled. Quinlan developed ID3, C4.5 and C5.0, and the description (maximise information gain) fits those. CHAID stands for Chi-squared Automatic Interaction Detection; the notes print "Automation".</div>
+<p><mark>Decision tree algorithms</mark> (notes): CART (investigates all kinds of variables, classification and regression); the Quinlan family (maximises information gain); CHAID (for discrete, qualitative variables only).</p>
+<h4>Naive Bayes classifier</h4>
+<p class="hook">Naive Bayes counts how often each attribute value appears in each class, then picks the class with the largest product. <span class="hg">(har class ka score nikaalo, sabse bada jeeta)</span></p>
+<ol>
+<li>Prior of each class: $P(c) = \frac{\text{count of class } c}{N}$.</li>
+<li>For each attribute value $x_i$ of the new record, find $P(x_i \mid c)$ from the counts inside class $c$.</li>
+<li>Score each class: $P(c) \prod_i P(x_i \mid c)$. The "naive" assumption is that the attributes are independent given the class.</li>
+<li>Pick the class with the largest score. Dividing by the sum of the scores gives probabilities.</li>
+</ol>
+<div class="ex"><b>Example on the 9-day table: new day has shampoo finished (Yes) and no rain (No)</b>
+<div class="step">Class Yes (3 days): $P(\text{Yes}) = \frac{3}{9}$, $P(\text{Shampoo}=\text{Yes} \mid \text{Yes}) = \frac{3}{3}$, $P(\text{Raining}=\text{No} \mid \text{Yes}) = \frac{3}{3}$. Score $= \frac{3}{9} \cdot 1 \cdot 1 = 0.3333$</div>
+<div class="step">Class No (6 days): $P(\text{No}) = \frac{6}{9}$, $P(\text{Shampoo}=\text{Yes} \mid \text{No}) = \frac{2}{6}$, $P(\text{Raining}=\text{No} \mid \text{No}) = \frac{3}{6}$. Score $= \frac{6}{9} \cdot \frac{2}{6} \cdot \frac{3}{6} = 0.1111$</div>
+<div class="step">Normalise: $P(\text{Yes} \mid x) = \frac{0.3333}{0.3333 + 0.1111} = 0.75$ and $P(\text{No} \mid x) = 0.25$.</div>
+<span class="ans">Predicted class: Yes (go to the market), with probability 0.75.</span></div>
+<p>If a count is 0, the product becomes 0 for that class. Two fixes: add 1 to every count (Laplace smoothing), or use the m-estimate $\frac{n_c + m p}{n + m}$.</p>
+<h4>Other classifiers (one line each)</h4>
+<ul>
+<li><mark>k-nearest neighbours</mark>: the class is the majority class among the k closest training records.</li>
+<li><mark>Support vector machine</mark>: finds the boundary between classes that keeps the largest margin from the nearest records.</li>
+<li><mark>Random forest</mark>: many decision trees vote on the class.</li>
+<li><mark>Logistic regression</mark>: a classifier with a linear score passed through a sigmoid (see 4.3).</li>
+</ul>
+<h4>Confusion matrix and accuracy</h4>
+<p class="hook">A confusion matrix counts right and wrong predictions for each class, so the errors are visible and not hidden inside one accuracy number.</p>
+<div class="ex"><b>Example (illustrative counts, 100 test records, class Yes = positive)</b>
+<div class="tw"><table>
+<tr><th></th><th>Predicted Yes</th><th>Predicted No</th></tr>
+<tr><td>Actual Yes</td><td>TP = 40</td><td>FN = 10</td></tr>
+<tr><td>Actual No</td><td>FP = 5</td><td>TN = 45</td></tr>
+</table></div>
+<div class="step">Accuracy $= \frac{TP + TN}{TP + TN + FP + FN} = \frac{40 + 45}{100} = 0.85$ (85%)</div>
+<div class="step">Precision $= \frac{TP}{TP + FP} = \frac{40}{45} = 0.889$</div>
+<div class="step">Recall $= \frac{TP}{TP + FN} = \frac{40}{50} = 0.80$</div>
+<div class="step">F1 score $= \frac{2 \cdot \text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}} = 0.842$</div>
+<span class="ans">Accuracy 85%, error rate 15%, precision 88.9%, recall 80%.</span></div>
+<div class="note"><b>Common mistake:</b> measuring accuracy on the training records. The model has seen them, so the score is too high. Measure on the test set or with cross-validation.</div>
+<div class="mn"><b>Mnemonic</b> <b>Split, Train, Predict, Compare, Measure</b> = the five steps of the train and test flow.</div>
+<div class="recall"><b>Quick recall</b> Classifier = labelled data, test set, class output. Tree: root, branches, leaves; choose variable by information gain, assign data, prune. Naive Bayes: prior times likelihoods, largest score wins.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-regress">
+<h3>4.3 Regression</h3>
+<p class="hook">Regression predicts a number. It draws the straight line through the points that makes the total squared error as small as possible. <span class="hg">(number predict karna, sabse kam galti wali line)</span></p>
+<div class="def"><b>Definition:</b> <mark>Regression</mark> is a supervised learning task whose output is a continuous numerical value. <mark>Linear regression</mark> models the output as a straight-line function of the input: $\hat{y} = \beta_0 + \beta_1 x$, where $\beta_0$ is the intercept and $\beta_1$ the coefficient (slope) of the predictor $x$.</div>
+<p>The notes write the same model as $y = b_0 + b x + e$, where $e$ is the residual error. This unit uses $\beta$ for the coefficients, as in the ML notes.</p>
+<ul>
+<li><mark>Residual</mark>: $e_i = y_i - \hat{y}_i$, the observed value minus the predicted value.</li>
+<li><mark>Ordinary least squares (OLS)</mark>: the coefficients are chosen to minimise the sum of squared residuals, $SSE = \sum e_i^2$.</li>
+<li>Coefficients of the least squares line:</li>
+</ul>
+<p>$$\beta_1 = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2} \qquad \beta_0 = \bar{y} - \beta_1 \bar{x}$$</p>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 520 340" width="520">
+<path class="arr" d="M60 260 H500"/>
+<path class="arr" d="M60 260 V30"/>
+<line class="acc" x1="60" y1="179.3" x2="480" y2="47.3"/>
+<circle class="dot" cx="130" cy="186.7" r="5"/>
+<circle class="dot" cx="200" cy="113.3" r="5"/>
+<circle class="dot" cx="270" cy="76.7" r="5"/>
+<circle class="dot" cx="340" cy="113.3" r="5"/>
+<circle class="dot" cx="410" cy="76.7" r="5"/>
+<text class="s" x="130" y="280">1</text>
+<text class="s" x="200" y="280">2</text>
+<text class="s" x="270" y="280">3</text>
+<text class="s" x="340" y="280">4</text>
+<text class="s" x="410" y="280">5</text>
+<text class="s r" x="50" y="190">2</text>
+<text class="s r" x="50" y="117">4</text>
+<text class="s r" x="50" y="44">6</text>
+<text class="s" x="270" y="305">hours studied (x)</text>
+<text class="s l" x="66" y="22">test score (y)</text>
+<text class="b" x="330" y="42">fitted: y = 2.2 + 0.6x</text>
+</svg></div><figcaption><b>Fig 4.5</b> · Five points and the least squares line (computed in the worked example below)</figcaption><p class="draw">✍ Draw it: two axes with arrows, five dots, one straight line that passes near all of them. Mark the line with its equation.</p></figure>
+<div class="ex"><b>Worked example: hours studied (x) and test score (y), 5 students</b>
+<div class="tw"><table>
+<tr><th>$x$</th><th>$y$</th><th>$x-\bar{x}$</th><th>$y-\bar{y}$</th><th>$(x-\bar{x})(y-\bar{y})$</th><th>$(x-\bar{x})^2$</th><th>$\hat{y} = 2.2 + 0.6x$</th><th>$e = y-\hat{y}$</th><th>$e^2$</th></tr>
+<tr><td>1</td><td>2</td><td>-2</td><td>-2</td><td>4</td><td>4</td><td>2.8</td><td>-0.8</td><td>0.64</td></tr>
+<tr><td>2</td><td>4</td><td>-1</td><td>0</td><td>0</td><td>1</td><td>3.4</td><td>0.6</td><td>0.36</td></tr>
+<tr><td>3</td><td>5</td><td>0</td><td>1</td><td>0</td><td>0</td><td>4.0</td><td>1.0</td><td>1.00</td></tr>
+<tr><td>4</td><td>4</td><td>1</td><td>0</td><td>0</td><td>1</td><td>4.6</td><td>-0.6</td><td>0.36</td></tr>
+<tr><td>5</td><td>5</td><td>2</td><td>1</td><td>2</td><td>4</td><td>5.2</td><td>-0.2</td><td>0.04</td></tr>
+<tr><td>Sum</td><td></td><td></td><td></td><td>6</td><td>10</td><td></td><td></td><td>2.40</td></tr>
+</table></div>
+<div class="step">Means: $\bar{x} = 3$, $\bar{y} = 4$.</div>
+<div class="step">$\beta_1 = \frac{6}{10} = 0.6$ and $\beta_0 = 4 - 0.6 \times 3 = 2.2$. Line: $\hat{y} = 2.2 + 0.6x$.</div>
+<div class="step">Sum of squared errors $SSE = 2.40$. Total sum of squares $SST = \sum (y_i - \bar{y})^2 = 6$.</div>
+<div class="step">$R^2 = 1 - \frac{SSE}{SST} = 1 - \frac{2.40}{6} = 0.60$</div>
+<div class="step">$RMSE = \sqrt{\frac{1}{n}\sum e_i^2} = \sqrt{\frac{2.40}{5}} = 0.69$</div>
+<div class="step">Adjusted $R^2 = 1 - (1 - R^2)\frac{n-1}{n-p-1} = 1 - 0.40 \times \frac{4}{3} = 0.47$ (n = 5 records, p = 1 predictor)</div>
+<div class="step">Prediction for x = 6: $\hat{y} = 2.2 + 0.6 \times 6 = 5.8$</div>
+<span class="ans">Line: $\hat{y} = 2.2 + 0.6x$. R² = 0.60, RMSE = 0.69, adjusted R² = 0.47. Prediction for 6 hours: 5.8.</span></div>
+<p><mark>Reading the metrics</mark>: RMSE is in the same unit as y, so 0.69 means the typical error is about 0.7 marks. A lower RMSE is better. Adjusted R² is the share of the variation explained, corrected for the number of predictors; a higher value is better. The notes say both must be computed on new test data, not on the data used to fit the line.</p>
+<h4>Types of regression</h4>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Regression</span><ul>
+<li><span>Simple linear <small>one predictor x</small></span></li>
+<li><span>Multiple linear <small>x1, x2, ... predictors</small></span></li>
+<li><span>Non-linear <small>polynomial, spline</small></span></li>
+<li><span>Penalised <small>ridge, lasso</small></span></li>
+<li><span>Logistic <small>output is a class, not a number</small></span></li>
+</ul></li></ul></div></div><figcaption><b>Fig 4.6</b> · Types of regression named in the class notes</figcaption><p class="draw">✍ Draw it: a root box "Regression" with five child boxes in a row. Put the small grey text under each child.</p></figure>
+<ul>
+<li><mark>Simple linear</mark>: one predictor. The worked example above is this type.</li>
+<li><mark>Multiple linear</mark>: $\hat{y} = \beta_0 + \beta_1 x_1 + \beta_2 x_2$. An <mark>interaction effect</mark> means the effect of $x_1$ depends on the value of $x_2$; the notes give the example of one predictor making another more effective.</li>
+<li><mark>Non-linear</mark> (polynomial, spline): used when the points follow a curve. Check the fit before using a straight line (diagnostics).</li>
+<li><mark>Model selection</mark>: compare models with different predictor sets, using best subsets or stepwise selection, and keep the one with the lowest prediction error.</li>
+<li><mark>Penalised regression</mark>: ridge and lasso add a penalty for large coefficients, which keeps the model simple when there are many predictors.</li>
+<li><mark>Component-based</mark>: principal component regression and partial least squares first summarise correlated predictors into a few new variables, then fit the line on those.</li>
+<li><mark>Logistic regression</mark>: the score $z = \beta_0 + \beta_1 x$ is passed through the sigmoid $\sigma(z) = \frac{1}{1+e^{-z}}$, which gives a value between 0 and 1. Read the value as a probability and assign a class with a cut-off, usually 0.5.</li>
+</ul>
+<h4>Linear and logistic regression</h4>
+<div class="tw"><table>
+<tr><th>Point</th><th>Linear regression</th><th>Logistic regression</th></tr>
+<tr><td>Output</td><td>Continuous number (any real value)</td><td>Probability of a class (between 0 and 1), then a class label</td></tr>
+<tr><td>Function</td><td>Straight line: $\beta_0 + \beta_1 x$</td><td>Sigmoid of a straight-line score: $\sigma(\beta_0 + \beta_1 x)$</td></tr>
+<tr><td>Task type</td><td>Regression</td><td>Classification (despite the name)</td></tr>
+<tr><td>Example</td><td>Predict marks from hours studied</td><td>Predict pass or fail from hours studied</td></tr>
+<tr><td>Fitting method</td><td>Ordinary least squares</td><td>Maximum likelihood (in the usual texts)</td></tr>
+<tr><td>Error measure</td><td>RMSE, adjusted R²</td><td>Accuracy, confusion matrix, log loss</td></tr>
+</table></div>
+<div class="tw"><table>
+<tr><th>Point</th><th>Regression</th><th>Classification</th></tr>
+<tr><td>Output</td><td>Numerical</td><td>Categorical</td></tr>
+<tr><td>Question</td><td>How much? How many?</td><td>Which class?</td></tr>
+<tr><td>Examples</td><td>House price, marks, rainfall</td><td>Spam or not, pass or fail, fraud or not</td></tr>
+<tr><td>Models</td><td>Linear, polynomial, ridge, lasso</td><td>Decision tree, naive Bayes, logistic, k-NN</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> <b>Line for a number, S-curve for a class</b>: linear regression fits a straight line; logistic regression squeezes the line through a sigmoid.</div>
+<div class="note"><b>Common mistake:</b> treating logistic regression as a regression method because of its name. Its output is a class, so it belongs to classification.</div>
+<div class="note"><b>Common mistake:</b> judging the fitted line by R² on the training data alone. Compute RMSE and adjusted R² on new test data, or use k-fold cross-validation (see 4.2).</div>
+<div class="recall"><b>Quick recall</b> $\hat{y} = \beta_0 + \beta_1 x$, $\beta_0 = \bar{y} - \beta_1\bar{x}$, $RMSE = \sqrt{SSE/n}$; logistic = sigmoid of a linear score.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-cluster">
+<h3>4.4 Clustering</h3>
+<p class="hook">Clustering groups records that are similar to each other, with no labels given in advance. The algorithm decides the groups. <span class="hg">(bina label ke similar records ko ek group mein rakhna)</span></p>
+<div class="def"><b>Definition:</b> <mark>Clustering</mark> (cluster analysis) is an unsupervised learning task that divides an unlabelled data set into groups, called <mark>clusters</mark>, so that points in the same cluster are similar and points in different clusters are not. Each cluster gets a cluster ID.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Clustering methods</span><ul>
+<li><span>Partitioning <small>non-overlapping groups, centroid based</small></span><ul><li><span>k-means</span></li><li><span>mean-shift</span></li></ul></li>
+<li><span>Hierarchical <small>tree of merges</small></span><ul><li><span>Agglomerative (bottom-up)</span></li></ul></li>
+<li><span>Density-based <small>dense regions, any shape</small></span><ul><li><span>DBSCAN</span></li></ul></li>
+<li><span>Distribution model-based <small>Gaussian distributions</small></span><ul><li><span>EM with GMM</span></li></ul></li>
+<li><span>Fuzzy <small>soft: membership in several clusters</small></span><ul><li><span>Fuzzy c-means</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 4.7</b> · Clustering methods named in the class notes</figcaption><p class="draw">✍ Draw it: root "Clustering methods" with five child boxes. Under partitioning write k-means and mean-shift, under hierarchical write agglomerative, under the others one algorithm each.</p></figure>
+<ul>
+<li><mark>Hard clustering</mark>: each point belongs to exactly one cluster.</li>
+<li><mark>Soft clustering</mark>: a point can belong to more than one cluster, with a membership degree for each.</li>
+<li>Typical uses named in the notes: market segmentation, social network analysis, image segmentation, anomaly detection, document grouping by topic, identifying cancer cells, grouping species from images, and land use in GIS data. The notes also say that Amazon and Netflix use clustering for recommendations.</li>
+</ul>
+<h4>k-means</h4>
+<p class="hook">k-means chooses k centres, assigns each point to its nearest centre, moves each centre to the mean of its points, and repeats. <span class="hg">(k centre, paas ka centre, mean par shift, repeat)</span></p>
+<div class="def"><b>Definition:</b> <mark>k-means</mark> is a partitioning method. It divides the data into exactly k clusters, where k is given in advance, so that the total squared distance from each point to its cluster centroid is as small as possible.</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Input: data, k, initial centres</div>
+<div class="n">Assign each point to the nearest centre</div>
+<div class="n">Move each centre to the mean of its points</div>
+<div class="n d">Did any point change cluster?</div>
+<div class="n">Yes: go back to the assign step. No: stop</div>
+<div class="n t">Stop: clusters and centres</div>
+</div></div><figcaption><b>Fig 4.8</b> · k-means flowchart</figcaption><p class="draw">✍ Draw it: oval Start, parallelogram Input, boxes for assign and move, diamond for the test, then the loop arrow back to assign, and an oval Stop.</p></figure>
+<ul>
+<li>Distance (Euclidean): $d = \sqrt{\sum (x_i - y_i)^2}$.</li>
+<li>Centre of cluster $j$: $\mu_j = \frac{1}{|C_j|}\sum_{x_i \in C_j} x_i$, the mean of its points.</li>
+<li>Objective (within-cluster sum of squares, WCSS): $J = \sum_{j=1}^{k} \sum_{x_i \in C_j} \lVert x_i - \mu_j \rVert^2$. Each iteration lowers or keeps J.</li>
+<li>Complexity: each iteration computes n times k distances. The notes quote the cost as linear in n.</li>
+<li>Advantages: simple, fast, works on large data.</li>
+<li>Limitations: k must be given; the result depends on the initial centres; outliers pull the centres; it finds round, similar-sized groups only.</li>
+</ul>
+<div class="ex"><b>Worked example (2 iterations, the Q6(b) data of the May 2025 paper)</b>
+<div class="step">Seven records: R1 (1, 1), R2 (1.5, 2), R3 (3, 4), R4 (5, 7), R5 (3.5, 5), R6 (4.5, 5), R7 (3.5, 4.5). k = 2. Initial centres C1 = (1, 1) and C2 = (5, 7).</div>
+<div class="step"><b>Iteration 1: distances</b> (Euclidean, to C1 and to C2)</div>
+<div class="tw"><table>
+<tr><th>Record</th><th>to C1</th><th>to C2</th><th>Cluster</th></tr>
+<tr><td>R1 (1, 1)</td><td>0</td><td>7.211</td><td>C1</td></tr>
+<tr><td>R2 (1.5, 2)</td><td>1.118</td><td>6.103</td><td>C1</td></tr>
+<tr><td>R3 (3, 4)</td><td>3.606</td><td>3.606</td><td>C1 (tie, see note)</td></tr>
+<tr><td>R4 (5, 7)</td><td>7.211</td><td>0</td><td>C2</td></tr>
+<tr><td>R5 (3.5, 5)</td><td>4.717</td><td>2.500</td><td>C2</td></tr>
+<tr><td>R6 (4.5, 5)</td><td>5.315</td><td>2.062</td><td>C2</td></tr>
+<tr><td>R7 (3.5, 4.5)</td><td>4.301</td><td>2.915</td><td>C2</td></tr>
+</table></div>
+<div class="step">New centres: C1 = mean of R1, R2, R3 = (11/6, 7/3) = (1.83, 2.33). C2 = mean of R4 to R7 = (4.125, 5.375).</div>
+<div class="step"><b>Iteration 2: distances to the new centres</b></div>
+<div class="tw"><table>
+<tr><th>Record</th><th>to C1 (1.83, 2.33)</th><th>to C2 (4.125, 5.375)</th><th>Cluster</th></tr>
+<tr><td>R1</td><td>1.572</td><td>5.376</td><td>C1</td></tr>
+<tr><td>R2</td><td>0.471</td><td>4.276</td><td>C1</td></tr>
+<tr><td>R3</td><td>2.034</td><td>1.777</td><td>C2 (moved)</td></tr>
+<tr><td>R4</td><td>5.640</td><td>1.846</td><td>C2</td></tr>
+<tr><td>R5</td><td>3.145</td><td>0.729</td><td>C2</td></tr>
+<tr><td>R6</td><td>3.771</td><td>0.530</td><td>C2</td></tr>
+<tr><td>R7</td><td>2.734</td><td>1.075</td><td>C2</td></tr>
+</table></div>
+<div class="step">New centres: C1 = mean of R1, R2 = (1.25, 1.5). C2 = mean of R3 to R7 = (3.9, 5.1).</div>
+<div class="step">After two iterations: C1 = {R1, R2}, C2 = {R3, R4, R5, R6, R7}, centres (1.25, 1.5) and (3.9, 5.1). A third pass gives the same assignment, so the algorithm stops. WCSS = 0.625 + 7.900 = 8.525.</div>
+<span class="ans">Two iterations give clusters {R1, R2} and {R3 ... R7}. Final centres (1.25, 1.5) and (3.9, 5.1).</span></div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 600 380" width="600">
+<path class="arr" d="M60 300 H500"/>
+<path class="arr" d="M60 300 V30"/>
+<circle class="hi" cx="130" cy="267.5" r="5"/>
+<circle class="hi" cx="165" cy="235" r="5"/>
+<circle cx="270" cy="170" r="5"/>
+<circle cx="410" cy="72.5" r="5"/>
+<circle cx="305" cy="137.5" r="5"/>
+<circle cx="375" cy="137.5" r="5"/>
+<circle cx="305" cy="153.75" r="5"/>
+<path class="acc" d="M141.5 251.25 H153.5 M147.5 245.25 V257.25"/>
+<path class="acc" d="M327 134.25 H339 M333 128.25 V140.25"/>
+<text class="s" x="98" y="272">R1</text>
+<text class="s" x="176" y="230">R2</text>
+<text class="s" x="280" y="165">R3</text>
+<text class="s" x="420" y="67">R4</text>
+<text class="s" x="315" y="132">R5</text>
+<text class="s" x="385" y="132">R6</text>
+<text class="s" x="315" y="158">R7</text>
+<text class="s" x="116" y="248">C1</text>
+<text class="s" x="326" y="116">C2</text>
+<text class="s l" x="66" y="340">filled dot = cluster 1 · plain dot = cluster 2</text>
+<text class="s" x="66" y="360">cross = final centre</text>
+<text class="s r" x="50" y="240">2</text>
+<text class="s r" x="50" y="175">4</text>
+<text class="s r" x="50" y="110">6</text>
+<text class="s r" x="50" y="45">8</text>
+<text class="s" x="130" y="318">1</text>
+<text class="s" x="200" y="318">2</text>
+<text class="s" x="270" y="318">3</text>
+<text class="s" x="340" y="318">4</text>
+<text class="s" x="410" y="318">5</text>
+<text class="b l" x="66" y="30">Records R1 to R7 after two iterations</text>
+</svg></div><figcaption><b>Fig 4.9</b> · The seven records after two iterations: clusters and final centres</figcaption><p class="draw">✍ Draw it: two axes, seven dots at the coordinates in the table, two dots filled for cluster 1, two crosses for the centres (1.25, 1.5) and (3.9, 5.1).</p></figure>
+<div class="note"><b>Common mistake:</b> R3 is exactly the same distance (√13 = 3.606) from both starting centres. Any rule works for a tie; this answer puts R3 in C1 because it is the first centre. Write the rule you used in the exam.</div>
+<div class="note"><b>Common mistake:</b> stopping after one iteration. The question asks for two; the centres change again in the second pass.</div>
+<p><mark>k-means finds k groups that you choose</mark>. It does not discover the true number of groups. The choice of k is a separate question (elbow method, domain knowledge).</p>
+<h4>Hierarchical clustering</h4>
+<p class="hook">Hierarchical clustering starts with every point as its own cluster and merges the two closest clusters again and again, which builds a tree of merges. <span class="hg">(har point alag cluster, phir paas wale merge)</span></p>
+<div class="def"><b>Definition:</b> <mark>Agglomerative hierarchical clustering</mark> is a bottom-up method. Each data point starts as a single cluster, the two closest clusters are merged at each step, and the result is a tree (dendrogram) of merges. The number of clusters is chosen by cutting the tree at a level.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Each point is one cluster</div>
+<div class="n">Merge the two closest clusters</div>
+<div class="n">Update the distances to the new cluster</div>
+<div class="n d">One cluster left or k reached?</div>
+<div class="n hi">Cut the tree at the level wanted</div>
+</div></div><figcaption><b>Fig 4.10</b> · Agglomerative clustering: merge steps, then cut the tree</figcaption><p class="draw">✍ Draw it: five boxes in a row with arrows; the diamond box has the question inside; the last box is shaded.</p></figure>
+<ul>
+<li>No need to fix k before the run. The tree shows the groups at every level.</li>
+<li>Cost: the distance matrix grows with the square of the number of points, so it suits small and medium data.</li>
+<li>Divisive clustering is the top-down opposite: start with one cluster and split it.</li>
+</ul>
+<h4>Other methods (one line each, from the notes)</h4>
+<ul>
+<li><mark>Mean-shift</mark>: moves candidate centres towards the dense areas of the data; no k is needed, but the window size (bandwidth) must be chosen.</li>
+<li><mark>DBSCAN</mark>: dense regions form clusters, sparse points are noise; clusters can have any shape. Struggles with varying densities and high dimensions.</li>
+<li><mark>EM with GMM</mark>: each cluster is a Gaussian distribution; each point gets a probability for each cluster. Can work where k-means fails.</li>
+<li><mark>Fuzzy c-means</mark>: soft clustering; each point has a membership coefficient for each cluster.</li>
+<li><mark>Affinity propagation</mark>: no k needed; points send messages to each other until convergence. Its time complexity is O(N²T), the main drawback in the notes.</li>
+</ul>
+<h4>Clustering and classification</h4>
+<div class="tw"><table>
+<tr><th>Point</th><th>Clustering</th><th>Classification</th></tr>
+<tr><td>Learning type</td><td>Unsupervised (no labels)</td><td>Supervised (labelled data)</td></tr>
+<tr><td>Output</td><td>Cluster IDs that the algorithm creates</td><td>Class labels that are known in advance</td></tr>
+<tr><td>Number of groups</td><td>Chosen by the user (k-means) or by the method</td><td>Fixed by the labels in the training data</td></tr>
+<tr><td>Quality check</td><td>Within-cluster distance (WCSS), meaning of the groups</td><td>Accuracy on test data, confusion matrix</td></tr>
+<tr><td>Example</td><td>Customer segments</td><td>Spam or not spam</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> <b>Pick, Assign, Average, Repeat</b> = k-means: choose k centres, assign points to the nearest, average each cluster to a new centre, repeat until nothing changes.</div>
+<div class="note"><b>Common mistake:</b> thinking k-means finds the natural number of groups. It always returns the k you give it.</div>
+<div class="recall"><b>Quick recall</b> k-means: assign to nearest centre, move centre to the mean, repeat until no change; objective WCSS. Hierarchical: merge the two closest clusters, cut the tree. Clustering has no labels; classification has labels.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-assoc">
+<h3>4.5 Association analysis</h3>
+<p class="hook">Association analysis finds the items that customers buy together, and writes them as rules of the form "if this, then that". <span class="hg">(jo cheezein saath kharidi jaati hain)</span></p>
+<div class="def"><b>Definition:</b> <mark>Association rule mining</mark> finds frequent patterns in a transaction database and expresses them as rules $A \Rightarrow B$, read "if a customer buys $A$ then the customer also buys $B$". $A$ is the <mark>antecedent</mark> (if part), $B$ the <mark>consequent</mark> (then part), and $A$ and $B$ are disjoint sets of items.</div>
+<p><mark>Market basket</mark>: each transaction is the set of items in one bill. The notes use this 5-transaction table, which is also used in the examples below.</p>
+<div class="tw"><table>
+<tr><th>ID</th><th>Items</th></tr>
+<tr><td>1</td><td>{Bread, Milk}</td></tr>
+<tr><td>2</td><td>{Bread, Diapers, Beer, Eggs}</td></tr>
+<tr><td>3</td><td>{Milk, Diapers, Beer, Cola}</td></tr>
+<tr><td>4</td><td>{Bread, Milk, Diapers, Beer}</td></tr>
+<tr><td>5</td><td>{Bread, Milk, Diapers, Cola}</td></tr>
+</table></div>
+<h4>Measures</h4>
+<ul>
+<li><mark>Itemset</mark>: a set of one or more items. A k-itemset has k items.</li>
+<li><mark>Support count</mark>: the number of transactions that contain the itemset.</li>
+<li><mark>Support</mark>: $support(X) = \frac{\text{transactions containing } X}{N}$, where N is the number of transactions.</li>
+<li><mark>Confidence</mark>: $confidence(X \Rightarrow Y) = \frac{support(X \cup Y)}{support(X)}$, the share of transactions with X that also contain Y.</li>
+<li><mark>Lift</mark>: $lift(X \Rightarrow Y) = \frac{confidence(X \Rightarrow Y)}{support(Y)} = \frac{support(X \cup Y)}{support(X) \times support(Y)}$. Lift above 1 means X and Y occur together more often than by chance; 1 means independent; below 1 means X lowers the chance of Y.</li>
+<li><mark>Frequent itemset</mark>: support at or above the minimum support (min_sup).</li>
+<li><mark>Strong rule</mark>: a rule whose support and confidence are both at or above the thresholds.</li>
+</ul>
+<div class="ex"><b>Worked example on the 5 transactions (N = 5)</b>
+<div class="step">Counts: Bread 4, Milk 4, Diapers 4, Beer 3. Bread and Milk together: transactions 1, 4, 5, so count 3.</div>
+<div class="step">Rule Bread gives Milk: support $= \frac{3}{5} = 0.60$. Confidence $= \frac{3/5}{4/5} = \frac{3}{4} = 0.75$. Lift $= \frac{0.60}{0.80 \times 0.80} = 0.9375$.</div>
+<div class="step">Rule Diapers gives Beer: support $= \frac{3}{5} = 0.60$. Confidence $= \frac{3}{4} = 0.75$. Lift $= \frac{0.60}{0.80 \times 0.60} = 1.25$.</div>
+<div class="step">Rule Milk gives Diapers (the notes' exercise): support $0.60$, confidence $0.75$, lift $0.9375$.</div>
+<span class="ans">Diapers gives Beer has lift 1.25, so buying diapers raises the chance of buying beer. Bread gives Milk has lift below 1 (0.94), so it gives no positive association.</span></div>
+<div class="note"><b>Common mistake:</b> the notes print the lift of Bread gives Milk as 0.6/(0.8 x 0.8) = 0.9. The product is 0.64, so the lift is 0.6/0.64 = 0.9375, about 0.94. Write 0.9375 in the exam.</div>
+<div class="note"><b>Common mistake:</b> reversing the antecedent in words. For the notes' rule Computer gives Anti-virus Software, [support 20%, confidence 60%], the second explanation in the notes talks about customers who buy anti-virus software. Confidence is read from the antecedent: 60% of customers who buy a computer also buy anti-virus software.</div>
+<h4>Apriori algorithm</h4>
+<p class="hook">Apriori counts small itemsets first and throws away any itemset with a small subset, so the large candidate sets are never counted. <span class="hg">(chhote set pehle, kamzor set ko aage nahi le jaana)</span></p>
+<div class="def"><b>Apriori property:</b> every subset of a frequent itemset is also frequent. Equivalently, if an itemset is infrequent, every superset of it is infrequent and can be dropped without counting.</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start: transactions, min_sup, min_conf</div>
+<div class="n">Count 1-itemsets; keep those with count at least min_sup</div>
+<div class="n">Make candidate k-itemsets from frequent (k-1)-itemsets</div>
+<div class="n">Drop candidates with an infrequent subset; count the rest</div>
+<div class="n d">Any frequent itemset of size k?</div>
+<div class="n">Yes: k = k + 1, repeat. Then make rules from each frequent itemset</div>
+<div class="n hi">Keep rules with confidence at least min_conf</div>
+</div></div><figcaption><b>Fig 4.11</b> · Apriori: frequent itemsets first, then rules</figcaption><p class="draw">✍ Draw it: oval Start, then boxes for count, candidates, drop-and-count, a diamond for the test with a loop arrow back, then the rule step and a shaded last box.</p></figure>
+<p>The notes call frequent itemset generation the most costly step, because it needs a full scan of the data. Real retail data can run to gigabytes, so the pruning matters.</p>
+<div class="ex"><b>Worked example: exam question (May 2025, Q4(a)), min support 50%, min confidence 50%</b>
+<div class="tw"><table>
+<tr><th>Transaction</th><th>Items</th></tr>
+<tr><td>T100</td><td>A, C, D</td></tr>
+<tr><td>T200</td><td>B, C, E</td></tr>
+<tr><td>T300</td><td>A, B, C, E</td></tr>
+<tr><td>T400</td><td>B, E</td></tr>
+</table></div>
+<div class="step">N = 4. min_sup 50% means a count of at least 2. min_conf 50%.</div>
+<div class="step">Step 1, 1-itemsets: A 2, B 3, C 3, D 1 (dropped), E 3.</div>
+<div class="step">Step 2, 2-itemsets from A, B, C, E: AB 1 (drop), AC 2, AE 1 (drop), BC 2, BE 3, CE 2.</div>
+<div class="step">Step 3, 3-itemsets of A, B, C, E: ABC, ABE, ACE, BCE. Prune before counting any candidate that has an infrequent 2-itemset inside it: ABC (AB infrequent), ABE (AB and AE infrequent), ACE (AE infrequent). Only BCE is left. Its 2-itemsets BC, BE and CE are all frequent, so count it: 2, keep. Four items: none.</div>
+<div class="step">Frequent itemsets: A, B, C, E, AC, BC, BE, CE, BCE.</div>
+<div class="step">Step 4, rules from each frequent itemset. Confidence = support of the whole set divided by support of the antecedent.</div>
+<div class="tw"><table>
+<tr><th>Rule</th><th>Support</th><th>Confidence</th><th>Strong at 50%?</th></tr>
+<tr><td>A gives C</td><td>50%</td><td>2/2 = 100%</td><td>Yes</td></tr>
+<tr><td>C gives A</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>B gives C</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>C gives B</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>B gives E</td><td>75%</td><td>3/3 = 100%</td><td>Yes</td></tr>
+<tr><td>E gives B</td><td>75%</td><td>3/3 = 100%</td><td>Yes</td></tr>
+<tr><td>C gives E</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>E gives C</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>B and C give E</td><td>50%</td><td>2/2 = 100%</td><td>Yes</td></tr>
+<tr><td>B and E give C</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>C and E give B</td><td>50%</td><td>2/2 = 100%</td><td>Yes</td></tr>
+<tr><td>B gives C and E</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>C gives B and E</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+<tr><td>E gives B and C</td><td>50%</td><td>2/3 = 66.7%</td><td>Yes</td></tr>
+</table></div>
+<span class="ans">Frequent itemsets: A, B, C, E, AC, BC, BE, CE, BCE. Fourteen rules, all strong at min_conf 50%. At min_conf 80%, only A gives C, B gives E, E gives B, B and C give E, and C and E give B remain.</span></div>
+<div class="note"><b>Common mistake:</b> counting D as frequent. D appears in one transaction only (count 1 is below 2) and is dropped at step 1.</div>
+<h4>Collaborative filtering</h4>
+<p class="hook">Collaborative filtering predicts what a person will like from what similar people or similar items were liked. <span class="hg">(jinke pasand milte hain, unki pasand)</span></p>
+<div class="def"><b>Definition:</b> <mark>Collaborative filtering</mark> is a recommendation technique that predicts a user's preference for an item from the preferences of other users (user-based) or from the preferences for similar items (item-based).</div>
+<figure class="fig"><div class="canvas"><div class="boxes c2">
+<div class="b"><b>User-based</b>Find users whose past likes match. Recommend what they liked and the target user has not seen.</div>
+<div class="b hi"><b>Item-based</b>Find items that are often liked by the same people. Recommend items similar to what the user already liked.</div>
+</div></div><figcaption><b>Fig 4.12</b> · The two kinds of collaborative filtering named in the notes</figcaption><p class="draw">✍ Draw it: two boxes side by side, one for user-based and one for item-based, each with its one-line rule inside.</p></figure>
+<ul>
+<li>The idea (notes): person A likes oranges, and person B likes oranges. A also likes apples, so B is more likely to like apples than a random person.</li>
+<li>User-based filtering compares the consumption history of users. Item-based filtering compares the history of items.</li>
+<li>Association rules and collaborative filtering both use co-occurrence. Association rules give rules with support and confidence; collaborative filtering gives a predicted preference.</li>
+</ul>
+<h4>Uses of association rules (notes)</h4>
+<ul>
+<li>Changing the store layout according to trends.</li>
+<li>Customer behaviour analysis and catalogue design.</li>
+<li>Cross marketing on online stores, and customised emails with add-on sales.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>S, C, L</b>: Support says how common, Confidence says how reliable, Lift says whether the link is real (above 1).</div>
+<div class="recall"><b>Quick recall</b> support(X) = count(X)/N; confidence(X gives Y) = support(X and Y)/support(X); lift = confidence/support(Y); Apriori prunes any itemset with an infrequent subset.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-graph">
+<h3>4.6 Graph analysis</h3>
+<p class="hook">Graph analysis studies data as nodes and the links between them, such as people and their friendships, or web pages and their links. <span class="hg">(log aur unke rishte, network ka structure)</span></p>
+<div class="def"><b>Definition:</b> A <mark>graph</mark> G = (V, E) is a set of <mark>nodes</mark> (vertices) V joined by <mark>edges</mark> (links) E. <mark>Graph analysis</mark> uses the structure of these links, such as how many edges a node has, how far apart two nodes are, and which nodes form tight groups, to answer questions about the network.</div>
+<p><mark>Graph terms</mark>:</p>
+<ul>
+<li><mark>Directed</mark> edges have a direction (A to B). <mark>Undirected</mark> edges do not.</li>
+<li><mark>Degree</mark> of a node: the number of edges at the node. In a directed graph: in-degree (edges coming in) and out-degree (edges going out).</li>
+<li><mark>Path</mark>: a sequence of edges from one node to another. <mark>Shortest path</mark>: the path with the fewest edges (or the least total weight in a weighted graph).</li>
+</ul>
+<p>Graph analysis answers questions such as: which nodes are most linked, how far apart two nodes are, and which nodes form tight groups. The tasks covered here are degree centrality, shortest path, PageRank and community detection.</p>
+<h4>Example graph</h4>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 520 320" width="520">
+<line class="arr" x1="238.4" y1="86.2" x2="141.6" y2="203.8"/>
+<line class="arr" x1="281.6" y1="86.2" x2="378.4" y2="203.8"/>
+<line class="arr" x1="154" y1="230" x2="366" y2="230"/>
+<path class="arr" d="M415 200 Q400 100 294 50"/>
+<circle class="hi" cx="260" cy="60" r="34"/><text class="b" x="260" y="66">A</text>
+<circle cx="120" cy="230" r="34"/><text class="b" x="120" y="236">B</text>
+<circle cx="400" cy="230" r="34"/><text class="b" x="400" y="236">C</text>
+</svg></div><figcaption><b>Fig 4.13</b> · Directed graph with 3 nodes and 4 edges (A to B, A to C, B to C, C to A), used for the degree and PageRank examples</figcaption><p class="draw">✍ Draw it: three circles, A at the top, B bottom left, C bottom right. Four arrows: A to B, A to C, B to C, and a curved arrow from C back up to A.</p></figure>
+<div class="tw"><table>
+<tr><th>Node</th><th>Out-edges to</th><th>Out-degree C(node)</th><th>In-edges from</th><th>In-degree</th></tr>
+<tr><td>A</td><td>B, C</td><td>2</td><td>C</td><td>1</td></tr>
+<tr><td>B</td><td>C</td><td>1</td><td>A</td><td>1</td></tr>
+<tr><td>C</td><td>A</td><td>1</td><td>A, B</td><td>2</td></tr>
+</table></div>
+<h4>Degree centrality and shortest path</h4>
+<ul>
+<li><mark>Degree centrality</mark>: a node with many links is well connected. For a simple undirected graph, $C_D(v) = \frac{\deg(v)}{n-1}$, where n is the number of nodes. In the example, C has the highest in-degree (2), so it is the most linked-to node.</li>
+<li><mark>Shortest path</mark>: the fewest edges between two nodes. From A to C the shortest path is the single edge A to C (1 edge). The path A to B to C also works but has 2 edges.</li>
+<li>Applications: finding the closest route in a network, the social distance between two people, and the spread of a message in a social network.</li>
+</ul>
+<h4>PageRank</h4>
+<p class="hook">PageRank gives a node a higher score when higher-scored nodes link to it, and splits each node's score among its outgoing links. <span class="hg">(achhe log jo link karein, unka vote zyada)</span></p>
+<div class="def"><b>Definition:</b> <mark>PageRank</mark> is the score of a node computed from the scores of the nodes that link to it. The simple form used here is $PR(A) = (1-d) + d \sum_{T_i} \frac{PR(T_i)}{C(T_i)}$, where the sum runs over the nodes $T_i$ that link to A, $C(T_i)$ is the out-degree of $T_i$, and the damping factor $d$ is usually 0.85.</div>
+<div class="ex"><b>Worked example: the graph of Fig 4.13, d = 0.85, start with PR = 1 for every node</b>
+<div class="step">Links into each node: A is linked from C (out-degree 1). B is linked from A (out-degree 2). C is linked from A (out-degree 2) and B (out-degree 1).</div>
+<div class="step"><b>Iteration 1</b> (every node uses the starting values):</div>
+<div class="step">$PR(A) = 0.15 + 0.85 \times \frac{1}{1} = 1.000$</div>
+<div class="step">$PR(B) = 0.15 + 0.85 \times \frac{1}{2} = 0.575$</div>
+<div class="step">$PR(C) = 0.15 + 0.85 \times \left(\frac{1}{2} + \frac{1}{1}\right) = 1.425$</div>
+<div class="step"><b>Iteration 2</b> (every node uses the iteration 1 values):</div>
+<div class="step">$PR(A) = 0.15 + 0.85 \times \frac{1.425}{1} = 1.361$</div>
+<div class="step">$PR(B) = 0.15 + 0.85 \times \frac{1.000}{2} = 0.575$</div>
+<div class="step">$PR(C) = 0.15 + 0.85 \times \left(\frac{1.000}{2} + \frac{0.575}{1}\right) = 1.064$</div>
+<span class="ans">After 2 iterations: PR(A) = 1.361, PR(B) = 0.575, PR(C) = 1.064. A has the highest score because C, which has a high score, links only to A.</span></div>
+<div class="note"><b>Common mistake:</b> using a new value inside the same iteration. Iteration 2 must use the values from iteration 1 for all nodes, as above.</div>
+<div class="note"><b>Common mistake:</b> mixing forms of PageRank. The simple form above starts with PR = 1 and the scores sum to N (here 3). The textbook form with a 1/N term starts from 1/N and the scores sum to 1. Use the form your course uses and state it.</div>
+<h4>Community detection</h4>
+<figure class="fig"><div class="canvas"><div class="boxes c3">
+<div class="b"><b>Degree centrality</b>Which nodes have the most links? Those are the hubs.</div>
+<div class="b hi"><b>Shortest path</b>What is the fewest-hop route between two nodes?</div>
+<div class="b"><b>Community detection</b>Which groups of nodes are linked to each other much more than to the rest?</div>
+</div></div><figcaption><b>Fig 4.14</b> · Three questions that graph analysis answers</figcaption><p class="draw">✍ Draw it: three boxes side by side, each with its name in bold and its question below.</p></figure>
+<ul>
+<li>A community is a set of nodes with many edges inside it and few edges to the rest. Community detection finds such sets (for example groups of friends in a social network).</li>
+<li>No single community detection algorithm is named here. In the exam, state the idea (dense groups with few links outside them) and do not invent a method name.</li>
+</ul>
+<h4>Tools</h4>
+<ul>
+<li>Google Pregel (2010): a large-scale graph processing system.</li>
+<li>Apache Giraph, Spark GraphX, and Neo4j: graph processing and graph database tools.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>Degree, Distance, Dense groups, Ranking</b> = degree centrality, shortest path, community detection, PageRank.</div>
+<div class="note"><b>Common mistake:</b> reading "degree" as the number of nodes. Degree is the number of edges at one node.</div>
+<div class="recall"><b>Quick recall</b> Node = vertex, edge = link. Degree = edges at a node. Shortest path = fewest edges. PR(A) = (1 - d) + d times the sum of PR(Ti)/C(Ti), d = 0.85, all nodes updated from the previous iteration.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-mrdata">
+<h3>4.7 MapReduce for data analysis</h3>
+<p class="hook">An analysis question becomes a MapReduce job once you decide two things: what the key is and what the value is. <span class="hg">(key kya hai, value kya hai, yahi design hai)</span></p>
+<div class="def"><b>Definition:</b> To run a data analysis in MapReduce, the programmer writes a <mark>mapper</mark> that emits (key, value) pairs for each record, an optional <mark>combiner</mark> that pre-aggregates those pairs on the mapper's node, a <mark>partitioner</mark> that decides which reducer gets each key, and a <mark>reducer</mark> that aggregates all values of one key. The framework does the shuffle and sort between them.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 760 345" width="760">
+<text class="b" x="80" y="30">Split</text><text class="b" x="215" y="30">Map</text><text class="b" x="355" y="30">Combiner</text><text class="b" x="525" y="30">Shuffle and sort</text><text class="b" x="690" y="30">Reduce</text>
+<rect x="20" y="50" width="120" height="80" rx="6"/><text x="80" y="95">deer bear river</text>
+<rect x="20" y="145" width="120" height="80" rx="6"/><text x="80" y="190">car car river</text>
+<rect x="20" y="240" width="120" height="80" rx="6"/><text x="80" y="285">deer car bear</text>
+<rect x="160" y="50" width="110" height="80" rx="6"/><text x="215" y="72">(deer,1)</text><text x="215" y="94">(bear,1)</text><text x="215" y="116">(river,1)</text>
+<rect x="160" y="145" width="110" height="80" rx="6"/><text x="215" y="167">(car,1)</text><text x="215" y="189">(car,1)</text><text x="215" y="211">(river,1)</text>
+<rect x="160" y="240" width="110" height="80" rx="6"/><text x="215" y="262">(deer,1)</text><text x="215" y="284">(car,1)</text><text x="215" y="306">(bear,1)</text>
+<rect x="300" y="50" width="110" height="80" rx="6"/><text x="355" y="72">(bear,1)</text><text x="355" y="94">(deer,1)</text><text x="355" y="116">(river,1)</text>
+<rect x="300" y="145" width="110" height="80" rx="6"/><text x="355" y="167">(car,2)</text><text x="355" y="189">(river,1)</text>
+<rect x="300" y="240" width="110" height="80" rx="6"/><text x="355" y="262">(bear,1)</text><text x="355" y="284">(car,1)</text><text x="355" y="306">(deer,1)</text>
+<rect class="hi" x="440" y="50" width="170" height="270" rx="6"/><text x="525" y="95">bear → [1,1]</text><text x="525" y="160">car → [2,1]</text><text x="525" y="225">deer → [1,1]</text><text x="525" y="290">river → [1,1]</text><text class="s" x="525" y="312">partition: hash(key) mod r</text>
+<rect x="640" y="75" width="100" height="40" rx="6"/><text x="690" y="100">(bear, 2)</text>
+<rect x="640" y="140" width="100" height="40" rx="6"/><text x="690" y="165">(car, 3)</text>
+<rect x="640" y="205" width="100" height="40" rx="6"/><text x="690" y="230">(deer, 2)</text>
+<rect x="640" y="270" width="100" height="40" rx="6"/><text x="690" y="295">(river, 2)</text>
+<path class="arr" d="M140 90 H160"/><path class="arr" d="M140 185 H160"/><path class="arr" d="M140 280 H160"/>
+<path class="arr" d="M270 90 H300"/><path class="arr" d="M270 185 H300"/><path class="arr" d="M270 280 H300"/>
+<path class="arr" d="M410 90 H440"/><path class="arr" d="M410 185 H440"/><path class="arr" d="M410 280 H440"/>
+<path class="arr" d="M610 95 H640"/><path class="arr" d="M610 160 H640"/><path class="arr" d="M610 225 H640"/><path class="arr" d="M610 290 H640"/>
+</svg></div><figcaption><b>Fig 4.15</b> · Word count with a combiner: the same three lines as Fig 1.18, with real keys and values at every stage (9 pairs from the mappers, 8 after the combiner)</figcaption><p class="draw">✍ Draw it: five columns left to right (Split, Map, Combiner, Shuffle and sort, Reduce). Three small boxes in the first three columns, one tall box for shuffle and sort, four small boxes for reduce. Arrows between columns; label the tall box "partition: hash(key) mod r".</p></figure>
+<ul>
+<li><mark>Mapper</mark>: runs once per input record. It emits zero, one or many (key, value) pairs. In word count it emits (word, 1) for every word, so the three lines give 9 pairs.</li>
+<li><mark>Mapper rule</mark>: avoid calling an external database for each record. Many mappers run in parallel, so they all hit that database at once and it becomes the bottleneck.</li>
+<li><mark>Combiner</mark>: a "mini-reducer" that runs on one mapper's output before the shuffle. In Fig 4.15 it cuts 9 pairs to 8 (the mapper for "car car river" sends (car,2) and (river,1) instead of three pairs). <span class="hg">(network par kam data jaata hai)</span></li>
+<li><mark>Combiner rule</mark>: the framework may run it zero, one or many times. The job must give the same answer with or without it.</li>
+<li><mark>Reducer as combiner</mark>: a reducer can be reused as the combiner only when the operation is associative and commutative, such as sum or maximum. A mean is not (see the worked example).</li>
+<li><mark>Partitioner</mark>: decides the reducer for each key. The default is hash(key) mod r, where r is the number of reduce tasks. It looks at the key only and ignores the value.</li>
+<li><mark>Uneven load</mark>: some keys have far more values than others (word frequencies are very skewed), so reducers get unequal work even when the key hash is fair.</li>
+<li><mark>Shuffle and sort</mark>: all values of one key are brought to one reducer, and keys arrive sorted. The order of the values for one key is not guaranteed.</li>
+<li><mark>Reducer</mark>: called once per key with the key and an iterator over its values. It emits zero or more pairs, and the output key may differ from the input key in Hadoop.</li>
+<li><mark>Output</mark>: each reducer writes one file to HDFS, so r reducers give r output files.</li>
+</ul>
+<h4>How common analysis tasks map to MapReduce</h4>
+<div class="tw"><table>
+<tr><th>Analysis task</th><th>Mapper emits</th><th>Reducer does</th><th>Reducers needed?</th></tr>
+<tr><td>Counting or summing (word count, sales per store)</td><td>(item, 1) or (item, amount)</td><td>Sum the values of each key</td><td>Yes</td></tr>
+<tr><td>Searching or filtering (find the log lines with an error code)</td><td>Only the matching records</td><td>Nothing; output goes straight to HDFS</td><td>No (map-only job)</td></tr>
+<tr><td>Sorting records by a field</td><td>(field value, whole record)</td><td>Identity: write each value out</td><td>Yes (the shuffle does the sort)</td></tr>
+<tr><td>Join of two tables on a column</td><td>(join column, record tagged with its table)</td><td>Pair records of the two tables that share a key</td><td>Yes (reduce-side join)</td></tr>
+</table></div>
+<ul>
+<li><mark>Secondary sort</mark>: Hadoop sorts by key only. To get the values of one key in order (for example, sensor readings by time), move part of the value into a composite key (sensor id, time). Sort by both parts, partition by the sensor id only, and group by the sensor id only. <span class="hg">(value ko key mein daalo)</span></li>
+<li><mark>Compression</mark>: it trades CPU time for less disk and network traffic. In an inverted index, the document ids in a posting list are stored as d-gaps (differences between neighbouring ids), and Golomb or gamma codes store those small numbers in few bits.</li>
+</ul>
+<div class="ex"><b>Example</b> Average of values per key, with and without a combiner. Key "A" has values 2 and 4 in one mapper, and key "A" has value 6 in another mapper.
+<div class="step">Wrong: combiner averages each mapper. Mapper 1 gives mean (2 + 4) / 2 = 3. Mapper 2 gives mean 6 / 1 = 6.</div>
+<div class="step">Reducer averages the two means: (3 + 6) / 2 = 4.5.</div>
+<div class="step">True mean of all three values: (2 + 4 + 6) / 3 = 4.</div>
+<div class="step">Right: the combiner emits (sum, count) pairs. Mapper 1 gives (6, 2), mapper 2 gives (6, 1). Reducer computes (6 + 6) / (2 + 1) = 4.</div>
+<span class="ans">Mean with a combiner = 4.0 only when the combiner passes on (sum, count), not the mean.</span></div>
+<div class="mn"><b>Mnemonic</b> <b>M C P S R</b> = "<b>M</b>y <b>C</b>ute <b>P</b>et <b>S</b>leeps <b>R</b>ight": Map, Combine, Partition, Shuffle and sort, Reduce.</div>
+<div class="note"><b>Common mistake:</b> A combiner that outputs averages gives a wrong answer (4.5 instead of 4 above). Pass (sum, count) and divide once in the reducer.</div>
+<div class="recall"><b>Quick recall</b> Mapper emits pairs; combiner is an optional local reducer; partitioner = hash(key) mod r; shuffle and sort groups by key; reducer gets (key, values); counting needs a reducer, filtering does not.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u4-workflow">
+<h3>4.8 MapReduce workflows</h3>
+<p class="hook">One MapReduce job makes one pass over the data. Many analysis tasks need several passes, so the output of one job becomes the input of the next. <span class="hg">(ek job kaafi nahi, jobs ki line lagao)</span></p>
+<div class="def"><b>Definition:</b> A <mark>MapReduce workflow</mark> is a set of MapReduce jobs in which the output directory of one job is the input directory of another. The jobs form a <mark>chain</mark> (one after another) or a <mark>directed acyclic graph (DAG)</mark> (some jobs depend on several earlier jobs), and each job starts only after the jobs it depends on have finished.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Job 1<small>word count (Fig 1.18)</small></div><div class="ar">HDFS dir</div><div class="n">Job 2<small>invert, sort by count</small></div><div class="ar">HDFS dir</div><div class="n">Job 3<small>map-only filter, more than 2</small></div><div class="n hi">Final output</div>
+</div></div><figcaption><b>Fig 4.16</b> · A linear workflow: three jobs in a chain, each reading the HDFS output of the one before</figcaption><p class="draw">✍ Draw it: four boxes in a row joined by arrows; label each arrow "HDFS dir"; shade the last box.</p></figure>
+<ul>
+<li><mark>Why chain jobs</mark>: each job reads its whole input from HDFS and writes its whole output back to HDFS. A pipeline of several steps, or an iterative algorithm, needs one job per step.</li>
+<li><mark>Linear chain</mark>: job 2 starts when job 1 finishes. Fig 4.16 is a chain.</li>
+<li><mark>DAG</mark>: jobs that do not depend on each other run in parallel. A job waits for all of its parents. Fig 4.17 has two parallel jobs and one job that waits for both.</li>
+<li><mark>Driver program</mark>: an ordinary Java program (not a MapReduce job) that submits the jobs, reads a result, decides whether to run again, and repeats. Iterative graph algorithms such as parallel breadth-first search use this pattern.</li>
+<li><mark>Counters</mark>: a Hadoop counter counts events during a job, for example the number of nodes whose distance is still unknown. The driver reads the final value and stops the loop when it is zero.</li>
+<li><mark>JobControl</mark>: a Hadoop library class that holds a group of jobs with their dependencies and submits each job once its dependencies have succeeded.</li>
+<li><mark>ChainMapper and ChainReducer</mark>: let one map task run several mapper functions one after another (ChainMapper), or one reducer followed by mapper functions (ChainReducer). The intermediate data stays inside the task, so no extra HDFS write is needed between the steps.</li>
+<li><mark>Apache Oozie</mark>: a workflow scheduler for Hadoop jobs. A <b>workflow</b> is a DAG of <b>action nodes</b> (a MapReduce job, a Hive or Pig job, a shell step) and <b>control nodes</b> (start, end, fork, join, decision, kill). A <b>coordinator</b> starts a workflow on a time schedule or when its input data arrives.</li>
+</ul>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 600 210" width="600">
+<rect x="40" y="20" width="220" height="56" rx="6"/><text x="150" y="53">Job A: visits per page</text>
+<rect x="340" y="20" width="220" height="56" rx="6"/><text x="450" y="53">Job B: read page names</text>
+<rect class="hi" x="190" y="130" width="220" height="56" rx="6"/><text x="300" y="163">Job C: join the two</text>
+<path class="arr" d="M150 76 L250 130"/><path class="arr" d="M450 76 L350 130"/>
+</svg></div><figcaption><b>Fig 4.17</b> · A DAG workflow: jobs A and B have no dependency and can run in parallel; job C starts only after both finish</figcaption><p class="draw">✍ Draw it: two boxes on top side by side, one box centred below, arrows from both top boxes down into the bottom box.</p></figure>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Coordinator<small>when to run: daily time or data arrival</small></div><div class="ar">starts</div><div class="n">Workflow<small>DAG of action and control nodes</small></div><div class="ar">runs</div><div class="n hi">Action<small>MapReduce, Hive, Pig or shell</small></div>
+</div></div><figcaption><b>Fig 4.18</b> · Oozie layers: the coordinator decides when, the workflow decides what runs in which order</figcaption><p class="draw">✍ Draw it: three boxes in a row, labelled arrows between them; the middle box is the workflow.</p></figure>
+<div class="ex"><b>Example</b> Three-job workflow on the three lines of Fig 1.18 ("deer bear river", "car car river", "deer car bear").
+<div class="step">Job 1 (word count): output bear 2, car 3, deer 2, river 2.</div>
+<div class="step">Job 2 (invert): the mapper emits (count, word), for example (2, bear). Shuffle and sort uses the count as key, in ascending order. Key 2 gets the values [bear, deer, river] (order not guaranteed), key 3 gets [car]. Output: (2, bear), (2, deer), (2, river), (3, car).</div>
+<div class="step">Job 3 (map-only filter): the mapper keeps only lines whose count is more than 2. There is no reducer, so each mapper writes its output directly.</div>
+<span class="ans">Final output: 3 car. Job 2 sorts ascending by default; a descending sort needs a custom sort comparator.</span></div>
+<div class="note"><b>Common mistake:</b> A MapReduce workflow is a DAG, never a loop. An iterative algorithm runs the same jobs again from the driver program; the jobs themselves do not form a cycle.</div>
+<div class="mn"><b>Mnemonic</b> <b>W</b> = <b>What</b> runs and in which order (workflow). <b>C</b> = <b>When</b> it runs (coordinator).</div>
+<div class="recall"><b>Quick recall</b> Chain = one job after another; DAG = parallel jobs joined by dependencies; JobControl submits dependent jobs; ChainMapper keeps several map steps in one task; Oozie: workflow (DAG of actions and control nodes) plus coordinator (schedule or data trigger).</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u4-anatomy">
+<h3>4.9 Anatomy of a MapReduce job run</h3>
+<p class="hook">One call, <code>waitForCompletion()</code> or <code>submit()</code>, starts a long chain of steps on the cluster. Five parties do the work. <span class="hg">(client, ResourceManager, NodeManagers, application master, HDFS)</span></p>
+<div class="def"><b>Definition:</b> The <mark>anatomy of a MapReduce job run</mark> is the sequence of steps, on YARN (MapReduce 2), from job submission to job completion. The steps are carried out by the <mark>client</mark>, the YARN <mark>ResourceManager</mark>, the <mark>NodeManagers</mark>, the <mark>MapReduce application master</mark> and the distributed file system (HDFS).</div>
+<figure class="fig"><div class="canvas"><div class="boxes c3">
+<div class="b"><b>Client</b>submits the job</div>
+<div class="b hi"><b>ResourceManager</b>allocates containers</div>
+<div class="b"><b>NodeManagers</b>launch and watch containers</div>
+<div class="b"><b>MRAppMaster</b>runs one job</div>
+<div class="b"><b>HDFS</b>shared job files</div>
+</div></div><figcaption><b>Fig 4.19</b> · The five independent entities in a MapReduce job run on YARN</figcaption><p class="draw">✍ Draw it: five boxes (three in the top row, two below), each with a one-line role; the ResourceManager box shaded.</p></figure>
+<ul>
+<li><mark>Client</mark>: calls submit(), which creates the JobSubmitter and runs the submission steps.</li>
+<li><mark>ResourceManager</mark>: the YARN master. Its scheduler allocates containers across the cluster.</li>
+<li><mark>NodeManagers</mark>: one per worker node. They launch the containers they are given and watch them.</li>
+<li><mark>MRAppMaster</mark>: the MapReduce application master. It runs inside a container and coordinates the tasks of one job.</li>
+<li><mark>HDFS</mark>: holds the job JAR, the configuration, the input splits and the final output.</li>
+</ul>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 760 400" width="760">
+<rect x="20" y="30" width="160" height="60" rx="6"/><text class="b" x="100" y="54">Client</text><text class="s" x="100" y="74">1 call submit()</text>
+<rect x="400" y="30" width="180" height="60" rx="6"/><text class="b" x="490" y="54">ResourceManager</text><text class="s" x="490" y="74">8 allocates containers</text>
+<rect x="20" y="300" width="160" height="60" rx="6"/><text class="b" x="100" y="324">HDFS</text><text class="s" x="100" y="344">shared files</text>
+<rect x="280" y="170" width="200" height="80" rx="6"/><text class="b" x="380" y="204">MRAppMaster</text><text class="s" x="380" y="224">in NodeManager 1</text>
+<rect class="hi" x="480" y="290" width="260" height="80" rx="6"/><text class="b" x="610" y="324">YarnChild (task JVM)</text><text class="s" x="610" y="344">9b launch, 11 run task</text>
+<path class="arr" d="M180 45 H400"/><text class="s" x="290" y="38">2 get new application ID</text>
+<path class="arr" d="M180 70 H400"/><text class="s" x="290" y="88">4 submit application</text>
+<path class="arr" d="M100 90 V300"/><text class="l" x="110" y="190">3 copy job resources</text>
+<path class="arr" d="M470 90 V170"/><text class="r" x="460" y="135">5a start container</text>
+<path class="arr" d="M480 215 L560 290"/><text class="l" x="570" y="255">9a start container</text>
+<path class="arr" d="M480 340 H180"/><text class="s" x="330" y="332">10 retrieve job resources</text>
+</svg></div><figcaption><b>Fig 4.20</b> · Anatomy of a job run on YARN with the numbered steps. Steps 5b, 6 and 7 happen inside NodeManager 1 and the application master; step 8 is shown on the ResourceManager box.</figcaption><p class="draw">✍ Draw it: five boxes (Client top left, ResourceManager top right, MRAppMaster in the middle, YarnChild bottom right, HDFS bottom left). Number the arrows in order: 2, 4 and 3 from the client, 5a from the ResourceManager, 9a to YarnChild, 10 back to HDFS.</p></figure>
+<h4>The numbered steps</h4>
+<ol>
+<li><mark>Job submission</mark> (client side). <code>submit()</code> creates a JobSubmitter. It asks the ResourceManager for a new application ID (used as the job ID), checks the output specification (the output directory must not exist, or the job is refused), computes the input splits (a missing input path refuses the job), copies the job JAR, the configuration and the splits to a directory in HDFS named after the job ID, and then calls submitApplication().</li>
+<li><mark>Job initialisation</mark>. The scheduler allocates a container for the application master. The NodeManager launches the MRAppMaster there. The application master creates bookkeeping objects to track progress, reads the input splits from HDFS, creates one map task per split, and creates the number of reduce tasks set by <code>mapreduce.job.reduces</code>. A small job may run as an <mark>uber task</mark>, inside the application master's own JVM, with no containers for its tasks.</li>
+<li><mark>Task assignment</mark>. For a job that is not an uber task, the application master asks the ResourceManager for containers. Map requests come first and have higher priority, because every map must finish before the reduce sort can complete. Reduce requests are made only after 5 percent of the map tasks have finished. With 200 map tasks, the reduce requests start after 10 maps finish.</li>
+<li><mark>Task execution</mark>. The application master starts a container through the NodeManager. The task runs in a Java program whose main class is YarnChild, in its own JVM. Before it runs the task, YarnChild localises the job configuration, the JAR and any distributed-cache files, and then runs the map or the reduce task.</li>
+<li><mark>Progress and status</mark>. The task sends its progress to the application master. <code>waitForCompletion()</code> polls the job once per second and prints the progress if it has changed.</li>
+<li><mark>Completion</mark>. When the last task reports success, the application master marks the job successful and cleans up its working state. The client prints the job counters.</li>
+</ol>
+<h4>Shuffle and sort inside the job run</h4>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Map function emits pairs</div>
+<div class="n">Spill to local disk<small>buffer full: partition and sort by key; combiner may run here</small></div>
+<div class="n">Merge on the map node<small>spill files into one sorted, partitioned output</small></div>
+<div class="n hi">Copy to reducers<small>each reducer fetches its partition from every map</small></div>
+<div class="n">Merge on the reduce node<small>sorted segments merged in key order</small></div>
+<div class="n t">Reduce function runs once per key</div>
+</div></div><figcaption><b>Fig 4.21</b> · Shuffle and sort in a job run: map side (spill, merge) and reduce side (copy, merge)</figcaption><p class="draw">✍ Draw it: six boxes top to bottom with arrows; ovals for the first and last; the copy box shaded.</p></figure>
+<ul>
+<li><mark>Map side</mark>: the map output goes into a memory buffer. When the buffer fills, it is written to disk as a spill. Each spill is partitioned by reducer and sorted by key. The spills are then merged into one sorted output file on the map node's local disk.</li>
+<li><mark>Reduce side</mark>: each reducer copies its own partition from the output of every map task. Copying starts as each map finishes. The copied pieces are merged so that keys are in sorted order, and the reduce function is called once for each key.</li>
+</ul>
+<h4>Failures in a job run</h4>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">A task attempt fails</div>
+<div class="n">Framework starts a new attempt<small>on another node, same input split</small></div>
+<div class="n d">Has the attempt count reached 4?</div>
+<div class="n hi">Yes: the job is marked failed<small>no: the next attempt runs</small></div>
+<div class="n t">Client sees the error</div>
+</div></div><figcaption><b>Fig 4.22</b> · What happens when a task fails: retry up to 4 attempts, then the job fails</figcaption><p class="draw">✍ Draw it: an oval, a box, a diamond, a shaded box, an oval, with arrows; write "no" beside the arrow that goes back to the box.</p></figure>
+<ul>
+<li><mark>Task failure</mark>: the task is retried. The default maximum is 4 attempts for one task; if the last attempt fails, the job fails.</li>
+<li><mark>NodeManager failure</mark>: the ResourceManager stops getting heartbeats from it, and its containers are treated as lost. Map output lives on the failed node's local disk, so completed maps whose output is still needed must run again.</li>
+<li><mark>Application master or ResourceManager failure</mark>: the framework recovers from both.</li>
+</ul>
+<div class="ex"><b>Example</b> Reduce start rule for a job with 200 map tasks.
+<div class="step">Threshold: 5 percent of 200 = 0.05 x 200 = 10.</div>
+<div class="step">The reduce requests are made after 10 map tasks have completed.</div>
+<span class="ans">Reduce requests start after 10 of the 200 maps finish.</span></div>
+<div class="note"><b>Common mistake:</b> A common wrong fix for a failed task is "checkpointing". A MapReduce task is not checkpointed. A failed task is rerun from its input split, and HDFS replication protects the input data.</div>
+<div class="mn"><b>Mnemonic</b> <b>CRNAH</b> = "<b>C</b>ricket <b>R</b>ing <b>N</b>eeds <b>A</b>djusted <b>H</b>elmets": Client, ResourceManager, NodeManagers, Application master, HDFS.</div>
+<div class="recall"><b>Quick recall</b> Submit: application ID, checks, splits, copy to HDFS, submitApplication. Initialise: AM creates tasks. Assign: maps first, reduces after 5 percent of maps. Execute: YarnChild in its own JVM. Failure: 4 attempts, then the job fails.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u4-classic">
+<h3>4.10 Classic MapReduce (MapReduce 1)</h3>
+<p class="hook">In Hadoop 1 one daemon, the JobTracker, managed the cluster's resources and every job on it. YARN later split that work. <span class="hg">(pehle ek boss sab sambhalta tha)</span></p>
+<div class="def"><b>Definition:</b> <mark>Classic MapReduce</mark> (MapReduce 1) is the Hadoop 1 architecture in which one <mark>JobTracker</mark> schedules and monitors all MapReduce jobs, and <mark>TaskTrackers</mark> on the worker nodes run the map and reduce tasks in fixed <mark>slots</mark>, reporting to the JobTracker through periodic <mark>heartbeats</mark>.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">JobTracker (one per cluster)</span><ul>
+<li><span>TaskTracker 1 (map and reduce slots)</span><ul><li><span>child JVM: map task</span></li><li><span>child JVM: reduce task</span></li></ul></li>
+<li><span>TaskTracker 2 (map and reduce slots)</span><ul><li><span>child JVM: map task</span></li><li><span>child JVM: reduce task</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 4.23</b> · Classic MapReduce architecture: one JobTracker, worker TaskTrackers, and a child JVM for each running task</figcaption><p class="draw">✍ Draw it: one root box at the top, two worker boxes below it, each worker with two child boxes (one map, one reduce).</p></figure>
+<ul>
+<li><mark>JobTracker</mark>: the single master. It accepts jobs, splits each job into tasks, chooses which task goes to which free slot, and tracks progress.</li>
+<li><mark>TaskTracker</mark>: a worker daemon on each node. It has a fixed number of map slots and reduce slots set by configuration. It runs each task in a separate child JVM.</li>
+<li><mark>Heartbeat</mark>: each TaskTracker sends the JobTracker a message at regular intervals. The message reports the TaskTracker is alive and its free slots, and the reply can carry new tasks. The JobTracker learns about free slots only through heartbeats.</li>
+<li><mark>Slot limit</mark>: a node with 2 map slots runs at most 2 map tasks at once, even if its CPU is idle. This is the main weakness of the slot model.</li>
+<li><mark>Client</mark>: the job client submits the job, copies the job JAR and configuration to HDFS, and polls the JobTracker for progress.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Client submits the job to the JobTracker</div>
+<div class="n">JobTracker creates the job<small>splits it into map and reduce tasks; queues it</small></div>
+<div class="n">TaskTracker sends a heartbeat<small>says it has free map or reduce slots</small></div>
+<div class="n hi">JobTracker replies with a task<small>a map task near its input block is preferred</small></div>
+<div class="n">TaskTracker starts the task<small>copies job JAR and config, starts a child JVM</small></div>
+<div class="n">Progress goes up the chain<small>child to TaskTracker to JobTracker, by heartbeat</small></div>
+<div class="n t">JobTracker marks the job complete</div>
+</div></div><figcaption><b>Fig 4.24</b> · Classic job run: submission, initialisation, task assignment by heartbeat, task execution, progress and completion</figcaption><p class="draw">✍ Draw it: seven boxes top to bottom with arrows; ovals for the first and last; the reply box shaded.</p></figure>
+<div class="ex"><b>Example</b> A hypothetical cluster of 10 nodes, each with 2 map slots. A job has 100 input splits.
+<div class="step">Concurrent map slots = 10 x 2 = 20.</div>
+<div class="step">Number of waves = 100 / 20 = 5. Each wave runs 20 map tasks, and the job needs 5 waves.</div>
+<span class="ans">With 20 map slots, 100 splits need 5 waves of map tasks.</span></div>
+<figure class="fig"><div class="canvas"><div class="boxes c3">
+<div class="b hi"><b>Task failure</b>the child JVM dies or hangs; the attempt is rerun, up to 4 attempts, then the job fails</div>
+<div class="b"><b>TaskTracker failure</b>heartbeats stop; the JobTracker removes it and reruns its unfinished tasks elsewhere, including completed map output stored on its disk</div>
+<div class="b"><b>JobTracker failure</b>single point of failure; all running jobs fail</div>
+</div></div><figcaption><b>Fig 4.25</b> · The three kinds of failure in classic MapReduce, and what happens in each</figcaption><p class="draw">✍ Draw it: three boxes in a row, each with a bold title and one line of effect; shade the JobTracker box.</p></figure>
+<div class="tw"><table>
+<tr><th>Point</th><th>Classic MapReduce (MapReduce 1)</th><th>YARN (MapReduce 2)</th></tr>
+<tr><td>Master daemons</td><td>JobTracker does both resource and job management</td><td>ResourceManager manages resources; one application master per job manages that job</td></tr>
+<tr><td>Unit of resource</td><td>Fixed map and reduce slots per TaskTracker</td><td>Containers sized to the request</td></tr>
+<tr><td>Failure of the master</td><td>JobTracker failure: all running jobs fail</td><td>Application master failure affects only its own job; the framework recovers</td></tr>
+<tr><td>Other frameworks</td><td>MapReduce only</td><td>Other frameworks can share the same cluster</td></tr>
+<tr><td>Scale limit</td><td>One JobTracker does all the scheduling and monitoring, so it becomes the bottleneck</td><td>The work is split between the ResourceManager and the per-job application masters</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> "<b>Boss plans, workers do, workers say I am alive</b>": the JobTracker plans, the TaskTrackers run tasks, and heartbeats prove they are alive.</div>
+<div class="note"><b>Common mistake:</b> The MapReduce programming model (map, shuffle and sort, reduce) is the same in MapReduce 1 and in YARN. Only the cluster management changed.</div>
+<div class="recall"><b>Quick recall</b> JobTracker = one master for all jobs; TaskTracker = worker with fixed slots; heartbeat carries free slots and new tasks; slots are the weakness; JobTracker failure fails all running jobs; YARN moves resource work to the ResourceManager.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u4-short">
+<h3>4.11 Short answers (1.5 marks)</h3>
+<dl class="sa">
+<dt>1. Define data analysis.</dt><dd>Inspecting, cleaning, transforming and modelling data to answer a question and support a decision. Steps: acquire, prepare, analyse, report, act.</dd>
+<dt>2. Name the four types of analytics.</dt><dd>Descriptive (what happened), diagnostic (why it happened), predictive (what will happen), prescriptive (what should be done).</dd>
+<dt>3. Differentiate supervised and unsupervised learning.</dt><dd>Supervised learning uses labelled data to predict a label or number (classification, regression). Unsupervised learning uses unlabelled data to find structure (clustering, association rules). Reinforcement learning learns from feedback in an environment.</dd>
+<dt>4. Define classification. How does it differ from regression?</dt><dd>Classification is supervised learning whose output is a category, built from labelled records. Regression is supervised learning whose output is a number, for example marks or price.</dd>
+<dt>5. List the three steps of building a decision tree (notes).</dt><dd>1. Choose a variable for the node (highest information gain). 2. Assign the data to the child nodes and repeat. 3. Prune the tree to remove branches that do not help on new data.</dd>
+<dt>6. Write the formulas for entropy and information gain.</dt><dd>$H(S) = -\sum p_i \log_2 p_i$ and $IG(S,A) = H(S) - \sum_v \frac{|S_v|}{|S|} H(S_v)$. Entropy is 0 for a pure node; information gain is the drop in entropy after a split.</dd>
+<dt>7. What is a confusion matrix? Give the accuracy formula.</dt><dd>A table of actual against predicted classes, with counts TP, FN, FP and TN. $Accuracy = \frac{TP+TN}{TP+TN+FP+FN}$. Measure it on test records, not training records.</dd>
+<dt>8. Write the least squares formulas for simple linear regression.</dt><dd>$\hat{y} = \beta_0 + \beta_1 x$, $\beta_1 = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2}$, $\beta_0 = \bar{y} - \beta_1 \bar{x}$. The line minimises the sum of squared residuals.</dd>
+<dt>9. Differentiate linear and logistic regression.</dt><dd>Linear regression outputs any real number from a straight line. Logistic regression passes a linear score through the sigmoid, giving a probability between 0 and 1, and is used for classification.</dd>
+<dt>10. Describe the k-means algorithm in steps.</dt><dd>Choose k and initial centres; assign each point to the nearest centre; move each centre to the mean of its points; repeat until no point changes cluster. It minimises the within-cluster sum of squares.</dd>
+<dt>11. Differentiate clustering and classification.</dt><dd>Clustering is unsupervised: it creates groups from unlabelled data. Classification is supervised: it assigns records to known classes learned from labelled data.</dd>
+<dt>12. Define support, confidence and lift of a rule X gives Y.</dt><dd>Support is the share of transactions containing X and Y. Confidence is support(X and Y) divided by support(X). Lift is confidence divided by support(Y): above 1 means a positive association, 1 means independence, below 1 a negative one.</dd>
+<dt>13. What is the Apriori property?</dt><dd>Every subset of a frequent itemset is frequent. An itemset with an infrequent subset is dropped without counting, which cuts the search.</dd>
+<dt>14. Write the simple PageRank formula used in this unit.</dt><dd>$PR(A) = (1-d) + d\sum_{T_i} \frac{PR(T_i)}{C(T_i)}$, where $T_i$ link to A, $C(T_i)$ is the out-degree of $T_i$, and $d$ is usually 0.85.</dd>
+<dt>15. What is the role of the combiner in MapReduce?</dt><dd>An optional local reducer that runs on one mapper's output before the shuffle. It cuts the number of pairs sent over the network. It may run zero, one or many times, so the result must not depend on it.</dd>
+<dt>16. What is the default partitioner, and what does it use?</dt><dd>The hash partitioner: partition = hash(key) mod r, where r is the number of reduce tasks. It uses the key only; the value is ignored.</dd>
+<dt>17. What does shuffle and sort do?</dt><dd>It moves each mapper's output to the reducers, groups all values of one key together, and sorts the keys. The values of one key are not sorted by default.</dd>
+<dt>18. What arguments does the reducer receive, and what does it emit?</dt><dd>A key and an iterator over all values for that key. It emits zero or more (key, value) pairs, written to HDFS, one file per reducer.</dd>
+<dt>19. When is a reducer also usable as a combiner?</dt><dd>When the operation is associative and commutative, such as sum or maximum. A mean is not: the combiner must pass on (sum, count) instead.</dd>
+<dt>20. What is a map-only job, and when is it used?</dt><dd>A job with zero reducers. The mapper output is written directly to HDFS, one file per mapper (there is no shuffle, sort or reduce). Used for filtering or searching, where no aggregation is needed.</dd>
+<dt>21. What is secondary sorting, and how is it done in Hadoop?</dt><dd>Sorting the values of one key. Hadoop has no built-in value sort, so the value is moved into a composite key (for example sensor id and time). Sort by both parts, partition and group by the first part only.</dd>
+<dt>22. What is a MapReduce workflow?</dt><dd>A set of MapReduce jobs where one job's output directory is the next job's input. Arranged as a chain (one after another) or a DAG (jobs with dependencies, some in parallel).</dd>
+<dt>23. What do ChainMapper and ChainReducer do?</dt><dd>ChainMapper runs several mapper functions one after another in one map task. ChainReducer runs one reducer followed by mapper functions. The data between the steps stays inside the task.</dd>
+<dt>24. What are the workflow and the coordinator in Apache Oozie?</dt><dd>The workflow is a DAG of action nodes (MapReduce, Hive, Pig, shell) and control nodes (start, end, fork, join, decision, kill). The coordinator starts a workflow on a time schedule or when input data arrives.</dd>
+<dt>25. Name the five entities in a MapReduce job run on YARN.</dt><dd>Client, YARN ResourceManager, YARN NodeManagers, the MapReduce application master (MRAppMaster), and HDFS.</dd>
+<dt>26. When are reduce tasks requested during task assignment?</dt><dd>Map requests come first, with higher priority. Reduce requests are made only after 5 percent of the map tasks have completed.</dd>
+<dt>27. How many times is a failed task attempted by default, and what happens then?</dt><dd>Up to 4 attempts. If the last attempt fails, the job fails.</dd>
+<dt>28. What is the role of the JobTracker in classic MapReduce?</dt><dd>The single master. It accepts jobs, splits them into tasks, assigns tasks to free slots on TaskTrackers, and tracks progress. A JobTracker failure makes all running jobs fail.</dd>
+</dl>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-long">
+<h3>4.12 Long-answer frames (15 marks)</h3>
+
+<h4>Q1. Explain the four types of analytics and differentiate supervised from unsupervised learning, with examples. (15 marks, topic 4.1)</h4>
+<ol>
+<li>Definition: data analysis inspects, cleans, models data and supports a decision.</li>
+<li>Five steps: acquire, prepare, analyse, report, act.</li>
+<li>Draw Fig 4.1 (technique map: supervised with classification and regression; unsupervised with clustering and association; recommendation; graph analysis).</li>
+<li>Descriptive: what happened; example, sales summary by city.</li>
+<li>Diagnostic: why it happened; example, sales fell where stock ran out.</li>
+<li>Predictive: what will happen; example, forecast of next month's demand.</li>
+<li>Prescriptive: what should be done; example, a restock plan for each city.</li>
+<li>Draw Fig 4.2 (four boxes in a row: descriptive, diagnostic, predictive, prescriptive, the last shaded).</li>
+<li>Supervised learning: labelled data; output is a category (classification) or a number (regression).</li>
+<li>Unsupervised learning: no labels; finds groups (clustering) or co-occurrence rules (association).</li>
+<li>Comparison table: input data, goal, examples, evaluation. Write it as a table with four rows.</li>
+<li>Conclusion: the question decides the analytics type; the data labels decide the learning type.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-8 (definition, the four analytics types, Fig 4.1 and 4.2); (b) = points 9-12 (learning types, comparison table, conclusion).</li>
+</ol>
+
+<h4>Q2. Briefly outline the major steps of decision tree classification. (5 marks, May 2025 Q5(a))</h4>
+<ol>
+<li>Decision tree classification learns a tree of tests from labelled records and classifies a new record by following the tests down to a leaf.</li>
+<li>Step 1, choose a variable for the root or an internal node: the variable with the highest information gain (or a lower Gini index).</li>
+<li>Give the formulas: entropy $H(S) = -\sum p_i \log_2 p_i$; gain $IG(S,A) = H(S) - \sum_v \frac{|S_v|}{|S|} H(S_v)$.</li>
+<li>Step 2, assign the data to the child nodes by the outcomes of the test; repeat on each child until its records are pure or no variable is left.</li>
+<li>Step 3, prune the tree: remove branches that do not improve accuracy on new data.</li>
+<li>Step 4, classify a new record: start at the root, follow the outcome of each test, read the class at the leaf.</li>
+<li>Example: the 9-day table (shampoo, raining, go to market); the root is shampoo (gain 0.379 against 0.252 for raining).</li>
+<li>Draw Fig 4.4 (the tree: root "Out of shampoo?", then "Is it raining?", leaves Do not go and Go).</li>
+<li>If asked as 5 marks: points 2-6 with the figure. Points 7-8 are for a longer answer.</li>
+</ol>
+
+<h4>Q3. How will you solve a classification problem using Naive Bayesian classification? (5 marks, May 2025 Q3(a))</h4>
+<ol>
+<li>Naive Bayes assumes the attributes are independent given the class.</li>
+<li>Step 1, from the training data, compute the prior $P(c) = \frac{\text{count of class } c}{N}$.</li>
+<li>Step 2, for each attribute value of the new record, compute $P(x_i \mid c)$ from the counts inside class c.</li>
+<li>Step 3, score each class: $P(c) \prod_i P(x_i \mid c)$.</li>
+<li>Step 4, choose the class with the largest score; divide by the sum of scores for probabilities.</li>
+<li>Example on the 9-day table, new day: shampoo Yes, raining No. Class Yes scores $\frac{3}{9} \cdot \frac{3}{3} \cdot \frac{3}{3} = 0.3333$; class No scores $\frac{6}{9} \cdot \frac{2}{6} \cdot \frac{3}{6} = 0.1111$.</li>
+<li>Normalised: $P(\text{Yes} \mid x) = 0.75$, $P(\text{No} \mid x) = 0.25$. Predicted class: Yes (go to the market).</li>
+<li>Zero counts: add 1 to each count (Laplace smoothing) or use the m-estimate.</li>
+</ol>
+
+<h4>Q4. Explain decision tree classification with the information gain measure, and describe the confusion matrix for checking the classifier. (15 marks, topic 4.2)</h4>
+<ol>
+<li>Definition: classification is supervised learning whose output is a category.</li>
+<li>Train and test: split 80% train and 20% test; train on the first, measure on the second.</li>
+<li>Draw Fig 4.3 (train and test flow of six boxes).</li>
+<li>Decision tree: nodes test variables, branches are outcomes, leaves give classes. Parts: root, internal nodes, branches, leaves.</li>
+<li>Entropy and information gain as the formulas; pure node has entropy 0.</li>
+<li>Worked example: 9 days, $H(S) = 0.9183$; $IG(\text{Shampoo}) = 0.3789$, $IG(\text{Raining}) = 0.2516$; shampoo is the root.</li>
+<li>Draw Fig 4.4 (the resulting tree).</li>
+<li>Pruning and its purpose.</li>
+<li>Confusion matrix: TP, FN, FP, TN; accuracy, precision, recall, F1.</li>
+<li>Illustrative example: TP 40, FN 10, FP 5, TN 45 gives accuracy 85%, precision 88.9%, recall 80%.</li>
+<li>Measure on test data, not training data.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 4-8 (tree and gain); (b) = points 1-3 and 9-11 (evaluation).</li>
+</ol>
+
+<h4>Q5. What do you mean by regression? Explain its types. Also differentiate between linear and logistic regression. (10 marks, May 2025 Q3(b))</h4>
+<ol>
+<li>Definition: regression is supervised learning with a numerical output; it fits a function that predicts y from x.</li>
+<li>Simple linear regression: $\hat{y} = \beta_0 + \beta_1 x$, least squares coefficients as in 4.3.</li>
+<li>Multiple linear regression: several predictors; an interaction effect means one predictor changes the effect of another.</li>
+<li>Non-linear regression: polynomial or spline when the points follow a curve.</li>
+<li>Penalised regression: ridge and lasso add a penalty on large coefficients.</li>
+<li>Component-based: principal component regression and partial least squares.</li>
+<li>Logistic regression: score $z = \beta_0 + \beta_1 x$ passed through the sigmoid $\sigma(z) = \frac{1}{1+e^{-z}}$.</li>
+<li>Draw Fig 4.6 (types of regression tree).</li>
+<li>Differences table: output (number against probability and class), function (line against sigmoid), task (regression against classification), example (marks against pass or fail), error measure (RMSE and adjusted R-squared against accuracy and confusion matrix).</li>
+<li>Note that logistic regression has "regression" in its name but is a classifier.</li>
+<li>If asked as 5 + 5: (a) = points 1-6; (b) = points 7-10.</li>
+</ol>
+
+<h4>Q6. Consider the data set D: T100 {A, C, D}, T200 {B, C, E}, T300 {A, B, C, E}, T400 {B, E}. Given minimum support 50% and minimum confidence 50%, apply the Apriori algorithm, find the frequent itemsets and generate the association rules. (10 marks, May 2025 Q4(a))</h4>
+<ol>
+<li>Support count needed: 50% of 4 transactions = 2.</li>
+<li>Step 1, 1-itemsets: A 2, B 3, C 3, D 1 (drop), E 3.</li>
+<li>Step 2, 2-itemsets from A, B, C, E: AC 2, BC 2, BE 3, CE 2 frequent; AB 1, AE 1 dropped.</li>
+<li>Step 3, 3-itemsets: prune ABC (AB infrequent), ABE (AB and AE infrequent) and ACE (AE infrequent) before counting; count BCE, whose pairs BC, BE, CE are all frequent: count 2, keep.</li>
+<li>Frequent itemsets: A, B, C, E, AC, BC, BE, CE, BCE.</li>
+<li>Rules: confidence = support(whole) divided by support(antecedent). For {A, C}: A gives C 2/2 = 100%, C gives A 2/3 = 66.7%.</li>
+<li>For {B, E}: B gives E 3/3 = 100%, E gives B 100%.</li>
+<li>For {B, C, E} (support 2): BC gives E 100%; CE gives B 100%; BE gives C, B gives CE, C gives BE, E gives BC each 66.7%.</li>
+<li>Remaining rules from {B, C} and {C, E}: B gives C, C gives B, C gives E, E gives C, each 66.7%.</li>
+<li>All 14 rules have confidence at least 50%, so all are strong.</li>
+<li>At min_conf 80%: only A gives C, B gives E, E gives B, BC gives E, CE gives B remain.</li>
+<li>Show the 14-row table with rule, support, confidence, and the Apriori steps as a short flow (Fig 4.11).</li>
+<li>If asked as 5 + 5: (a) = points 1-5; (b) = points 6-12.</li>
+</ol>
+
+<h4>Q7. For the given data, compute two clusters using K-means clustering where the initial cluster centres are (1.0, 1.0) and (5.0, 7.0). Execute for two iterations. Data: R1 (1, 1), R2 (1.5, 2), R3 (3, 4), R4 (5, 7), R5 (3.5, 5), R6 (4.5, 5), R7 (3.5, 4.5). (7 marks, May 2025 Q6(b))</h4>
+<ol>
+<li>k = 2 clusters; Euclidean distance to each centre.</li>
+<li>Iteration 1 distances: R1 to C1 0 and to C2 7.211; R2 1.118 and 6.103; R3 3.606 and 3.606 (tie, placed in C1); R4 7.211 and 0; R5 4.717 and 2.500; R6 5.315 and 2.062; R7 4.301 and 2.915.</li>
+<li>Iteration 1 clusters: C1 = {R1, R2, R3}, C2 = {R4, R5, R6, R7}.</li>
+<li>New centres after iteration 1: C1 = (1.83, 2.33), C2 = (4.125, 5.375).</li>
+<li>Iteration 2 distances: R1 1.572 and 5.376; R2 0.471 and 4.276; R3 2.034 and 1.777; R4 5.640 and 1.846; R5 3.145 and 0.729; R6 3.771 and 0.530; R7 2.734 and 1.075.</li>
+<li>Iteration 2 clusters: C1 = {R1, R2}, C2 = {R3, R4, R5, R6, R7}.</li>
+<li>New centres after iteration 2: C1 = (1.25, 1.5), C2 = (3.9, 5.1).</li>
+<li>Draw Fig 4.9 (the seven points with the two final centres).</li>
+<li>Note the tie rule used for R3.</li>
+<li>Algorithm steps in one line: assign, move centres to means, repeat.</li>
+<li>If asked as 7 marks: points 1-9 with the two distance tables.</li>
+</ol>
+
+<h4>Q8. Explain clustering. Describe the hierarchical clustering method and differentiate clustering from classification. (15 marks, topic 4.4)</h4>
+<ol>
+<li>Definition: clustering is unsupervised; it divides unlabelled records into groups that are similar inside.</li>
+<li>Hard and soft clustering.</li>
+<li>Draw Fig 4.7 (clustering methods tree: partitioning, hierarchical, density-based, distribution, fuzzy).</li>
+<li>k-means: definition, the objective WCSS, steps.</li>
+<li>Draw Fig 4.8 (k-means flowchart).</li>
+<li>Limitations of k-means: k must be given, initial centres matter, outliers, round groups only.</li>
+<li>Hierarchical clustering: each point starts as its own cluster, the two closest are merged, the result is a tree; cut the tree for the number of clusters.</li>
+<li>Draw Fig 4.10 (merge steps, then cut).</li>
+<li>Other methods: DBSCAN (density, any shape), EM with GMM, fuzzy c-means, affinity propagation.</li>
+<li>Applications: segmentation, cancer cell identification, search results, land use.</li>
+<li>Clustering against classification: labels, output, quality check, examples (table).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6; (b) = points 7-11 with the table.</li>
+</ol>
+
+<h4>Q9. Explain association rule mining with the measures support, confidence and lift, and explain collaborative filtering. (15 marks, topic 4.5)</h4>
+<ol>
+<li>Definition: association rule mining finds frequent patterns in transactions and writes rules "if A then B".</li>
+<li>Market basket example: the 5-transaction table of the notes.</li>
+<li>Support of X: count of transactions with X divided by N.</li>
+<li>Confidence of X gives Y: support of X and Y divided by support of X.</li>
+<li>Lift of X gives Y: confidence divided by support of Y; the three cases 1, above 1, below 1.</li>
+<li>Computed values: Bread gives Milk: support 0.60, confidence 0.75, lift 0.9375; Diapers gives Beer: lift 1.25.</li>
+<li>Apriori: count 1-itemsets, prune by support, build candidates, drop those with an infrequent subset, repeat, then rules.</li>
+<li>Draw Fig 4.11 (Apriori flow).</li>
+<li>Collaborative filtering: user-based and item-based, with the orange and apple idea.</li>
+<li>Draw Fig 4.12 (the two kinds side by side).</li>
+<li>Uses in marketing: store layout, catalogue design, cross marketing, add-on emails.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-8; (b) = points 9-11.</li>
+</ol>
+
+<h4>Q10. Explain graph analysis: degree centrality, shortest path and PageRank. Compute PageRank for two iterations on a 3-node graph with edges A to B, A to C, B to C and C to A (d = 0.85, start PR = 1). (15 marks, topic 4.6)</h4>
+<ol>
+<li>Definition: a graph has nodes and edges; graph analysis uses the link structure.</li>
+<li>Terms: directed and undirected edges, degree, in-degree, out-degree, path.</li>
+<li>Draw Fig 4.13 (the 3-node directed graph).</li>
+<li>Degree centrality: edges at a node; C has in-degree 2.</li>
+<li>Shortest path: fewest edges; from A to C it is one edge.</li>
+<li>PageRank formula: $PR(A) = (1-d) + d\sum \frac{PR(T_i)}{C(T_i)}$, d = 0.85.</li>
+<li>Iteration 1: PR(A) = 1.000, PR(B) = 0.575, PR(C) = 1.425.</li>
+<li>Iteration 2 from the iteration 1 values: PR(A) = 1.361, PR(B) = 0.575, PR(C) = 1.064.</li>
+<li>Interpretation: A ranks highest after two iterations because C, a high-scored node, links only to A.</li>
+<li>Community detection: groups of nodes densely linked inside; draw Fig 4.14 with the three questions.</li>
+<li>Tools: Pregel, Giraph, GraphX, Neo4j.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5; (b) = points 6-11.</li>
+</ol>
+
+<h4>Q11. Explain the working of the following phases of MapReduce with an example: (i) Map phase (ii) Shuffle and sort phase (iii) Reducer phase.</h4>
+<ol>
+<li>Intro: MapReduce runs a job in phases that pass (key, value) pairs; the input is split and each split goes to one map task.</li>
+<li>Map phase: the user's map function runs once per record and emits zero, one or many (key, value) pairs. Example: "deer bear river" gives (deer,1), (bear,1), (river,1).</li>
+<li>Map phase, map output: the pairs are written to the map node's local disk, not to HDFS.</li>
+<li>Shuffle and sort phase: the framework sends each key's pairs to one reducer (hash of key mod number of reducers), groups all values of a key, and sorts the keys.</li>
+<li>Draw Fig 4.15 (word count with combiner and partitioner): the map column and the shuffle column with real pairs; the values for bear are [1,1], for car [1,1,1] (without a combiner).</li>
+<li>Reducer phase: the reduce function gets (key, list of values) once per key and sums them. Example: bear = 1 + 1 = 2, car = 1 + 1 + 1 = 3, deer = 2, river = 2.</li>
+<li>Output: the reducer writes (key, value) pairs to HDFS, one file per reducer. Final result for the three lines: (bear, 2), (car, 3), (deer, 2), (river, 2).</li>
+<li>Optional combiner: a local reducer on the map node; for car it turns (car,1), (car,1) into (car,2) before the shuffle, so 9 mapper pairs become 8. It must not change the final answer.</li>
+<li>Conclusion: the map phase spreads the work, the shuffle and sort phase groups the data by key, and the reducer phase aggregates each group.</li>
+<li>If asked as 4 + 4: (a) = map phase, then shuffle and sort (points 1-5); (b) = reducer phase with the example and output (points 6-7).</li>
+</ol>
+<h4>Q12. Explain how data analysis tasks such as counting, searching, sorting and joins are written as MapReduce jobs. Name the role of the mapper, the combiner and the reducer in each.</h4>
+<ol>
+<li>Intro: an analysis task becomes a MapReduce job once the key and the value are chosen for each record.</li>
+<li>Counting or summing: the mapper emits (item, 1) or (item, amount); the reducer sums each key; the combiner can be the same sum to cut network traffic.</li>
+<li>Searching or filtering: a map-only job. The mapper writes only matching records; there is no reducer and no combiner.</li>
+<li>Sorting: the mapper emits the field value as the key; an identity reducer writes the records out; the shuffle does the sort.</li>
+<li>Joins: reduce-side join. The mapper tags each record with its source table and emits the join column as the key; the reducer pairs records of different tables that share the key.</li>
+<li>Combiner rule: it helps only when the operation is associative and commutative. A mean fails: a combiner that outputs averages gives 4.5 instead of 4 for values 2, 4, 6 split as (2, 4) and (6).</li>
+<li>Correct mean: the combiner emits (sum, count); the reducer computes total sum divided by total count.</li>
+<li>Secondary sort: if values must arrive in order, use a composite key (for example sensor id and time), partition and group by the first part only.</li>
+<li>Compression: the posting list stores d-gaps, and Golomb or gamma codes shrink them; compression trades CPU time for disk and network.</li>
+<li>If asked as 7.5 + 7.5: (a) = counting, searching and sorting (points 1-4); (b) = joins, combiner rule and mean (points 5-7).</li>
+</ol>
+<h4>Q13. What is a MapReduce workflow? Explain chain and DAG workflows, JobControl, ChainMapper and ChainReducer, and Apache Oozie.</h4>
+<ol>
+<li>Definition: a set of MapReduce jobs where one job's output directory is the next job's input.</li>
+<li>Why: one job makes one pass over the data; multi-step pipelines and iterative algorithms need several jobs.</li>
+<li>Chain: jobs run one after another. Draw Fig 4.16 (three jobs in a chain with HDFS directories between them).</li>
+<li>DAG: some jobs have no dependency and run in parallel; a job waits for all its parents. Draw Fig 4.17 (two parallel jobs feeding one job).</li>
+<li>Driver program and counters: an ordinary program submits jobs in a loop, reads a counter (for example, nodes still at infinite distance) and stops when it is zero.</li>
+<li>JobControl: a Hadoop class that holds jobs with their dependencies and submits each one after its parents succeed.</li>
+<li>ChainMapper and ChainReducer: several mapper functions in one map task, or a reducer followed by mappers; no HDFS write between the steps.</li>
+<li>Apache Oozie: a workflow is a DAG of action nodes (MapReduce, Hive, Pig, shell) and control nodes (start, end, fork, join, decision, kill). Draw Fig 4.18 (coordinator, workflow, action).</li>
+<li>Coordinator: starts a workflow on a time schedule or when input data arrives.</li>
+<li>Example: word count, then invert and sort by count, then a map-only filter for counts above 2; output 3 car.</li>
+<li>If asked as 4 + 4: (a) = chain, DAG and driver (points 1-5); (b) = JobControl, ChainMapper and Oozie (points 6-9).</li>
+</ol>
+<h4>Q14. Explain the anatomy of a MapReduce job run on YARN, with a neat diagram.</h4>
+<ol>
+<li>Intro: five entities take part: client, YARN ResourceManager, YARN NodeManagers, the MapReduce application master, and HDFS.</li>
+<li>Draw Fig 4.19 (five boxes with one role each) and Fig 4.20 (numbered arrows for the main steps).</li>
+<li>Job submission: the client asks for a new application ID, checks the output directory, computes the input splits, copies the JAR, configuration and splits to HDFS, and calls submitApplication().</li>
+<li>Job initialisation: the scheduler allocates a container; the NodeManager launches the MRAppMaster; it creates the task objects, one map task per split, and the reduce tasks set by mapreduce.job.reduces.</li>
+<li>Uber task: a small job may run completely inside the application master's JVM.</li>
+<li>Task assignment: map requests come first; reduce requests are made after 5 percent of maps finish (10 maps of 200).</li>
+<li>Task execution: the container is started through the NodeManager; YarnChild runs in its own JVM, localises the resources, and runs the map or reduce task.</li>
+<li>Progress and completion: the client polls once per second; the application master marks the job complete and cleans up.</li>
+<li>Shuffle and sort inside the run: spill, sort and merge on the map side; copy and merge on the reduce side (Fig 4.21).</li>
+<li>Failures: a task is retried up to 4 times; a lost NodeManager's map output must be rerun; the application master and the ResourceManager failures are recovered.</li>
+<li>If asked as 7.5 + 7.5: (a) = submission, initialisation and task assignment (points 1-6); (b) = task execution, progress, completion and failures (points 7-10).</li>
+</ol>
+<h4>Q15. Describe classic MapReduce (MapReduce 1): its architecture, job run and failures. Compare it with YARN.</h4>
+<ol>
+<li>Definition: one JobTracker schedules and monitors all jobs; TaskTrackers run tasks in fixed map and reduce slots.</li>
+<li>Draw Fig 4.23 (JobTracker at the root, two TaskTrackers, a child JVM under each).</li>
+<li>JobTracker: accepts jobs, splits them into tasks, assigns tasks to free slots, tracks progress.</li>
+<li>TaskTracker: a worker with fixed slots; each task runs in its own child JVM.</li>
+<li>Job run: submission, job creation and queueing, heartbeat from a TaskTracker, task reply, task start, progress up the chain, completion. Draw Fig 4.24 (seven steps, top to bottom).</li>
+<li>Example: 10 nodes with 2 map slots each give 20 concurrent maps; 100 splits need 5 waves.</li>
+<li>Failures: task failure is retried up to 4 times; TaskTracker failure makes the JobTracker rerun its tasks elsewhere; JobTracker failure makes all running jobs fail (Fig 4.25).</li>
+<li>Limits: the JobTracker does all scheduling and monitoring, so it is a bottleneck; fixed slots leave capacity unused.</li>
+<li>YARN: the ResourceManager handles resources, one application master per job handles the job, and containers replace fixed slots.</li>
+<li>If asked as 7.5 + 7.5: (a) = architecture, job run and example (points 1-6); (b) = failures, limits and comparison with YARN (points 7-9).</li>
+</ol>
+<a class="top" href="#top">↑ top</a></section>
+</section>

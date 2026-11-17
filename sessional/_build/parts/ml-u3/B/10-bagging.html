@@ -1,0 +1,76 @@
+<section class="topic" id="u3-bagging">
+<h3>3.10 Bagging (bootstrap aggregating)</h3>
+<p class="hook">One training set gives one tree, and that tree changes a lot if the data changes a little. Bagging trains many trees on resampled copies of the data and averages them, so the wild swings cancel out. <span class="hg">(bahut saare pedon ki ausat raay)</span></p>
+<div class="def"><b>Definition:</b> <mark>Bagging</mark> (bootstrap aggregating) trains the same base learner on several <mark>bootstrap samples</mark>, each drawn from the training data <mark>with replacement</mark>, then combines the models by <mark>majority vote</mark> (classification) or <mark>averaging</mark> (regression).</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 290" width="680">
+<rect x="240" y="8" width="200" height="34" rx="6"/><text x="340" y="30">Training data (n rows)</text>
+<path class="arr" d="M340 42 L140 70"/><path class="arr" d="M340 42 V70"/><path class="arr" d="M340 42 L540 70"/>
+<rect class="hi" x="40" y="72" width="200" height="40" rx="6"/><text x="140" y="97">Sample 1</text>
+<rect class="hi" x="240" y="72" width="200" height="40" rx="6"/><text x="340" y="97">Sample 2</text>
+<rect class="hi" x="440" y="72" width="200" height="40" rx="6"/><text x="540" y="97">Sample B</text>
+<text class="s" x="340" y="136">each sample: n rows drawn WITH replacement</text>
+<path class="arr" d="M140 112 V152"/><path class="arr" d="M340 112 V152"/><path class="arr" d="M540 112 V152"/>
+<rect x="70" y="154" width="140" height="40" rx="6"/><text x="140" y="179">Tree 1</text>
+<rect x="270" y="154" width="140" height="40" rx="6"/><text x="340" y="179">Tree 2</text>
+<rect x="470" y="154" width="140" height="40" rx="6"/><text x="540" y="179">Tree B</text>
+<path class="arr" d="M140 194 L290 236"/><path class="arr" d="M340 194 V236"/><path class="arr" d="M540 194 L390 236"/>
+<rect x="110" y="238" width="460" height="40" rx="6"/><text x="340" y="262">Vote (classification) or average (regression)</text>
+</svg></div><figcaption><b>Fig 3.47</b> · Bagging: B bootstrap samples (drawn with replacement) each train one tree, in parallel; the trees' outputs are aggregated</figcaption><p class="draw">✍ Draw it: one training box on top, three sample boxes (the last one labelled B), a tree box under each, all arrows meeting in a wide "vote or average" box at the bottom.</p></figure>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Training data (n rows), number of trees B</div>
+<div class="n">Draw n rows with replacement (one bootstrap sample)</div>
+<div class="n">Grow one tree on that sample</div>
+<div class="n">Store the tree; keep the rows left out (out-of-bag)</div>
+<div class="n d">All B trees built? (if no, repeat the draw)</div>
+<div class="n hi">Aggregate: majority vote or average</div>
+<div class="n io">Output combined prediction</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 3.48</b> · Bagging algorithm flowchart: draw, grow, store, repeat B times, then aggregate</figcaption><p class="draw">✍ Draw it: oval, parallelogram, three process boxes, diamond "all B built?" with a loop arrow back to the draw box, a highlighted process box, parallelogram, oval.</p></figure>
+<h4>Bootstrap sampling</h4>
+<ul>
+<li><mark>Bootstrap</mark>: randomly create samples out of the data <mark>with replacement</mark>; each sample has n rows, but some rows repeat and some are missing.</li>
+<li><mark>Distinct rows</mark>: the chance a given row is never drawn in n draws is $(1 - \frac{1}{n})^n$. As $n$ grows this goes to $e^{-1} \approx 0.368$, so on average about 63.2% of the $n$ original rows appear in a bootstrap sample, for large $n$ (Unit II §2.12).</li>
+<li><mark>Out-of-bag (OOB) rows</mark>: the rows a tree never saw. They act as a free test set for that tree.</li>
+</ul>
+<div class="tw"><table><tr><th>n (rows)</th><th>$(1 - 1/n)^n$ = share left out</th><th>Distinct share</th></tr>
+<tr><td>5</td><td>0.3277</td><td>0.6723</td></tr>
+<tr><td>10</td><td>0.3487</td><td>0.6513</td></tr>
+<tr><td>100</td><td>0.3660</td><td>0.6340</td></tr>
+<tr><td>1000</td><td>0.3677</td><td>0.6323</td></tr>
+<tr><td>limit</td><td>$e^{-1} = 0.3679$</td><td>$1 - e^{-1} = 0.6321$</td></tr></table></div>
+<h4>Steps of bagging</h4>
+<ol>
+<li>For b = 1 to B: draw n rows <b>with replacement</b> from the n training rows.</li>
+<li>Grow a decision tree on that sample. Plain bagging uses all features at each split.</li>
+<li>Store the tree and keep its out-of-bag rows.</li>
+<li>Aggregate the B trees: majority vote for classes (mode), average for numbers.</li>
+</ol>
+<div class="note"><b>Common mistake:</b> the notes' step list says "select a random sample ... <b>without</b> replacement". Bootstrap sampling is <b>with</b> replacement; without it every sample is just a shuffle of the same rows.</div>
+<div class="note"><b>Common mistake:</b> the notes say "a subset of m features is chosen randomly" and "repeated n times". The random feature subset belongs to Random Forest (topic 3.12), not to plain bagging. And the repeat count is B, the number of trees, not n, the number of rows.</div>
+<h4>Why variance falls, and the aggregation step</h4>
+<ul>
+<li><mark>Idea</mark>: each tree is unstable (high variance). Averaging many unstable predictions gives a steadier one. If B predictions with variance $\sigma^2$ were independent, their average has variance $\sigma^2 / B$. Real trees are correlated, so the drop is smaller.</li>
+<li><mark>Bias</mark>: averaging does not remove a bias that every tree shares. That is why boosting, not bagging, is used to reduce bias.</li>
+<li><mark>Classification</mark>: the class with the most votes (mode). <mark>Regression</mark>: the mean of the predictions.</li>
+<li><mark>Base learner</mark>: any model works; if none is named, the default is a decision tree.</li>
+</ul>
+<div class="ex"><b>Worked example: bootstrap sample of 10 rows</b> (seeded draw, computed in Python)
+<div class="step">Indices drawn with replacement: 8, 0, 1, 2, 1, 8, 8, 5, 0, 0</div>
+<div class="step">Distinct rows used: {0, 1, 2, 5, 8} = 5 rows; rows left out (OOB): 3, 4, 6, 7, 9</div>
+<div class="step">Expected rows left out for n = 10: $(0.9)^{10} \times 10 = 3.49$; this draw left out 5, which is normal variation</div>
+<span class="ans">A bootstrap sample of 10 rows here has 5 distinct rows and 5 OOB rows.</span></div>
+<div class="ex"><b>Worked example: majority vote of 5 trees</b> (votes for one test record)
+<div class="step">Tree predictions: [1, 0, 1, 1, 0]</div>
+<div class="step">Count of 1 = 3, count of 0 = 2; the mode is 1</div>
+<span class="ans">Bagged prediction: class 1 (3 votes out of 5)</span></div>
+<h4>Advantages and disadvantages</h4>
+<div class="tw"><table><tr><th>Advantages</th><th>Disadvantages</th></tr>
+<tr><td>Minimises overfitting of the data</td><td>Harder to read than one tree (many trees)</td></tr>
+<tr><td>Improves accuracy over one tree</td><td>B times the training cost and memory</td></tr>
+<tr><td>Deals with high-dimensional data</td><td>Does not reduce bias much</td></tr>
+<tr><td>Works for classification and regression</td><td>Correlated trees limit the gain</td></tr></table></div>
+<div class="mn"><b>Mnemonic</b> <b>"B-B-A"</b>: <b>B</b>ootstrap (with replacement), <b>B</b>uild B trees, <b>A</b>ggregate by vote or average.</div>
+<div class="recall"><b>Quick recall</b> Bagging = bootstrap (with replacement) + one model per sample + vote/average. Cuts variance. Each sample leaves out about 36.8% of rows (OOB). Notes' steps: fix "without" to "with" replacement and "n times" to B times.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

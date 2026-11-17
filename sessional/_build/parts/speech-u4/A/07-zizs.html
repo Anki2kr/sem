@@ -1,0 +1,60 @@
+<section class="topic" id="u4-zizs">
+<h3>4.7 Zero-input zero-state method</h3>
+<p class="hook">The filter output splits into two parts: what the old memory produces by itself, and what the new input produces starting from zero. Compute the first part once, and only the second part for each candidate. <span class="hg">(memory wala part ek baar, input wala part har candidate ke liye)</span></p>
+<div class="def"><b>Definition:</b> By <mark>superposition</mark> of a linear filter, the total output is the sum of two parts: the <mark>zero-input response</mark> (ZIR), produced by the filter memory alone with the input set to zero; and the <mark>zero-state response</mark> (ZSR), produced by the input alone with the memory set to zero. So $y[n] = y_{ZIR}[n] + y_{ZSR}[n]$.</div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 230" width="720">
+<rect x="20" y="40" width="140" height="40" rx="6"/><text x="90" y="60">Memory y[−1]</text>
+<path class="arr" d="M160 60 H185"/>
+<rect x="185" y="40" width="150" height="40" rx="6"/><text x="260" y="60">Filter (input 0)</text>
+<path class="arr" d="M335 60 H360"/>
+<rect class="hi" x="360" y="40" width="100" height="40" rx="6"/><text x="410" y="60">ZIR</text>
+<rect x="20" y="140" width="140" height="40" rx="6"/><text x="90" y="160">Input c_k</text>
+<path class="arr" d="M160 160 H185"/>
+<rect x="185" y="140" width="150" height="40" rx="6"/><text x="260" y="160">Filter (state 0)</text>
+<path class="arr" d="M335 160 H360"/>
+<rect class="hi" x="360" y="140" width="130" height="40" rx="6"/><text x="425" y="160">ZSR = H c_k</text>
+<path class="arr" d="M460 60 H540 V95"/>
+<path class="arr" d="M490 160 H540 V125"/>
+<circle cx="540" cy="110" r="15"/><text x="540" y="110">+</text>
+<path class="arr" d="M555 110 H590"/>
+<rect x="590" y="90" width="110" height="40" rx="6"/><text x="645" y="110">Full output</text>
+<text class="s" x="370" y="215">full output = zero-input response + zero-state response</text>
+</svg></div>
+<figcaption><b>Fig 4.12</b> · Superposition: the memory alone gives the ZIR (computed once); the candidate input alone gives the ZSR; their sum is the full output</figcaption>
+<p class="draw">✍ Draw it: two rows of boxes. Top row: memory, filter (input 0), ZIR. Bottom row: input c_k, filter (state 0), ZSR = H c_k. Both rows meet at a + circle, then an arrow to Full output.</p></figure>
+
+<ul>
+<li><mark>Superposition</mark>: the filter is linear, so the response to (memory + input) equals the response to memory plus the response to input. Hence $y[n] = y_{ZIR}[n] + y_{ZSR}[n]$.</li>
+<li><mark>ZIR</mark>: set the input to zero, keep the memory. It depends only on the saved state, so it is the same for every candidate. Compute it once per subframe.</li>
+<li><mark>ZSR</mark>: set the memory to zero, feed the candidate. For codevector $c_k$ this is $y_{ZSR} = H c_k$ (the same $H$ as §4.5).</li>
+<li><mark>New target</mark>: $x' = x - y_{ZIR}$. Subtract the ZIR once from the target, then search: each candidate needs only $H c_k$.</li>
+<li><mark>ZIR is not scaled by the gain</mark>: the gain multiplies only the candidate part. The equation is $x - y_{ZIR} - g\,H c_k$, so $x' - g\,Hc_k$ is correct; $g$ must not multiply the ZIR.</li>
+<li><mark>Same answer</mark>: in general both methods pick exactly the same codevector and give the same error, by superposition (§4.6). This method only computes it with fewer operations.</li>
+<li><mark>State update</mark>: after the winner is chosen, the filter is run with the winner's full excitation so the memory is ready for the next subframe.</li>
+</ul>
+
+<div class="ex"><b>Worked Example: Full output = ZIR + ZSR for $y[n] = 0.5\,y[n-1] + x[n]$</b>
+<div class="step">Memory $y[-1] = 2$, input $c = [1,\; 0,\; -1]$. Recursion $y[n] = 0.5\,y[n-1] + c[n]$.</div>
+<div class="step">ZIR (input 0, memory 2): $y_{ZIR}[0] = 0.5(2) = 1$; $y_{ZIR}[1] = 0.5$; $y_{ZIR}[2] = 0.25$. So $y_{ZIR} = [1,\; 0.5,\; 0.25]$.</div>
+<div class="step">ZSR (input $c$, memory 0): $y_{ZSR}[0] = 1$; $y_{ZSR}[1] = 0.5(1) + 0 = 0.5$; $y_{ZSR}[2] = 0.5(0.5) + (-1) = -0.75$. So $y_{ZSR} = [1,\; 0.5,\; -0.75]$.</div>
+<div class="step">Add: $y = [1 + 1,\; 0.5 + 0.5,\; 0.25 - 0.75] = [2,\; 1,\; -0.5]$. Direct run from memory 2 with input $c$ gives $[2,\; 1,\; -0.5]$: the same.</div>
+<div class="step">CELP form (toy target $x = [1.5,\; 0.8,\; -0.2]$): $x' = x - y_{ZIR} = [0.5,\; 0.3,\; -0.45]$. For $c_1 = [1,0,-1]$: $y_{ZSR} = Hc_1 = [1,\; 0.5,\; -0.75]$; $x'^Ty = 0.9875$; $y^Ty = 1.8125$; $g = 0.5448$; error $E = 0.0045$ (4 decimals). For $c_2 = [0,1,0]$: $y = [0,\; 1,\; 0.5]$; $g = 0.0600$; error $0.5380$. The error for $c_1$ is smaller, so $c_1$ wins.</div>
+<span class="ans">$y_{ZIR} = [1, 0.5, 0.25]$; $y_{ZSR} = [1, 0.5, -0.75]$; full $y = [2, 1, -0.5]$. Winner $c_1$ with gain $0.5448$ and error $0.0045$ (4 decimals).</span>
+</div>
+
+<div class="tw"><table>
+<tr><th>Feature</th><th>State-save (§4.6)</th><th>Zero-input zero-state (this section)</th></tr>
+<tr><td><b>Memory handling</b></td><td>Restore saved state for each candidate</td><td>ZIR computed once, subtracted from the target</td></tr>
+<tr><td><b>Per-candidate work</b></td><td>Full filter pass with the restored state</td><td>Only the ZSR, $H c_k$ (no memory term)</td></tr>
+<tr><td><b>Target used</b></td><td>$x$</td><td>$x' = x - y_{ZIR}$</td></tr>
+<tr><td><b>Result</b></td><td>Chosen codevector and error</td><td>Same codevector and error in general; fewer operations</td></tr>
+<tr><td><b>Gain applies to</b></td><td>Candidate part, after restoring the state</td><td>Candidate part only (ZIR is subtracted, not scaled)</td></tr>
+</table></div>
+
+<div class="mn"><b>Mnemonic</b> "ZIR = Once (memory, once per subframe); ZSR = Each (one per candidate)". Formula: $y = y_{ZIR} + y_{ZSR}$.</div>
+
+<div class="note"><b>Common mistake:</b> multiplying the ZIR by the gain $g$, or subtracting the ZIR from each candidate instead of from the target once. The ZIR is a fixed vector; only the candidate's contribution is scaled by $g$.</div>
+
+<div class="recall"><b>Quick recall</b> $y = y_{ZIR} + y_{ZSR}$; compute $y_{ZIR}$ once, set $x' = x - y_{ZIR}$; each candidate needs $H c_k$ only; $g$ scales the candidate part only. Example: $[1, 0.5, 0.25] + [1, 0.5, -0.75] = [2, 1, -0.5]$.</div>
+<a class="top" href="#top">↑ top</a></section>

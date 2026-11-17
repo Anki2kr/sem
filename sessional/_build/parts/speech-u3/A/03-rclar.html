@@ -1,0 +1,99 @@
+<section class="topic" id="u3-rclar">
+<h3>3.3 Quantization based on reflection coefficients and log area ratio</h3>
+<p class="hook">Reflection coefficients stay between -1 and +1, so they can be quantized on a fixed grid without losing stability; the log area ratio stretches them so that a uniform grid works better. <span class="hg">(k ko bounded rakhta hai, LAR use aur accha banata hai)</span></p>
+<div class="def"><b>Definition:</b> The <mark>reflection coefficients</mark> $k_m$ (also called PARCOR coefficients) are produced by the Levinson-Durbin recursion, one per order $m = 1, \dots, p$. The <mark>log area ratio</mark> is $g_m = \log_{10}\dfrac{1 + k_m}{1 - k_m}$, a log transform of $k_m$ that is unbounded.</div>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 760 210" width="760">
+<path class="arr" d="M20 100 H55"/>
+<text class="s" x="30" y="78">input</text>
+<rect x="60" y="50" width="120" height="100"/>
+<rect x="200" y="70" width="120" height="60"/>
+<rect x="340" y="60" width="120" height="80"/>
+<rect x="480" y="80" width="120" height="40"/>
+<text x="120" y="170">A1 = 100</text>
+<text x="260" y="170">A2 = 60</text>
+<text x="400" y="170">A3 = 80</text>
+<text x="540" y="170">A4 = 40</text>
+<text class="s" x="200" y="34">k1 = 0.25</text>
+<text class="s" x="340" y="34">k2 = -0.143</text>
+<text class="s" x="480" y="34">k3 = 0.333</text>
+<text class="s" x="380" y="196">lossless tube: each junction reflects part of the wave, set by the two neighbouring areas</text>
+</svg></div><figcaption><b>Fig 3.5</b> · Vocal-tract model as a tube of four sections with areas 100, 60, 80, 40; the reflection coefficient at each junction is computed from the two neighbouring areas</figcaption><p class="draw">✍ Draw it: four rectangles side by side, heights decreasing and rising (100, 60, 80, 40), a short label of the area under each, and k written above each junction.</p></figure>
+
+<ul>
+<li><mark>Reflection coefficient, stability</mark>: the all-pole filter is stable if and only if every $|k_m| \lt 1$, for $m = 1, \dots, p$ (Unit II, Levinson-Durbin).</li>
+<li><mark>Acoustic-tube picture</mark>: the vocal tract is a chain of tube sections of different area. At each junction, part of the wave is reflected; $k_m$ is that reflection. Common convention: $k = \dfrac{A_m - A_{m+1}}{A_m + A_{m+1}}$ (book conventions differ in sign).</li>
+<li><mark>Properties</mark> (notes): each RC lies in $(-1, +1)$, there is a one-to-one link with the LPC coefficients, and RCs are more robust to quantization error than LPC coefficients.</li>
+<li><mark>Quantizing RCs</mark> (notes, 3 steps): (1) normalise, since the range is fixed; (2) uniform or non-uniform steps; (3) build a codebook and map each $k_m$ to its nearest entry.</li>
+<li><mark>Limitations</mark>: quantization noise still affects speech, and RCs are less perceptually tuned than LSFs (notes).</li>
+<li><mark>Log area ratio</mark>: $g_m = \log_{10}\dfrac{1+k_m}{1-k_m}$. Inverse: $k_m = \dfrac{10^{g_m} - 1}{10^{g_m} + 1}$.</li>
+<li><mark>LAR properties</mark>: unbounded (so clip to a practical range such as [-2, +2]).</li>
+<li><mark>Quantizing LARs</mark> (notes): (1) clip the range; (2) scale and offset to the quantizer range; (3) design a scalar quantizer from the training distribution; (4) allocate more bits to the perceptually important LARs.</li>
+<li><mark>Used in</mark>: RCs in early vocoders; LARs in GSM full-rate (the 36-bit LAR block, Topic 3.4).</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 760 240" width="760">
+<line x1="80" y1="40" x2="80" y2="200"/>
+<line x1="80" y1="120" x2="660" y2="120"/>
+<text class="s r" x="72" y="40">+2</text><text class="s r" x="72" y="120">0</text><text class="s r" x="72" y="200">-2</text>
+<text class="s" x="80" y="222">k = -1</text><text class="s" x="225" y="222">-0.5</text><text class="s" x="370" y="222">0</text><text class="s" x="515" y="222">0.5</text><text class="s" x="660" y="222">1</text>
+<polyline points="94.5,183.6 109.0,171.2 123.5,163.6 138.0,158.2 152.5,153.8 167.0,150.1 181.5,146.9 196.0,144.1 210.5,141.5 225.0,139.1 239.5,136.8 254.0,134.7 268.5,132.7 283.0,130.8 297.5,128.9 312.0,127.0 326.5,125.3 341.0,123.5 355.5,121.7 370.0,120.0 384.5,118.3 399.0,116.5 413.5,114.7 428.0,113.0 442.5,111.1 457.0,109.2 471.5,107.3 486.0,105.3 500.5,103.2 515.0,100.9 529.5,98.5 544.0,95.9 558.5,93.1 573.0,89.9 587.5,86.2 602.0,81.8 616.5,76.4 631.0,68.8 645.5,56.4"/>
+<circle class="dot acc" cx="225" cy="139.1" r="4"/><circle class="dot acc" cx="515" cy="100.9" r="4"/><circle class="dot acc" cx="631" cy="68.8" r="4"/>
+<text class="s l" x="440" y="60">steep as |k| goes to 1</text>
+<text class="s" x="270" y="176">flat near k = 0</text>
+</svg></div><figcaption><b>Fig 3.6</b> · Log area ratio against reflection coefficient: $g = \log_{10}\frac{1+k}{1-k}$, shown for $k$ from -0.95 to 0.95 (marked points: $k = -0.5, 0.5, 0.9$)</figcaption><p class="draw">✍ Draw it: S-shaped curve through the origin, rising slowly near the middle and steeply near both ends; mark k = 0.5 and k = 0.9.</p></figure>
+
+<div class="ex"><b>Worked Example: k to LAR (computed in Python), and back</b>
+<div class="tw"><table>
+<tr><th>$k$</th><th>$g = \log_{10}\frac{1+k}{1-k}$</th><th>Inverse $\frac{10^{g}-1}{10^{g}+1}$</th></tr>
+<tr><td>0</td><td>0.0000</td><td>0</td></tr>
+<tr><td>0.5</td><td>0.4771</td><td>0.5</td></tr>
+<tr><td>0.6</td><td>0.6021</td><td>0.6</td></tr>
+<tr><td>0.9</td><td>1.2788</td><td>0.9</td></tr>
+<tr><td>0.99</td><td>2.2989</td><td>0.99</td></tr>
+<tr><td>-0.25</td><td>-0.2218</td><td>-0.25</td></tr>
+</table></div>
+<div class="step">The Unit II Levinson example ($R(0)=5$, $R(1)=3$, $R(2)=1$) gives $k_1 = 0.6$ and $k_2 = -0.25$, the rows marked 0.6 and -0.25 above.</div>
+<span class="ans">The inverse column recovers every $k$ exactly, so the LAR mapping is lossless. The values near $|k| = 1$ grow fast (k = 0.99 gives 2.2989), which is why the LAR grid is fine there.</span>
+</div>
+
+<div class="ex"><b>Worked Example: Why the LAR grid is fine where the filter is sensitive</b>
+<div class="step">$\dfrac{dg}{dk} = \dfrac{2}{\ln 10\,(1 - k^2)}$. Values (computed): $k = 0$: $0.8686$; $k = 0.5$: $1.1581$; $k = 0.9$: $4.5715$; $k = 0.99$: $43.648$.</div>
+<div class="step">A LAR step of $\Delta g = 0.1$ corresponds to a $k$ step of $\Delta k = \Delta g / (dg/dk)$:</div>
+<div class="step">At $k = 0$: $\Delta k = 0.1 / 0.8686 = 0.1151$. At $k = 0.9$: $\Delta k = 0.1 / 4.5715 = 0.0219$.</div>
+<span class="ans">The same LAR step gives a k step about five times finer at $k = 0.9$ than at $k = 0$ (0.0219 against 0.1151). Near $|k| \to 1$ (where small errors matter most) the grid is fine. A plain uniform quantizer on $k$ would not do this.</span>
+</div>
+
+<figure class="fig"><div class="canvas"><div class="stack">
+<div class="row"><div class="l hi">LAR 1<small>6 bits</small></div><div class="l hi">LAR 2<small>6 bits</small></div><div class="l">LAR 3<small>5 bits</small></div><div class="l">LAR 4<small>5 bits</small></div></div>
+<div class="row"><div class="l">LAR 5<small>4 bits</small></div><div class="l">LAR 6<small>4 bits</small></div><div class="l">LAR 7<small>3 bits</small></div><div class="l">LAR 8<small>3 bits</small></div></div>
+</div></div><figcaption><b>Fig 3.7</b> · GSM full-rate LAR block: 8 LARs, 36 bits in total (6+6+5+5+4+4+3+3)</figcaption><p class="draw">✍ Draw it: two rows of four boxes; the top row has 6, 6, 5, 5 bits and the bottom row has 4, 4, 3, 3 bits; write the bits in each box.</p></figure>
+
+<div class="ex"><b>Worked Example: GSM LAR block rate</b>
+<div class="step">Bits per frame $= 6 + 6 + 5 + 5 + 4 + 4 + 3 + 3 = 36$ bits.</div>
+<div class="step">Frame length $= 20$ ms $= 0.020$ s, so the LAR rate $= \dfrac{36}{0.020} = 1800$ bps $= 1.8$ kbps.</div>
+<span class="ans">The LAR block takes 1.8 kbps of the 13 kbps GSM full-rate codec (260 bits per 20 ms frame). The exact GSM companding constants are not reproduced here, so only the bit counts are shown here.</span>
+</div>
+
+<div class="ex"><b>Worked Example: Arcsine reflection coefficient (one point)</b>
+<div class="step">$\theta = \arcsin(k)$ maps $(-1, 1)$ to $(-\pi/2, \pi/2)$. For $k = 0.6$: $\theta = \arcsin(0.6) = 0.6435$ rad. For $k = -0.25$: $\theta = -0.2527$ rad.</div>
+<span class="ans">Also bounded, so it can be quantized on a fixed grid. Your teacher may not teach it; treat it as optional.</span>
+</div>
+
+<div class="tw"><table>
+<tr><th>Feature</th><th>Reflection coefficients $k_m$</th><th>Log area ratios $g_m$</th></tr>
+<tr><td>Range</td><td>Bounded $(-1, +1)$</td><td>Unbounded; clip to about [-2, +2]</td></tr>
+<tr><td>Stability after quantization</td><td>Guaranteed (if $|k| \lt 1$)</td><td>Guaranteed through $k$</td></tr>
+<tr><td>Perceptual linearity (notes)</td><td>Moderate</td><td>High</td></tr>
+<tr><td>Quantization complexity (notes)</td><td>Low</td><td>Moderate</td></tr>
+<tr><td>Used in</td><td>LPC vocoders, early codecs</td><td>GSM full-rate and modern codecs (notes)</td></tr>
+</table></div>
+
+<div class="mn"><b>Mnemonic</b> "Keep k below one, log the LAR": $|k_m| \lt 1$ gives stability; $g_m = \log_{10}\frac{1+k}{1-k}$ spreads the values out near $\pm 1$.</div>
+
+<div class="note"><b>Sign convention:</b> some books use $\ln$ instead of $\log_{10}$, or flip the fraction to $\frac{1-k}{1+k}$, because they define $k_m$ with the opposite sign. The filter is the same; only the sign of the stored value changes. Keep one convention within an answer.</div>
+
+<div class="note"><b>Common mistake:</b> the LAR is not $\log k$. It is $\log_{10}\frac{1+k}{1-k}$, and it is undefined at $k = \pm 1$, so $k$ must stay strictly inside $(-1, 1)$.</div>
+
+<div class="recall"><b>Quick recall</b> $k_m$ come from Levinson-Durbin, stable if all $|k_m| \lt 1$; $g_m = \log_{10}\frac{1+k_m}{1-k_m}$, inverse $k_m = \frac{10^{g_m}-1}{10^{g_m}+1}$; $dg/dk = \frac{2}{\ln 10\,(1-k^2)}$ shows the LAR grid is finest near $|k| \to 1$; GSM uses 36 LAR bits per 20 ms.</div>
+<a class="top" href="#top">↑ top</a></section>

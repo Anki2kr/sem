@@ -1,0 +1,3082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="description" content="How machines compress and reconstruct speech — signal processing, linear prediction, quantization and CELP from EEU-322-V.">
+<title>Speech &amp; Audio Processing — Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800&family=Public+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --brand:#c2410c; --brand2:#7c2d12; --accent:#1d4ed8;
+  --paper:#fdf4ec; --paper2:#fbece0; --card:#fffcf8;
+  --ink:#241f1a;
+  --muted:color-mix(in srgb,var(--ink) 56%,var(--paper));
+  --rule:color-mix(in srgb,var(--brand) 15%,#d8d2c8);
+  --soft:color-mix(in srgb,var(--brand) 9%,var(--paper));
+  --mark:#fed7aa; --good:#1f7a4d; --warn:#b3531f; --bad:#b3203a;
+  --maxw:880px;
+  --sh-sm:0 1px 2px rgba(40,28,16,.07);
+  --sh-md:0 14px 30px -16px rgba(40,28,16,.22),0 4px 10px -6px rgba(40,28,16,.12);
+  --sh-lg:0 28px 64px -26px rgba(40,28,16,.32),0 8px 20px -10px rgba(40,28,16,.16);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --disp:'Gabarito',system-ui,sans-serif; --body:'Public Sans',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--body);color:var(--ink);line-height:1.8;font-size:17px;
+  background:var(--paper);
+  background-image:
+    radial-gradient(1200px 520px at 88% -8%, color-mix(in srgb,var(--brand) 16%,transparent),transparent 60%),
+    radial-gradient(900px 480px at -6% 4%, color-mix(in srgb,var(--accent) 13%,transparent),transparent 55%);
+  background-attachment:fixed;
+}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+img{max-width:100%}
+::selection{background:var(--mark);color:var(--ink)}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--brand) 38%,#cfc8bd);border-radius:8px;border:3px solid var(--paper)}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--brand) 55%,#b8b0a4)}
+::-webkit-scrollbar-track{background:transparent}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:4px}
+
+/* ---- cover ---- */
+.cover{position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 62%,color-mix(in srgb,var(--brand2) 60%,#000) 100%);
+  border-bottom:3px solid color-mix(in srgb,var(--brand) 50%,#000);box-shadow:var(--sh-lg)}
+.cover::before{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;z-index:1;pointer-events:none;
+  background:linear-gradient(to top,color-mix(in srgb,var(--brand2) 60%,#000),transparent);opacity:.42}
+.cover::after{content:"";position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.26;mix-blend-mode:soft-light;filter:saturate(1.1)}
+.cover-inner{position:relative;z-index:2;max-width:var(--maxw);margin:0 auto;padding:54px 20px 46px}
+.cover .code{font-family:var(--mono);font-size:13px;letter-spacing:.32em;text-transform:uppercase;opacity:.92;font-weight:600}
+.cover h1{font-family:var(--disp);font-weight:800;font-size:clamp(2.3rem,6.4vw,4rem);line-height:1.02;margin:.28em 0 .1em;letter-spacing:-.015em;
+  text-shadow:0 2px 22px rgba(0,0,0,.22)}
+.cover .sub{font-size:1.06rem;max-width:52ch;opacity:.96}
+.cover .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.cover .chip{font-family:var(--mono);font-size:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);
+  padding:5px 11px;border-radius:999px;backdrop-filter:blur(3px);transition:.2s var(--ease)}
+.cover .chip:hover{background:rgba(255,255,255,.28);transform:translateY(-1px)}
+.cover-anim>*{opacity:0;transform:translateY(14px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
+.cover-anim>*:nth-child(1){animation-delay:.05s}.cover-anim>*:nth-child(2){animation-delay:.14s}
+.cover-anim>*:nth-child(3){animation-delay:.24s}.cover-anim>*:nth-child(4){animation-delay:.34s}
+@keyframes rise{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cover-anim>*{animation:none;opacity:1;transform:none}}
+
+/* ---- nav ---- */
+nav.bar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 86%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+nav.bar .wrap{display:flex;gap:6px;overflow-x:auto;padding:9px 20px;scrollbar-width:none}
+nav.bar .wrap::-webkit-scrollbar{display:none}
+nav.bar a{flex:0 0 auto;font-family:var(--mono);font-size:12.5px;text-decoration:none;color:var(--muted);
+  padding:6px 11px;border-radius:8px;border:1px solid transparent;white-space:nowrap;transition:.18s}
+nav.bar a:hover{color:var(--ink);background:var(--soft)}
+nav.bar a.on{color:#fff;background:var(--brand);border-color:color-mix(in srgb,var(--brand) 60%,#000)}
+
+/* ---- sections ---- */
+section.unit{padding:46px 0 8px;scroll-margin-top:58px}
+.unit-head{margin-bottom:10px;padding-bottom:14px;border-bottom:2px solid var(--rule)}
+.unit-head .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--brand);font-weight:700}
+.unit-head .kicker::before{content:"";display:inline-block;width:16px;height:3px;background:var(--brand);border-radius:2px;margin-right:9px;vertical-align:middle}
+.unit-head h2{font-family:var(--disp);font-weight:800;font-size:clamp(1.7rem,4.2vw,2.5rem);margin:.16em 0 .12em;letter-spacing:-.01em;line-height:1.08}
+.unit-head .lede{color:var(--muted);font-size:1.03rem;margin:.2em 0 0;max-width:60ch}
+.topic{margin:38px 0}
+.topic h3{font-family:var(--disp);font-size:1.5rem;font-weight:700;margin:0 0 .35em;line-height:1.18;
+  padding-left:14px;border-left:5px solid var(--brand)}
+.topic h4{font-family:var(--disp);font-size:1.18rem;font-weight:700;margin:30px 0 .3em;color:color-mix(in srgb,var(--ink) 88%,var(--brand))}
+.topic h5{font-size:1.02rem;font-weight:700;margin:26px 0 .25em;color:var(--brand)}
+p{margin:14px 0}
+ul,ol{margin:14px 0;padding-left:24px}
+li{margin:11px 0}
+li::marker{color:var(--brand)}
+b,strong{color:#1a1611}
+mark{background:linear-gradient(transparent 55%,var(--mark) 55%);padding:0 1px;color:inherit;border-radius:2px}
+a.ref{color:var(--brand);text-decoration:none;border-bottom:1px dotted}
+code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1.5px 6px;border-radius:5px;color:#7a3b12}
+hr{border:0;border-top:1px solid var(--rule);margin:30px 0}
+
+/* ---- boxes ---- */
+.box{margin:18px 0;padding:15px 17px 15px 19px;border-radius:12px;border:1px solid var(--rule);
+  background:var(--card);position:relative;box-shadow:var(--sh-sm)}
+.box>:first-child{margin-top:0}.box>:last-child{margin-bottom:0}
+.box .lab{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  font-weight:700;margin-bottom:6px;padding:2px 8px;border-radius:6px}
+.box.def{border-left:5px solid var(--brand)}.box.def .lab{background:color-mix(in srgb,var(--brand) 16%,#fff);color:var(--brand)}
+.box.eli5{border-left:5px solid var(--good);background:color-mix(in srgb,var(--good) 7%,var(--card))}
+.box.eli5 .lab{background:color-mix(in srgb,var(--good) 16%,#fff);color:var(--good)}
+.box.warn{border-left:5px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+.box.warn .lab{background:color-mix(in srgb,var(--warn) 18%,#fff);color:var(--warn)}
+.box.tip{border-left:5px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.box.tip .lab{background:color-mix(in srgb,var(--accent) 20%,#fff);color:color-mix(in srgb,var(--accent) 70%,#000)}
+.hg{color:var(--muted);font-style:italic}
+
+/* ---- diagrams ---- */
+figure.diagram-fig{margin:22px 0;padding:18px 16px 12px;background:var(--card);border:1px solid var(--rule);border-radius:14px;
+  text-align:center;cursor:zoom-in;overflow:auto;box-shadow:var(--sh-sm);transition:transform .26s var(--ease),box-shadow .26s var(--ease)}
+figure.diagram-fig:hover{transform:translateY(-3px);box-shadow:var(--sh-md)}
+figure.diagram-fig figcaption{margin-top:12px;font-size:.86rem;color:var(--muted);font-family:var(--mono);text-align:center}
+figure.diagram-fig figcaption b{color:var(--brand)}
+.dgrid{display:grid;gap:10px;justify-content:center;align-items:stretch}
+.dbox{background:#fff;border:2px solid var(--brand);border-radius:10px;padding:10px 12px;font-size:.92rem;font-weight:600;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;box-shadow:var(--sh-sm)}
+.dbox.alt{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,#fff)}
+.dbox.fill{background:var(--brand);color:#fff;border-color:var(--brand)}
+.dbox.ghost{border-style:dashed;background:transparent;font-weight:500;color:var(--muted)}
+.dflow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.darrow{font-family:var(--mono);color:var(--brand);font-weight:800;font-size:1.2rem}
+.dlabel{font-family:var(--mono);font-size:.76rem;color:var(--muted)}
+.dstack{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+
+/* ---- steps (worked) ---- */
+.steps{counter-reset:s;margin:16px 0}
+.step{position:relative;padding:10px 12px 10px 44px;margin:8px 0;background:var(--card);border:1px solid var(--rule);border-radius:10px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;
+  background:var(--brand);color:#fff;font-family:var(--mono);font-size:.8rem;display:flex;align-items:center;justify-content:center;font-weight:700}
+.eq{font-family:var(--mono);background:var(--soft);padding:6px 10px;border-radius:6px;display:inline-block;margin:4px 0}
+
+/* ---- tables ---- */
+.tbl-wrap{overflow-x:auto;margin:20px 0;border:1px solid var(--rule);border-radius:12px;box-shadow:var(--sh-sm)}
+table{border-collapse:collapse;width:100%;font-size:.94rem;background:var(--card)}
+th,td{border:1px solid var(--rule);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:linear-gradient(180deg,var(--brand),color-mix(in srgb,var(--brand) 76%,#000));color:#fff;font-family:var(--disp);font-weight:700;font-size:.9rem}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--soft) 50%,var(--card))}
+td b{color:var(--brand)}
+
+/* ---- code ---- */
+pre{margin:16px 0;border-radius:12px;overflow:auto;border:1px solid #2c3a30;
+  background:linear-gradient(160deg,#1c2620,#141b16);color:#e9efe6;padding:14px 16px;font-size:13.5px;line-height:1.65}
+pre code{background:none;color:inherit;padding:0;font-family:var(--mono);font-variant-ligatures:none}
+pre .cmt{color:#8fb89a;font-style:italic}
+pre .str{color:#e3b341}
+pre .kw{color:#7fd1c3;font-weight:600}
+.codelead{margin:14px 0 -6px;font-size:.95rem}
+.codelead b{color:var(--brand)}
+
+/* ---- quick recall / cheat ---- */
+.qrevise{margin:26px 0 8px;padding:16px 18px;border-radius:14px;border:1px dashed var(--brand);
+  background:color-mix(in srgb,var(--brand) 7%,var(--card))}
+.qrevise .lab{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--brand)}
+.mnem{font-family:var(--mono);font-size:.92rem;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:4px 10px;display:inline-block;margin:4px 6px 4px 0}
+.mnem b{color:var(--brand)}
+
+.cheat{padding:46px 0 30px}
+.cheat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.cheat-card{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--brand);border-radius:12px;padding:14px 15px;box-shadow:var(--sh-sm);transition:transform .24s var(--ease),box-shadow .24s var(--ease)}
+.cheat-card:hover{transform:translateY(-4px);box-shadow:var(--sh-md)}
+.cheat-card h4{font-family:var(--disp);margin:0 0 .3em;font-size:1.05rem;color:var(--brand)}
+.cheat-card ul{margin:6px 0;padding-left:18px}
+.cheat-card li{margin:6px 0;font-size:.92rem}
+
+/* ---- footer ---- */
+footer{border-top:1px solid var(--rule);margin-top:40px;padding:24px 0 60px;color:var(--muted);font-size:.86rem;text-align:center}
+footer b{color:var(--brand)}
+
+/* ---- zoom lightbox ---- */
+#zoomov{position:fixed;inset:0;z-index:200;display:none;background:rgba(20,15,10,.92);cursor:zoom-out;
+  align-items:center;justify-content:center;touch-action:none}
+#zoomov.on{display:flex}
+#zoomov .stage{max-width:96vw;max-height:88vh;overflow:hidden;cursor:grab}
+#zoomov .stage>*{transform-origin:center center;transition:transform .04s linear}
+#zoomctl{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:201}
+#zoomctl button,#zoomx{font-family:var(--mono);background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);
+  border-radius:10px;width:46px;height:42px;font-size:1.1rem;cursor:pointer}
+#zoomx{position:fixed;top:16px;right:16px;z-index:201}
+#zoomctl button:hover,#zoomx:hover{background:rgba(255,255,255,.3)}
+#zoomx,#zoomctl{display:none}
+#zoomov.on~#zoomx,#zoomov.on~#zoomctl{display:flex}
+
+@media(max-width:560px){
+  body{font-size:16px}
+  .topic h3{font-size:1.3rem}
+  .cover-inner{padding:40px 18px 34px}
+}
+@media(prefers-reduced-motion:reduce){
+  figure.diagram-fig,.cheat-card,.cover .chip{transition:none}
+  figure.diagram-fig:hover,.cheat-card:hover,.cover .chip:hover{transform:none}
+}
+@media print{
+  nav.bar,#zoomov,#zoomctl,#zoomx,.cover-img{display:none!important}
+  body{background:#fff}
+  figure.diagram-fig{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="cover">
+<svg class="cover-img" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#fff" fill="none" stroke-linecap="round"><path d="M40 230 L40 253 L52 259 L64 266 L76 271 L88 277 L100 282 L112 286 L124 290 L136 293 L148 296 L160 298 L172 299 L184 300 L196 300 L208 299 L220 298 L232 295 L244 293 L256 289 L268 285 L280 281 L292 276 L304 270 L316 264 L328 258 L340 251 L352 244 L364 238 L376 231 L388 224 L400 217 L412 210 L424 203 L436 197 L448 191 L460 185 L472 180 L484 176 L496 171 L508 168 L520 165 L532 163 L544 161 L556 160 L568 160 L580 161 L592 162 L604 164 L616 166 L628 169 L640 173 L652 177 L664 182 L676 188 L688 193 L700 200 L712 206 L724 213 L736 220 L748 227 L760 234 L772 240 L784 247 L796 254 L808 260 L820 267 L832 272 L844 278 L856 283 L868 287 L880 291 L892 294 L904 296 L916 298 L928 299 L940 300 L952 300 L964 299 L976 297 L988 295 L1000 292 L1012 289 L1024 284 L1036 280 L1048 275 L1060 269 L1072 263 L1084 257 L1096 250 L1108 243 L1120 236 L1132 229 L1144 222 L1156 216 L1168 209" stroke-width="3" stroke-opacity="0.70"/><path d="M40 230 L40 275 L52 275 L64 275 L76 274 L88 273 L100 272 L112 270 L124 268 L136 265 L148 263 L160 259 L172 256 L184 252 L196 248 L208 244 L220 239 L232 235 L244 230 L256 226 L268 221 L280 217 L292 213 L304 209 L316 205 L328 201 L340 198 L352 195 L364 192 L376 190 L388 188 L400 187 L412 186 L424 185 L436 185 L448 185 L460 186 L472 187 L484 189 L496 191 L508 193 L520 196 L532 199 L544 203 L556 206 L568 210 L580 215 L592 219 L604 223 L616 228 L628 232 L640 237 L652 241 L664 245 L676 250 L688 254 L700 257 L712 261 L724 264 L736 267 L748 269 L760 271 L772 273 L784 274 L796 275 L808 275 L820 275 L832 274 L844 273 L856 272 L868 270 L880 268 L892 265 L904 262 L916 259 L928 255 L940 251 L952 247 L964 243 L976 239 L988 234 L1000 230 L1012 225 L1024 221 L1036 216 L1048 212 L1060 208 L1072 204 L1084 201 L1096 197 L1108 195 L1120 192 L1132 190 L1144 188 L1156 187 L1168 186" stroke-width="2" stroke-opacity="0.45"/><path d="M40 230 L40 284 L52 276 L64 268 L76 259 L88 250 L100 240 L112 231 L124 221 L136 212 L148 203 L160 194 L172 185 L184 177 L196 169 L208 162 L220 156 L232 150 L244 146 L256 142 L268 139 L280 137 L292 135 L304 135 L316 136 L328 137 L340 140 L352 143 L364 148 L376 153 L388 159 L400 165 L412 173 L424 180 L436 189 L448 197 L460 207 L472 216 L484 225 L496 235 L508 244 L520 254 L532 263 L544 271 L556 280 L568 288 L580 295 L592 301 L604 307 L616 312 L628 317 L640 320 L652 323 L664 324 L676 325 L688 325 L700 323 L712 321 L724 318 L736 314 L748 309 L760 304 L772 298 L784 291 L796 283 L808 275 L820 266 L832 257 L844 248 L856 239 L868 229 L880 220 L892 210 L904 201 L916 192 L928 184 L940 176 L952 168 L964 161 L976 155 L988 150 L1000 145 L1012 141 L1024 138 L1036 136 L1048 135 L1060 135 L1072 136 L1084 138 L1096 140 L1108 144 L1120 148 L1132 154 L1144 160 L1156 166 L1168 174" stroke-width="2" stroke-opacity="0.30"/></g><rect x="120" y="193" width="8" height="74" rx="4" fill="#fff" fill-opacity=".25"/><rect x="200" y="204" width="8" height="52" rx="4" fill="#fff" fill-opacity=".25"/><rect x="280" y="215" width="8" height="30" rx="4" fill="#fff" fill-opacity=".25"/><rect x="360" y="204" width="8" height="52" rx="4" fill="#fff" fill-opacity=".25"/><rect x="440" y="193" width="8" height="74" rx="4" fill="#fff" fill-opacity=".25"/><rect x="520" y="182" width="8" height="96" rx="4" fill="#fff" fill-opacity=".25"/><rect x="600" y="193" width="8" height="74" rx="4" fill="#fff" fill-opacity=".25"/><rect x="680" y="204" width="8" height="52" rx="4" fill="#fff" fill-opacity=".25"/><rect x="760" y="215" width="8" height="30" rx="4" fill="#fff" fill-opacity=".25"/><rect x="840" y="204" width="8" height="52" rx="4" fill="#fff" fill-opacity=".25"/><rect x="920" y="193" width="8" height="74" rx="4" fill="#fff" fill-opacity=".25"/><rect x="1000" y="182" width="8" height="96" rx="4" fill="#fff" fill-opacity=".25"/><rect x="1080" y="193" width="8" height="74" rx="4" fill="#fff" fill-opacity=".25"/></svg>
+<div class="cover-inner cover-anim">
+<div class="code">EEU-322-V</div>
+<h1>Speech &amp; Audio Processing</h1>
+<p class="sub">How machines compress and reconstruct speech — signal processing, linear prediction, quantization and CELP from EEU-322-V.</p>
+<div class="meta"><span class="chip">4 Credits</span><span class="chip">Theory 75 + Sessional 25</span><span class="chip">4 Units</span><span class="chip">Exam 3 Hours</span></div>
+</div>
+</header>
+<nav class="bar"><div class="wrap"><a href="#u1">U1</a><a href="#u2">U2</a><a href="#u3">U3</a><a href="#u4">U4</a><a href="#cheat">🎯 Cheat</a></div></nav>
+<main class="wrap">
+<section class="unit" id="u1">
+
+  <div class="unit-head">
+    <span class="kicker">Unit I</span>
+    <h2>Introduction &amp; Speech Signal Processing</h2>
+    <p class="lede">How humans produce and hear speech, how we model and code it, and the core signal-processing tools needed.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Speech Production &amp; the Source–Filter Model</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox fill">Lungs<br><span class="dlabel">air pressure (source energy)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Glottis / Vocal Folds<br><span class="dlabel">vibrate → voiced / open → unvoiced</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Vocal Tract<br><span class="dlabel">tube filter, shapes spectrum</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost">Lips / Nostrils<br><span class="dlabel">radiation filter</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Speech Output</div>
+      </div>
+      <figcaption><b>Fig 1</b> · Lungs–Glottis–Vocal Tract pipeline (Source–Filter model)</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      The <mark>source–filter model</mark> treats speech as the output of an <b>excitation source</b> (lungs + glottis) passed through a <b>linear filter</b> (vocal tract). The source and filter are assumed <em>independent</em>, so they can be modelled separately.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Think of a <b>Jio tower</b>: the tower transmits a raw RF signal (source). Your phone's antenna + processor (filter) converts it into a clear voice call. Lungs are the tower; vocal tract is the processor.
+    </div>
+
+    <h4>Lungs (Air Pressure Source)</h4>
+    <ul>
+      <li>Provide steady <mark>subglottal air pressure</mark> — the raw energy for speech.</li>
+      <li>Pressure variation controls loudness (amplitude of output).</li>
+    </ul>
+
+    <h4>Glottis &amp; Vocal Folds</h4>
+    <ul>
+      <li><b>Voiced sounds</b> (vowels, /m/, /n/): vocal folds vibrate periodically → quasi-periodic pulse train excitation. Pitch = fundamental frequency F₀.</li>
+      <li><b>Unvoiced sounds</b> (fricatives /s/, /f/): folds open; airflow becomes turbulent → white-noise-like excitation.</li>
+      <li><b>Plosives / stops</b> (/p/, /b/): complete closure then sudden release → impulse-like excitation.</li>
+    </ul>
+
+    <h4>Vocal Tract (Filter)</h4>
+    <ul>
+      <li>~17 cm tube from glottis to lips; shape changes via tongue, jaw, lips.</li>
+      <li>Modelled as an <mark>all-pole (AR) filter</mark> — its resonances are called <b>formants</b> (F1, F2, F3 …).</li>
+      <li>Different vowels = different formant frequencies = different filter configurations.</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      Formants are NOT harmonics. Harmonics come from the glottal source; formants come from the vocal-tract filter. The filter selectively amplifies harmonics near each formant frequency.
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      "Source–filter model assumes <mark>linear</mark> and <mark>time-varying</mark> filter." — Exam often asks: is the filter LTI? Answer: it is <em>locally</em> stationary (quasi-stationary) over ~20 ms windows, but changes over time. It is NOT strictly time-invariant.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Siri / Google Assistant front-end &amp; LPC vocoders</b> — the source–filter model is the basis of linear-predictive analysis used to parametrise speech in voice-assistant recognisers and in vocoders that drove the earliest synthetic-speech systems.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>The Human Auditory System</h3>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox">Outer Ear (Pinna + Ear Canal)<br><span class="dlabel">collects &amp; channels sound</span></div>
+        <div class="dbox alt">Middle Ear (Ossicles: Malleus–Incus–Stapes)<br><span class="dlabel">impedance matching: air → fluid</span></div>
+        <div class="dbox fill">Inner Ear / Cochlea<br><span class="dlabel">frequency analysis (tonotopic map)</span></div>
+        <div class="dbox ghost">Auditory Nerve → Brain<br><span class="dlabel">neural encoding &amp; perception</span></div>
+      </div>
+      <figcaption><b>Fig 2</b> · Three-stage human auditory pathway</figcaption>
+    </figure>
+
+    <ul>
+      <li><b>Outer ear:</b> funnels sound pressure waves to the eardrum (tympanic membrane).</li>
+      <li><b>Middle ear:</b> three tiny bones (<mark>ossicles</mark>) amplify and match impedance so energy transfers efficiently into cochlear fluid.</li>
+      <li><b>Cochlea:</b> spiral organ lined with basilar membrane. Different positions respond to different frequencies — a natural <mark>frequency analyser</mark> (tonotopic map).</li>
+      <li><b>Critical bands:</b> cochlea divides spectrum into ~24 overlapping <mark>Bark-scale</mark> bands. Masking occurs within a band.</li>
+      <li><b>Auditory masking:</b> a loud tone can "hide" a quieter nearby tone (simultaneous masking) or a brief tone just before/after (temporal masking). Exploited heavily in speech/audio codecs.</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Cochlea works like a musical keyboard where each key (position) responds to one frequency. If you press a loud note, the soft note right next to it gets drowned out — that is <b>masking</b>. Audio codecs (like WhatsApp voice notes) remove masked audio — you don't notice what you couldn't hear anyway.
+    </div>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      <ul>
+        <li>Human hearing range: ~20 Hz – 20 kHz; speech is mostly 300 Hz – 3400 Hz (telephone band).</li>
+        <li><mark>Just-noticeable difference (JND)</mark> in pitch is ~1 Hz at low frequencies, larger at high.</li>
+        <li>Mel scale and Bark scale are perceptual frequency scales used in speech codecs.</li>
+      </ul>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>MP3 / AAC psychoacoustic coding</b> — auditory masking and the Bark critical-band model let MP3 and AAC discard sounds the ear cannot hear, and the Mel scale derived here is the front-end of nearly every speech recogniser (Siri, Alexa, Google).</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>General Structure of Speech Coders</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Analog Speech</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Analysis<br><span class="dlabel">extract parameters</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Quantisation &amp; Coding<br><span class="dlabel">bit allocation</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost">Channel / Storage</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Decoding</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Synthesis<br><span class="dlabel">reconstruct speech</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Reconstructed Speech</div>
+      </div>
+      <figcaption><b>Fig 3</b> · General encode–decode structure of a speech codec</figcaption>
+    </figure>
+
+    <ul>
+      <li><b>Analysis:</b> segment speech into short frames (~20 ms), extract features (pitch, LPC coefficients, energy, etc.).</li>
+      <li><b>Quantisation:</b> represent parameters with finite bits; scalar or vector quantisation (VQ).</li>
+      <li><b>Channel coding:</b> protect bits against transmission errors (optional).</li>
+      <li><b>Decoding &amp; Synthesis:</b> reconstruct excitation + filter → synthesise speech signal.</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      Frame size of 20 ms assumes <mark>quasi-stationarity</mark>: vocal tract shape changes slowly enough to be considered fixed within each frame.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>GSM mobile-call codec chain</b> — every GSM/3G phone call runs this analyse → quantise → channel-code → synthesise pipeline; the AMR codec frames speech at 20 ms exactly as shown here.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Classification of Speech Coding Techniques</h3>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox fill">Waveform Coders<br><span class="dlabel">PCM, ADPCM, DPCM</span></div>
+        <div class="dbox alt">Parametric Coders<br><span class="dlabel">Vocoders (LPC, channel)</span></div>
+        <div class="dbox ghost">Hybrid Coders<br><span class="dlabel">CELP, MELP</span></div>
+      </div>
+      <figcaption><b>Fig 4</b> · Three families of speech coding</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Waveform Coding</th>
+            <th>Parametric Coding</th>
+            <th>Hybrid Coding</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Basic idea</b></td>
+            <td>Represent waveform sample-by-sample</td>
+            <td>Model production parameters (pitch, LPC)</td>
+            <td>Model + residual waveform</td>
+          </tr>
+          <tr>
+            <td><b>Bit rate</b></td>
+            <td>High (32–64 kbps)</td>
+            <td>Very low (2.4 kbps)</td>
+            <td>Medium (4–16 kbps)</td>
+          </tr>
+          <tr>
+            <td><b>Quality</b></td>
+            <td>Excellent (transparent)</td>
+            <td>Synthetic / robotic</td>
+            <td>Good to excellent</td>
+          </tr>
+          <tr>
+            <td><b>Complexity</b></td>
+            <td>Low</td>
+            <td>Medium</td>
+            <td>High</td>
+          </tr>
+          <tr>
+            <td><b>Examples</b></td>
+            <td>PCM (G.711), ADPCM (G.726), DPCM</td>
+            <td>LPC-10, Channel vocoder</td>
+            <td>CELP (G.729), MELP, AMR</td>
+          </tr>
+          <tr>
+            <td><b>Use case</b></td>
+            <td>PSTN, CD audio</td>
+            <td>Military, satellite</td>
+            <td>GSM, VoIP, mobile</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Waveform Coders — Key Variants</h4>
+    <ul>
+      <li><mark>PCM (Pulse Code Modulation)</mark>: sample → quantise → encode. G.711 = 64 kbps, 8-bit μ-law/A-law companding.</li>
+      <li><mark>DPCM (Differential PCM)</mark>: encode difference between successive samples. Reduces bit rate.</li>
+      <li><mark>ADPCM (Adaptive DPCM)</mark>: step size adapts with signal level. G.726 = 32 kbps.</li>
+      <li><mark>DM (Delta Modulation)</mark>: 1-bit DPCM; simple but suffers slope overload.</li>
+    </ul>
+
+    <h4>Parametric Coders (Vocoders)</h4>
+    <ul>
+      <li>Analyse speech → extract <mark>vocal tract parameters</mark> (LPC coefficients, pitch, voiced/unvoiced flag, gain).</li>
+      <li>Transmit only parameters; synthesise at receiver.</li>
+      <li><b>Channel vocoder:</b> divides spectrum into sub-bands; encodes energy per band.</li>
+      <li><b>LPC vocoder:</b> encodes all-pole filter coefficients + pitch + V/UV decision.</li>
+      <li>Problem: residual after LPC is just white noise or impulse — sounds "robotic".</li>
+    </ul>
+
+    <h4>Hybrid Coders</h4>
+    <ul>
+      <li>Use LPC model for vocal tract <em>and</em> also encode the <mark>residual/excitation</mark> signal more accurately.</li>
+      <li><mark>CELP (Code Excited Linear Prediction)</mark>: best match excitation vector chosen from a <b>codebook</b>; index transmitted instead of full residual.</li>
+      <li><mark>MELP (Mixed Excitation LPC)</mark>: uses both periodic and aperiodic excitation mixed — avoids "buzzy" quality.</li>
+      <li>AMR (Adaptive Multi-Rate): used in 2G/3G GSM — adaptive bit rate 4.75–12.2 kbps.</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Waveform = send exact photo. Parametric = describe the photo in words ("blue sky, one tree"). Hybrid = describe the main scene in words <em>and</em> send a low-res thumbnail. CELP picks the best thumbnail from a pre-shared album (codebook) — receiver has same album.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>One codec per family in daily use</b> — waveform: G.711 PCM on landline/PSTN calls; parametric: LPC-10 vocoder in early military secure radios; hybrid: G.729 CELP in VoIP and AMR in mobile/VoLTE calls.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Requirements of Speech Codecs</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      A speech codec must balance five key requirements — no codec perfectly maximises all simultaneously.
+    </div>
+
+    <ul>
+      <li><b>Quality</b> — measured by <mark>MOS (Mean Opinion Score)</mark> 1–5; also PESQ (objective). Toll quality ≥ 4.0 MOS.</li>
+      <li><b>Bit rate / Compression ratio</b> — lower bits → more channels in same bandwidth. Target: &lt;8 kbps for mobile.</li>
+      <li><b>Coding delay (latency)</b> — time from microphone to speaker. Interactive: must be &lt;150 ms (ITU G.114). Sources: framing, look-ahead, processing.</li>
+      <li><b>Complexity</b> — MIPS / power consumption; critical for battery-powered devices.</li>
+      <li><b>Robustness</b> — performance under channel errors, packet loss, background noise, multiple encode-decode (tandem) passes.</li>
+    </ul>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      "Coding delay" &ne; "propagation delay". Propagation delay is speed-of-light travel time. Coding delay is algorithmic (frame buffering, look-ahead). Exam often asks to list or define codec requirements — remember: <b>Q-B-D-C-R</b>.
+    </div>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      Mnemonic for codec requirements: <b>QDRCB</b> — <b>Q</b>uality, <b>D</b>elay, <b>R</b>obustness, <b>C</b>omplexity, <b>B</b>it-rate.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>VoLTE codec selection</b> — operators pick AMR / AMR-WB for mobile calls precisely by trading these requirements: low bit rate for spectrum, &lt;150 ms delay for interactivity, and error-robustness for fading radio channels.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Pitch Period Estimation</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Pitch period (T₀)</mark> is the duration of one glottal pulse cycle in voiced speech. Its inverse is the fundamental frequency F₀ (typical: 80–300 Hz). Pitch estimation = finding T₀ from the speech waveform.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Speech Frame</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">V/UV Detection<br><span class="dlabel">voiced or unvoiced?</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Pitch Estimation Method<br><span class="dlabel">AMDF / Autocorrelation / Cepstrum</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">T₀ (pitch period)</div>
+      </div>
+      <figcaption><b>Fig 5</b> · Pitch estimation pipeline</figcaption>
+    </figure>
+
+    <h4>Methods for Pitch Estimation</h4>
+    <ul>
+      <li><b>Autocorrelation method:</b> compute R[k]; first major peak after k=0 gives T₀. Simple, robust. <span class="eq">R[k] = Σ x[n]·x[n+k]</span></li>
+      <li><b>AMDF (Average Magnitude Difference Function):</b> <span class="eq">AMDF[k] = (1/N) Σ |x[n] − x[n+k]|</span> — minimum at T₀. Avoids multiply operations.</li>
+      <li><b>Cepstral method:</b> compute cepstrum; peak in quefrency domain corresponds to T₀.</li>
+      <li><b>YIN algorithm:</b> difference function based, reduces octave errors.</li>
+    </ul>
+
+    <h4>Voiced / Unvoiced (V/UV) Decision</h4>
+    <ul>
+      <li>Voiced: higher energy, strong autocorrelation peak, lower zero-crossing rate.</li>
+      <li>Unvoiced: noise-like, flat spectrum, high zero-crossing rate, weak autocorrelation.</li>
+      <li><mark>Zero crossing rate (ZCR)</mark>: count sign changes per frame. High ZCR → unvoiced.</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Think of a cricket ball bowler with a run-up pattern that repeats every 10 steps. Autocorrelation is like comparing two videos of him — if you shift one by exactly 10 steps, they match perfectly. That shift = pitch period.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Auto-Tune &amp; music-tuner apps</b> — pitch trackers (autocorrelation / YIN) detect the singer's F₀ so Antares Auto-Tune can snap it to the nearest note; guitar-tuner apps like GuitarTuna use the same estimation.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>All-Pole and All-Zero Filters</h3>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox fill">All-Pole (IIR / AR)<br>H(z) = 1/A(z)<br><span class="dlabel">poles only; feedback</span></div>
+        <div class="dbox ghost">All-Zero (FIR / MA)<br>H(z) = B(z)<br><span class="dlabel">zeros only; no feedback</span></div>
+        <div class="dbox alt">Pole-Zero (ARMA)<br>H(z) = B(z)/A(z)<br><span class="dlabel">both; general IIR</span></div>
+      </div>
+      <figcaption><b>Fig 6</b> · Filter taxonomy by pole/zero structure</figcaption>
+    </figure>
+
+    <h4>All-Pole Filter (AR / IIR)</h4>
+    <ul>
+      <li>Transfer function: <span class="eq">H(z) = G / A(z) = G / (1 − Σ aₖ z⁻ᵏ)</span></li>
+      <li>Output depends on <em>past outputs</em> (recursive / feedback structure).</li>
+      <li><mark>Vocal tract is modelled as all-pole</mark> — physically justified: resonances (poles) dominant in vowels.</li>
+      <li>Stability: all poles must lie inside the unit circle in z-plane.</li>
+    </ul>
+
+    <h4>All-Zero Filter (MA / FIR)</h4>
+    <ul>
+      <li>Transfer function: <span class="eq">H(z) = B(z) = 1 − Σ bₖ z⁻ᵏ</span></li>
+      <li>Output depends only on <em>current and past inputs</em> (non-recursive / feed-forward).</li>
+      <li>Always stable (no poles except at origin). Used as <mark>inverse filter (analysis filter)</mark> in LPC.</li>
+      <li>In LPC: speech → all-zero analysis filter → <b>residual</b> (prediction error).</li>
+    </ul>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      All-pole = synthesis filter = vocal tract model. All-zero = analysis filter = LPC prediction error filter. They are <mark>inverses</mark> of each other. Exam may ask "which filter is used for analysis vs. synthesis in LPC?"
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>All-Pole</th>
+            <th>All-Zero</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Other name</td><td>IIR / AR / recursive</td><td>FIR / MA / non-recursive</td></tr>
+          <tr><td>Structure</td><td>Feedback (IIR)</td><td>Feed-forward (FIR)</td></tr>
+          <tr><td>Stability</td><td>Conditional (poles inside unit circle)</td><td>Always stable</td></tr>
+          <tr><td>Speech role</td><td>Synthesis (vocal tract)</td><td>Analysis (LPC inverse filter)</td></tr>
+          <tr><td>H(z) form</td><td>1 / A(z)</td><td>A(z)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>LPC synthesis vs analysis filters</b> — every CELP codec (G.729, AMR) reconstructs speech with an all-pole synthesis filter 1/A(z), while the matching all-zero filter A(z) is the analysis filter that produces the residual sent over the channel.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Convolution</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Convolution</mark> of two signals x[n] and h[n] produces output y[n] = (x * h)[n], representing how a linear time-invariant (LTI) system with impulse response h transforms input x.
+    </div>
+
+    <div class="steps">
+      <div class="step">Discrete convolution formula: <span class="eq">y[n] = Σₖ x[k] · h[n−k]</span></div>
+      <div class="step">Flip h[k] to get h[−k]; shift by n; multiply element-wise with x[k]; sum all products.</div>
+      <div class="step">Length of output: if x has M samples, h has N samples → y has <span class="eq">M + N − 1</span> samples.</div>
+      <div class="step">In frequency domain: <span class="eq">Y(ω) = X(ω) · H(ω)</span> — multiplication replaces convolution (convolution theorem).</div>
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Imagine a dabbawala delivery echo: you ordered lunch at 12:00, 12:15, and 12:30. Each order takes 30 min. The total food arrivals are a convolution of your order pattern with the delivery delay pattern.
+    </div>
+
+    <h4>Role in Speech Processing</h4>
+    <ul>
+      <li>Speech = convolution of <mark>glottal excitation</mark> e[n] with vocal-tract impulse response h[n]: <span class="eq">s[n] = e[n] * h[n]</span></li>
+      <li>Source–filter model in time domain IS convolution.</li>
+      <li>LPC analysis deconvolves speech to separate source from filter.</li>
+      <li><mark>Circular convolution</mark> used in FFT-based fast computation (overlap-add, overlap-save methods).</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Reverb &amp; FIR filtering in audio software</b> — convolution reverb plugins (e.g. Logic Pro&apos;s Space Designer, Audio Ease Altiverb, Waves IR-1) convolve a recorded room impulse response with dry audio to place a voice in that space; the same operation applies any FIR filter to a speech signal.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Power Spectral Density (PSD)</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Power Spectral Density (PSD)</mark> S(ω) describes how the power of a signal is distributed over frequency. For a wide-sense stationary (WSS) random process, PSD is the Fourier transform of the autocorrelation function.
+    </div>
+
+    <div class="steps">
+      <div class="step">PSD definition via autocorrelation (Wiener–Khinchin theorem): <span class="eq">S(ω) = Σₖ R[k] · e⁻ʲωᵏ = FT{R[k]}</span></div>
+      <div class="step">PSD is always <b>real, non-negative, even</b>: <span class="eq">S(ω) ≥ 0, S(−ω) = S(ω)</span></div>
+      <div class="step">Total power = integral of PSD: <span class="eq">P = (1/2π) ∫ S(ω) dω = R[0]</span></div>
+    </div>
+
+    <h4>Properties</h4>
+    <ul>
+      <li>PSD tells you <em>where</em> signal energy lives in frequency — crucial for filter design and coding.</li>
+      <li>For speech: PSD peaks at formant frequencies; roll-off at high frequencies (~−6 dB/octave for glottal source).</li>
+      <li>Voiced speech has <mark>harmonic structure</mark> in PSD (spikes at F₀, 2F₀, 3F₀ …).</li>
+      <li>Unvoiced speech: PSD resembles flat (white) noise spectrum.</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      PSD is the Jio speed test showing your internet speed at different times of day. Total area under the curve = total data you downloaded. A sharp spike at one time means all data came in a burst.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Noise estimation in speech denoisers</b> — spectral-subtraction noise suppressors — the classic noise reduction in landline/VoIP DSP and tools like Audacity&apos;s Noise Reduction effect — estimate the PSD of background noise during silence and subtract it from the speech spectrum.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Periodogram</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      The <mark>periodogram</mark> is a practical, non-parametric estimate of the PSD computed directly from the Discrete Fourier Transform (DFT) of a finite-length signal segment.
+    </div>
+
+    <div class="steps">
+      <div class="step">Take N-sample window x[n], n = 0…N−1.</div>
+      <div class="step">Compute N-point DFT: <span class="eq">X[k] = Σₙ x[n] e⁻ʲ²πkn/N</span></div>
+      <div class="step">Periodogram estimate: <span class="eq">Ŝ[k] = (1/N) |X[k]|²</span></div>
+    </div>
+
+    <h4>Problems with the Periodogram</h4>
+    <ul>
+      <li><b>Inconsistent:</b> variance does not decrease as N → ∞ (noisy estimate).</li>
+      <li><b>Spectral leakage:</b> abrupt windowing causes energy to "leak" across frequencies.</li>
+      <li><b>Solution — Welch's method:</b> average periodograms of overlapping segments → smoother, lower-variance PSD estimate.</li>
+      <li><b>Windowing:</b> apply Hamming, Hanning, Blackman window to reduce leakage before DFT.</li>
+    </ul>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Periodogram is <em>biased</em> for finite N and <em>inconsistent</em> — variance stays high. Do NOT confuse with the Bartlett (averaged) periodogram which reduces variance. The <mark>AR model (parametric)</mark> gives smoother PSD estimates than the periodogram.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Spectrogram displays</b> — the short-time periodogram (Welch / FFT per frame) is what audio tools such as Praat, Audacity and Adobe Audition draw as the spectrogram used to inspect speech and music.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Autoregressive (AR) Model</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox fill">White Noise e[n]<br><span class="dlabel">σ² variance</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">All-Pole Filter H(z) = 1/A(z)<br><span class="dlabel">AR(p) with p coefficients</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Output x[n]<br><span class="dlabel">AR process</span></div>
+      </div>
+      <figcaption><b>Fig 7</b> · AR(p) model: white noise through all-pole filter</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      An <mark>AR(p) model</mark> (Autoregressive of order p) expresses the current sample as a weighted sum of p past samples plus a white noise excitation: <span class="eq">x[n] = Σₖ₌₁ᵖ aₖ x[n−k] + e[n]</span>
+    </div>
+
+    <ul>
+      <li>Coefficients {a₁, a₂, …, aₚ} = AR parameters (same as LPC coefficients).</li>
+      <li>e[n] = white Gaussian noise (residual / prediction error).</li>
+      <li>Transfer function: <span class="eq">H(z) = σ / A(z)</span>, where <span class="eq">A(z) = 1 − Σₖ aₖ z⁻ᵏ</span></li>
+      <li>PSD of AR process: <span class="eq">S(ω) = σ² / |A(e^jω)|²</span> — smooth, parametric, high-resolution.</li>
+    </ul>
+
+    <h4>AR Model Order Selection</h4>
+    <ul>
+      <li>Too low: under-models; misses spectral peaks.</li>
+      <li>Too high: over-models; spurious peaks, computational cost.</li>
+      <li>Rule of thumb for speech: <mark>p = F_s / 1000 + 2</mark> (e.g., 8 kHz → p ≈ 10).</li>
+      <li>Criteria: AIC (Akaike Information Criterion), MDL (Minimum Description Length).</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Your next traffic jam prediction (x[n]) depends on the last 10 minutes of traffic (x[n−1] … x[n−10]) plus random incidents (e[n]). AR model = using your recent traffic history to predict the next measurement.
+    </div>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      AR model is the foundation of <b>LPC (Linear Predictive Coding)</b>. "Linear prediction" = predicting current sample linearly from past p samples. The all-pole filter models the vocal tract.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>LPC in every mobile/VoIP codec</b> — the AR(p) all-pole model is exactly the LPC vocal-tract filter inside GSM/AMR and G.729; with p≈10 at 8 kHz it parametrises speech for low-bitrate transmission.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Autocorrelation Estimation</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Autocorrelation</mark> R[k] measures the similarity of a signal with a delayed version of itself. For a discrete signal x[n] over N samples: <span class="eq">R[k] = Σₙ x[n] · x[n+k]</span>
+    </div>
+
+    <h4>Biased vs. Unbiased Estimators</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Estimator</th>
+            <th>Formula</th>
+            <th>Bias</th>
+            <th>Positive-Definite?</th>
+            <th>Preferred for LPC?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Biased</mark></td>
+            <td><span class="eq">R̂_b[k] = (1/N) Σₙ x[n]x[n+k]</span></td>
+            <td>Biased (underestimates for large k)</td>
+            <td>Yes (guaranteed)</td>
+            <td>YES — stable LPC filter</td>
+          </tr>
+          <tr>
+            <td><mark>Unbiased</mark></td>
+            <td><span class="eq">R̂_u[k] = (1/(N−k)) Σₙ x[n]x[n+k]</span></td>
+            <td>Unbiased</td>
+            <td>Not guaranteed</td>
+            <td>NO — may give unstable filter</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Properties of Autocorrelation</h4>
+    <ul>
+      <li>Even function: <span class="eq">R[k] = R[−k]</span></li>
+      <li>Maximum at zero lag: <span class="eq">R[0] ≥ |R[k]|</span> for all k; R[0] = signal power.</li>
+      <li>Positive semi-definite: autocorrelation matrix is Toeplitz + positive semi-definite → enables efficient Levinson–Durbin recursion.</li>
+      <li>FT of autocorrelation = PSD (Wiener–Khinchin theorem).</li>
+    </ul>
+
+    <h4>Role in AR / LPC Analysis</h4>
+    <ul>
+      <li>Yule–Walker equations relate AR coefficients to autocorrelation: <span class="eq">R·a = −r</span> (matrix form).</li>
+      <li><mark>Levinson–Durbin recursion</mark>: efficient O(p²) algorithm to solve Yule–Walker equations.</li>
+      <li>Outputs: AR coefficients {aₖ}, reflection coefficients {kₘ}, partial correlations.</li>
+    </ul>
+
+    <p class="codelead"><b>1 ·</b> Autocorrelation in Python (biased, as used in LPC)</p>
+    <pre><code>import numpy as np
+
+def autocorr_biased(x, max_lag):
+    N = len(x)
+    R = np.zeros(max_lag + 1)
+    for k in range(max_lag + 1):
+        R[k] = np.sum(x[:N-k] * x[k:]) / N
+    return R   # R[0] = power, R[k] = lag-k correlation
+</code></pre>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      LPC analysis <b>must use biased</b> autocorrelation to guarantee a <mark>positive-definite Toeplitz matrix</mark>, ensuring the Levinson–Durbin recursion yields a stable all-pole filter (all poles inside unit circle). Unbiased estimator can violate this.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Front-end of LPC analysis in codecs</b> — the biased autocorrelation is computed every 20 ms frame in GSM/AMR and G.729 encoders and fed to Levinson–Durbin to derive a guaranteed-stable LPC filter.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick Recall</span>
+
+    <b>Speech Production chain:</b>
+    <span class="mnem"><b>LGVL</b> → Lungs · Glottis · Vocal-tract · Lips</span>
+
+    <b>Codec requirements:</b>
+    <span class="mnem"><b>QDRCB</b> → Quality · Delay · Robustness · Complexity · Bit-rate</span>
+
+    <b>Coding families:</b>
+    <span class="mnem"><b>WPH</b> → Waveform · Parametric · Hybrid</span>
+
+    <b>Filter types:</b>
+    <span class="mnem"><b>AP-AZ</b> → All-Pole (synthesis, 1/A(z)) · All-Zero (analysis, A(z))</span>
+
+    <b>Autocorrelation for LPC — use biased:</b>
+    <span class="mnem"><b>BPT</b> → Biased · Positive-definite · Toeplitz</span>
+
+    <b>AR(p) model formula:</b>
+    <span class="mnem"><span class="eq">x[n] = Σ aₖ x[n−k] + e[n]</span> (p past samples + noise)</span>
+
+    <b>Pitch estimation methods:</b>
+    <span class="mnem"><b>ACY</b> → Autocorrelation · AMDF · Cepstrum · YIN</span>
+
+    <b>Wiener–Khinchin:</b>
+    <span class="mnem"><span class="eq">S(ω) = FT{R[k]}</span> — PSD is FT of autocorrelation</span>
+
+    <b>Periodogram weakness:</b>
+    <span class="mnem"><b>ILV</b> → Inconsistent · Leakage · high Variance</span>
+
+    <b>Auditory stages:</b>
+    <span class="mnem"><b>OMI-B</b> → Outer · Middle · Inner (cochlea) · Brain</span>
+  </div>
+
+</section>
+
+<section class="unit" id="u2">
+  <div class="unit-head">
+    <span class="kicker">Unit II</span>
+    <h2>Linear Prediction &amp; Quantization</h2>
+    <p class="lede">Predict future speech samples from past ones, then compress those predictions into bits — the twin engines of every modern voice codec.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 1 — BASIC CONCEPTS OF LINEAR PREDICTION
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>1 · Basic Concepts of Linear Prediction (LP)</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Past samples<br><span class="dlabel">s[n-1], s[n-2], …, s[n-p]</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">LP Filter<br><span class="dlabel">weights a₁…aₚ</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Predicted<br><span class="dlabel">ŝ[n]</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost">Error e[n]<br><span class="dlabel">= s[n] − ŝ[n]</span></div>
+      </div>
+      <figcaption><b>Fig 1</b> · Linear prediction: estimate current sample, transmit only the error.</figcaption>
+    </figure>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <strong>Linear Prediction</strong> estimates the current sample <em>s[n]</em> as a <mark>weighted sum of p past samples</mark>:
+      <span class="eq">ŝ[n] = a₁·s[n−1] + a₂·s[n−2] + … + aₚ·s[n−p]</span>
+      The integer <em>p</em> is the <strong>predictor order</strong>. The weights {aₖ} are called <strong>LP coefficients</strong>.
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Think of a cricket commentator. After hearing the last 10 deliveries, he guesses the outcome of the next one. He is "linearly predicting" the match. In speech, the vocal tract is so smooth that each sample really is close to a weighted average of recent samples — so the error (residual) is tiny and easy to compress.
+    </div>
+
+    <ul>
+      <li><mark>Prediction error</mark> (residual): <span class="eq">e[n] = s[n] − ŝ[n]</span></li>
+      <li>LP models the <strong>spectral envelope</strong> of speech — the all-pole filter <span class="eq">H(z) = 1 / A(z)</span> where <span class="eq">A(z) = 1 − Σ aₖ z⁻ᵏ</span></li>
+      <li>Goal: choose {aₖ} to <mark>minimise mean-squared prediction error</mark> (MSE)</li>
+      <li>Order <em>p</em>: typically 10–16 for telephone-bandwidth speech (8 kHz sampling)</li>
+      <li>LP is the foundation of <strong>LPC, CELP, AMR</strong> codecs used in every phone call</li>
+    </ul>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      LP does <em>not</em> predict future samples — it predicts the <strong>current</strong> sample from <em>past</em> samples. "Predictor order p" means p past samples are used, NOT p future ones.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Linear prediction in every voice codec</b> — LP is the core of GSM/AMR, G.729 and Speex: a 10th-order predictor models the vocal tract so only the small residual plus filter coefficients are transmitted.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 2 — LP ANALYSIS OF NON-STATIONARY SIGNALS
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>2 · LP Analysis of Non-Stationary Signals</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      Speech is <mark>non-stationary</mark> — its statistical properties change over time (vowels, consonants, silence differ). <strong>Short-time (frame-based) LP analysis</strong> treats each short frame (~20–30 ms) as locally stationary and computes LP coefficients per frame. <span class="hg">(matlab — har frame mein naye coefficients)</span>
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(5,1fr)">
+        <div class="dbox">Frame 1<br><span class="dlabel">voiced</span></div>
+        <div class="dbox alt">Frame 2<br><span class="dlabel">transition</span></div>
+        <div class="dbox fill">Frame 3<br><span class="dlabel">unvoiced</span></div>
+        <div class="dbox alt">Frame 4<br><span class="dlabel">voiced</span></div>
+        <div class="dbox ghost">Frame 5<br><span class="dlabel">silence</span></div>
+      </div>
+      <figcaption><b>Fig 2</b> · Speech framed into short quasi-stationary segments; LP recomputed each frame.</figcaption>
+    </figure>
+
+    <ul>
+      <li><strong>Windowing</strong>: Hamming or rectangular window applied before LP analysis to reduce edge effects</li>
+      <li><mark>Autocorrelation method</mark>: uses windowed frame → guarantees stable (minimum-phase) LP filter</li>
+      <li><strong>Covariance method</strong>: uses un-windowed data segment → may produce unstable filter but lower error</li>
+      <li>Frame shift: 10 ms (50 % overlap common) balances time resolution vs. computation</li>
+      <li>The autocorrelation of the windowed frame, <span class="eq">R[k] = Σ s_w[n]·s_w[n+k]</span>, is the input to the Levinson-Durbin algorithm</li>
+    </ul>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      The autocorrelation method is almost universally preferred in codecs because it always yields a stable all-pole filter — critical for synthesis (no runaway values in the decoder).
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Frame-based analysis in real codecs</b> — G.729 and AMR recompute LP coefficients every 10–20 ms with a Hamming-windowed autocorrelation, exactly because speech is non-stationary and only locally stationary.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 3 — PREDICTION GAIN
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>3 · Prediction Gain</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>Prediction Gain</mark> <span class="hg">(G_p)</span> measures how much LP reduces the signal variance (power) that needs to be coded:
+      <span class="eq">G_p = σ²_s / σ²_e = (variance of speech) / (variance of residual)</span>
+      Expressed in dB: <span class="eq">G_p (dB) = 10 log₁₀(σ²_s / σ²_e)</span>
+    </div>
+
+    <ul>
+      <li>Higher G_p → better prediction → less residual energy to quantize → <mark>better compression</mark></li>
+      <li>Typical values: 10–15 dB for voiced speech, lower for unvoiced/noise</li>
+      <li>G_p is related to the spectral dynamic range of speech — voiced (tonal) speech has high G_p</li>
+      <li>Adding more predictor taps increases G_p but with diminishing returns beyond p ≈ 12–16</li>
+    </ul>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Prediction gain is like the savings you get by sending only the "surprise" (difference) part of a Jio recharge message instead of the full message every time. The bigger the saving, the higher the gain.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Why DPCM/ADPCM beat PCM</b> — the prediction gain of speech is what lets ADPCM (G.726) carry toll-quality voice at 32 kbps instead of 64 kbps PCM: higher gain means fewer bits for the residual.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 4 — LEVINSON-DURBIN ALGORITHM
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>4 · Levinson-Durbin Algorithm</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      The <mark>Levinson-Durbin (LD) algorithm</mark> efficiently solves the <strong>Yule-Walker (normal) equations</strong> for LP coefficients by exploiting the Toeplitz structure of the autocorrelation matrix. Complexity: <em>O(p²)</em> instead of <em>O(p³)</em> for direct matrix inversion.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox fill">Order 1: solve for a₁⁽¹⁾, k₁, E₁</div>
+        <div class="dbox alt">Order 2: update using k₂ → a₁⁽²⁾, a₂⁽²⁾, E₂</div>
+        <div class="dbox">Order 3: update using k₃ → a₁⁽³⁾, a₂⁽³⁾, a₃⁽³⁾, E₃</div>
+        <div class="dbox ghost">… repeat until order p reached</div>
+      </div>
+      <figcaption><b>Fig 3</b> · LD builds the solution bottom-up, one order at a time.</figcaption>
+    </figure>
+
+    <h4>Step-by-Step Recursion</h4>
+    <div class="steps">
+      <div class="step">Initialise: <span class="eq">E₀ = R[0]</span> (zero-lag autocorrelation = signal power)</div>
+      <div class="step">For each order m = 1 to p, compute <strong>reflection coefficient</strong> (PARCOR):
+        <span class="eq">kₘ = − (R[m] + Σᵢ₌₁ᵐ⁻¹ aᵢ⁽ᵐ⁻¹⁾ R[m−i]) / Eₘ₋₁</span></div>
+      <div class="step">Update predictor coefficients (Levinson recursion):
+        <span class="eq">aₘ⁽ᵐ⁾ = kₘ</span> and <span class="eq">aᵢ⁽ᵐ⁾ = aᵢ⁽ᵐ⁻¹⁾ + kₘ · aₘ₋ᵢ⁽ᵐ⁻¹⁾</span> for i = 1…m−1</div>
+      <div class="step">Update prediction error energy:
+        <span class="eq">Eₘ = (1 − kₘ²) · Eₘ₋₁</span></div>
+      <div class="step">Final LP coefficients: <span class="eq">aᵢ = aᵢ⁽ᵖ⁾</span>; stability guaranteed iff <span class="eq">|kₘ| &lt; 1 ∀m</span></div>
+    </div>
+
+    <ul>
+      <li><mark>Reflection coefficients</mark> kₘ (also called PARCOR coefficients) are directly related to vocal-tract tube areas — physically meaningful</li>
+      <li>Stability check is trivial: just verify |kₘ| &lt; 1 at each step</li>
+      <li>LD also reveals the LP filter at every intermediate order (order-recursive property)</li>
+    </ul>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      LD solves the <strong>autocorrelation</strong> normal equations, NOT the covariance equations. Do not confuse kₘ (reflection coefficient) with aₖ (predictor coefficient) — they are different quantities computed during the recursion.
+    </div>
+
+    <p class="codelead"><b>1 ·</b> Pseudo-code sketch (Python-style)</p>
+    <pre><code>def levinson_durbin(R, p):
+    a = [0.0] * (p + 1)   # predictor coefficients
+    k = [0.0] * (p + 1)   # reflection coefficients
+    E = R[0]
+    for m in range(1, p + 1):
+        num = R[m] + sum(a[i] * R[m - i] for i in range(1, m))
+        k[m] = -num / E
+        a_new = a[:]
+        a_new[m] = k[m]
+        for i in range(1, m):
+            a_new[i] = a[i] + k[m] * a[m - i]
+        a = a_new
+        E *= (1 - k[m] ** 2)
+    return a[1:], k[1:], E</code></pre>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Standard LPC solver in codecs</b> — Levinson–Durbin is the routine actually run inside G.729, AMR and GSM encoders to turn frame autocorrelations into LP coefficients, and its reflection coefficients give a free stability check.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 5 — SHORT-TERM & LONG-TERM LP MODELS
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>5 · Short-Term and Long-Term LP Models</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox fill">Excitation<br><span class="dlabel">e[n]</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Long-Term<br>Predictor<br><span class="dlabel">P(z)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Short-Term<br>Predictor<br><span class="dlabel">A(z)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost">Speech<br><span class="dlabel">s[n]</span></div>
+      </div>
+      <figcaption><b>Fig 4</b> · Two-stage LP model: LTP removes pitch periodicity; STP models vocal tract.</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Short-Term Prediction (STP)</th>
+            <th>Long-Term Prediction (LTP)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Also called</td>
+            <td>Vocal-tract LP / 10th-order LP</td>
+            <td>Pitch predictor</td>
+          </tr>
+          <tr>
+            <td>Models</td>
+            <td><mark>Spectral envelope</mark> (formants, vocal tract shape)</td>
+            <td><mark>Pitch periodicity</mark> (fundamental frequency F0)</td>
+          </tr>
+          <tr>
+            <td>Predictor order</td>
+            <td>p = 10–16 (one per kHz bandwidth)</td>
+            <td>1–3 taps, at lag T = pitch period (40–160 samples @ 8 kHz)</td>
+          </tr>
+          <tr>
+            <td>Filter</td>
+            <td><span class="eq">A(z) = 1 − Σ aₖ z⁻ᵏ</span></td>
+            <td><span class="eq">P(z) = 1 − β·z⁻ᵀ</span></td>
+          </tr>
+          <tr>
+            <td>Reduces</td>
+            <td>Spectral correlation (inter-sample)</td>
+            <td>Pitch correlation (inter-period)</td>
+          </tr>
+          <tr>
+            <td>Applied on</td>
+            <td>Every frame (~20 ms)</td>
+            <td>Voiced frames only; T changes slowly</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      STP is like predicting traffic on a street from the last few seconds (short memory). LTP is like predicting Monday morning rush from last Monday morning (long memory, periodic). Speech has both: short correlations (vocal tract resonance) and long correlations (pitch period repeating every ~10 ms).
+    </div>
+
+    <ul>
+      <li>In <strong>CELP codecs</strong> (G.729, AMR), LTP is implemented as an <em>adaptive codebook</em> that stores past excitation; T is searched to maximise prediction gain</li>
+      <li>Combined model: <span class="eq">H(z) = 1 / [A(z)·(1 − β z⁻ᵀ)]</span></li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Adaptive codebook = LTP in CELP</b> — in G.729 and AMR the long-term predictor is realised as the adaptive codebook (past-excitation buffer) that captures pitch periodicity, while the short-term LP models the formants.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 6 — MOVING-AVERAGE PREDICTION
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>6 · Moving-Average (MA) Prediction</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      A <mark>Moving-Average predictor</mark> estimates the current sample as a weighted sum of <strong>past prediction errors</strong> (residuals), not past samples:
+      <span class="eq">ŝ[n] = −Σₖ₌₁ᵍ bₖ · e[n−k]</span>
+      This is an <strong>all-zero (FIR) model</strong> <span class="hg">(matlab — sirf zeros, koi poles nahi)</span> vs. AR (all-pole, IIR) of standard LP.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>AR (Auto-Regressive / standard LP)</th>
+            <th>MA (Moving-Average)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Uses past</td>
+            <td><mark>Samples</mark> s[n−k]</td>
+            <td><mark>Errors</mark> e[n−k]</td>
+          </tr>
+          <tr>
+            <td>Filter type</td>
+            <td>All-pole (IIR) — H(z) = 1/A(z)</td>
+            <td>All-zero (FIR) — H(z) = B(z)</td>
+          </tr>
+          <tr>
+            <td>Spectral shape</td>
+            <td>Peaks (formants) — good for vowels</td>
+            <td>Valleys (anti-resonances) — good for nasals/fricatives</td>
+          </tr>
+          <tr>
+            <td>Combined (ARMA)</td>
+            <td colspan="2">H(z) = B(z)/A(z) — most general model; rarely used in real codecs due to complexity</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li>Pure MA models rarely used alone in speech coding; appear in <strong>ARMA joint models</strong></li>
+      <li>MA side handles spectral zeros (e.g., nasal consonants with anti-formants)</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Modelling nasal sounds</b> — pole-zero (ARMA) extensions are used when the all-pole LP fails on nasals like /m/ /n/, whose anti-resonances need spectral zeros that only the MA (all-zero) part can represent.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 7 — SCALAR QUANTIZATION OVERVIEW
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>7 · Scalar Quantization — Fundamentals</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>Scalar quantization</mark> maps each individual sample (scalar) to one of a finite set of <strong>reconstruction levels</strong>. The continuous amplitude range is divided into <em>N</em> decision intervals; each interval maps to one output level.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Continuous<br>sample x</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Encoder<br><span class="dlabel">decision levels dₖ</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Index i<br><span class="dlabel">transmitted</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Decoder<br><span class="dlabel">reconstruct yᵢ</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost">x̂ ≈ x</div>
+      </div>
+      <figcaption><b>Fig 5</b> · Scalar quantizer: map → index → reconstruct.</figcaption>
+    </figure>
+
+    <ul>
+      <li>Key parameters: <strong>N</strong> = number of levels, <strong>B</strong> = bits per sample (N = 2ᴮ)</li>
+      <li><strong>Quantization error</strong>: <span class="eq">e_q = x − x̂</span></li>
+      <li><strong>Granular noise</strong>: error when x is within the range — small, uniform</li>
+      <li><strong>Overload distortion</strong>: x exceeds the quantizer range — large error</li>
+      <li><mark>Signal-to-Quantization-Noise Ratio (SQNR)</mark>: <span class="eq">SQNR = 10 log₁₀(σ²_x / σ²_e)</span></li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Bit depth in audio formats</b> — scalar quantization is what 16-bit WAV/CD audio and 8-bit telephone PCM do to each sample; the SQNR ≈ 6 dB per bit rule sets the audible noise floor.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 8 — UNIFORM QUANTIZATION
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>8 · Uniform Quantization</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      All decision intervals have <mark>equal width Δ</mark> (step size). Reconstruction levels are at the midpoint of each interval. Simple, used in PCM (telephone-quality audio).
+    </div>
+
+    <ul>
+      <li>Step size: <span class="eq">Δ = (x_max − x_min) / N</span></li>
+      <li>Reconstruction level: <span class="eq">yₖ = x_min + (k − 0.5)·Δ</span></li>
+      <li>SQNR for sinusoidal input at full load: <span class="eq">SQNR ≈ 6.02·B + 1.76 dB</span> — each extra bit adds ~6 dB</li>
+      <li>SQNR degrades for low-amplitude signals (small-signal problem): wastes bits on over-represented large-amplitude intervals</li>
+      <li>Used in 8-bit PCM, linear ADC — simple hardware but not optimal for speech</li>
+    </ul>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      The SQNR formula <em>6.02B + 1.76 dB</em> applies to uniform quantization with a sinusoidal input at full scale. It does NOT apply to speech (non-uniform distribution) without companding.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Linear PCM in CD audio &amp; ADCs</b> — uniform quantization is exactly what a CD (16-bit linear PCM) and the linear ADC in a sound card do; its simplicity is why hardware uses it, despite being sub-optimal for speech.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 9 — OPTIMUM (LLOYD-MAX) QUANTIZATION
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>9 · Optimum Quantization — Lloyd-Max Algorithm</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      The <mark>Lloyd-Max quantizer</mark> minimises the <strong>mean-squared quantization error (MSQE)</strong> for a given number of levels N and a known probability density function (pdf) of the input. Decision and reconstruction levels are jointly optimised.
+    </div>
+
+    <h4>Optimality Conditions (Lloyd-Max Conditions)</h4>
+    <div class="steps">
+      <div class="step"><strong>Nearest-neighbour condition:</strong> each sample is mapped to the closest reconstruction level yₖ. Decision boundary between yₖ and yₖ₊₁:
+        <span class="eq">dₖ = (yₖ + yₖ₊₁) / 2</span></div>
+      <div class="step"><strong>Centroid condition:</strong> each reconstruction level is the conditional mean (centroid) of x in its interval:
+        <span class="eq">yₖ = E[x | dₖ₋₁ &lt; x ≤ dₖ] = ∫ x·p(x) dx / ∫ p(x) dx</span> over [dₖ₋₁, dₖ]</div>
+    </div>
+
+    <h4>Iterative Algorithm</h4>
+    <div class="steps">
+      <div class="step">Initialise yₖ (e.g., uniform spacing)</div>
+      <div class="step">Compute decision levels: <span class="eq">dₖ = (yₖ + yₖ₊₁)/2</span></div>
+      <div class="step">Compute new reconstruction levels (centroids of each interval)</div>
+      <div class="step">Repeat until MSQE converges (change &lt; threshold)</div>
+    </div>
+
+    <ul>
+      <li>For <strong>Gaussian pdf</strong> speech: inner intervals are narrow (many samples here); outer intervals wide</li>
+      <li>Lloyd-Max is <mark>optimal only for the pdf it was designed for</mark> — mismatch degrades SQNR</li>
+      <li>Also called <strong>Max quantizer</strong> or <strong>optimal non-uniform quantizer</strong></li>
+    </ul>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Think of distributing Jio towers (reconstruction levels) where most people live (where the pdf is high). Towers cluster in Mumbai (high probability region) and are sparse in deserts (low probability region) — each tower covers the nearest area. That's Lloyd-Max.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>pdf-optimised quantizer tables</b> — Lloyd-Max design is used to build non-uniform quantizer tables (e.g. for LPC/LSF parameters and image transform coefficients) tuned to the known statistics of the source.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 10 — LOGARITHMIC QUANTIZATION (MU-LAW / A-LAW)
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>10 · Logarithmic (Companding) Quantization — μ-law &amp; A-law</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>Companding</mark> = COMPressing + expANDING. The signal is compressed (non-linearly mapped) before uniform quantization, then expanded at the decoder. This approximates the Lloyd-Max result without needing the exact pdf — achieves near-constant SQNR across a wide dynamic range.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">x (speech)</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Compressor<br><span class="dlabel">C(x): log mapping</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Uniform<br>Quantizer<br><span class="dlabel">B bits</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Expander<br><span class="dlabel">C⁻¹(x)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost">x̂</div>
+      </div>
+      <figcaption><b>Fig 6</b> · Compander system: compress → uniform quantize → expand.</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>μ-law (mu-law)</th>
+            <th>A-law</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Standard</td>
+            <td>ITU-T G.711 (North America, Japan)</td>
+            <td>ITU-T G.711 (Europe, International)</td>
+          </tr>
+          <tr>
+            <td>Formula (|x| ≤ 1 normalized)</td>
+            <td><span class="eq">C(x) = sgn(x)·ln(1+μ|x|)/ln(1+μ)</span></td>
+            <td><span class="eq">C(x) = A|x|/(1+lnA) for |x| ≤ 1/A</span><br><span class="eq">C(x) = sgn(x)(1+ln(A|x|))/(1+lnA) for 1/A &lt; |x| ≤ 1</span></td>
+          </tr>
+          <tr>
+            <td>Typical parameter</td>
+            <td>μ = 255</td>
+            <td>A = 87.6</td>
+          </tr>
+          <tr>
+            <td>Small-signal behaviour</td>
+            <td>Nearly linear at origin</td>
+            <td>Piecewise linear at origin</td>
+          </tr>
+          <tr>
+            <td>SQNR characteristic</td>
+            <td><mark>Near-constant across 40 dB range</mark></td>
+            <td>More linear — slightly better at very low levels</td>
+          </tr>
+          <tr>
+            <td>Implementation</td>
+            <td>Continuous or 8-bit PCM (256 levels)</td>
+            <td>8-bit PCM (256 levels); piecewise linear</td>
+          </tr>
+          <tr>
+            <td>Bit rate</td>
+            <td>64 kbps (8 kHz × 8 bits)</td>
+            <td>64 kbps</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li>Both achieve <strong>~38 dB SQNR</strong> over a wide dynamic range using only 8 bits</li>
+      <li>Uniform 8-bit PCM achieves ~38 dB SQNR only at full load — tiny signals suffer severely</li>
+      <li>Logarithmic law: larger steps for large amplitudes, smaller steps for small amplitudes <span class="hg">(matlab — jitna bada signal, utna mota step)</span></li>
+    </ul>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      A-law/μ-law is like rupee notes: you have ₹1, ₹2, ₹5, ₹10, ₹100, ₹500, ₹2000 — small values get fine resolution, large values get coarser. Better than having only equally-spaced denominations like ₹1, ₹2, ₹3 … ₹256.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>G.711 on the telephone network</b> — μ-law (North America/Japan) and A-law (Europe) companding is the 64 kbps G.711 codec carrying nearly every traditional landline and many VoIP calls.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 11 — ADAPTIVE QUANTIZATION
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>11 · Adaptive Quantization</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>Adaptive quantization</mark> dynamically adjusts the step size Δ (or gain) based on the local signal statistics, tracking the time-varying variance of speech. It improves SQNR when signal power changes rapidly.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>Forward Adaptive (AQF)</th>
+            <th>Backward Adaptive (AQB)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Step size derived from</td>
+            <td>Input buffer (look-ahead) — sent as side info</td>
+            <td>Past quantized outputs — no side info needed</td>
+          </tr>
+          <tr>
+            <td>Delay</td>
+            <td><mark>Higher</mark> — must buffer and transmit block</td>
+            <td>Low — on-the-fly adaptation</td>
+          </tr>
+          <tr>
+            <td>Channel error sensitivity</td>
+            <td>Lower — Δ sent explicitly</td>
+            <td><mark>Higher</mark> — errors in Δ propagate</td>
+          </tr>
+          <tr>
+            <td>Used in</td>
+            <td>ADPCM (G.726) with block adaptation</td>
+            <td>Real-time ADPCM systems</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li>CCITT G.726 uses backward adaptive quantization at 16/24/32/40 kbps</li>
+      <li>Syllabic companding: adapt Δ at syllable rate (~10 ms) — smooth, avoids hunting</li>
+      <li>Instantaneous companding: adapt Δ every sample — fast but noisy</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>ADPCM step-size adaptation</b> — backward-adaptive quantization is the mechanism G.726 ADPCM uses on PSTN trunks and DECT cordless phones to track changing speech levels without sending side information.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 12 — DIFFERENTIAL PCM (DPCM)
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>12 · Differential Quantization — DPCM</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>DPCM (Differential Pulse Code Modulation)</mark> quantizes the <strong>prediction error</strong> (difference between the actual sample and a predicted value) rather than the sample itself. Since prediction errors have much lower variance, fewer bits are needed.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(2,1fr)">
+        <div class="dbox fill">DPCM ENCODER</div>
+        <div class="dbox alt">DPCM DECODER</div>
+        <div class="dbox">s[n] → (+)subtractor<br>↓ e[n]<br>Quantizer Q<br>↓ ê[n]<br>→ bit stream<br>+ Predictor ← s̃[n-k]</div>
+        <div class="dbox ghost">bit stream → ê[n]<br>→ (+) adder<br>+ Predictor ← s̃[n-k]<br>↓<br>Reconstructed s̃[n]</div>
+      </div>
+      <figcaption><b>Fig 7</b> · DPCM encoder quantizes prediction error; decoder adds error back to prediction.</figcaption>
+    </figure>
+
+    <ul>
+      <li>Prediction error <span class="eq">e[n] = s[n] − ŝ[n]</span> has lower variance → fewer bits to represent</li>
+      <li>Reconstructed sample: <span class="eq">s̃[n] = ŝ[n] + ê[n]</span> (quantized error + prediction)</li>
+      <li>Predictor operates on <mark>reconstructed samples</mark> (not original) to keep encoder/decoder in sync</li>
+      <li><strong>ADPCM</strong> (Adaptive DPCM): adaptive step-size quantizer + adaptive predictor — used in G.726 (32 kbps, toll quality)</li>
+      <li>Typical bit rate savings: 2–4 dB gain over PCM at same bit rate</li>
+    </ul>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      In DPCM, the predictor uses <strong>past reconstructed (quantized) samples</strong>, not past original samples. If it used originals, encoder and decoder would fall out of sync. This is a common exam question.
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      WhatsApp sends you a diff (changed pixels) not the whole image frame every time. DPCM does the same for audio samples — send only what changed (prediction error), not the full value.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>G.726 ADPCM</b> — differential coding is the basis of the 32 kbps G.726 ADPCM codec used in DECT cordless phones, voicemail systems and PSTN trunk compression.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 13 — VECTOR QUANTIZATION — DISTORTION MEASURES
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>13 · Vector Quantization (VQ) — Distortion Measures</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <mark>Vector Quantization</mark> maps an entire <em>vector</em> (block of L samples or LP coefficients) to one of N <strong>codevectors</strong> in a <em>codebook</em>. One index i (log₂N bits) represents L samples — exploits inter-sample correlation much better than scalar quantization.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Input vector<br><span class="dlabel">x = [x₁,…,xL]</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Search Codebook<br><span class="dlabel">find nearest codevector</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Index i<br><span class="dlabel">log₂N bits</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost">Reconstruct yᵢ<br><span class="dlabel">from codebook</span></div>
+      </div>
+      <figcaption><b>Fig 8</b> · VQ encodes a whole vector with a single codebook index.</figcaption>
+    </figure>
+
+    <h4>Common Distortion Measures</h4>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Distortion Measure</th>
+            <th>Formula</th>
+            <th>Use case</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Squared Euclidean</mark> (MSE)</td>
+            <td><span class="eq">d(x,y) = Σ(xᵢ−yᵢ)²</span></td>
+            <td>General waveform VQ — simple, fast</td>
+          </tr>
+          <tr>
+            <td>Weighted MSE</td>
+            <td><span class="eq">d(x,y) = (x−y)ᵀ W (x−y)</span></td>
+            <td>Perceptually weighted (LSF VQ)</td>
+          </tr>
+          <tr>
+            <td>Itakura-Saito (IS)</td>
+            <td><span class="eq">d_IS = σ²_x/σ²_ŷ − ln(σ²_x/σ²_ŷ) − 1</span></td>
+            <td>LP spectral distortion; asymmetric</td>
+          </tr>
+          <tr>
+            <td><mark>Itakura</mark> (log spectral)</td>
+            <td><span class="eq">d_I = aᵀRₓa / σ²_e</span></td>
+            <td>LP coefficient VQ; symmetric approximation to IS</td>
+          </tr>
+          <tr>
+            <td>Log-Spectral Distortion (LSD)</td>
+            <td><span class="eq">LSD = √(∫[log S(ω)−log Ŝ(ω)]² dω)</span></td>
+            <td>Perceptual quality measure; threshold ~1 dB acceptable</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li>Distortion must be <strong>symmetric</strong> for optimal codebook design (LBG requires symmetric d)</li>
+      <li>IS distortion is asymmetric — overestimates peaks more; log-spectral distance is preferred in practice</li>
+      <li>VQ of <strong>LSF (Line Spectral Frequencies)</strong> is standard in CELP codecs — naturally ordered, perceptually meaningful</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>LSF quantization in CELP</b> — weighted spectral distortion measures are used to design and search the LSF codebooks in G.729 and AMR, where ~1 dB log-spectral distortion is the transparency target.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 14 — CODEBOOK DESIGN: LBG ALGORITHM
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>14 · Codebook Design — LBG Algorithm</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      The <mark>LBG algorithm</mark> (Linde-Buzo-Gray, 1980) is the standard method for designing VQ codebooks. It is a <strong>generalized k-means clustering</strong> algorithm applied to a training set of feature vectors. <span class="hg">(matlab — training data se codebook banana)</span>
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox fill">1. Initialise: one codevector = centroid of all training vectors</div>
+        <div class="dbox alt">2. SPLIT: each codevector → two by ±ε perturbation</div>
+        <div class="dbox">3. ASSIGN: each training vector to nearest codevector (Voronoi partition)</div>
+        <div class="dbox ghost">4. UPDATE: new codevector = centroid of its cluster</div>
+        <div class="dbox alt">5. Compute average distortion D; if |D_prev − D|/D &lt; ε → converged</div>
+        <div class="dbox fill">6. If size &lt; N → repeat SPLIT; else STOP</div>
+      </div>
+      <figcaption><b>Fig 9</b> · LBG iterative design: split → assign → update → converge → split again.</figcaption>
+    </figure>
+
+    <h4>Step-by-Step LBG</h4>
+    <div class="steps">
+      <div class="step"><strong>Initialisation:</strong> centroid of entire training set → one codevector c₀</div>
+      <div class="step"><strong>Splitting:</strong> generate 2 codevectors: <span class="eq">c⁺ = c(1+ε), c⁻ = c(1−ε)</span> where ε is small (e.g., 0.01)</div>
+      <div class="step"><strong>Assignment (nearest-neighbour):</strong> assign each training vector xᵢ to the closest codevector by distortion d(xᵢ, cⱼ)</div>
+      <div class="step"><strong>Update (centroid):</strong> new cⱼ = centroid (mean) of all vectors in cluster j</div>
+      <div class="step"><strong>Iterate</strong> steps 3–4 until <span class="eq">|D_old − D_new| / D_old &lt; ε</span></div>
+      <div class="step"><strong>Split again</strong> to double codebook size; repeat until size N = 2ᴮ is reached</div>
+    </div>
+
+    <ul>
+      <li>Guaranteed to converge (distortion non-increasing per iteration) but may reach <strong>local minimum</strong></li>
+      <li>Final codebook quality depends heavily on <mark>training data representativeness</mark></li>
+      <li>Large training set needed: rule of thumb ≥ 10× the codebook size</li>
+      <li>Codebook size N = 2ᴮ for B-bit VQ; e.g., 6-bit VQ → 64 codevectors</li>
+    </ul>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      LBG is NOT the same as a single k-means run. It starts with 1 vector and <strong>doubles</strong> codebook size iteratively — this is the splitting strategy. A random initialisation with k-means is different and may miss good solutions.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Building codec codebooks</b> — LBG is the offline training algorithm used to design the LSF/gain VQ codebooks shipped inside standards like G.729 and AMR, trained on large multi-speaker speech corpora.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOPIC 15 — CODEBOOK TYPES
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>15 · Codebook Types in VQ</h3>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Codebook Type</th>
+            <th>Description</th>
+            <th>Advantage</th>
+            <th>Disadvantage</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Full-search (unstructured)</mark></td>
+            <td>All N codevectors searched exhaustively</td>
+            <td>Optimal — minimum distortion</td>
+            <td>O(N·L) per search — too slow for large N</td>
+          </tr>
+          <tr>
+            <td><mark>Tree-structured</mark></td>
+            <td>Hierarchical binary tree; search O(log₂N) nodes</td>
+            <td>Fast search; complexity O(L·log₂N)</td>
+            <td>Sub-optimal (greedy decisions at each node)</td>
+          </tr>
+          <tr>
+            <td><mark>Product code (split VQ)</mark></td>
+            <td>Vector split into sub-vectors; each VQ'd independently</td>
+            <td>Complexity reduced dramatically; B = B₁ + B₂</td>
+            <td>Ignores cross-sub-vector correlation</td>
+          </tr>
+          <tr>
+            <td><mark>Multi-stage VQ</mark></td>
+            <td>Residual after stage 1 VQ is re-quantized in stage 2, etc.</td>
+            <td>Good quality at lower storage; incremental refinement</td>
+            <td>Errors in early stages propagate</td>
+          </tr>
+          <tr>
+            <td>Algebraic (ACELP)</td>
+            <td>Codevectors generated by algebraic structure (signed pulses)</td>
+            <td>Extremely fast; no table lookup; used in G.729, AMR</td>
+            <td>Restricted codevector set</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li><strong>Fixed codebook</strong>: pre-designed, stored, never updated — used in standard codecs (G.729)</li>
+      <li><strong>Adaptive codebook</strong>: past excitation buffer — changes per frame (= LTP in CELP)</li>
+      <li><strong>Stochastic (random) codebook</strong>: Gaussian random vectors — simple but not optimal</li>
+      <li>In CELP: <em>adaptive codebook</em> (LTP) + <em>fixed algebraic codebook</em> (ACELP) combined</li>
+    </ul>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Think of codebooks as a menu at a restaurant. Full-search = read every item. Tree-structured = first pick category (veg/non-veg), then dish — faster. Product code = order starter and main separately from different menus. Multi-stage = get a basic thali and keep adding items in rounds.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Algebraic codebooks in mobile calls</b> — the algebraic (ACELP) codebook row is exactly what G.729, AMR and AMR-WB use, generating excitation on the fly from signed pulses so no large table is stored.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       COMPARISON: SCALAR VS VECTOR QUANTIZATION
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>16 · Scalar vs. Vector Quantization — Comparison</h3>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Scalar Quantization (SQ)</th>
+            <th>Vector Quantization (VQ)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Input</td>
+            <td>1 sample at a time</td>
+            <td>L samples (vector) at a time</td>
+          </tr>
+          <tr>
+            <td>Exploits</td>
+            <td>Amplitude distribution only</td>
+            <td><mark>Inter-sample correlation + distribution</mark></td>
+          </tr>
+          <tr>
+            <td>Optimal theory</td>
+            <td>Lloyd-Max, companding</td>
+            <td>LBG, Voronoi regions in L-D space</td>
+          </tr>
+          <tr>
+            <td>Bits</td>
+            <td>B bits per sample</td>
+            <td>B bits per L-sample block → B/L bits/sample</td>
+          </tr>
+          <tr>
+            <td>Complexity (encode)</td>
+            <td>O(1) or O(N)</td>
+            <td>O(N·L) full search</td>
+          </tr>
+          <tr>
+            <td>Quality at low bit rate</td>
+            <td>Degrades — each bit matters</td>
+            <td><mark>Superior</mark> — exploits joint statistics</td>
+          </tr>
+          <tr>
+            <td>Storage</td>
+            <td>Tiny (decision/reconstruction tables)</td>
+            <td>Codebook: N × L values</td>
+          </tr>
+          <tr>
+            <td>Use in speech</td>
+            <td>PCM, ADPCM, LP coefficient SQ</td>
+            <td>LP/LSF VQ in CELP (G.729, AMR, Speex)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Why low-bitrate codecs use VQ</b> — sub-4 kbps codecs (MELP, and the LSF stage of G.729/AMR) rely on vector quantization because it exploits joint statistics to beat scalar quantization at the same bit rate.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       QUICK RECALL BOX
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick recall</span>
+
+    <p><strong>LP fundamentals:</strong> predict current from p past → <span class="eq">ŝ[n] = Σ aₖ s[n−k]</span> → error e[n] = residual → lower variance = compression.</p>
+
+    <p><strong>Levinson-Durbin steps</strong> — mnemonic <span class="mnem"><b>IRUKE</b> → Initialise, Reflection-coeff, Update-coeffs, Keep-checking, End-at-order-p</span></p>
+
+    <p><strong>STP vs LTP:</strong> <span class="mnem"><b>STP</b> → Short = formants (10 ms frame, p≈12)</span> | <span class="mnem"><b>LTP</b> → Long = pitch (lag T = 40–160 samples)</span></p>
+
+    <p><strong>Scalar quantizers</strong> — mnemonic <span class="mnem"><b>ULODA</b> → Uniform, Lloyd-Max (optimal), cOmpanding (mu/A-law), Differential (DPCM), Adaptive</span></p>
+
+    <p><span class="mnem"><b>6B + 1.76</b> → SQNR formula for uniform quantizer with sinusoidal input at full scale</span></p>
+
+    <p><span class="mnem"><b>μ=255 North America, A=87.6 Europe</b> → remember by "America is Mu-ch bigger"</span></p>
+
+    <p><strong>DPCM key rule:</strong> predictor uses <mark>reconstructed</mark> (not original) past samples — keeps encoder/decoder in sync.</p>
+
+    <p><strong>LBG steps</strong> — mnemonic <span class="mnem"><b>ISAAC</b> → Initialise (centroid), Split, Assign (nearest), Average (centroid update), Check-convergence</span></p>
+
+    <p><strong>Codebook types</strong> — mnemonic <span class="mnem"><b>FTPMA</b> → Full-search, Tree-structured, Product-code (split), Multi-stage, Algebraic</span></p>
+
+    <p><strong>Distortion measures</strong> — <span class="mnem"><b>SWIM-L</b> → Squared-euclidean, Weighted-MSE, Itakura-Saito, Itakura, Log-spectral</span></p>
+  </div>
+</section>
+
+<section class="unit" id="u3">
+
+  <div class="unit-head">
+    <span class="kicker">Unit III</span>
+    <h2>Scalar Quantization of LPC &amp; Linear Prediction Coding</h2>
+    <p class="lede">How the human vocal tract is modelled, compressed, and transmitted — from reflection coefficients to LSF quantization.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <div class="topic" id="u3-lpc-model">
+    <h3>LPC Model of Speech Production</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Think of your mouth + throat as a <b>dabba</b> (pipe) that shapes sound. LPC captures the <em>shape</em> of that pipe with just a few numbers, like describing a cricket pitch with 10 measurements instead of a full photograph.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Glottis<br><span class="dlabel">excitation u(n)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Vocal Tract<br><span class="dlabel">All-pole filter H(z)</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Lips<br><span class="dlabel">speech s(n)</span></div>
+      </div>
+      <figcaption><b>Fig 1</b> · Source-Filter model underlying LPC</figcaption>
+    </figure>
+
+    <ul>
+      <li><mark>Source-Filter model</mark>: speech = excitation × vocal-tract filter</li>
+      <li>Excitation is either <b>voiced</b> (periodic pulse train, pitch frequency F0) or <b>unvoiced</b> (white noise)</li>
+      <li>Vocal tract modelled as <mark>all-pole (AR) filter</mark> of order <em>p</em>:<br>
+        <span class="eq">H(z) = G / (1 − Σ aₖ z⁻ᵏ), k=1..p</span></li>
+      <li>LPC finds coefficients <em>a₁…aₚ</em> that <b>minimize the mean-square prediction error</b></li>
+      <li>Typical order: <em>p = 10</em> for narrowband (8 kHz), <em>p = 16</em> for wideband</li>
+      <li>Analysis frame: ~20 ms (160 samples at 8 kHz), updated every 10 ms</li>
+    </ul>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <b>Linear Prediction</b>: predicting the current speech sample <em>s(n)</em> as a weighted linear combination of <em>p</em> past samples.
+      <br><span class="eq">ŝ(n) = Σ aₖ s(n−k),  k=1..p</span><br>
+      Prediction error: <span class="eq">e(n) = s(n) − ŝ(n)</span>
+    </div>
+
+    <h4>Solving for LPC Coefficients</h4>
+    <ul>
+      <li><mark>Autocorrelation method</mark> → Toeplitz matrix → solved by <b>Levinson-Durbin recursion</b> (O(p²))</li>
+      <li>Each recursion step yields one <mark>reflection coefficient</mark> kₘ and an intermediate predictor</li>
+      <li>Stability check: |kₘ| &lt; 1 for all m ⟹ filter is stable</li>
+    </ul>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      Autocorrelation method always gives a stable all-pole filter. Covariance method may not — that is why autocorrelation is preferred in practice.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>LPC vocoders &amp; speech synthesis</b> — the LPC source-filter model powered early text-to-speech (e.g. the Texas Instruments Speak &amp; Spell LPC chip) and is still the parametric core of GSM/AMR and G.729.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <div class="topic" id="u3-spectral-distortion">
+    <h3>Spectral Distortion Measures</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Before you store LPC coefficients, you need a <em>ruler</em> to say "how wrong is too wrong." Spectral distortion is that ruler — like checking if a WhatsApp voice note sounds bad after compression.
+    </div>
+
+    <ul>
+      <li><mark>Spectral distortion (SD)</mark> measures how much the quantized spectrum differs from the original</li>
+      <li>Unit: <b>dB</b>; threshold for transparency ≈ 1 dB SD</li>
+    </ul>
+
+    <h4>Key Distortion Measures</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Measure</th><th>Formula / Description</th><th>Property</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><mark>Log Spectral Distortion (LSD)</mark></td>
+            <td><span class="eq">SD = [∫(log P(ω) − log P̂(ω))² dω / 2π]^0.5</span></td>
+            <td>Most perceptually relevant; gold standard</td>
+          </tr>
+          <tr>
+            <td><mark>Itakura-Saito (IS)</mark></td>
+            <td>Asymmetric; based on likelihood ratio of spectra</td>
+            <td>Perceptually motivated; used in VQ design</td>
+          </tr>
+          <tr>
+            <td><mark>Cepstral Distance</mark></td>
+            <td><span class="eq">CD = [2 Σ (cₖ − ĉₖ)²]^0.5</span></td>
+            <td>Fast to compute; good SD surrogate</td>
+          </tr>
+          <tr>
+            <td>Weighted LSD</td>
+            <td>Higher weight at spectral peaks (formants)</td>
+            <td>Closer to subjective quality</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      Itakura-Saito is <b>asymmetric</b> — D(P‖Q) ≠ D(Q‖P). Examiners often ask whether it is a true distance metric. Answer: No, it is a <em>divergence</em>, not a metric.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Codec design &amp; quality testing</b> — log-spectral distortion (the ~1 dB transparency rule) is the yardstick used when designing the LSF quantizers of G.729/AMR, and the Itakura-Saito measure underlies classic speech-recognition distance scoring.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <div class="topic" id="u3-quant-rc">
+    <h3>Quantization Based on Reflection Coefficients</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Reflection coefficients kₘ are like the <em>joints</em> of a bamboo flute. Each joint (section) reflects some sound back. Quantizing them directly is the simplest approach.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">LPC aₖ</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Levinson-Durbin (inverse)</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Reflection Coefficients k₁…kₚ</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost">Scalar Quantizer</div>
+      </div>
+      <figcaption><b>Fig 2</b> · LPC → RC → Quantization pipeline</figcaption>
+    </figure>
+
+    <ul>
+      <li>Range of each kₘ: <b>−1 &lt; kₘ &lt; 1</b> (stability constraint)</li>
+      <li><mark>Direct quantization</mark> of kₘ is sensitive to spectral distortion, especially when |kₘ| → 1</li>
+      <li>Non-uniform distribution: most kₘ values cluster near ±1 → uniform quantizer wastes bits</li>
+      <li>Solution: use <b>non-uniform quantizers</b> with more levels near ±1</li>
+      <li>Typically 6–8 bits per coefficient for good quality</li>
+    </ul>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      Direct quantization of reflection coefficients can make |k̂ₘ| &gt; 1 after quantization, making the filter <b>unstable</b>. Always clamp or use a stable parametrization (LAR / LSF) in practice.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Lattice/reflection-coefficient hardware</b> — reflection coefficients map directly to lattice-filter sections, the structure used in early LPC speech-synthesis chips and still convenient because the |kₘ|&lt;1 stability test is trivial.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <div class="topic" id="u3-lar">
+    <h3>Log-Area Ratio (LAR) Quantization</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <b>Log-Area Ratio</b> is a transformation of the reflection coefficient kₘ that maps (−1, 1) to (−∞, +∞), making the distribution more Gaussian and <em>quantizer-friendly</em>.
+      <br><span class="eq">LAR(m) = log[(1 − kₘ) / (1 + kₘ)]</span>
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Imagine squishing a rubber band (kₘ in −1 to 1) onto an infinite number line. LAR "stretches" the rubber band so values are spread more evenly — easier to slice into equal buckets for quantization. Like converting a curved road into a straight highway for equal-distance toll booths.
+    </div>
+
+    <h4>Why LAR Works Better than Direct kₘ</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Direct kₘ</th><th>LAR</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Range</td><td>(−1, 1) — bounded</td><td>(−∞, +∞) — unbounded</td></tr>
+          <tr><td>Distribution</td><td>Peaks near ±1</td><td>More Gaussian / uniform</td></tr>
+          <tr><td>Quantizer type</td><td>Non-uniform needed</td><td>Uniform quantizer works well</td></tr>
+          <tr><td>Spectral sensitivity</td><td>High near ±1</td><td>Lower — more uniform sensitivity</td></tr>
+          <tr><td>Stability after quant.</td><td>May violate |k|&lt;1</td><td>Always stable (any real value maps back to valid k)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>LAR → kₘ Recovery</h4>
+    <div class="steps">
+      <div class="step">Given quantized LAR value L̂ₘ, recover k̂ₘ:
+        <span class="eq">k̂ₘ = (1 − e^{L̂ₘ}) / (1 + e^{L̂ₘ}) = −tanh(L̂ₘ / 2)</span>
+      </div>
+      <div class="step">This always satisfies |k̂ₘ| &lt; 1 → stability guaranteed.</div>
+    </div>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      LAR is used in the <b>GSM 06.10 RPE-LTP</b> codec (the original GSM voice standard). Mentioning real-world codec usage impresses examiners.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Original GSM full-rate codec</b> — the GSM 06.10 RPE-LTP codec (the 13 kbps voice codec of early 2G phones) transmits its LPC filter as quantized Log-Area Ratios precisely for their well-behaved, stable distribution.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <div class="topic" id="u3-bit-allocation">
+    <h3>Bit Allocation for LPC Parameters</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Just like Jio gives more data to heavy users and less to light users, bit allocation gives more bits to coefficients that cause more distortion if quantized coarsely.
+    </div>
+
+    <ul>
+      <li><mark>Bit allocation</mark>: distribute total bit budget across p coefficients to minimize total spectral distortion</li>
+      <li><b>Non-uniform allocation</b>: lower-order coefficients (k₁, k₂) usually get more bits because they carry more spectral energy</li>
+      <li>Total bits for LPC in G.729: 18 bits/frame (2 LSF vectors)</li>
+    </ul>
+
+    <h4>Strategies</h4>
+    <ol>
+      <li><b>Fixed non-uniform</b>: pre-designed table based on offline analysis of training data</li>
+      <li><b>Optimal bit allocation</b> (rate-distortion): allocate bₘ bits to coefficient m such that quantization noise is equalized
+        <br><span class="eq">bₘ = b̄ + (1/2) log₂(σₘ² / ∏σₖ^{2/p})</span></li>
+      <li><b>VQ (Vector Quantization)</b>: quantize groups of coefficients together — exploits inter-coefficient correlation (not scalar, but important context)</li>
+    </ol>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      The question "Why not just use equal bits for all LPC coefficients?" Answer: higher-order reflection coefficients have smaller variance and contribute less to spectral shape — equal bits wastes budget on unimportant parameters.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Fixed bit-allocation tables in codecs</b> — standards like G.729 allocate a fixed, non-uniform bit budget (18 bits/frame for the LSFs) designed offline so the most spectrally important parameters get the most bits.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <div class="topic" id="u3-lsf">
+    <h3>Line Spectral Frequencies (LSF)</h3>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <b>Line Spectral Frequencies (LSF)</b> — also called <b>Line Spectral Pairs (LSP)</b> — are an alternative representation of the LPC predictor polynomial, defined as the roots of two symmetric/antisymmetric polynomials derived from the LPC polynomial.
+    </div>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      LPC coefficients are like a recipe written in a complex code. LSFs translate that recipe into musical notes (frequencies). Notes are easier to compare, store, and interpolate — just like reading sheet music vs. raw waveform data.
+    </div>
+
+    <h4>LPC-to-LSF Conversion</h4>
+    <div class="steps">
+      <div class="step">Start with LPC predictor polynomial of order p:
+        <span class="eq">A(z) = 1 − Σ aₖ z⁻ᵏ</span>
+      </div>
+      <div class="step">Form two polynomials by adding and removing a term:
+        <span class="eq">P(z) = A(z) + z⁻⁽ᵖ⁺¹⁾ A(z⁻¹)</span>
+        <span class="eq">Q(z) = A(z) − z⁻⁽ᵖ⁺¹⁾ A(z⁻¹)</span>
+      </div>
+      <div class="step">P(z) has roots on the unit circle at frequencies ωᵢ (symmetric); Q(z) has roots at alternate frequencies.
+        <span class="eq">LSF = {ω₁, ω₂, ..., ωₚ} where 0 &lt; ω₁ &lt; ω₂ &lt; ... &lt; ωₚ &lt; π</span>
+      </div>
+      <div class="step">LSFs are always real-valued frequencies in (0, π) — no stability check needed. Ordering property must hold.</div>
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="dbox">LPC<br><span class="dlabel">a₁…aₚ</span></div>
+        <div class="dbox alt">Form P(z), Q(z)</div>
+        <div class="dbox fill">Find roots<br><span class="dlabel">LSF ω₁…ωₚ</span></div>
+        <div class="dbox ghost">Quantize &amp; transmit</div>
+      </div>
+      <figcaption><b>Fig 3</b> · LPC to LSF conversion flow</figcaption>
+    </figure>
+
+    <h4>Properties of LSF — Why They Are Superior</h4>
+    <ul>
+      <li><mark>Ordering property</mark>: ω₁ &lt; ω₂ &lt; … &lt; ωₚ — automatically guaranteed; easy to enforce after quantization</li>
+      <li><mark>Stability</mark>: if ordering property holds → original LPC filter is stable (no separate stability check!)</li>
+      <li><b>Spectral sensitivity</b>: LSFs are directly related to spectral peaks → perceptually meaningful quantization</li>
+      <li><b>Interpolation</b>: LSFs can be linearly interpolated between frames without losing stability</li>
+      <li><b>Locality</b>: changing one LSF primarily affects the spectral region near that frequency</li>
+    </ul>
+
+    <h4>LSF Quantization</h4>
+    <ul>
+      <li>Each LSF ωᵢ ∈ (0, π) — bounded, well-behaved for scalar quantization</li>
+      <li><mark>Non-uniform spacing</mark>: LSFs cluster near formant frequencies → non-uniform quantizer or PDF-optimized codebook</li>
+      <li>Minimum spacing constraint: Δωᵢ = ωᵢ₊₁ − ωᵢ &gt; δ enforced to preserve ordering after quantization</li>
+      <li>Typical bits: 34–46 bits/frame (ITU G.729 uses 18 bits for 10 LSFs split into two sub-vectors)</li>
+      <li>Modern codecs use <b>split VQ</b> on LSFs for efficiency</li>
+    </ul>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Representation</th><th>Range</th><th>Stability</th><th>Interpolation</th><th>Used in</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>LPC (aₖ)</td>
+            <td>Unbounded</td>
+            <td>Must check separately</td>
+            <td>Risky</td>
+            <td>Analysis only</td>
+          </tr>
+          <tr>
+            <td>Reflection coeff. (kₘ)</td>
+            <td>(−1, 1)</td>
+            <td>|kₘ|&lt;1 needed</td>
+            <td>OK</td>
+            <td>GSM 06.10</td>
+          </tr>
+          <tr>
+            <td>LAR</td>
+            <td>(−∞, +∞)</td>
+            <td>Always stable</td>
+            <td>OK</td>
+            <td>GSM, CELP</td>
+          </tr>
+          <tr>
+            <td><mark>LSF</mark></td>
+            <td>(0, π)</td>
+            <td>Order property ⟹ stable</td>
+            <td>Safe &amp; common</td>
+            <td>G.729, AMR, MELP</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      LSF and LSP are often used interchangeably in literature. LSP refers to "pairs" because P(z) and Q(z) each contribute p/2 roots that interleave. For an odd-order predictor, one root is fixed at 0 or π. Both terms mean the same quantization parameters.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>LSF/LSP in modern codecs</b> — G.729, AMR and MELP all transmit the LPC filter as quantized LSFs because the ordering property guarantees stability and they interpolate safely between frames.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <div class="topic" id="u3-encoder-decoder">
+    <h3>Structures of LPC Encoders and Decoders</h3>
+
+    <h4>LPC Encoder Structure</h4>
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox">Input Speech s(n)</div>
+        <div class="dbox alt">Pre-emphasis filter&nbsp;<span class="dlabel">boost HF</span></div>
+        <div class="dbox">Frame segmentation&nbsp;<span class="dlabel">20 ms + windowing</span></div>
+        <div class="dbox fill">LPC Analysis<br><span class="dlabel">Autocorrelation + Levinson-Durbin → aₖ</span></div>
+        <div class="dbox">Convert to LSF / LAR / RC</div>
+        <div class="dbox alt">Scalar/Vector Quantize LPC params</div>
+        <div class="dbox">Voicing Detection + Pitch / Gain</div>
+        <div class="dbox fill">Bitstream</div>
+      </div>
+      <figcaption><b>Fig 4</b> · LPC Encoder block diagram</figcaption>
+    </figure>
+
+    <ul>
+      <li><mark>Pre-emphasis</mark>: H(z) = 1 − αz⁻¹ (α ≈ 0.97) boosts high frequencies before analysis</li>
+      <li><b>Windowing</b>: Hamming window reduces edge effects in each frame</li>
+      <li><b>Levinson-Durbin</b>: efficient O(p²) algorithm for solving LPC equations</li>
+      <li>Parameters transmitted: LPC coefficients (in LSF), pitch period, voicing flag, gain</li>
+    </ul>
+
+    <h4>LPC Decoder Structure</h4>
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dbox fill">Received Bitstream</div>
+        <div class="dbox">Decode LPC params (LSF → aₖ)</div>
+        <div class="dbox alt">Pitch Decoder + Gain</div>
+        <div class="dbox">Excitation Generator<br><span class="dlabel">voiced: pulse train | unvoiced: noise</span></div>
+        <div class="dbox fill">All-pole Synthesis Filter H(z)<br><span class="dlabel">reconstruct speech</span></div>
+        <div class="dbox">De-emphasis filter</div>
+        <div class="dbox ghost">Output Speech ŝ(n)</div>
+      </div>
+      <figcaption><b>Fig 5</b> · LPC Decoder block diagram</figcaption>
+    </figure>
+
+    <ul>
+      <li>Decoder reconstructs <mark>excitation signal</mark> from voicing/pitch/gain parameters</li>
+      <li>Excitation fed through synthesis filter: <span class="eq">H(z) = G / A(z)</span></li>
+      <li><b>De-emphasis</b>: 1/(1 − αz⁻¹) undoes pre-emphasis</li>
+      <li>LSF interpolation between frames smooths transitions</li>
+    </ul>
+
+    <h4>Excitation Coding (Parameters Alongside LPC)</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Parameter</th><th>What it encodes</th><th>Bits (typical)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Voicing flag V/UV</td><td>Periodic or noise excitation</td><td>1 bit</td></tr>
+          <tr><td>Pitch period T₀</td><td>Fundamental period (voiced frames)</td><td>6–7 bits</td></tr>
+          <tr><td>Gain G</td><td>Excitation amplitude</td><td>5 bits</td></tr>
+          <tr><td>LSF / LPC coeff.</td><td>Spectral envelope</td><td>18–50 bits</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Vocoder encode/decode chain</b> — this pre-emphasis → LPC → quantize → excitation-synthesis → de-emphasis structure is the actual signal path inside LPC-10 military vocoders and the parametric stages of GSM/AMR.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <div class="topic" id="u3-voicing">
+    <h3>Voicing Detection (Voiced / Unvoiced Classification)</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      Voiced sounds are like a <em>tabla beat</em> — periodic, rhythmic. Unvoiced sounds are like <em>hissing steam</em> — random noise. The LPC encoder must correctly classify each frame, or the decoded speech will sound wrong.
+    </div>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(2,1fr)">
+        <div class="dbox fill">Voiced (V)<br><span class="dlabel">periodic pulse train, F0 = 80–300 Hz</span></div>
+        <div class="dbox alt">Unvoiced (UV)<br><span class="dlabel">white noise, no periodicity</span></div>
+      </div>
+      <figcaption><b>Fig 6</b> · Voiced vs Unvoiced excitation in LPC</figcaption>
+    </figure>
+
+    <h4>Voiced Sounds</h4>
+    <ul>
+      <li>Produced when vocal cords <b>vibrate</b></li>
+      <li>Examples: /a/, /e/, /i/, /n/, /m/ — all vowels, nasal consonants</li>
+      <li>Spectrum: distinct harmonics at multiples of F0</li>
+      <li>Waveform: clearly periodic in short frames</li>
+    </ul>
+
+    <h4>Unvoiced Sounds</h4>
+    <ul>
+      <li>Vocal cords <b>do not vibrate</b> — turbulent airflow excitation</li>
+      <li>Examples: /s/, /f/, /sh/, /p/, /t/ — fricatives, plosives</li>
+      <li>Spectrum: flat / noise-like</li>
+      <li>Waveform: random</li>
+    </ul>
+
+    <h4>V/UV Detection Methods</h4>
+    <ul>
+      <li><mark>Zero-Crossing Rate (ZCR)</mark>: unvoiced frames have high ZCR (many sign changes); voiced frames low ZCR</li>
+      <li><mark>Short-Time Energy</mark>: voiced frames typically higher energy</li>
+      <li><mark>Autocorrelation peak</mark>: strong peak at lag T₀ → voiced; flat autocorrelation → unvoiced</li>
+      <li><mark>Cepstrum</mark>: strong peak in cepstrum at quefrency = T₀ indicates voicing</li>
+      <li><b>Prediction gain</b>: high LPC prediction gain → voiced (periodic signal is predictable)</li>
+    </ul>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Voiced</th><th>Unvoiced</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ZCR</td><td>Low</td><td>High</td></tr>
+          <tr><td>Short-time energy</td><td>Higher (usually)</td><td>Lower (usually)</td></tr>
+          <tr><td>Autocorrelation</td><td>Clear peak at T₀</td><td>Flat</td></tr>
+          <tr><td>Spectral shape</td><td>Harmonic</td><td>Flat / noise</td></tr>
+          <tr><td>Pitch period T₀</td><td>3.3 ms – 12.5 ms (F0 = 80–300 Hz)</td><td>Not defined</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn">
+      <span class="lab">Exam trap</span>
+      V/UV detection is <b>binary</b> in classic LPC but real speech has <em>mixed</em> frames (e.g., breathy voice, transition sounds). This binary classification is a known <mark>limitation of LPC</mark>. Advanced codecs (CELP) avoid this by using a general codebook excitation.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>VAD in mobile calls &amp; ASR front-ends</b> — the same energy/ZCR voicing cues drive voice-activity detection that triggers DTX/comfort-noise (silence suppression) in GSM/VoLTE and segment speech for recognisers like Siri and Google.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <div class="topic" id="u3-limitations">
+    <h3>Limitations of the LPC Model</h3>
+
+    <div class="box eli5">
+      <span class="lab">In simple words</span>
+      LPC is like describing a cricket match using only the scoreboard — useful, but you miss the exciting moments (nasal sounds, clicks, mixed phonemes). The model has real blind spots.
+    </div>
+
+    <ul>
+      <li><mark>Binary V/UV decision</mark>: real speech is continuous — breathy, creaky, mixed; hard binary classification causes artifacts</li>
+      <li><mark>All-pole model only</mark>: cannot represent <b>zeros</b> in the vocal tract transfer function; nasal consonants have spectral zeros (anti-resonances) which LPC cannot model accurately</li>
+      <li><mark>Stationarity assumption</mark>: LPC assumes speech is stationary within a frame (~20 ms). Rapid transitions (plosives, onsets) violate this</li>
+      <li><mark>Fixed frame length</mark>: speech is non-stationary — one frame size does not suit all phonemes</li>
+      <li><b>Spectral tilt</b>: LPC analysis is sensitive to the overall slope of the spectrum; pre-emphasis partially compensates but not perfectly</li>
+      <li><b>Excitation mismatch</b>: real excitation is neither a perfect pulse train nor white noise; clicks, breathiness, creaky voice are not captured</li>
+      <li><b>Pitch errors</b>: pitch detection errors propagate and cause unnatural-sounding speech</li>
+      <li><b>Quantization sensitivity</b>: LPC coefficients (aₖ) are highly sensitive to quantization — even small errors cause large spectral distortion → reason we use RC / LAR / LSF</li>
+    </ul>
+
+    <h4>How Later Codecs Address These Limitations</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>LPC Limitation</th><th>Solution in Advanced Codecs</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Binary V/UV</td><td>CELP: algebraic codebook excitation — no explicit V/UV decision</td></tr>
+          <tr><td>All-pole only</td><td>ARMA / mixed excitation model (MELP)</td></tr>
+          <tr><td>Stationarity</td><td>Shorter sub-frames (5 ms), adaptive frame length</td></tr>
+          <tr><td>Quantization sensitivity</td><td>LSF-based VQ with ordering constraints</td></tr>
+          <tr><td>Pitch errors</td><td>Adaptive codebook in CELP avoids explicit pitch detection</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box def">
+      <span class="lab">Definition</span>
+      <b>CELP (Code Excited Linear Prediction)</b>: successor to LPC that replaces the simple V/UV + pitch excitation with an <em>algebraic codebook</em> chosen by analysis-by-synthesis, greatly improving naturalness. (Mentioned to contrast LPC limitations.)
+    </div>
+
+    <div class="box tip">
+      <span class="lab">Good to know</span>
+      The ITU G.729 codec (used in VoIP) uses LSF-based LPC with CELP excitation at 8 kbps. AMR (used in all GSM calls, including Jio/Airtel) uses LSF at multiple rates. Knowing these examples earns marks.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Why CELP replaced plain LPC</b> — the robotic quality from these LPC limitations is exactly why mobile/VoIP moved to CELP (G.729, AMR), whose codebook excitation avoids the hard V/UV switch and pitch errors.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <div class="topic" id="u3-lpc-code">
+    <h3>LPC Analysis — Core Equations Reference</h3>
+
+    <p class="codelead"><b>1 ·</b> Autocorrelation sequence (used in LPC analysis)</p>
+    <pre><code>R(k) = Σ s(n) * s(n+k),  n=0..N-1-k
+# R(k): autocorrelation at lag k
+# Toeplitz matrix [R(0) R(1) ... R(p)]
+# solved via Levinson-Durbin to get a1..ap</code></pre>
+
+    <p class="codelead"><b>2 ·</b> Levinson-Durbin recursion (pseudocode, order m step)</p>
+    <pre><code>k_m = (R(m) - Σ a_{m-1,i} R(m-i)) / E_{m-1}
+# k_m = reflection coefficient at order m
+# Update predictor: a_{m,i} = a_{m-1,i} - k_m * a_{m-1,m-i}
+# Update error:     E_m = E_{m-1} * (1 - k_m^2)</code></pre>
+
+    <p class="codelead"><b>3 ·</b> LAR transformation</p>
+    <pre><code>LAR(m) = log((1 - k_m) / (1 + k_m))
+# Inverse: k_m = (1 - exp(LAR_m)) / (1 + exp(LAR_m))
+# Equivalently: k_m = -tanh(LAR_m / 2)</code></pre>
+
+    <p class="codelead"><b>4 ·</b> LSF polynomial formation</p>
+    <pre><code>P(z) = A(z) + z^{-(p+1)} * A(z^{-1})
+Q(z) = A(z) - z^{-(p+1)} * A(z^{-1})
+# Roots of P(z) and Q(z) on unit circle
+# give LSF frequencies w_1 &lt; w_2 &lt; ... &lt; w_p</code></pre>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Reference equations in codec libraries</b> — these exact autocorrelation, Levinson–Durbin, LAR and LSF routines appear in open-source speech libraries (e.g. Speex/Opus SILK and ITU reference C code) that run in real phones and VoIP apps.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick recall</span>
+
+    <p><b>LPC model in one line:</b> Speech = Excitation × All-pole Vocal Tract Filter</p>
+
+    <p><b>LPC parameter representations</b> — mnemonic <span class="mnem"><b>ALAR-L</b> → <b>A</b>ₖ (direct) · <b>L</b>AR (log-area ratio) · <b>A</b>utocorrelation → RC · <b>R</b>eflection Coefficients · <b>L</b>SF (best)</span></p>
+
+    <p><b>Why LSF is best:</b> <span class="mnem"><b>SOIL</b> → <b>S</b>tability guaranteed · <b>O</b>rdering property · <b>I</b>nterpolation safe · <b>L</b>ocal spectral sensitivity</span></p>
+
+    <p><b>Spectral distortion measures:</b> <span class="mnem"><b>LIC</b> → <b>L</b>SD (log spectral distortion) · <b>I</b>takura-Saito (asymmetric divergence) · <b>C</b>epstral distance</span></p>
+
+    <p><b>V/UV detection features:</b> <span class="mnem"><b>ZAPC</b> → <b>Z</b>ero crossing rate · <b>A</b>utocorrelation peak · <b>P</b>rediction gain · <b>C</b>epstrum peak</span></p>
+
+    <p><b>LPC limitations:</b> <span class="mnem"><b>BASE-PQ</b> → <b>B</b>inary V/UV · <b>A</b>ll-pole only (no zeros) · <b>S</b>tationarity assumed · <b>E</b>xcitation mismatch · <b>P</b>itch errors · <b>Q</b>uantization sensitive</span></p>
+
+    <p><b>LSF conversion steps:</b> A(z) → form P(z),Q(z) → find roots on unit circle → order them → quantize</p>
+
+    <p><b>LAR formula:</b> LAR = log[(1−k)/(1+k)] | inverse: k = −tanh(LAR/2)</p>
+
+    <p><b>Stability rules:</b> RC: |kₘ|&lt;1 | LAR: always | LSF: ordering property ω₁&lt;ω₂&lt;…&lt;ωₚ</p>
+  </div>
+
+</section>
+
+<section class="unit" id="u4">
+  <div class="unit-head">
+    <span class="kicker">Unit IV</span>
+    <h2>Code Excited Linear Prediction (CELP)</h2>
+    <p class="lede">How modern voice codecs compress speech to 4–16 kbps while keeping it intelligible — the engine behind G.729, GSM, VoIP.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>CELP Speech Production Model</h3>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dflow">
+          <div class="dbox">Excitation Source<br><span class="dlabel">pitch pulses / noise</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox alt">Codebook<br><span class="dlabel">fixed + adaptive</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox fill">LPC Synthesis Filter<br><span class="dlabel">1/A(z)</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox">Synthesised Speech</div>
+        </div>
+      </div>
+      <figcaption><b>Fig 1</b> · CELP speech production chain</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>CELP (Code Excited Linear Prediction)</mark> is a speech coding technique where the <strong>excitation signal</strong> driving an LPC vocal-tract filter is chosen from a <strong>codebook</strong> of pre-stored vectors, and the best vector is found via <em>analysis-by-synthesis</em> to minimise perceptually weighted error.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Think of it like <strong>predictive text on a Jio phone</strong>: instead of sending the full speech waveform, you send a short "code number" that tells the receiver which sound pattern from a shared dictionary fits best. The receiver reconstructs the word from that code.
+    </div>
+
+    <h4>Key Building Blocks</h4>
+    <ul>
+      <li><mark>LPC Analysis</mark> — Short-Time Linear Prediction extracts vocal-tract filter coefficients A(z) every 10–20 ms frame.</li>
+      <li><mark>Excitation model</mark> — Speech = excitation passed through 1/A(z). CELP models excitation as a scaled, gain-adjusted codebook vector.</li>
+      <li><strong>Perceptual weighting filter W(z)</strong> — Shapes the error so that distortion in frequency regions where the ear is less sensitive matters less: <span class="eq">W(z) = A(z/γ₁) / A(z/γ₂)</span>, typically γ₁=0.9, γ₂=0.6.</li>
+      <li><strong>Frame / subframe structure</strong> — Typical: 20 ms frame (160 samples @ 8 kHz), divided into 4 subframes of 5 ms each.</li>
+    </ul>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Parameter</th><th>Typical Value</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Sampling rate</td><td>8 kHz (narrowband)</td><td>Covers 300–3400 Hz telephone band</td></tr>
+          <tr><td>Frame size</td><td>10 ms / 80 samples (G.729); ~20–30 ms generic CELP</td><td>Speech stationarity window</td></tr>
+          <tr><td>LPC order</td><td>10 (G.729) / 8 (G.728)</td><td>Enough poles to model vocal tract</td></tr>
+          <tr><td>Bit rate</td><td>4–16 kbps</td><td>Telephone / VoIP applications</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>CELP underpins modern voice</b> — the CELP production model is the basis of G.729 (VoIP) and AMR (3G/VoLTE), and CELP-style LPC analysis lives on inside the SILK layer of the Opus codec used by apps like WhatsApp and Discord — delivering near-toll quality at 8 kbps and below.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Analysis-by-Synthesis (AbS)</h3>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dflow">
+          <div class="dbox">Input Speech s(n)</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox fill">Encoder<br><span class="dlabel">try each codebook vector</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox alt">Synthesis Filter<br><span class="dlabel">1/A(z)</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox">ŝ(n) synthesised</div>
+        </div>
+        <div class="dflow" style="margin-top:0.5rem">
+          <div class="dbox ghost" style="min-width:8rem">Perceptual Error<br><span class="dlabel">e = W(s − ŝ)</span></div>
+          <span class="darrow">&larr;</span>
+          <div class="dbox ghost">Minimise ‖e‖²</div>
+          <span class="darrow">&larr;</span>
+          <div class="dbox ghost">Pick best index</div>
+        </div>
+      </div>
+      <figcaption><b>Fig 2</b> · Analysis-by-synthesis closed-loop search</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>Analysis-by-synthesis</mark> means the encoder <em>internally runs the decoder</em> on every candidate excitation vector, compares the synthesised output to the original speech, and keeps the vector with the lowest perceptually weighted error. It is a closed-loop optimisation at the encoder.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Like a WhatsApp sticker search: you type a feeling, it shows you 20 stickers, you pick the one that matches best. Here the encoder "tries" all codebook entries and picks the closest-sounding one.
+    </div>
+
+    <h4>Procedure (per subframe)</h4>
+    <ol>
+      <li>Compute <strong>zero-input response</strong> of synthesis + weighting filter (memory from previous subframe).</li>
+      <li>Subtract it from target to get the <strong>modified target</strong> x(n).</li>
+      <li>For each codebook vector c<sub>k</sub>, compute gain <span class="eq">g = (x·h) / (h·h)</span> where h = impulse response of combined filter.</li>
+      <li>Select index k* that maximises <span class="eq">(x·h)² / (h·h)</span>.</li>
+      <li>Transmit index k* and quantised gain g.</li>
+    </ol>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      AbS makes CELP encoders <strong>computationally expensive</strong> (O(N × subframe) per codebook search) but ensures high perceptual quality — the decoder is very simple (just table lookup + filter).
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Asymmetric encode/decode in phones</b> — analysis-by-synthesis is why a G.729/AMR call needs a heavier encoder but a lightweight decoder, ideal for low-power handsets that mostly play back received speech.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Generic CELP Encoder and Decoder</h3>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <span class="dlabel" style="font-weight:700;font-size:0.85rem">ENCODER</span>
+        <div class="dflow">
+          <div class="dbox">s(n)<br>input</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox alt">LPC<br>Analysis</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox">LSP / LSF<br>Quantise</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox fill">AbS<br>Codebook<br>Search</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox">Bitstream<br>[LPC+idx+gain]</div>
+        </div>
+        <span class="dlabel" style="font-weight:700;font-size:0.85rem;margin-top:1rem">DECODER</span>
+        <div class="dflow">
+          <div class="dbox">Bitstream</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox alt">Unpack<br>idx, gain</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox">Codebook<br>Lookup</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox fill">Scale &amp; filter<br>1/A(z)</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox">ŝ(n)<br>output</div>
+        </div>
+      </div>
+      <figcaption><b>Fig 3</b> · Generic CELP encoder and decoder block diagram</figcaption>
+    </figure>
+
+    <h4>Encoder Steps (mnemonic: <strong>LAQTS</strong>)</h4>
+    <ol>
+      <li><strong>L</strong>PC analysis — compute filter A(z) per frame.</li>
+      <li><strong>A</strong>dapt and search adaptive codebook (long-term prediction / pitch).</li>
+      <li><strong>Q</strong>uantise LPC as LSP/LSF parameters for transmission efficiency.</li>
+      <li><strong>T</strong>ry fixed codebook — AbS search for best excitation vector.</li>
+      <li><strong>S</strong>end bitstream: quantised LSF + adaptive index + fixed index + two gains.</li>
+    </ol>
+
+    <h4>Decoder Steps</h4>
+    <ul>
+      <li>Receive indices; reconstruct adaptive + fixed excitation vectors from codebooks.</li>
+      <li>Combine: <span class="eq">e(n) = g<sub>a</sub>·v(n) + g<sub>f</sub>·c(n)</span> <span class="hg">(adaptive + fixed excitation)</span></li>
+      <li>Filter through LPC synthesis filter 1/A(z) → reconstructed speech.</li>
+      <li>Post-filter to reduce distortion perception.</li>
+    </ul>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      Decoder has <strong>no search</strong> — it is purely a lookup + filter. Only the encoder does AbS. Students often say "decoder performs AbS" — wrong.
+    </div>
+
+    <h4>Transmitted Parameters (per subframe)</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Parameter</th><th>Bits (G.729 typical)</th></tr></thead>
+        <tbody>
+          <tr><td>LPC / LSF (per frame)</td><td>18 bits (shared across subframes)</td></tr>
+          <tr><td>Adaptive codebook index (pitch lag)</td><td>8 bits</td></tr>
+          <tr><td>Fixed codebook index</td><td>13 bits</td></tr>
+          <tr><td>Adaptive gain g<sub>a</sub></td><td>4 bits (vector quantised with g<sub>f</sub>)</td></tr>
+          <tr><td>Fixed gain g<sub>f</sub></td><td>5 bits</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Standard codec block structure</b> — this generic encoder/decoder layout (LPC + adaptive CB + fixed CB + gains) is the literal architecture of G.729 and AMR used in everyday mobile and VoIP calls.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Excitation Codebook Search Methods</h3>
+
+    <div class="box def"><span class="lab">Definition</span>
+      The <mark>fixed codebook</mark> <span class="hg">(innovation codebook)</span> stores pre-designed excitation vectors. The encoder must find which vector, when scaled by gain and filtered, best matches the target. Two efficient search strategies are used.
+    </div>
+
+    <h4>1. State-Save Method</h4>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">Try vector c<sub>1</sub></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Save filter state S<sub>1</sub></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Error e<sub>1</sub></div>
+      </div>
+      <div class="dflow" style="margin-top:0.4rem">
+        <div class="dbox">Try vector c<sub>2</sub></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Restore S<sub>0</sub>, Save S<sub>2</sub></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Error e<sub>2</sub></div>
+      </div>
+      <figcaption><b>Fig 4</b> · State-save method — filter state reused across candidates</figcaption>
+    </figure>
+
+    <ul>
+      <li>Before testing each codebook vector, <strong>save the current filter memory</strong> (state).</li>
+      <li>Run the synthesis filter with the candidate vector, compute weighted error.</li>
+      <li><strong>Restore</strong> the saved state before testing the next candidate.</li>
+      <li>Guarantees correct filtering for each independent candidate.</li>
+      <li><strong>Cost:</strong> high memory read/write overhead — O(p) save/restore per candidate (p = LPC order).</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      State-save is exact but slow. It was used in early CELP implementations where codebook size was small.
+    </div>
+
+    <h4>2. Zero-Input / Zero-State Method</h4>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dflow">
+          <div class="dbox fill">Zero-Input Response<br><span class="dlabel">filter memory only, no input</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox alt">Subtract from target<br><span class="dlabel">modified target x(n)</span></div>
+        </div>
+        <div class="dflow" style="margin-top:0.5rem">
+          <div class="dbox">c<sub>k</sub> (zero-state)</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox ghost">Convolved with<br>impulse response h(n)</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox">Compare to x(n)</div>
+        </div>
+      </div>
+      <figcaption><b>Fig 5</b> · Zero-input / zero-state decomposition</figcaption>
+    </figure>
+
+    <ul>
+      <li>Decomposes filter response into two parts:
+        <ul>
+          <li><mark>Zero-input response</mark> — output due to <em>filter memory alone</em>, no new input (computed once per subframe).</li>
+          <li><mark>Zero-state response</mark> — output due to <em>new excitation only</em>, filter starts from zero state.</li>
+        </ul>
+      </li>
+      <li>Total response = zero-input + zero-state (linearity of LPC filter).</li>
+      <li>Zero-input part is pre-computed and subtracted from target → <strong>modified target x(n)</strong>.</li>
+      <li>For each codebook vector c<sub>k</sub>, only zero-state response is computed (filter starts fresh every time — no state restore needed).</li>
+      <li><strong>Gain formula:</strong> <span class="eq">g<sub>k</sub> = (x · Hc<sub>k</sub>) / (Hc<sub>k</sub> · Hc<sub>k</sub>)</span></li>
+      <li><strong>Advantage:</strong> No state save/restore — much faster, suitable for large codebooks.</li>
+    </ul>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      "Zero-state" does NOT mean the excitation is zero — it means the <strong>filter memory</strong> is zeroed before each candidate test. The excitation vector c<sub>k</sub> is the actual signal being tested.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Feature</th><th>State-Save Method</th><th>Zero-Input/Zero-State Method</th></tr></thead>
+        <tbody>
+          <tr><td>Filter reset per candidate</td><td>Save &amp; restore</td><td>Zero state (no restore needed)</td></tr>
+          <tr><td>Pre-computation</td><td>None</td><td>Zero-input response (once)</td></tr>
+          <tr><td>Speed</td><td>Slower</td><td>Faster</td></tr>
+          <tr><td>Memory</td><td>More (state storage)</td><td>Less</td></tr>
+          <tr><td>Used in</td><td>Early CELP</td><td>Standard CELP (G.729, etc.)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Fast codebook search in G.729</b> — the zero-input/zero-state decomposition is the efficiency trick that lets G.729 and AMR search their codebooks in real time on modest DSPs without per-candidate state save/restore.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>CELP Based on Adaptive Codebook &amp; Adaptive Codebook Search</h3>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <div class="dflow">
+          <div class="dbox fill">Adaptive Codebook<br><span class="dlabel">= past excitation buffer</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox alt">Pitch lag T<br><span class="dlabel">index into buffer</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox">v(n) = e(n−T)<br><span class="dlabel">adaptive vector</span></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox ghost">Scale by g<sub>a</sub></div>
+        </div>
+        <div class="dflow" style="margin-top:0.5rem">
+          <div class="dbox">Fixed Codebook</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox">c(n)</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox ghost">Scale by g<sub>f</sub></div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox fill">Combined e(n)</div>
+          <span class="darrow">&rarr;</span>
+          <div class="dbox">1/A(z)</div>
+        </div>
+      </div>
+      <figcaption><b>Fig 6</b> · Two-stage CELP excitation: adaptive + fixed codebooks</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      The <mark>adaptive codebook</mark> is a dynamic buffer of past excitation samples. It captures the <strong>long-term periodicity (pitch)</strong> of voiced speech. An index T (pitch lag) selects a delayed version of past excitation as the current excitation candidate.
+    </div>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Cricket commentary repeats rhythmically — "chau-ka chau-ka". The adaptive codebook is like a recording of the last few seconds; you just point to "that rhythm from 9 ms ago" rather than describing it afresh.
+    </div>
+
+    <h4>Why Two Codebooks?</h4>
+    <ul>
+      <li><strong>Adaptive codebook</strong> → models <em>voiced pitch periodicity</em> (long-term predictor, LTP).</li>
+      <li><strong>Fixed codebook</strong> → models <em>residual / fine structure</em> not captured by pitch.</li>
+      <li>Together they give voiced + unvoiced modelling in a unified framework.</li>
+    </ul>
+
+    <h4>Adaptive Codebook Search Procedure</h4>
+    <ol>
+      <li>Define search range for pitch lag T: typically 20–147 samples (2.5–18 ms @ 8 kHz).</li>
+      <li>For each candidate lag T, extract vector v(n) = e(n−T) from past excitation buffer.</li>
+      <li>Compute zero-state response through synthesis + weighting filter.</li>
+      <li>Compute cross-correlation with modified target x(n):
+        <span class="eq">R(T) = Σ x(n)·(H·v)(n)</span>
+      </li>
+      <li>Select T* that maximises <span class="eq">R(T)² / E(T)</span> where E(T) = energy of filtered v.</li>
+      <li>Optimal gain: <span class="eq">g<sub>a</sub> = R(T*) / E(T*)</span> (clipped to [0,1] for stability).</li>
+      <li>Update past excitation buffer with the chosen adaptive excitation.</li>
+    </ol>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      Adaptive codebook search happens <strong>before</strong> fixed codebook search. The residual after subtracting the adaptive contribution becomes the new target for the fixed codebook search. This two-stage process is sequential, not parallel.
+    </div>
+
+    <h4>Fractional Pitch (Sub-sample Resolution)</h4>
+    <ul>
+      <li>Pitch period is not always an integer number of samples.</li>
+      <li>Modern codecs use <strong>fractional lags</strong> (e.g., resolution 1/3 sample) via interpolation.</li>
+      <li>Improves quality significantly for female / child voices with higher fundamental frequencies.</li>
+    </ul>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Fractional pitch in G.729/AMR</b> — the adaptive codebook with 1/3-sample fractional pitch is exactly what G.729 and AMR use so that high-pitched female and child voices on mobile calls sound natural.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Low-Delay CELP (LD-CELP) — G.728</h3>
+
+    <figure class="diagram-fig">
+      <div class="dflow">
+        <div class="dbox">s(n)<br><span class="dlabel">input</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox alt">Backward<br>LPC<br><span class="dlabel">no lookahead</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox fill">Codebook<br>Search<br><span class="dlabel">5-sample vectors</span></div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox ghost">7-bit index</div>
+        <span class="darrow">&rarr;</span>
+        <div class="dbox">Bitstream<br>16 kbps</div>
+      </div>
+      <figcaption><b>Fig 7</b> · LD-CELP (G.728) encoder — backward adaptation, minimal delay</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>LD-CELP (Low-Delay CELP)</mark> is a variant of CELP that uses <strong>backward adaptation</strong> of LPC coefficients (derived from past <em>reconstructed</em> speech, not from a future lookahead buffer), allowing algorithmic delay as low as <strong>0.625 ms</strong> (5 samples at 8 kHz). Standardised as <strong>ITU-T G.728</strong> at 16 kbps.
+    </div>
+
+    <h4>Key Features</h4>
+    <ul>
+      <li><mark>Backward adaptation</mark> — LPC updated from past decoder output, so encoder and decoder stay in sync without transmitting LPC parameters (saves bits).</li>
+      <li><strong>Short vectors</strong> — 5-sample subframes (0.625 ms) instead of typical 40 samples.</li>
+      <li><strong>High-order predictor</strong> — LPC order 50 (vs. 10) to compensate for short frames.</li>
+      <li><strong>Codebook size</strong> — 128 vectors (7 bits per index).</li>
+      <li>No long-term (pitch) predictor — simplifies codec, suitable for non-voiced/interactive use.</li>
+      <li><strong>Delay:</strong> ~0.625 ms algorithmic + processing — far less than standard 20–40 ms CELP.</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      Standard CELP is like a dabbawala who collects all boxes in the morning then delivers — introduces delay. LD-CELP is a courier who delivers each parcel immediately as it arrives, so latency is near-zero.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Feature</th><th>Standard CELP</th><th>LD-CELP (G.728)</th></tr></thead>
+        <tbody>
+          <tr><td>Bit rate</td><td>4–13 kbps</td><td>16 kbps</td></tr>
+          <tr><td>Algorithmic delay</td><td>20–40 ms</td><td>0.625 ms</td></tr>
+          <tr><td>LPC adaptation</td><td>Forward (transmitted)</td><td>Backward (no transmission)</td></tr>
+          <tr><td>LPC order</td><td>10</td><td>50</td></tr>
+          <tr><td>Frame/subframe</td><td>20 ms / 5 ms</td><td>0.625 ms (5 samples)</td></tr>
+          <tr><td>Pitch predictor</td><td>Yes (adaptive codebook)</td><td>No</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>G.728 in low-delay links</b> — LD-CELP (ITU G.728, 16 kbps, ~0.625 ms delay) was deployed in DCME for satellite/undersea trunks and ISDN video-conferencing, where echo from latency had to be minimal.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Algebraic CELP (ACELP)</h3>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <span class="dlabel">Algebraic Codebook structure (example: 4 pulses, 40-sample frame)</span>
+        <div class="dgrid" style="grid-template-columns:repeat(8,1fr);margin-top:0.4rem">
+          <div class="dbox ghost">0</div>
+          <div class="dbox ghost">1</div>
+          <div class="dbox fill">+1<br><span class="dlabel">p1</span></div>
+          <div class="dbox ghost">3</div>
+          <div class="dbox ghost">4</div>
+          <div class="dbox alt">−1<br><span class="dlabel">p2</span></div>
+          <div class="dbox ghost">6</div>
+          <div class="dbox fill">+1<br><span class="dlabel">p3</span></div>
+        </div>
+        <span class="dlabel">Most positions = 0; only pulse positions and signs are transmitted</span>
+      </div>
+      <figcaption><b>Fig 8</b> · ACELP algebraic codebook — sparse ±1 pulses in a fixed grid</figcaption>
+    </figure>
+
+    <div class="box def"><span class="lab">Definition</span>
+      <mark>ACELP (Algebraic CELP)</mark> uses a <strong>sparse algebraic codebook</strong> where each excitation vector consists of a small number of ±1 unit pulses placed at fixed interleaved positions. Only pulse <em>positions</em> and <em>signs</em> are transmitted — no codebook table needed. Used in <strong>G.729</strong> (8 kbps).
+    </div>
+
+    <h4>How the Algebraic Codebook Works</h4>
+    <ul>
+      <li>40-sample subframe divided into <strong>interleaved tracks</strong> (e.g., 4 tracks of 10 positions each).</li>
+      <li>One pulse per track; each pulse has a position index (log₂ 10 = 3–4 bits) + sign (1 bit).</li>
+      <li>G.729 uses 4 pulses → 17 bits per subframe for the fixed codebook (13 position bits + 4 sign bits).</li>
+      <li><strong>Effective codebook size:</strong> up to 2¹³ = 8192 vectors without storing them — purely computed on the fly.</li>
+    </ul>
+
+    <h4>Advantages of ACELP</h4>
+    <ul>
+      <li>Extremely <strong>low memory</strong> — no large stored codebook table.</li>
+      <li>Fast search via efficient correlation computation exploiting sparsity.</li>
+      <li>Excellent quality at low bit rates (8 kbps toll quality in G.729).</li>
+      <li>Scalable — add more pulses for higher quality.</li>
+    </ul>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      ACELP is NOT a completely different algorithm — it is a specific <strong>type of fixed codebook design</strong> within the CELP framework. The encoder/decoder structure (AbS, adaptive codebook, etc.) remains the same.
+    </div>
+
+    <div class="box tip"><span class="lab">Good to know</span>
+      ACELP is the dominant technology today: G.729, AMR (GSM calls), AMR-WB, EVS — all use ACELP or its variants. When you speak on a mobile call, you are using ACELP.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>ACELP in every mobile call</b> — the algebraic codebook of G.729, AMR, AMR-WB and EVS means almost every 3G/4G/VoLTE voice call and many VoIP apps are carried by ACELP-family codecs.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>Speech Coding Standards Overview</h3>
+
+    <figure class="diagram-fig">
+      <div class="dgrid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dbox fill">G.726<br><span class="dlabel">16–40 kbps<br>ADPCM<br>ISDN/PSTN</span></div>
+        <div class="dbox alt">G.728<br><span class="dlabel">16 kbps<br>LD-CELP<br>Low delay</span></div>
+        <div class="dbox">G.729<br><span class="dlabel">8 kbps<br>CS-ACELP<br>VoIP / mobile</span></div>
+      </div>
+      <figcaption><b>Fig 9</b> · ITU-T speech coding standards comparison</figcaption>
+    </figure>
+
+    <h4>ITU-T G.726 — ADPCM</h4>
+    <ul>
+      <li><strong>Standard:</strong> ITU-T G.726 (replaces G.721, G.723)</li>
+      <li><strong>Technique:</strong> <mark>ADPCM — Adaptive Differential Pulse Code Modulation</mark></li>
+      <li><strong>Bit rates:</strong> 16, 24, 32, 40 kbps (multi-rate)</li>
+      <li><strong>Frame:</strong> Sample-by-sample (no block processing), very low delay.</li>
+      <li><strong>Principle:</strong> Encode only the <em>difference</em> between actual sample and predicted value; adapt predictor and quantiser step size dynamically.</li>
+      <li><strong>Application:</strong> PSTN trunk compression, ISDN, satellite telephony, digital answering machines.</li>
+      <li><strong>Quality:</strong> Toll quality at 32 kbps (4 bits/sample × 8 kHz); degrades gracefully at lower rates.</li>
+      <li><strong>Delay:</strong> ~0.125 ms (single sample) — very low.</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      G.726 is like texting "ditto" when you agree with the last message — you only send the <em>change</em> from what was predicted, not the full value.
+    </div>
+
+    <h4>ITU-T G.728 — LD-CELP</h4>
+    <ul>
+      <li><strong>Technique:</strong> <mark>LD-CELP (Low-Delay Code Excited Linear Prediction)</mark></li>
+      <li><strong>Bit rate:</strong> 16 kbps</li>
+      <li><strong>Algorithmic delay:</strong> ≤ 0.625 ms</li>
+      <li><strong>Adaptation:</strong> Backward — LPC and gain adapted from past reconstructed speech, no side information transmitted.</li>
+      <li><strong>LPC order:</strong> 50 (short-term) + 10 (long-term in some versions)</li>
+      <li><strong>Vector size:</strong> 5 samples, 128-entry codebook.</li>
+      <li><strong>Application:</strong> Low-delay circuit multiplication equipment (DCME), ISDN video conferencing.</li>
+      <li><strong>Quality:</strong> Near-toll quality (MOS ~3.9).</li>
+    </ul>
+
+    <h4>ITU-T G.729 — CS-ACELP</h4>
+    <ul>
+      <li><strong>Full name:</strong> <mark>Conjugate-Structure Algebraic CELP (CS-ACELP)</mark></li>
+      <li><strong>Bit rate:</strong> 8 kbps</li>
+      <li><strong>Frame:</strong> 10 ms (80 samples), divided into two 5 ms subframes.</li>
+      <li><strong>LPC order:</strong> 10 (transmitted as 18-bit LSF twice per frame).</li>
+      <li><strong>Adaptive codebook:</strong> Fractional pitch search (1/3 sample resolution), lag range 20–143.</li>
+      <li><strong>Fixed codebook:</strong> 4 pulses (algebraic), 17 bits per subframe (13 position + 4 sign).</li>
+      <li><strong>Gain quantisation:</strong> 7 bits vector quantised (g<sub>a</sub>, g<sub>f</sub>) with moving average prediction.</li>
+      <li><strong>Bitstream breakdown:</strong> 80 bits per 10 ms frame → 8000 bps.</li>
+      <li><strong>Application:</strong> VoIP (H.323, SIP), mobile networks, interactive voice response (IVR).</li>
+      <li><strong>Quality:</strong> Toll quality (MOS ~4.0).</li>
+      <li><strong>Variants:</strong> G.729A (reduced complexity), G.729B (DTX/VAD/CNG — voice activity detection + comfort noise for silence suppression).</li>
+    </ul>
+
+    <div class="box eli5"><span class="lab">In simple words</span>
+      G.729 is like compressing a Bollywood movie into a 10-second trailer — it keeps the emotional essence (speech clarity) while discarding redundant data, all in 80 bits per 10 ms.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Property</th><th>G.726</th><th>G.728</th><th>G.729</th></tr></thead>
+        <tbody>
+          <tr><td>Technique</td><td>ADPCM</td><td>LD-CELP</td><td>CS-ACELP</td></tr>
+          <tr><td>Bit rate</td><td>16–40 kbps</td><td>16 kbps</td><td>8 kbps</td></tr>
+          <tr><td>Delay</td><td>~0.125 ms</td><td>0.625 ms</td><td>~15 ms</td></tr>
+          <tr><td>Frame size</td><td>Sample-by-sample</td><td>0.625 ms</td><td>10 ms</td></tr>
+          <tr><td>LPC order</td><td>N/A</td><td>50</td><td>10</td></tr>
+          <tr><td>LPC transmission</td><td>No</td><td>No (backward)</td><td>Yes (LSF)</td></tr>
+          <tr><td>Pitch predictor</td><td>Adaptive predictor</td><td>No</td><td>Yes (fractional)</td></tr>
+          <tr><td>Quality (MOS)</td><td>~3.7 @ 32 kbps</td><td>~3.9</td><td>~4.0</td></tr>
+          <tr><td>Main use</td><td>PSTN/ISDN trunks</td><td>DCME, video conf.</td><td>VoIP, mobile</td></tr>
+          <tr><td>Standardised</td><td>1990</td><td>1992</td><td>1996</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lab">Exam trap</span>
+      G.723 and G.723.1 are different standards — do not confuse. G.723 is an older ADPCM; G.723.1 is a dual-rate (5.3/6.3 kbps) CELP codec for H.324 (modem video). The syllabus specifies G.726, G.728, G.729 — focus on these three.
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Where each ITU codec runs</b> — G.726 ADPCM compresses PSTN/ISDN trunks and DECT phones, G.728 LD-CELP serves low-delay trunk and video-conf links, and G.729 CS-ACELP is a workhorse of VoIP (SIP/H.323) and IVR systems.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>G.729 Bitstream Structure (Detailed)</h3>
+
+    <figure class="diagram-fig">
+      <div class="dstack">
+        <span class="dlabel">80 bits per 10 ms frame (8 kbps)</span>
+        <div class="dgrid" style="grid-template-columns:repeat(5,1fr);margin-top:0.4rem">
+          <div class="dbox alt">LSF1<br><span class="dlabel">7 bits</span></div>
+          <div class="dbox alt">LSF2<br><span class="dlabel">5+5 bits</span></div>
+          <div class="dbox fill">Pitch lag<br><span class="dlabel">8+5 bits</span></div>
+          <div class="dbox">ACELP idx<br><span class="dlabel">13+13 bits</span></div>
+          <div class="dbox ghost">Gains<br><span class="dlabel">7+7 bits</span></div>
+        </div>
+        <span class="dlabel">Subframe 1 + Subframe 2 alternating for pitch lag, codebook, and gains</span>
+      </div>
+      <figcaption><b>Fig 10</b> · G.729 frame bit allocation (approximate)</figcaption>
+    </figure>
+
+    <p class="codelead"><b>Breakdown</b> · G.729 80-bit frame</p>
+    <pre><code>LSF coefficients  : 18 bits  (frame level)
+Pitch lag SF1     :  8 bits
+Pitch lag SF2     :  5 bits  (differential)
+Fixed CB SF1      : 17 bits  (13 position + 4 sign)
+Fixed CB SF2      : 17 bits  (13 position + 4 sign)
+Gains SF1         :  7 bits  (VQ of ga, gf)
+Gains SF2         :  7 bits
+Parity (pitch)    :  1 bit
+-----------------------------
+Total             : 80 bits / 10 ms = 8 kbps</code></pre>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>The bits on a real VoIP call</b> — this 80-bit G.729 frame is literally what is packetised into RTP and sent every 10 ms during a SIP/VoIP call, which is why G.729 is so bandwidth-friendly for trunks.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="topic">
+    <h3>CELP Variants — Summary Comparison</h3>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Codec</th><th>Codebook Type</th><th>Bit Rate</th><th>Key Idea</th></tr></thead>
+        <tbody>
+          <tr><td>Original CELP (Atal &amp; Schroeder, 1984)</td><td>Stochastic (Gaussian)</td><td>~4.8 kbps</td><td>First analysis-by-synthesis codec</td></tr>
+          <tr><td>CELP + Adaptive CB</td><td>Adaptive + fixed</td><td>4–16 kbps</td><td>Pitch periodicity via adaptive CB</td></tr>
+          <tr><td>LD-CELP (G.728)</td><td>Fixed (128 vectors)</td><td>16 kbps</td><td>Backward LPC, ultra-low delay</td></tr>
+          <tr><td>ACELP / CS-ACELP (G.729)</td><td>Algebraic sparse pulses</td><td>8 kbps</td><td>No stored codebook, sparse ±1 pulses</td></tr>
+          <tr><td>ADPCM (G.726)</td><td>N/A (DPCM, not CELP)</td><td>16–40 kbps</td><td>Differential encoding, adaptive step</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box tip"><span class="lab">Real-world use</span> <b>Evolution seen in shipping codecs</b> — this lineage from the original 1984 stochastic CELP to adaptive-codebook CELP, LD-CELP (G.728) and ACELP (G.729) maps directly onto the codecs that have carried real telephone and VoIP traffic for decades.</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="qrevise">
+    <span class="lab">⚡ Quick Recall</span>
+
+    <p><strong>CELP core idea:</strong> Excitation from codebook → LPC filter → synthesised speech. Encoder picks best vector via analysis-by-synthesis (closed-loop).</p>
+
+    <span class="mnem"><b>LAQTS</b> → LPC analysis, Adaptive CB search, Quantise LSF, Try fixed CB (AbS), Send bitstream</span>
+
+    <span class="mnem"><b>AbS</b> → "Encoder runs decoder internally to pick best code"</span>
+
+    <p><strong>Codebook search methods:</strong></p>
+    <span class="mnem"><b>SZ</b> → State-Save = slow (save/restore state) ; Zero-input/Zero-state = fast (pre-compute ZIR, subtract, zero-state per candidate)</span>
+
+    <p><strong>Adaptive codebook = pitch buffer. Fixed codebook = residual/fine structure.</strong></p>
+    <span class="mnem"><b>AP-FR</b> → Adaptive = Pitch, Fixed = Residual</span>
+
+    <p><strong>LD-CELP (G.728):</strong> 16 kbps, 0.625 ms delay, backward LPC, no pitch CB, LPC order 50.</p>
+    <span class="mnem"><b>G728 = "16 kbps, 0.625 ms, Backward, No pitch"</b></span>
+
+    <p><strong>ACELP (G.729):</strong> 8 kbps, algebraic sparse ±1 pulses, 17 bits for fixed CB (13 position + 4 sign), 10 ms frame, fractional pitch.</p>
+    <span class="mnem"><b>ACELP = Algebraic + CELP = ±1 Pulses, Positions, Signs — no stored table</b></span>
+
+    <p><strong>Standards triplet:</strong></p>
+    <span class="mnem"><b>G726</b> → ADPCM, 16–40 kbps, PSTN trunks, sample-level</span>
+    <span class="mnem"><b>G728</b> → LD-CELP, 16 kbps, 0.625 ms delay, DCME</span>
+    <span class="mnem"><b>G729</b> → CS-ACELP, 8 kbps, 10 ms frame, VoIP/GSM</span>
+    <span class="mnem"><b>ADC</b> mnemonic order → A=ADPCM(G726), D=Delay-low(G728), C=CS-ACELP(G729)</span>
+
+    <p><strong>Perceptual weighting filter:</strong> <span class="mnem"><b>W(z) = A(z/γ₁) / A(z/γ₂)</b> → γ₁=0.9 (numerator), γ₂=0.6 (denominator)</span></p>
+
+    <p><strong>G.729 = 80 bits / 10 ms = 8 kbps. 4 pulses, 2 subframes, fractional pitch, 18-bit LSF.</strong></p>
+  </div>
+
+</section>
+
+<section class="cheat" id="cheat">
+  <div class="unit-head">
+    <span class="kicker">Revision</span>
+    <h2>Cheat Sheet &amp; Quick Revision</h2>
+    <p class="lede">last-look one-pager — EEU-322-V Speech &amp; Audio Processing</p>
+  </div>
+
+  <div class="cheat-grid">
+
+    <!-- ══════════════════════════════════════════════════════
+         UNIT I  Introduction & Speech Signal Processing
+    ═══════════════════════════════════════════════════════ -->
+    <div class="cheat-card">
+      <h4>Unit I · Introduction &amp; Speech Signal Processing</h4>
+      <ul>
+        <li><b>Speech production:</b> air from lungs → vocal cords (voicing) → vocal tract (filter) → lips/nose (radiation). Modelled as <em>source–filter</em> model.</li>
+        <li><b>Voiced vs Unvoiced:</b> Voiced — periodic, glottal pulse source; Unvoiced — aperiodic, noise source (e.g., /s/, /f/).</li>
+        <li><b>Pitch (F0):</b> fundamental frequency of vocal cord vibration; typical 80–300 Hz. <em>Not</em> formant frequency.</li>
+        <li><b>Formants F1, F2, F3:</b> resonant peaks of vocal tract. F1 ≈ jaw, F2 ≈ tongue position. Distinguish vowels.</li>
+        <li><b>Sampling theorem:</b> f<sub>s</sub> &ge; 2·f<sub>max</sub>. Telephony: f<sub>s</sub> = 8 kHz (Nyquist for 4 kHz band).</li>
+        <li><b>Aliasing:</b> occurs when f<sub>s</sub> &lt; 2·f<sub>max</sub>. Prevented by anti-aliasing LPF before ADC.</li>
+        <li><b>Frame analysis:</b> 20–30 ms frames with 10 ms shift; speech assumed quasi-stationary within frame.</li>
+        <li><b>Window functions:</b> Rectangular (leakage), Hamming w(n) = 0.54 − 0.46 cos(2πn/N) reduces spectral leakage.</li>
+        <li><b>Short-Time Fourier Transform (STFT):</b> X(m,ω) = Σ x(n)·w(n−m)·e<sup>−jωn</sup>. Time–frequency representation.</li>
+        <li><b>Energy &amp; ZCR:</b> Energy → voiced/unvoiced; Zero-Crossing Rate → detects unvoiced/silence.</li>
+        <li><b>Mel scale:</b> Mel = 2595·log<sub>10</sub>(1 + f/700). Perceptually uniform; basis of MFCC.</li>
+        <li><b>MFCC steps:</b> Pre-emphasis → Frame → Window → FFT → Mel filterbank → log → DCT → cepstral coefficients.</li>
+        <li><b>Pre-emphasis:</b> H(z) = 1 − 0.97 z<sup>−1</sup>; boosts high freq, compensates lip radiation roll-off.</li>
+        <li><b>Cepstrum:</b> IFFT{log|FFT{x}|}; separates source (pitch) from filter (vocal tract).</li>
+        <li><b>Liftering:</b> windowing in cepstral domain to separate pitch from formants.</li>
+      </ul>
+      <ul>
+        <li><span class="mnem"><b>PFWFMD</b> &rarr; Pre-emphasis · Frame · Window · FFT · Mel-filterbank · DCT (MFCC pipeline)</span></li>
+        <li><span class="mnem"><b>SVF</b> &rarr; Source · Vocal-tract · Filter = speech production model</span></li>
+      </ul>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════
+         UNIT II  Linear Prediction & Quantization
+    ═══════════════════════════════════════════════════════ -->
+    <div class="cheat-card">
+      <h4>Unit II · Linear Prediction &amp; Quantization</h4>
+      <ul>
+        <li><b>Linear Prediction (LP):</b> predict current sample as weighted sum of past p samples: x&#770;(n) = Σ a<sub>k</sub>·x(n−k), k=1..p.</li>
+        <li><b>Prediction error (residual):</b> e(n) = x(n) − x&#770;(n). Should be white-noise-like for good model.</li>
+        <li><b>LP order p:</b> typically 10–14 for telephone speech (one pole per formant + 2–4 extra).</li>
+        <li><b>Autocorrelation method:</b> R(k) = Σ x(n)·x(n−k). Leads to Toeplitz system → solved by Levinson-Durbin.</li>
+        <li><b>Levinson-Durbin recursion:</b> O(p²) algo; computes reflection coefficients k<sub>i</sub> iteratively. Stability check: |k<sub>i</sub>| &lt; 1 for all i.</li>
+        <li><b>Reflection coefficients (PARCOR):</b> |k<sub>i</sub>| &lt; 1 ↔ LP filter stable. Used as compact speech feature.</li>
+        <li><b>LP spectrum:</b> H(z) = 1/(1 − Σ a<sub>k</sub> z<sup>−k</sup>). All-pole (AR) model of vocal tract.</li>
+        <li><b>Prediction gain:</b> G<sub>p</sub> = σ<sub>x</sub>² / σ<sub>e</sub>². Higher = better prediction = more compression possible.</li>
+        <li><b>Quantization:</b> mapping continuous amplitude to discrete levels. Introduces quantization error q = x<sub>q</sub> − x.</li>
+        <li><b>Uniform quantizer:</b> equal step-size Δ. SNR = 6.02B + 1.76 dB for full-load sinusoid (B = bits).</li>
+        <li><b>Overload vs Granular distortion:</b> Overload — input exceeds range; Granular — fine-scale noise inside range.</li>
+        <li><b>Companding:</b> non-uniform quantization via compression before + expansion after (μ-law / A-law).</li>
+        <li><b>μ-law (North America/Japan):</b> y = sign(x)·ln(1+μ|x|)/ln(1+μ), μ=255. 8-bit ≡ ~13-bit uniform SNR.</li>
+        <li><b>A-law (Europe/ITU G.711):</b> A=87.6. Linear near origin, log elsewhere. Better for small signals.</li>
+        <li><b>SQNR formula (uniform):</b> SQNR = 6.02B + α (dB); each extra bit adds ~6 dB SNR.</li>
+        <li><b>Granular noise variance:</b> σ<sub>q</sub>² = Δ²/12 for uniform quantizer.</li>
+      </ul>
+      <ul>
+        <li><span class="mnem"><b>LOG</b> &rarr; Levinson · Order-p · PARCOR-stability = LP solution path</span></li>
+        <li><span class="mnem"><b>CEM</b> &rarr; Compress · Encode · μ-law/A-law · Expand = companding chain</span></li>
+        <li><span class="mnem"><b>6B rule</b> &rarr; +1 bit = +6 dB SNR (uniform PCM)</span></li>
+      </ul>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════
+         UNIT III  Scalar Quantization of LPC & Linear Prediction Coding
+    ═══════════════════════════════════════════════════════ -->
+    <div class="cheat-card">
+      <h4>Unit III · Scalar Quantization of LPC &amp; Linear Prediction Coding</h4>
+      <ul>
+        <li><b>LPC analysis–synthesis:</b> encoder finds {a<sub>k</sub>}, gain G, pitch; transmits these. Decoder reconstructs via all-pole filter driven by excitation.</li>
+        <li><b>LPC-10 vocoder:</b> 10-pole LP; 2400 bps; transmits pitch, voiced/unvoiced flag, {a<sub>k</sub>}, gain per frame.</li>
+        <li><b>Line Spectral Pairs (LSP / LSF):</b> alternative to {a<sub>k</sub>}; better for quantization, easier stability check (LSPs must be ordered: 0 &lt; ω<sub>1</sub> &lt; ω<sub>2</sub> &lt; … &lt; ω<sub>p</sub> &lt; π).</li>
+        <li><b>LSP stability:</b> synthesized filter stable ↔ LSPs are ordered. Ordering check = stability check.</li>
+        <li><b>Scalar quantization of LPC:</b> quantize each LP parameter independently. Simple but ignores inter-parameter correlation.</li>
+        <li><b>Vector Quantization (VQ):</b> quantize group of parameters jointly using a codebook. Lower bit rate for same distortion than scalar. Uses Linde-Buzo-Gray (LBG) algorithm to design codebook.</li>
+        <li><b>LBG algorithm:</b> generalized Lloyd / k-means for VQ codebook design. Steps: init centroids → assign vectors → update centroids → repeat until convergence.</li>
+        <li><b>Distortion measure:</b> Itakura-Saito (IS) distortion or weighted cepstral distortion used for LPC parameters (not plain MSE).</li>
+        <li><b>Waveform coders vs Vocoders:</b> Waveform (PCM, ADPCM) — preserve waveform shape; Vocoders (LPC-10) — model parameters only; Source coders (CELP) — hybrid.</li>
+        <li><b>ADPCM (G.726):</b> Adaptive Differential PCM; 32 kbps (4 bits × 8 kHz). Adaptive step size + adaptive predictor.</li>
+        <li><b>G.711:</b> 64 kbps PCM (8-bit μ-law or A-law, 8 kHz). PSTN standard.</li>
+        <li><b>Bit allocation in LPC:</b> pitch needs ~6–7 bits; voiced/unvoiced 1 bit; gain ~5 bits; {a<sub>k</sub>} ~40–50 bits total per frame.</li>
+        <li><b>Perceptual weighting:</b> W(z) = A(z)/A(z/γ), 0&lt;γ&lt;1. Shapes quantization noise below formant peaks where masking is highest.</li>
+        <li><b>Formant masking:</b> ear masks noise near strong spectral peaks → exploit with perceptual weighting filter in coder loop.</li>
+      </ul>
+      <ul>
+        <li><span class="mnem"><b>LVAL</b> &rarr; LSP · VQ · ADPCM · LBG = key LPC quantization concepts</span></li>
+        <li><span class="mnem"><b>OWS</b> &rarr; Ordered LSPs · Weighted distortion · Stability = LSP exam traps</span></li>
+      </ul>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════
+         UNIT IV  CELP
+    ═══════════════════════════════════════════════════════ -->
+    <div class="cheat-card">
+      <h4>Unit IV · Code Excited Linear Prediction (CELP)</h4>
+      <ul>
+        <li><b>CELP idea:</b> excitation = scaled codevector from <em>stochastic codebook</em> filtered through pitch (adaptive) + LPC (synthesis) filter. Both encoder and decoder have same codebooks.</li>
+        <li><b>Analysis-by-synthesis:</b> encoder exhaustively searches codebook; chooses codevector that minimises <em>perceptually weighted</em> error. Computationally expensive but best quality.</li>
+        <li><b>Two-stage excitation:</b>
+          <ol>
+            <li>Adaptive codebook (long-term predictor / pitch filter) → captures pitch periodicity.</li>
+            <li>Fixed (stochastic/algebraic) codebook → captures residual noise-like excitation.</li>
+          </ol>
+        </li>
+        <li><b>Adaptive codebook:</b> past excitation buffer; lag T (pitch period) searched; gain β. Equivalent to long-term predictor.</li>
+        <li><b>Fixed codebook:</b> pre-stored random or algebraic vectors; index + gain transmitted. Codebook size 2<sup>B</sup> vectors.</li>
+        <li><b>Perceptual weighting filter:</b> W(z) = A(z)/A(z/γ). Shapes noise to be masked by formants.</li>
+        <li><b>Total synthesis filter:</b> H(z) = 1/A(z) (LPC all-pole); driven by adaptive + fixed excitation sum.</li>
+        <li><b>Bit rate:</b> FS-1016 CELP → 4800 bps. G.728 LD-CELP → 16 kbps. G.729 CS-ACELP → 8 kbps. AMR → 4.75–12.2 kbps.</li>
+        <li><b>ACELP (Algebraic CELP):</b> fixed codebook uses sparse algebraic structure (interleaved pulses) → fast search. Used in G.729, AMR.</li>
+        <li><b>LD-CELP (Low-Delay):</b> very short frames (0.625 ms); no look-ahead; 16 kbps; G.728 standard.</li>
+        <li><b>VSELP:</b> Vector Sum Excited LP; used in IS-54 TDMA (North America digital cellular); 7.95 kbps.</li>
+        <li><b>Codebook search complexity:</b> exhaustive O(2<sup>B</sup>·N); reduced by algebraic structure or sequential search.</li>
+        <li><b>Open-loop vs Closed-loop pitch:</b> open-loop = fast approximate pitch estimate; closed-loop = refine within analysis-by-synthesis loop.</li>
+        <li><b>Parameters transmitted per frame:</b> LP coefficients (LSP), pitch lag T, adaptive codebook gain β, fixed codebook index, fixed codebook gain g.</li>
+        <li><b>MOS (Mean Opinion Score):</b> perceptual quality measure 1–5. G.711 PCM ≈ 4.3; G.729 CELP ≈ 3.9; LPC-10 vocoder ≈ 2.5.</li>
+      </ul>
+      <ul>
+        <li><span class="mnem"><b>ALPS</b> &rarr; Adaptive codebook · LPC filter · Perceptual weighting · Stochastic codebook = CELP chain</span></li>
+        <li><span class="mnem"><b>ASBQ</b> &rarr; Analysis-by-Synthesis · Beta (adaptive gain) · Q-index (fixed codebook) = what encoder sends</span></li>
+        <li><span class="mnem"><b>GALA</b> &rarr; G.729 · AMR · LD-CELP · ACELP = major CELP standards</span></li>
+      </ul>
+    </div>
+
+  </div><!-- /.cheat-grid -->
+</section>
+
+</main>
+<footer>
+<p><b>Speech &amp; Audio Processing</b> · EEU-322-V · Semester V · BCA (Data Science)</p>
+<p>Reading notes — built from the official syllabus. Diagrams are tap-to-zoom.</p>
+</footer>
+<div id="zoomov"><div class="stage"></div></div>
+<button id="zoomx" title="Close">✕</button>
+<div id="zoomctl"><button id="zoomout" title="Zoom out">−</button><button id="zoomin" title="Zoom in">+</button></div>
+<script>
+(function(){
+  // scroll-spy
+  var links=[].slice.call(document.querySelectorAll('nav.bar a'));
+  var map={};links.forEach(function(a){var id=a.getAttribute('href').slice(1);var s=document.getElementById(id);if(s)map[id]=a;});
+  var ids=Object.keys(map);
+  function spy(){
+    var y=window.scrollY+90,cur=ids[0];
+    ids.forEach(function(id){var s=document.getElementById(id);if(s&&s.offsetTop<=y)cur=id;});
+    links.forEach(function(a){a.classList.remove('on');});
+    if(map[cur])map[cur].classList.add('on');
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+
+  // syntax tint (warm) — built via RegExp ctor (literal /re/ has broken before)
+  var KW=new RegExp('\\b(public|private|protected|static|void|class|interface|extends|implements|new|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|throws|import|package|final|abstract|this|super|int|double|float|char|boolean|long|short|byte|String|true|false|null|def|lambda|from|as|with|print|in|not|and|or|None|True|False)\\b','g');
+  [].slice.call(document.querySelectorAll('pre code')).forEach(function(c){
+    if(c.dataset.lit)return;c.dataset.lit=1;
+    var h=c.innerHTML;
+    h=h.replace(/(\/\/[^\n]*|#[^\n]*)/g,'<span class="cmt">$1</span>');
+    h=h.replace(/(&quot;[^&\n]*&quot;|&#39;[^&\n]*&#39;)/g,'<span class="str">$1</span>');
+    h=h.replace(KW,'<span class="kw">$1</span>');
+    c.innerHTML=h;
+  });
+
+  // zoom lightbox
+  var ov=document.getElementById('zoomov'),stage=ov.querySelector('.stage'),sc=1,ox=0,oy=0,drag=false,sx=0,sy=0;
+  function apply(){stage.firstElementChild.style.transform='scale('+sc+') translate('+ox+'px,'+oy+'px)';}
+  function open(fig){
+    var clone=fig.cloneNode(true);clone.style.cursor='';clone.style.margin='0';clone.style.maxWidth='none';
+    stage.innerHTML='';stage.appendChild(clone);sc=1;ox=0;oy=0;apply();ov.classList.add('on');
+  }
+  function close(){ov.classList.remove('on');stage.innerHTML='';}
+  [].slice.call(document.querySelectorAll('figure.diagram-fig')).forEach(function(f){
+    f.addEventListener('click',function(){open(f);});
+  });
+  ov.addEventListener('click',function(e){if(e.target===ov||e.target===stage)close();});
+  document.getElementById('zoomx').addEventListener('click',close);
+  document.getElementById('zoomin').addEventListener('click',function(e){e.stopPropagation();sc=Math.min(8,sc+.4);apply();});
+  document.getElementById('zoomout').addEventListener('click',function(e){e.stopPropagation();sc=Math.max(.4,sc-.4);apply();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  stage.addEventListener('wheel',function(e){e.preventDefault();sc=Math.min(8,Math.max(.4,sc+(e.deltaY<0?.25:-.25)));apply();},{passive:false});
+  stage.addEventListener('pointerdown',function(e){drag=true;sx=e.clientX-ox;sy=e.clientY-oy;stage.style.cursor='grabbing';});
+  window.addEventListener('pointermove',function(e){if(!drag)return;ox=e.clientX-sx;oy=e.clientY-sy;apply();});
+  window.addEventListener('pointerup',function(){drag=false;stage.style.cursor='grab';});
+})();
+</script>
+</body>
+</html>

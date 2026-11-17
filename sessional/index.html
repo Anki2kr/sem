@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%8E%93</text></svg>">
+<title>BCA Semester V: End-sem Notes</title>
+<style>
+:root{--paper:#faf8f4;--card:#fff;--ink:#1d1b18;--muted:#5f5a52;--rule:#e2ddd3;
+--body:"Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",sans-serif;--disp:Georgia,"Times New Roman",serif;
+--mono:"Cascadia Mono",Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.7 var(--body);-webkit-text-size-adjust:100%}
+header{background:linear-gradient(135deg,#2b2620,#4a3f33);color:#fff;padding:40px 16px 30px}
+header .in{max-width:900px;margin:0 auto}
+header .code{font:600 13px var(--mono);letter-spacing:.08em;opacity:.85}
+header h1{font:700 clamp(28px,6vw,42px)/1.12 var(--disp);margin:8px 0 10px}
+header p{margin:0;opacity:.9;max-width:62ch}
+main{max-width:900px;margin:0 auto;padding:24px 16px 80px}
+h2.day{font:700 20px/1.3 var(--disp);margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--rule)}
+h2.day small{font:600 13px var(--mono);color:var(--muted);letter-spacing:.04em;margin-left:8px}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:680px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--rule);border-left:6px solid var(--b);border-radius:12px;padding:14px 18px 16px}
+.card .when{font:700 13px var(--mono);color:var(--b);letter-spacing:.04em}
+.card .sub{font:600 12px var(--mono);color:var(--muted)}
+.card h3{font:700 21px/1.25 var(--disp);margin:4px 0 8px}
+.card ol{margin:0 0 12px;padding-left:18px;color:var(--muted);font-size:15px}
+.card li{margin:2px 0}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{font-weight:600;font-size:15px;text-decoration:none;border-radius:8px;padding:6px 12px}
+.links a.rev{background:var(--b);color:#fff}
+.links a.full{border:1.5px solid var(--b);color:var(--b)}
+.links a.imp{background:#fffdf9;border:1.5px solid var(--rule);color:var(--ink)}
+.note{margin:28px 0 0;padding:14px 16px;background:#fffdf9;border:1px solid var(--rule);border-radius:12px;color:var(--muted);font-size:15px}
+.note b{color:var(--ink)}
+.note ul{margin:6px 0 0;padding-left:20px}
+.next{margin-top:16px;display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:8px 14px;font-size:15px}
+.next b{font-weight:700}
+.cd{font:700 13px var(--mono);color:var(--muted);margin:2px 0 6px}
+.steps{margin:0 0 6px;padding:0;list-style:none;display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:680px){.steps{grid-template-columns:repeat(3,1fr)}}
+.steps li{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;font-size:15px;color:var(--muted)}
+.steps li b{display:block;color:var(--ink);font:700 16px var(--disp);margin-bottom:2px}
+.steps li i{font:700 12px var(--mono);font-style:normal;color:#b4561b}
+details.arch{margin-top:40px;border-top:2px solid var(--rule);padding-top:6px}
+details.arch>summary{cursor:pointer;font:700 20px/1.3 var(--disp);padding:10px 0;list-style:none}
+details.arch>summary::before{content:"+ ";font-family:var(--mono)}
+details.arch[open]>summary::before{content:"2 "}
+details.arch>summary small{font:600 13px var(--mono);color:var(--muted);margin-left:8px}
+footer{max-width:900px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14px}
+.card.done{opacity:.55}
+.md{margin-top:10px;font-size:13px;color:var(--muted)}
+.md a{color:var(--b);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div class="code">BCA &middot; SEMESTER V &middot; BCA 5th (DS) &middot; END-SEM DEC 2026</div>
+<h1>Semester V Notes</h1>
+<p>Four papers, full syllabus (Units I&ndash;IV). Open the paper you write next. Everything works offline once downloaded.</p>
+<div id="next" class="next" hidden></div>
+</div></header>
+
+<main>
+
+<h2 class="day">How to use it <small>same order for every paper</small></h2>
+<ol class="steps">
+<li><i>STEP 1</i><b>Predicted Qs</b>Questions ranked from past papers, each written as a 15-mark answer. Start here.</li>
+<li><i>STEP 2</i><b>Quick revision</b>Definitions, figures, tables and recall lines for the whole syllabus.</li>
+<li><i>STEP 3</i><b>Full notes</b>Every explanation, worked example and program. Open it only for a topic you cannot yet explain.</li>
+</ol>
+
+<h2 class="day">End-semester &middot; December 2026 <small>full syllabus, Units I&ndash;IV, in exam order</small></h2>
+<div class="grid">
+<div class="card" data-exam="2026-12-08T09:30:00+05:30" style="--b:#b4561b">
+<div class="when">TUE 8 DEC 2026 · 9:30 AM–12:30 PM</div><div class="sub">BCG-301-V · paper 311501</div>
+<h3>Java Programming</h3>
+<ol><li>Java Language Basics</li><li>Classes, Inheritance and Polymorphism</li><li>Exceptions and Multithreading</li><li>I/O in Java</li></ol>
+<div class="links"><a class="rev" href="java-predicted.html">Predicted Qs</a><a class="full" href="java-full-revision.html">Quick revision</a><a class="imp" href="java-full-notes.html">Full notes</a></div>
+<div class="md">Markdown for AI agents: <a href="md/java-predicted.md">Predicted Qs</a> &middot; <a href="md/java-full-revision.md">Quick revision</a> &middot; <a href="md/java-full-notes.md">Full notes</a></div>
+</div>
+<div class="card" data-exam="2026-12-12T09:30:00+05:30" style="--b:#0f6b64">
+<div class="when">SAT 12 DEC 2026 · 9:30 AM–12:30 PM</div><div class="sub">BCD-301-V · paper 311508</div>
+<h3>Data Acquisition, Analysis &amp; Visualization</h3>
+<ol><li>Introduction: Big Data, Hadoop, NoSQL</li><li>Big Data Modeling and Management</li><li>Data Acquisition</li><li>Data Analysis</li></ol>
+<div class="links"><a class="rev" href="daav-predicted.html">Predicted Qs</a><a class="full" href="daav-full-revision.html">Quick revision</a><a class="imp" href="daav-full-notes.html">Full notes</a></div>
+<div class="md">Markdown for AI agents: <a href="md/daav-predicted.md">Predicted Qs</a> &middot; <a href="md/daav-full-revision.md">Quick revision</a> &middot; <a href="md/daav-full-notes.md">Full notes</a></div>
+</div>
+<div class="card" data-exam="2026-12-15T09:30:00+05:30" style="--b:#9b1740">
+<div class="when">TUE 15 DEC 2026 · 9:30 AM–12:30 PM</div><div class="sub">EEU-322-V / BCG-307-V · paper 311504</div>
+<h3>Speech and Audio Processing</h3>
+<ol><li>Introduction and Speech Signal Processing</li><li>Linear Prediction of Speech and Speech Quantization</li><li>Scalar Quantization of LPC and Linear Prediction Coding</li><li>Code Excited Linear Prediction</li></ol>
+<div class="links"><a class="rev" href="speech-predicted.html">Predicted Qs</a><a class="full" href="speech-full-revision.html">Quick revision</a><a class="imp" href="speech-full-notes.html">Full notes</a></div>
+<div class="md">Markdown for AI agents: <a href="md/speech-predicted.md">Predicted Qs</a> &middot; <a href="md/speech-full-revision.md">Quick revision</a> &middot; <a href="md/speech-full-notes.md">Full notes</a></div>
+</div>
+<div class="card" data-exam="2026-12-17T09:30:00+05:30" style="--b:#5b2bb5">
+<div class="when">THU 17 DEC 2026 · 9:30 AM–12:30 PM</div><div class="sub">BCG-321-V · paper 311505</div>
+<h3>Machine Learning-1</h3>
+<ol><li>Introduction of Machine Learning</li><li>Supervised Learning (Regression / Classification)</li><li>Unsupervised Learning</li><li>Techniques and Applications</li></ol>
+<div class="links"><a class="rev" href="ml-predicted.html">Predicted Qs</a><a class="full" href="ml-full-revision.html">Quick revision</a><a class="imp" href="ml-full-notes.html">Full notes</a></div>
+<div class="md">Markdown for AI agents: <a href="md/ml-predicted.md">Predicted Qs</a> &middot; <a href="md/ml-full-revision.md">Quick revision</a> &middot; <a href="md/ml-full-notes.md">Full notes</a></div>
+</div>
+</div>
+
+<div class="note"><b>Before each paper:</b>
+<ul>
+<li>Each paper is 3 hours, 75 marks: Question 1 has ten 1.5-mark parts over the whole syllabus, then any four of six 15-mark questions.</li>
+<li>Each Predicted Qs answer says what to cut if the question comes with fewer marks. The 1.5-mark bank at the end covers Question 1.</li>
+<li>Practise drawing every figure once by hand. Each one has a "Draw it" line under it.</li>
+<li>Machine Learning: both December 2025 papers ask about an &ldquo;RPL algorithm&rdquo; that is not in the syllabus or class notes. Ask your teacher what it means.</li>
+<li>Each paper also has Markdown copies (under the card). Paste one into an AI agent when you want it to quiz you or explain a topic.</li>
+<li>Keep all files in this folder. The links are relative.</li>
+</ul></div>
+
+<details class="arch"><summary>September sessional archive<small>Units I &amp; II, 30 marks each, already written</small></summary>
+
+
+<h2 class="day">Tuesday, 22 Sep 2026 <small>2 papers</small></h2>
+<div class="grid">
+<div class="card" style="--b:#5b2bb5">
+<div class="when">MORNING · 9:30–11:00 AM</div><div class="sub">BCG-321-V</div>
+<h3>Machine Learning-1</h3>
+<ol><li>Introduction of Machine Learning</li><li>Supervised Learning (Regression / Classification)</li></ol>
+<div class="links"><a class="rev" href="ml-important.html">Important Qs</a><a class="full" href="ml-revision.html">Quick revision</a><a class="imp" href="ml-sessional-u1-u2.html">Full notes</a></div>
+</div>
+<div class="card" style="--b:#1f4299">
+<div class="when">EVENING · 2:00–3:30 PM</div><div class="sub">CEU-314-V</div>
+<h3>Software Engineering</h3>
+<ol><li>Introduction</li><li>Software Requirements Analysis &amp; Specifications</li></ol>
+<div class="links"><a class="rev" href="se-important.html">Important Qs</a><a class="full" href="se-revision.html">Quick revision</a><a class="imp" href="se-sessional-u1-u2.html">Full notes</a></div>
+</div>
+</div>
+
+<h2 class="day">Thursday, 24 Sep 2026 <small>2 papers</small></h2>
+<div class="grid">
+<div class="card" style="--b:#0f6b64">
+<div class="when">MORNING · 9:30–11:00 AM</div><div class="sub">BCD-301-V</div>
+<h3>Data Acquisition, Analysis &amp; Visualization</h3>
+<ol><li>Introduction: Big Data, Hadoop, NoSQL</li><li>Big Data Modeling and Management</li></ol>
+<div class="links"><a class="rev" href="daav-important.html">Important Qs</a><a class="full" href="daav-revision.html">Quick revision</a><a class="imp" href="daav-sessional-u1-u2.html">Full notes</a></div>
+</div>
+<div class="card" style="--b:#b4561b">
+<div class="when">EVENING · 2:00–3:30 PM</div><div class="sub">BCG-301-V</div>
+<h3>Java Programming</h3>
+<ol><li>Java Language Basics</li><li>Classes, Inheritance and Polymorphism</li></ol>
+<div class="links"><a class="rev" href="java-important.html">Important Qs</a><a class="full" href="java-revision.html">Quick revision</a><a class="imp" href="java-sessional-u1-u2.html">Full notes</a></div>
+</div>
+</div>
+
+<h2 class="day">Saturday, 26 Sep 2026 <small>1 paper</small></h2>
+<div class="grid">
+<div class="card" style="--b:#9b1740">
+<div class="when">MORNING · 9:30–11:00 AM</div><div class="sub">BCG-307-V</div>
+<h3>Speech and Audio Processing</h3>
+<ol><li>Introduction and Speech Signal Processing</li><li>Linear Prediction of Speech and Speech Quantization</li></ol>
+<div class="links"><a class="rev" href="speech-important.html">Important Qs</a><a class="full" href="speech-revision.html">Quick revision</a><a class="imp" href="speech-sessional-u1-u2.html">Full notes</a></div>
+</div>
+</div>
+
+</details>
+
+</main>
+<footer>Notes for the BCA 5th (DS) December 2026 end-semester. Datesheet ref COE/Conduct/Final Date-Sheet/Dec-2026/2373.</footer>
+<script>
+(function(){
+var cards=[].slice.call(document.querySelectorAll('[data-exam]')),now=Date.now(),next=null;
+cards.forEach(function(c){
+ var t=Date.parse(c.getAttribute('data-exam')),d=Math.ceil((t-now)/864e5);
+ var el=document.createElement('div');el.className='cd';
+ if(d<0){c.classList.add('done');el.textContent='Exam over';}
+ else{el.textContent=d===0?'Today':d===1?'Tomorrow':'In '+d+' days';
+  if(!next){next=[c,d];}}
+ c.insertBefore(el,c.querySelector('h3'));
+});
+if(next){var n=document.getElementById('next'),h=next[0].querySelector('h3').textContent;
+ n.innerHTML='Next paper: <b>'+h+'</b> &middot; '+(next[1]===0?'today':next[1]===1?'tomorrow':'in '+next[1]+' days');n.hidden=false;}
+})();
+</script>
+</body>
+</html>

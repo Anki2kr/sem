@@ -1,0 +1,48 @@
+<section class="topic" id="u3-temp">
+<h3>3.11 Designing a temperature measurement system using DAS</h3>
+<p class="hook">Temperature sensors give very different signals: microvolts, millivolts, ohms or a ready voltage. The conditioning changes with the sensor. <span class="hg">(har sensor ka output alag hai)</span></p>
+<div class="def"><b>Definition:</b> A temperature DAS converts temperature into an electrical signal with a sensor, conditions it (bridge, amplifier, cold-junction compensation or linearisation, filter), digitises it with a sample-and-hold and ADC, and lets a processor convert the code to °C for display and logging.</div>
+<h4>Step 1: choose the sensor</h4>
+<div class="tw"><table>
+<tr><th>Sensor</th><th>Electrical output</th><th>Linearity</th><th>Conditioning needed</th><th>Typical use</th></tr>
+<tr><td>Thermocouple</td><td>Voltage, about 41 µV/°C for type K near room temperature</td><td>Non-linear</td><td>Amplifier, cold-junction compensation, linearisation</td><td>Wide temperature range, furnaces, engines</td></tr>
+<tr><td>RTD (Pt100)</td><td>Resistance: 100 Ω at 0 °C, α = 0.00385 /°C</td><td>Close to linear over a moderate range</td><td>Bridge or current excitation, IA, lead compensation</td><td>Accurate lab and process measurement</td></tr>
+<tr><td>Thermistor (NTC)</td><td>Resistance, falls sharply as temperature rises</td><td>Strongly non-linear</td><td>Bridge, linearisation</td><td>Narrow to moderate range, high sensitivity</td></tr>
+<tr><td>LM35</td><td>Voltage, 10 mV per °C</td><td>Linear</td><td>Amplifier or direct to ADC, no cold junction</td><td>Simple low-cost monitoring, limited range</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> <b>T-R-T-L</b>: Thermocouple (microvolts, needs cold junction), RTD (ohms, linear-ish), Thermistor (ohms, steep, non-linear), LM35 (10 mV per °C).</div>
+<h4>Step 2: the chain</h4>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Temperature</div>
+<div class="n">Sensor (TC, RTD, thermistor or LM35)</div>
+<div class="n">Bridge (RTD) or cold-junction sensor (TC)</div>
+<div class="n">Instrumentation amplifier</div>
+<div class="n">Linearise (table or formula), filter</div>
+<div class="n">ADC (10 or 12 bit)</div>
+<div class="n hi">Processor: counts to °C, display, log</div>
+</div></div><figcaption><b>Fig 3.53</b> · Temperature DAS chain: sensor, conditioning, digitising, processing</figcaption><p class="draw">✍ Draw it: temperature oval, six boxes top to bottom with arrows; the TC branch goes through a cold-junction sensor box.</p></figure>
+<h4>Cold-junction compensation (thermocouple)</h4>
+<ul>
+<li>A thermocouple gives a voltage that depends on the difference between the hot junction (measured) and the cold (reference) junction.</li>
+<li>Measure the cold-junction temperature with a separate sensor (for example an IC sensor), convert it to an equivalent voltage, and add it to the thermocouple voltage.</li>
+<li>Without compensation: a cold junction at 25 °C makes the reading about 25 °C too low. Check: 25 °C × 41 µV/°C = 1.03 mV, which the system reads as 25 °C of temperature.</li>
+</ul>
+<h4>Step 3: the design examples</h4>
+<div class="ex"><b>Example 1: Pt100 at 100 °C</b>
+<div class="step">R_T = R_0 (1 + αT) = 100 × (1 + 0.00385 × 100).</div>
+<div class="step">R_T = 100 × 1.385 = 138.5 Ω.</div>
+<div class="step">Near 0 °C the change is 0.385 Ω per °C, so the bridge and amplifier must resolve small resistance changes.</div>
+<span class="ans">Pt100 = 138.5 Ω at 100 °C (50 °C gives 119.25 Ω).</span></div>
+<div class="ex"><b>Example 2: LM35 at 25 °C and 100 °C, 10-bit ADC on 0 to 5 V</b>
+<div class="step">LSB = 5 V / 1024 = 4.8828 mV. One LSB = 4.8828 mV / 10 mV per °C = 0.4883 °C.</div>
+<div class="step">At 25 °C: output = 10 mV × 25 = 250 mV. Code = round(250 / 4.8828) = round(51.2) = 51.</div>
+<div class="step">Back-calculation: 51 × 4.8828 mV = 249.02 mV, which the processor reads as 249.02 / 10 = 24.90 °C.</div>
+<div class="step">At 100 °C: output = 1000 mV. Code = round(1000 / 4.8828) = round(204.8) = 205. Reading: 205 × 4.8828 / 10 = 100.10 °C.</div>
+<span class="ans">Codes 51 (25 °C, reads 24.90 °C) and 205 (100 °C, reads 100.10 °C). Rule: °C = code × 0.4883.</span></div>
+<ul>
+<li><mark>Sensor selection</mark> also depends on response time, accuracy, cost, the environment and the size of the sensor.</li>
+<li><mark>Processor</mark>: stores the conversion (for example a table for the thermistor) and corrects the reading before display.</li>
+</ul>
+<div class="note"><b>Common mistake:</b> reading the LM35 output as a temperature. The output is a voltage (10 mV per °C). The processor must scale it to °C; the ADC only gives counts.</div>
+<div class="recall"><b>Quick recall</b> TC: microvolts plus cold-junction compensation. RTD: R = R0(1 + αT), Pt100 gives 138.5 Ω at 100 °C. LM35: 10 mV per °C. Always convert counts to °C in the processor.</div>
+<a class="top" href="#top">↑ top</a></section>

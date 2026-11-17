@@ -1,0 +1,53 @@
+<section class="topic" id="u4-bayes">
+<h3>4.5 Bayesian learning and Bayes theorem</h3>
+<p class="hook">Every new piece of evidence changes what we believe; Bayesian learning is simply a rule for how much to change it. <span class="hg">(pehle ka andaaza + naya saboot = naya andaaza)</span></p>
+<div class="def"><b>Definition:</b> <mark>Bayesian learning</mark> treats each hypothesis $h$ as having a <b>probability</b>. Training data $D$ updates that probability using <mark>Bayes' theorem</mark>: $$P(h \mid D) = \frac{P(D \mid h)\,P(h)}{P(D)}$$</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Prior belief P(h) and training data D</div>
+<div class="n">Likelihood P(D | h) for each hypothesis h</div>
+<div class="n">Multiply: P(D | h) × P(h)</div>
+<div class="n">Divide by evidence P(D)</div>
+<div class="n hi">Posterior P(h | D)</div>
+<div class="n t">Stop (posterior is the new belief)</div>
+</div></div><figcaption><b>Fig 4.40</b> · Bayesian learning as a belief-update loop: prior + data gives posterior</figcaption><p class="draw">✍ Draw it: oval, parallelogram, three process boxes, a highlighted box, oval.</p></figure>
+<ul>
+<li><mark>Prior</mark> $P(h)$: belief in $h$ before seeing the data.</li>
+<li><mark>Likelihood</mark> $P(D \mid h)$: probability of seeing this data if $h$ were true.</li>
+<li><mark>Evidence</mark> $P(D)$: probability of the data over all hypotheses; it is the same for every $h$, so it only normalises the result.</li>
+<li><mark>Posterior</mark> $P(h \mid D)$: the updated belief after the data.</li>
+</ul>
+<h4>Why Bayesian learning is useful (Mitchell's list of features)</h4>
+<ul>
+<li><mark>Incremental</mark>: each training example can raise or lower the probability of a hypothesis; no example is thrown away.</li>
+<li><mark>Prior knowledge</mark> can be combined with the observed data (the prior is where expert knowledge goes).</li>
+<li><mark>Probabilistic output</mark>: it gives a probability for each prediction, not only a yes/no.</li>
+<li><mark>Combines hypotheses</mark>: a new instance can be classified by weighing the predictions of several hypotheses by their probability.</li>
+<li><mark>Standard of comparison</mark>: even when it is too costly to compute, it defines the best possible decision.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>I-P-P-C-S</b>: <b>I</b>ncremental, <b>P</b>rior knowledge, <b>P</b>robabilistic output, <b>C</b>ombines hypotheses, <b>S</b>tandard of comparison.</div>
+<h4>Three probability rules you must use</h4>
+<ul>
+<li><mark>Product rule</mark>: $P(A, B) = P(A \mid B)\,P(B)$.</li>
+<li><mark>Sum rule</mark>: $P(A) = P(A, B) + P(A, \lnot B)$.</li>
+<li><mark>Total probability</mark>: if $B_1, \dots, B_n$ cover every case, $P(A) = \sum_i P(A \mid B_i)\,P(B_i)$; this gives the evidence $P(D)$ in the theorem.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">All patients</span><ul>
+<li><span>Cancer<br>P = 0.008</span><ul><li><span>Test +<br>0.98 → 0.00784</span></li><li><span>Test −<br>0.02 → 0.00016</span></li></ul></li>
+<li><span>No cancer<br>P = 0.992</span><ul><li><span>Test +<br>0.03 → 0.02976</span></li><li><span>Test −<br>0.97 → 0.96224</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 4.41</b> · Probability tree: multiply along a branch (product rule), add the branches that give "Test +" (sum rule)</figcaption><p class="draw">✍ Draw it: root, two branches, two sub-branches each; write the product at each leaf.</p></figure>
+<div class="ex"><b>Example</b> (computed in Python, 4 decimals) · A test for a disease. $P(\text{cancer}) = 0.008$, $P(+ \mid \text{cancer}) = 0.98$, $P(+ \mid \lnot\text{cancer}) = 0.03$. A patient tests positive. Find $P(\text{cancer} \mid +)$.
+<div class="step">Prior and complement: $P(\lnot\text{cancer}) = 1 - 0.008 = 0.992$</div>
+<div class="step">Product rule: $P(+ \mid \text{cancer})\,P(\text{cancer}) = 0.98 \times 0.008 = 0.00784$ and $P(+ \mid \lnot\text{cancer})\,P(\lnot\text{cancer}) = 0.03 \times 0.992 = 0.02976$</div>
+<div class="step">Evidence (sum rule): $P(+) = 0.00784 + 0.02976 = 0.0376$</div>
+<div class="step">Bayes: $P(\text{cancer} \mid +) = \dfrac{0.00784}{0.0376} = 0.2085$; and $P(\lnot\text{cancer} \mid +) = 0.7915$</div>
+<span class="ans">$P(\text{cancer} \mid +) \approx 0.21$. A positive test raises the chance from 0.8% to about 21%, not to 98%.</span></div>
+<div class="note"><b>Common mistake:</b> the test's accuracy $P(+ \mid \text{cancer}) = 0.98$ is <b>not</b> the answer. The answer is the posterior $P(\text{cancer} \mid +)$; the 0.98 is the likelihood, and the small prior (0.008) pulls the posterior down.</div>
+<div class="tw"><table><tr><th>Term</th><th>Symbol</th><th>Cancer example</th></tr>
+<tr><td>Prior</td><td>$P(\text{cancer})$</td><td>0.008</td></tr>
+<tr><td>Likelihood</td><td>$P(+ \mid \text{cancer})$</td><td>0.98</td></tr>
+<tr><td>Evidence</td><td>$P(+)$</td><td>0.0376</td></tr>
+<tr><td>Posterior</td><td>$P(\text{cancer} \mid +)$</td><td>0.2085</td></tr></table></div>
+<div class="recall"><b>Quick recall</b> Posterior = likelihood × prior ÷ evidence; evidence = sum over all cases (total probability); a positive test on a rare disease still leaves the posterior low.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

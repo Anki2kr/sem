@@ -1,0 +1,886 @@
+<section class="unit" id="u4">
+<h2><span class="uno">Unit IV</span>Techniques and Applications</h2>
+<p class="unit-sub">Why machine learning must scale and how (faster algorithms, parallel and distributed training), Bayesian learning and inference (Bayes theorem, MAP, naive Bayes, belief networks, EM), and recent trends in learning and classification methods.</p>
+
+<section class="topic" id="u4-scalable">
+<h3>4.1 Scalable machine learning: need and challenges</h3>
+<p class="hook">A model that trains quickly on 10,000 rows may take far longer on 10 million rows, or may not even load into memory. <span class="hg">(data bada, laptop chhota)</span></p>
+<div class="def"><b>Definition:</b> <mark>Scalable machine learning</mark> is learning whose time, memory and communication cost grows at an acceptable rate as the data gets bigger (more samples, more features, more labels), using faster or approximate algorithms and/or many machines working in parallel.</div>
+
+<h4>Why scalability is needed</h4>
+<ul>
+<li><mark>Data growth</mark>: the class slides quote about 2.5 exabytes (= $2.5 \times 10^{18}$ bytes) added each day, and that almost 90% of the world's data was created in the past two years. These are the slide's own figures, not current numbers.</li>
+<li>The slides also quote Wal-Mart at more than 2.5 petabytes per hour, Twitter at 7 TB per day and Facebook at 10 TB per day. Quote them only as "the class slides quote ...".</li>
+<li>Big data alone is not the problem: the algorithm has to finish in time and fit in memory. <span class="hg">(time bhi, memory bhi)</span></li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Scalability challenges</span><ul>
+<li><span>Big data<br>(size)</span><ul><li><span>Many samples</span></li><li><span>Many features</span></li><li><span>Does not fit in memory</span></li></ul></li>
+<li><span>Many labels<br>(categories)</span><ul><li><span>Images: over 10,000 labels</span></li><li><span>Article tags: millions</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 4.1</b> · The challenges listed on the class slides, grouped by size and by number of labels</figcaption><p class="draw">✍ Draw it: root box, two children (Big data, Many labels), three leaves under Big data and two under Many labels.</p></figure>
+
+<h4>Challenges from the slides</h4>
+<ul>
+<li><mark>Large number of samples</mark>: a single pass over the data may already take too long.</li>
+<li><mark>Large number of features</mark>: the slides' splice-site example has 10 million samples and 11 million features, and needs more than 1 TB of memory (the slide writes "&gt; 1T memory").</li>
+<li><mark>Data does not fit in memory</mark>: the full matrix cannot be loaded at once.</li>
+<li><mark>Large number of labels</mark>: image classification with more than 10,000 labels; recommending tags for articles with millions of labels.</li>
+<li><mark>Graph methods</mark>: some semi-supervised methods build an n × n graph, which is huge when n is in millions.</li>
+</ul>
+
+<h4>Current ways out (from the slides)</h4>
+<figure class="fig"><div class="canvas"><div class="stack">
+<div class="l">Swap between memory and disk<small>out-of-core: read the data in pieces</small></div>
+<div class="l">Online algorithms<small>learn from one sample (or a few) at a time</small></div>
+<div class="l hi">Parallel algorithms on distributed systems<small>many machines share the work</small></div>
+</div></div><figcaption><b>Fig 4.2</b> · The three remedies the class slides list for data that does not fit in memory</figcaption><p class="draw">✍ Draw it: three stacked rows, top to bottom in the order above; shade the bottom one.</p></figure>
+
+<h4>Problem families the slides use</h4>
+<ul>
+<li><mark>Regression</mark>: line fitting, polynomial curve fitting, and stock price prediction. For stocks, the slides have more than 20,000 stocks and want a function $f$ with $x_{t+1} \approx f(x_t, x_{t-1}, \dots, x_{t-L})$, where $x_t$ holds the prices of all stocks on day $t$.</li>
+<li><mark>Recommender systems</mark>: the <b>Netflix problem</b> is a users × movies rating matrix in which most cells are empty; the task is to fill the empty cells. <span class="hg">(khaali khaane bharne hain)</span></li>
+<li><mark>Collaborative filtering</mark>: predict what you like from what similar users liked ("customers who bought this item also bought ...").</li>
+<li><mark>Latent factor model</mark>: each user and each movie gets a few hidden numbers (factors such as romance vs action, comedy vs horror). A predicted rating is the dot product $\hat{r}_{ui} = p_u \cdot q_i$.</li>
+<li><mark>Ranking</mark>: order players from a subset of comparisons. By pair comparison (chess: A beats B, B beats C) or by group comparison (team games such as Halo or LoL, where the team is the item).</li>
+<li><mark>Semi-supervised learning</mark>: use labelled and unlabelled data together. Label propagation spreads labels over a graph of all samples, which needs an $n \times n$ graph.</li>
+</ul>
+
+<h4>Stock prediction input (from the slides)</h4>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Days $t-L$ to $t$<small>observed prices</small></div><div class="ar">input</div><div class="n hi">Function $f$<small>learned</small></div><div class="ar">output</div><div class="n">Day $t+1$<small>predicted prices</small></div>
+</div></div><figcaption><b>Fig 4.3</b> · Stock prediction as a learning problem: past prices in, next-day prices out</figcaption><p class="draw">✍ Draw it: three boxes left to right, arrows labelled "input" and "output"; label the first box with the day range.</p></figure>
+
+<h4>Challenge table</h4>
+<div class="tw"><table><tr><th>Challenge</th><th>What it means</th><th>Slide example</th><th>Usual remedy</th></tr>
+<tr><td>Many samples</td><td>Too many rows for one pass or one machine</td><td>10 million samples</td><td>Online learning, SGD (4.2)</td></tr>
+<tr><td>Many features</td><td>Very wide data matrix</td><td>11 million features</td><td>Feature selection, dimensionality reduction (Unit III §3.4)</td></tr>
+<tr><td>Data &gt; memory</td><td>Whole data cannot be loaded</td><td>&gt; 1 TB</td><td>Out-of-core, distributed storage</td></tr>
+<tr><td>Many labels</td><td>One binary model per label</td><td>1 million labels</td><td>Label-tree or ranking methods (4.4)</td></tr>
+<tr><td>Huge rating matrix</td><td>Scoring every user is slow</td><td>Billions of users and items</td><td>Factor models, parallel scoring</td></tr>
+<tr><td>n × n graph</td><td>Memory grows with n²</td><td>n above 1 million</td><td>Sampling, approximation</td></tr></table></div>
+
+<h4>Worked numericals (the slide arithmetic, recomputed)</h4>
+<div class="ex"><b>Example A</b> · 1 million labels, traditional one-vs-rest (Python, rounded to 1 decimal)
+<div class="step">Training: $10^6$ binary problems × 1 minute = $10^6$ minutes. $\dfrac{10^6}{60 \times 24} = 694.4$ days.</div>
+<div class="step">Model size: $10^6$ models × 1 MB = $10^6$ MB = 1 TB (decimal units, 1 TB = $10^6$ MB).</div>
+<div class="step">Prediction for one test point: $10^6$ binary predictions × $10^{-3}$ s = $1000$ s = 16.7 minutes.</div>
+<span class="ans">694 days to train (694.4 rounded; the slide says 694), 1 TB of models, 1000 s per test point</span></div>
+
+<div class="ex"><b>Example B</b> · recommender: $m = 10^9$ items and $k = 500$ factors (the slide says $k &gt; 500$), $10^9$ users (the slide says billions), 100 s per user
+<div class="step">One user's row of predictions: $m \times k = 10^9 \times 500 = 5 \times 10^{11}$ operations. The slide's "more than 100 seconds" implies about $5 \times 10^{9}$ operations per second (the slide does not state this rate).</div>
+<div class="step">All users: $10^9 \times 100$ s = $10^{11}$ s. $\dfrac{10^{11}}{365.25 \times 24 \times 3600} = 3168.8$ years, which the slide rounds to about 3170 years.</div>
+<div class="step">Memory: the slide's more than $10^{11}$ ratings and more than 1200 GB give about 12 bytes per rating. Check: $10^{11} \times 12$ bytes = $1.2 \times 10^{12}$ bytes = 1200 GB.</div>
+<span class="ans">One user: about 100 s. All users: about 3170 years, so scoring must be parallel</span></div>
+
+<div class="mn"><b>Mnemonic</b> <b>S-F-M-L</b>: <b>S</b>amples too many, <b>F</b>eatures too many, data does not fit in <b>M</b>emory, too many <b>L</b>abels.</div>
+
+<div class="note"><b>Common mistake:</b> the slide heading "Multi-label (or multi-class) classification" treats the two as one. They differ. <b>Multi-class</b>: exactly one label from many (cat, dog or laptop). <b>Multi-label</b>: any set of labels for one item (cat AND laptop AND apple). The slide's tag-recommendation example is clearly multi-label (several tags per article). The slide does not say whether the 10,000-label image example is multi-class or multi-label.</div>
+
+<div class="note"><b>Common mistake:</b> the slide says a stock model has "pL input variables". Its own formula takes $x_t$ and the L earlier days, which is L + 1 days, so the count is $p(L+1)$. The slide's $pL$ is right only if $x_t$ is left out.</div>
+
+<div class="recall"><b>Quick recall</b> Scalable ML = data too big for one machine's time or memory. Four challenges: samples, features, memory, labels. Three remedies: swap or online learning, parallel or distributed computing.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-scale-methods">
+<h3>4.2 How ML is scaled: algorithms and systems</h3>
+<p class="hook">Huge data cannot be read in one go, so read it in small pieces and share the work among many machines. <span class="hg">(chhote-chhote tukdon mein padho)</span></p>
+<div class="def"><b>Definition:</b> <mark>Scaling an ML method</mark> means changing either the <b>algorithm</b> (faster optimisation, approximation) or the <b>system</b> (multi-core machines, clusters), so that training time and memory stay practical when the data is large.</div>
+
+<figure class="fig"><div class="canvas"><div class="stack">
+<div class="l">Level 1: faster optimisation algorithms<small>e.g. SGD and mini-batch instead of one full-data update per step</small></div>
+<div class="l">Level 2: approximation algorithms<small>accept a near-optimal answer when the exact one is too costly</small></div>
+<div class="l hi">Level 3: parallel and distributed computing<small>several cores on one machine, or a cluster when data does not fit</small></div>
+</div></div><figcaption><b>Fig 4.4</b> · The three approaches listed on the class slides</figcaption><p class="draw">✍ Draw it: three stacked rows, top to bottom in the order above; shade the bottom one.</p></figure>
+
+<h4>Gradient-descent variants</h4>
+<p>For a line $\hat{y} = \beta_0 + \beta_1 x$, take the per-sample cost $J_i = \frac{1}{2}(\hat{y}_i - y_i)^2$. Its gradient is $\nabla J_i = (\hat{y}_i - y_i)\,(1,\ x_i)$, so $\frac{\partial J_i}{\partial \beta_0} = \hat{y}_i - y_i$ and $\frac{\partial J_i}{\partial \beta_1} = (\hat{y}_i - y_i)\,x_i$.</p>
+<ul>
+<li><mark>Batch gradient descent</mark> uses all $m$ samples for each update: $$\beta := \beta - \alpha \frac{1}{m}\sum_{i=1}^{m} \nabla J_i$$ Exact gradient, but one update needs a full pass over the data.</li>
+<li><mark>Stochastic gradient descent (SGD)</mark> uses one sample per update: $$\beta := \beta - \alpha \nabla J_i$$ Each update is cheap, so it suits data that arrives one row at a time. <span class="hg">(ek row, ek update)</span></li>
+<li><mark>Mini-batch</mark> uses $b$ samples per update (a set $B$): $$\beta := \beta - \alpha \frac{1}{b}\sum_{i \in B} \nabla J_i$$ A middle path, and the usual choice on GPUs.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="boxes c3">
+<div class="b"><b>Batch</b>All $m$ samples per update. Exact but slow per update.</div>
+<div class="b hi"><b>Mini-batch</b>$b$ samples per update. Balanced.</div>
+<div class="b"><b>SGD</b>One sample per update. Fast, noisy.</div>
+</div></div><figcaption><b>Fig 4.5</b> · Three gradient-descent variants: how many samples one update uses</figcaption><p class="draw">✍ Draw it: three cards left to right, the middle one shaded.</p></figure>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Initial $\beta_0$, $\beta_1$, learning rate $\alpha$</div>
+<div class="n">Pick one sample $(x_i, y_i)$</div>
+<div class="n">Compute $\hat{y}_i$, error and $\nabla J_i$</div>
+<div class="n hi">Update $\beta := \beta - \alpha \nabla J_i$</div>
+<div class="n">Repeat for the next sample until converged</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.6</b> · SGD loop, one sample per update</figcaption><p class="draw">✍ Draw it: oval, parallelogram, four process boxes top to bottom with the update box shaded, oval.</p></figure>
+
+<h4>Worked example: 2 SGD steps, then one batch step, on the same 3 points</h4>
+<p>Data: $(x, y) = (1, 2), (2, 3), (3, 5)$. Learning rate $\alpha = 0.1$. Start at $\beta_0 = 0$, $\beta_1 = 0$. Values computed in Python, rounded to 3 decimals.</p>
+<div class="ex"><b>Example A</b> · two SGD steps (one sample each)
+<div class="step">Step 1, sample $(1, 2)$: $\hat{y} = 0 + 0 \times 1 = 0$; error $\hat{y} - y = -2$; $\nabla J = (-2)(1, 1) = (-2, -2)$. Update: $\beta_0 = 0 - 0.1(-2) = 0.2$, $\beta_1 = 0 - 0.1(-2) = 0.2$.</div>
+<div class="step">Step 2, sample $(2, 3)$: $\hat{y} = 0.2 + 0.2 \times 2 = 0.6$; error $= 0.6 - 3 = -2.4$; $\nabla J = (-2.4)(1, 2) = (-2.4, -4.8)$. Update: $\beta_0 = 0.2 - 0.1(-2.4) = 0.44$, $\beta_1 = 0.2 - 0.1(-4.8) = 0.68$.</div>
+<span class="ans">After 2 SGD steps: $\beta_0 = 0.44$, $\beta_1 = 0.68$</span></div>
+
+<div class="ex"><b>Example B</b> · one batch update from $(0, 0)$ using all 3 samples
+<div class="step">Errors at $(0,0)$: $-2, -3, -5$. Sum of errors $= -10$. Sum of error × $x$ $= (-2)(1) + (-3)(2) + (-5)(3) = -23$.</div>
+<div class="step">Mean gradient $= \frac{1}{3}(-10, -23) = (-3.333, -7.667)$. Update: $\beta_0 = 0 - 0.1(-3.333) = 0.333$, $\beta_1 = 0 - 0.1(-7.667) = 0.767$.</div>
+<span class="ans">One batch update: $(\beta_0, \beta_1) = (0.333, 0.767)$</span></div>
+
+<div class="ex"><b>Example C</b> · the same batch gradient split over 2 mappers (MapReduce, see below)
+<div class="step">Mapper 1 (samples 1 and 2): partial sums $(-5, -8)$. Mapper 2 (sample 3): partial sums $(-5, -15)$.</div>
+<div class="step">Reducer adds them: $(-10, -23)$. Divide by $m = 3$: $(-3.333, -7.667)$.</div>
+<span class="ans">Same gradient as Example B, so the same update. The split changes where the work runs, not the answer.</span></div>
+
+<div class="tw"><table><tr><th>Variant</th><th>Samples per update</th><th>Updates per pass ($m = 3$)</th><th>Noise in the gradient</th><th>Result after one update from $(0,0)$</th></tr>
+<tr><td>Batch</td><td>3</td><td>1</td><td>None (exact)</td><td>$(0.333,\ 0.767)$</td></tr>
+<tr><td>Mini-batch ($b = 2$, samples 1 and 2)</td><td>2</td><td>1.5</td><td>Medium</td><td>$(0.25,\ 0.4)$</td></tr>
+<tr><td>SGD (sample 1)</td><td>1</td><td>3</td><td>High</td><td>$(0.2,\ 0.2)$</td></tr></table></div>
+
+<h4>Systems: data and model parallelism</h4>
+<ul>
+<li><mark>Online learning</mark>: the model is updated as each sample arrives and the data need not be stored. Useful for streams such as clicks or transactions.</li>
+<li><mark>Data parallelism</mark>: split the <b>rows</b> across workers. Each worker holds a full copy of the model and computes gradients on its shard. Used when the data is big but the model fits in one machine.</li>
+<li><mark>Model parallelism</mark>: split the <b>model</b> across machines (for example, layers 1-2 on one, layers 3-4 on another). Used when the model itself is too big for one machine's memory.</li>
+<li><mark>Parameter server</mark>: a central store of the current $\beta$. Workers pull $\beta$, compute gradients on their shard and push them back; the server applies the update.</li>
+<li><mark>Synchronous</mark> updates: the server waits for every worker before each update. Consistent, but the slowest worker sets the pace. <mark>Asynchronous</mark> updates: each worker pushes as soon as it is ready. No waiting, but a gradient may be based on an old $\beta$ (stale).</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 600 370" width="600">
+<text class="b" x="300" y="22">Data parallelism: split the rows</text>
+<rect x="20" y="40" width="170" height="44" rx="4"/><text x="105" y="66">Shard 1</text>
+<rect x="215" y="40" width="170" height="44" rx="4"/><text x="300" y="66">Shard 2</text>
+<rect x="410" y="40" width="170" height="44" rx="4"/><text x="495" y="66">Shard 3</text>
+<path class="arr" d="M105 84 L105 120"/><path class="arr" d="M300 84 L300 120"/><path class="arr" d="M495 84 L495 120"/>
+<rect class="hi" x="20" y="122" width="170" height="44" rx="4"/><text class="b" x="105" y="148">Worker 1</text>
+<rect class="hi" x="215" y="122" width="170" height="44" rx="4"/><text class="b" x="300" y="148">Worker 2</text>
+<rect class="hi" x="410" y="122" width="170" height="44" rx="4"/><text class="b" x="495" y="148">Worker 3</text>
+<path class="arr" d="M105 166 L240 200"/><path class="arr" d="M300 166 L300 200"/><path class="arr" d="M495 166 L360 200"/>
+<rect x="190" y="200" width="220" height="44" rx="4"/><text class="b" x="300" y="226">Sum gradients, update</text>
+<text class="s" x="300" y="262">each worker holds a full copy of the model</text>
+<text class="b" x="300" y="296">Model parallelism: split the model</text>
+<rect x="20" y="312" width="150" height="40" rx="4"/><text x="95" y="337">Data batch</text>
+<path class="arr" d="M170 332 L215 332"/>
+<rect class="hi" x="215" y="312" width="170" height="40" rx="4"/><text class="b" x="300" y="337">Layers 1-2 (A)</text>
+<path class="arr" d="M385 332 L410 332"/>
+<rect class="hi" x="410" y="312" width="170" height="40" rx="4"/><text class="b" x="495" y="337">Layers 3-4 (B)</text>
+</svg></div><figcaption><b>Fig 4.7</b> · Data parallelism (top) and model parallelism (bottom); A and B are two machines</figcaption><p class="draw">✍ Draw it: top block: three shards, three workers, one sum box; bottom block: data box, then two model parts side by side.</p></figure>
+
+<h4>MapReduce, Spark and hardware</h4>
+<ul>
+<li><mark>MapReduce for ML</mark>: a batch gradient is a sum over samples, so it splits naturally. <b>Map</b> computes partial gradient sums on each shard; <b>reduce</b> adds them up; divide by $m$ to get the mean. Worked in Example C above. The MapReduce model comes from the Dean and Ghemawat paper (2004).</li>
+<li><mark>Hadoop</mark> (named on the slides) is an open-source implementation of the MapReduce idea. <mark>Apache Spark</mark> (UC Berkeley AMPLab, open-sourced 2010) keeps data in memory between steps, which suits iterative training. <mark>Spark MLlib</mark> is its library of distributed ML algorithms.</li>
+<li><mark>GPUs and TPUs</mark>: chips with thousands of simple cores that do the same operation on many numbers at once, which fits matrix products in gradient computation.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Shards of data (samples 1-2 and sample 3)</div>
+<div class="n">Map: each shard gives partial sums, $(-5, -8)$ and $(-5, -15)$</div>
+<div class="n">Reduce: add partial sums, $(-10, -23)$</div>
+<div class="n">Divide by $m = 3$: mean gradient $(-3.333, -7.667)$</div>
+<div class="n hi">Update $\beta$ (same as batch GD)</div>
+</div></div><figcaption><b>Fig 4.8</b> · MapReduce gradient step on the 3-point example (numbers from Example C)</figcaption><p class="draw">✍ Draw it: a vertical flow of five boxes, the first one a parallelogram; split the Map box into two small boxes side by side if you have room.</p></figure>
+
+<h4>Approximation algorithms</h4>
+<ul>
+<li><mark>Sampling</mark>: train on a random subset of rows when the full data is too costly. Accept a small loss in accuracy for a big saving in time.</li>
+<li><mark>Hashing</mark> (the hashing trick): map very many features into a fixed number of buckets, so the model size stays fixed.</li>
+<li><mark>Dimensionality reduction</mark>: fewer features before learning (PCA, Unit III §3.5).</li>
+</ul>
+
+<div class="mn"><b>Mnemonic</b> <b>F-A-P</b>: <b>F</b>aster optimisation, <b>A</b>pproximation, <b>P</b>arallel or distributed.</div>
+
+<div class="note"><b>Common mistake:</b> SGD is not a worse method on purpose. Each step uses one sample's estimate of the full gradient, so a single step is noisy, but the estimate is right on average. The mistake is to judge SGD by one step; judge it over many passes.</div>
+
+<div class="note"><b>Common mistake:</b> parallel does not always mean faster. Machines must exchange gradients or parameters, and that communication costs time. For data that fits in one machine, a multi-core single machine can be the faster choice.</div>
+
+<div class="recall"><b>Quick recall</b> Batch = all samples per update; SGD = one; mini-batch = $b$. Data parallel splits rows, model parallel splits the model. MapReduce = partial sums (map) + add (reduce).</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-trends-learning">
+<h3>4.3 Recent trends in learning techniques</h3>
+<p class="hook">One large model can be trained once and then reused for many tasks, and some models can even create new data. <span class="hg">(pehle se seekha hua model, phir naya kaam)</span></p>
+<div class="def"><b>Definition:</b> <mark>Recent trends in learning</mark> are techniques that are central to ML: deep networks, reuse of pre-trained models, learning from unlabelled data, generative models, explaining predictions, learning on devices and learning from streams.</div>
+<p>The landmarks here run to 2020; newer models keep building on the same ideas.</p>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 410" width="720">
+<line x1="120" y1="50" x2="120" y2="390"/>
+<circle class="dot" cx="120" cy="70" r="5"/><text class="r" x="100" y="74">2012</text><text class="l" x="140" y="74">AlexNet: deep convolutional network for images</text>
+<circle class="dot" cx="120" cy="120" r="5"/><text class="r" x="100" y="124">2014</text><text class="l" x="140" y="124">GANs: generator and discriminator (Goodfellow et al.)</text>
+<circle class="dot" cx="120" cy="170" r="5"/><text class="r" x="100" y="174">2015</text><text class="l" x="140" y="174">ResNet: very deep networks with skip connections</text>
+<circle class="dot" cx="120" cy="220" r="5"/><text class="r" x="100" y="224">2016</text><text class="l" x="140" y="224">LIME: explains one prediction; XGBoost: boosted trees</text>
+<circle class="dot" cx="120" cy="270" r="5"/><text class="r" x="100" y="274">2017</text><text class="l" x="140" y="274">Transformer; federated learning (Google); SHAP</text>
+<circle class="dot" cx="120" cy="320" r="5"/><text class="r" x="100" y="324">2018</text><text class="l" x="140" y="324">BERT: pre-trained transformer for text</text>
+<circle class="dot" cx="120" cy="370" r="5"/><text class="r" x="100" y="374">2020</text><text class="l" x="140" y="374">GPT-3: large language model; DDPM: diffusion models</text>
+</svg></div><figcaption><b>Fig 4.9</b> · Timeline of landmark models and methods (2012-2020)</figcaption><p class="draw">✍ Draw it: a vertical line, seven dots at equal gaps, year on the left of each dot, one short label on the right.</p></figure>
+
+<ul>
+<li><mark>Deep learning</mark>: neural networks with many layers learn their own features from raw data.
+<ul>
+<li><b>CNN</b> (convolutional network): for grid data such as images; small filters scan the picture. Example: tagging faces in photos.</li>
+<li><b>RNN and LSTM</b>: for sequences such as text, speech and time series. An LSTM keeps information over longer gaps. Example: next-word suggestion.</li>
+<li><b>Transformer</b>: attention lets each position look at all other positions, and training runs in parallel. Basis of BERT and the GPT models. Example: machine translation.</li>
+</ul></li>
+<li><mark>Transfer learning and fine-tuning</mark>: reuse a model trained on a large dataset, keep its early layers and retrain the last layers on your small dataset. Why: far less labelled data and compute are needed. Example: a pre-trained image model adapted to classify 500 of your own photos.</li>
+<li><mark>Self-supervised learning</mark>: the labels are made from the data itself. Hide a word and predict it; predict the next word. BERT (2018) is trained with masked-word prediction. Why: unlabelled data is plentiful and cheap.</li>
+<li><mark>Generative models</mark>: they learn to produce new data. Three families:
+<ul>
+<li><b>GANs</b> (2014): a generator makes fake samples and a discriminator judges them; they train against each other.</li>
+<li><b>Diffusion models</b> (DDPM, Ho et al., 2020): learn to remove noise step by step; a new sample starts from pure noise.</li>
+<li><b>Large language models</b> (GPT-3, 2020): predict the next token of text; trained on very large text collections.</li>
+</ul></li>
+<li><mark>Deep reinforcement learning</mark>: an agent learns actions that give the most reward through trial and error; a deep network represents the policy or value. Example: a game-playing agent or a robot arm. Why it matters: it learns from reward without labelled examples, and it suits problems where the right action is known only after a sequence of steps.</li>
+<li><mark>Federated learning</mark> (McMahan et al., Google, 2017): the model is trained on devices and raw data never leaves the device. Only model updates are sent and averaged on a server. Why: privacy and bandwidth. Example: next-word suggestion on a phone keyboard.</li>
+<li><mark>AutoML</mark>: automates model choice, feature engineering and hyperparameter search. Example: a tool tries many models with cross-validation and returns the best. Why: saves expert time; it still needs compute.</li>
+<li><mark>Explainable AI</mark>: explains why a model predicted what it did. <b>LIME</b> (2016) fits a simple model near one prediction. <b>SHAP</b> (Lundberg and Lee, 2017) gives each feature a contribution using Shapley values from game theory. Example: a loan rejection, showing that income and past defaults pushed the score down.</li>
+<li><mark>Continual / online learning</mark>: learn from a stream of data without forgetting old knowledge (forgetting is the risk). Example: a spam filter that keeps learning new spam styles.</li>
+<li><mark>Edge ML</mark>: the model runs on the device (phone, camera, sensor) instead of a distant server. Less delay, less data sent, and it can work offline. Example: wake-word detection on a smart speaker.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Pre-trained model<small>trained on large data</small></div><div class="ar">keep early layers</div><div class="n">Retrain last layers<small>fine-tuning</small></div><div class="ar">small data</div><div class="n hi">New task<small>your own classes</small></div>
+</div></div><figcaption><b>Fig 4.10</b> · Transfer learning and fine-tuning as a pipeline</figcaption><p class="draw">✍ Draw it: three boxes left to right, labelled arrows "keep early layers" and "small data"; shade the last box.</p></figure>
+
+<h4>Why it matters: a classic check</h4>
+<ul>
+<li>Deep networks need a lot of data. On small tables of rows and columns, tree ensembles from Unit III are often competitive. <span class="hg">(har naya tool har kaam ka nahi)</span></li>
+<li>A trend is a tool. Compare it on your data with a simple baseline before you choose it.</li>
+</ul>
+
+<div class="mn"><b>Mnemonic</b> <b>G-D-L</b>: the three generative models: <b>G</b>ANs, <b>D</b>iffusion models, <b>L</b>arge language models.</div>
+
+<div class="note"><b>Common mistake:</b> "self-supervised" does not mean "unsupervised with no training signal". The training target comes from the data (a hidden word, the next word), so the model is still trained with a loss function.</div>
+
+<div class="recall"><b>Quick recall</b> Deep learning (CNN, RNN/LSTM, Transformer); transfer learning reuses a model; self-supervised learning makes labels from data; GANs, diffusion and LLMs generate; federated learning keeps data on devices; LIME and SHAP explain.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-trends-classify">
+<h3>4.4 Recent trends in classification methods</h3>
+<p class="hook">One classifier does not fit all data: a table, a photo and a text message each need a different tool. <span class="hg">(sahi tool, sahi data)</span></p>
+<div class="def"><b>Definition:</b> <mark>Modern classification methods</mark> are stronger or newer ways to predict a class label: gradient-boosted trees for tables, deep networks for images and text, and methods built for few labels, very many labels and imbalanced classes.</div>
+
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Choose a classifier</span><ul>
+<li><span>Tabular data<br>(rows and columns)</span><ul><li><span>Gradient-boosted trees<br>XGBoost, LightGBM, CatBoost</span></li></ul></li>
+<li><span>Images</span><ul><li><span>CNN</span></li></ul></li>
+<li><span>Text</span><ul><li><span>Transformer<br>e.g. BERT, fine-tuned</span></li></ul></li>
+<li><span>Very few labels</span><ul><li><span>Few-shot, semi-supervised, active learning</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 4.11</b> · Rough guide: the type of data points to the family of classifier</figcaption><p class="draw">✍ Draw it: root box, four children, one leaf under each child.</p></figure>
+
+<ul>
+<li><mark>Gradient-boosted trees</mark>: many small decision trees added one after another, each fixing the errors of the last (boosting, Unit III §3.11). <b>XGBoost</b> (2016) adds regularisation; <b>LightGBM</b> (Microsoft, 2017) grows trees leaf-wise for speed; <b>CatBoost</b> (Yandex, 2017) handles categorical columns directly. Strong on tabular data.</li>
+<li><mark>Deep neural classifiers</mark>: a <b>CNN</b> for images (the slides mention image classification with more than 10,000 labels); a <b>transformer</b> such as <b>BERT</b> (2018) for text, fine-tuned on a labelled set.</li>
+<li><mark>Ensembles and stacking</mark>: stacking trains a meta-model that learns how to combine the predictions of several base classifiers (Unit III §3.9 covers voting; bagging is §3.10).</li>
+<li><mark>Semi-supervised learning</mark>: uses a few labels plus many unlabelled points. Label propagation spreads labels over a similarity graph (its cost is the n × n graph of 4.1); self-training adds the model's confident predictions as new labels.</li>
+<li><mark>Active learning</mark>: the model asks a human to label the points it is least sure about, so a small labelling budget goes further.</li>
+<li><mark>Extreme multi-label classification</mark>: one item can have many labels out of millions (article tags, from 4.1). Training one binary model per label is too slow, so methods share parameters across labels or search a label tree, and rank the top-k labels.</li>
+<li><mark>Few-shot classification</mark>: learn a class from only a handful of labelled examples. <mark>Zero-shot classification</mark>: classify a class that was never in the training set, using a text description or a shared embedding space.</li>
+<li><mark>Explainability</mark>: LIME and SHAP (from 4.3) explain why a classifier chose a label; this matters in credit and medical decisions.</li>
+</ul>
+
+<h4>Imbalanced data</h4>
+<p>When one class is rare (fraud, disease), accuracy hides the failure. Three remedies:</p>
+<ul>
+<li><mark>SMOTE</mark> (Chawla et al., 2002): create synthetic minority samples by interpolating between a minority point $a$ and one of its minority neighbours $b$: $$x_{new} = a + t\,(b - a), \qquad 0 \le t \le 1$$</li>
+<li><mark>Class weights</mark>: make a mistake on a rare class cost more in the loss. A common "balanced" weight is $w_c = \dfrac{N}{K\,n_c}$ ($N$ samples, $K$ classes, $n_c$ samples in class $c$).</li>
+<li><mark>Better metrics</mark>: use precision, recall and F1 for the rare class instead of accuracy.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 600 350" width="600">
+<path class="arr" d="M60 300 H560"/><path class="arr" d="M60 300 V40"/>
+<text class="s" x="540" y="320">feature 1</text><text class="s l" x="66" y="44">feature 2</text>
+<circle cx="120" cy="100" r="6"/><circle cx="180" cy="120" r="6"/><circle cx="360" cy="260" r="6"/><circle cx="420" cy="280" r="6"/>
+<line class="dash" x1="180" y1="220" x2="420" y2="140"/>
+<circle class="dot" cx="180" cy="220" r="6"/><text x="180" y="204">A (2, 2)</text>
+<circle class="dot" cx="420" cy="140" r="6"/><text x="420" y="124">B (6, 4)</text>
+<rect class="hi" x="293" y="173" width="14" height="14"/><text class="l" x="312" y="212">synthetic (4, 3), t = 0.5</text>
+<text class="s" x="300" y="340">filled = minority, hollow = majority, square = synthetic</text>
+</svg></div><figcaption><b>Fig 4.12</b> · SMOTE: the synthetic point lies on the line between two minority points</figcaption><p class="draw">✍ Draw it: two axes, two filled dots (A and B), a dashed line between them, a square at the midpoint, four hollow dots around them.</p></figure>
+
+<div class="ex"><b>Example</b> · 1000 transactions, 1 fraud (Python, exact values)
+<div class="step">A model that always says "not fraud": accuracy $= \dfrac{999}{1000} = 99.9\%$. Its fraud recall $= \dfrac{0}{1} = 0$.</div>
+<div class="step">Balanced weights: $w_{normal} = \dfrac{1000}{2 \times 999} = 0.5005$, $w_{fraud} = \dfrac{1000}{2 \times 1} = 500$. A missed fraud now costs about 1000 times a missed normal case.</div>
+<div class="step">SMOTE with $a = (2, 2)$, $b = (6, 4)$: $t = 0.5$ gives $(4, 3)$; $t = 0.25$ gives $(3, 2.5)$.</div>
+<span class="ans">99.9% accuracy with zero fraud caught, so judge by recall. Balanced weight of fraud = 500.</span></div>
+
+<h4>Classic versus modern classifiers</h4>
+<div class="tw"><table><tr><th>Aspect</th><th>Classic (KNN, decision tree, naive Bayes, logistic regression, SVM)</th><th>Modern (gradient-boosted trees, deep networks, transformers)</th></tr>
+<tr><td>Features</td><td>Often hand-made</td><td>Deep networks learn them from raw data</td></tr>
+<tr><td>Data needed</td><td>Works on small data</td><td>Deep networks need a lot; boosting works on medium tables</td></tr>
+<tr><td>Interpretability</td><td>Easy to inspect (tree, linear weights)</td><td>Harder; needs LIME or SHAP</td></tr>
+<tr><td>Compute</td><td>Low</td><td>High for deep networks (GPUs)</td></tr>
+<tr><td>Typical role</td><td>Simple baseline, fast to try</td><td>Top accuracy on tables, images and text</td></tr></table></div>
+
+<div class="mn"><b>Mnemonic</b> <b>S-W-M</b> for imbalance: <b>S</b>MOTE or resampling, class <b>W</b>eights, judge by <b>M</b>etrics (precision, recall, F1), not accuracy.</div>
+
+<div class="note"><b>Common mistake:</b> a high accuracy on rare-event data is not a good model. The 99.9% accuracy above came from a model that never predicts fraud.</div>
+
+<div class="recall"><b>Quick recall</b> Tables: gradient boosting (XGBoost, LightGBM, CatBoost). Images: CNN. Text: transformer (BERT). Few labels: semi-supervised, active, few-shot. Imbalance: SMOTE, class weights, F1.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-bayes">
+<h3>4.5 Bayesian learning and Bayes theorem</h3>
+<p class="hook">Every new piece of evidence changes what we believe; Bayesian learning is simply a rule for how much to change it. <span class="hg">(pehle ka andaaza + naya saboot = naya andaaza)</span></p>
+<div class="def"><b>Definition:</b> <mark>Bayesian learning</mark> treats each hypothesis $h$ as having a <b>probability</b>. Training data $D$ updates that probability using <mark>Bayes' theorem</mark>: $$P(h \mid D) = \frac{P(D \mid h)\,P(h)}{P(D)}$$</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Prior belief P(h) and training data D</div>
+<div class="n">Likelihood P(D | h) for each hypothesis h</div>
+<div class="n">Multiply: P(D | h) × P(h)</div>
+<div class="n">Divide by evidence P(D)</div>
+<div class="n hi">Posterior P(h | D)</div>
+<div class="n t">Stop (posterior is the new belief)</div>
+</div></div><figcaption><b>Fig 4.13</b> · Bayesian learning as a belief-update loop: prior + data gives posterior</figcaption><p class="draw">✍ Draw it: oval, parallelogram, three process boxes, a highlighted box, oval.</p></figure>
+<ul>
+<li><mark>Prior</mark> $P(h)$: belief in $h$ before seeing the data.</li>
+<li><mark>Likelihood</mark> $P(D \mid h)$: probability of seeing this data if $h$ were true.</li>
+<li><mark>Evidence</mark> $P(D)$: probability of the data over all hypotheses; it is the same for every $h$, so it only normalises the result.</li>
+<li><mark>Posterior</mark> $P(h \mid D)$: the updated belief after the data.</li>
+</ul>
+<h4>Why Bayesian learning is useful (Mitchell's list of features)</h4>
+<ul>
+<li><mark>Incremental</mark>: each training example can raise or lower the probability of a hypothesis; no example is thrown away.</li>
+<li><mark>Prior knowledge</mark> can be combined with the observed data (the prior is where expert knowledge goes).</li>
+<li><mark>Probabilistic output</mark>: it gives a probability for each prediction, not only a yes/no.</li>
+<li><mark>Combines hypotheses</mark>: a new instance can be classified by weighing the predictions of several hypotheses by their probability.</li>
+<li><mark>Standard of comparison</mark>: even when it is too costly to compute, it defines the best possible decision.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>I-P-P-C-S</b>: <b>I</b>ncremental, <b>P</b>rior knowledge, <b>P</b>robabilistic output, <b>C</b>ombines hypotheses, <b>S</b>tandard of comparison.</div>
+<h4>Three probability rules you must use</h4>
+<ul>
+<li><mark>Product rule</mark>: $P(A, B) = P(A \mid B)\,P(B)$.</li>
+<li><mark>Sum rule</mark>: $P(A) = P(A, B) + P(A, \lnot B)$.</li>
+<li><mark>Total probability</mark>: if $B_1, \dots, B_n$ cover every case, $P(A) = \sum_i P(A \mid B_i)\,P(B_i)$; this gives the evidence $P(D)$ in the theorem.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">All patients</span><ul>
+<li><span>Cancer<br>P = 0.008</span><ul><li><span>Test +<br>0.98 → 0.00784</span></li><li><span>Test −<br>0.02 → 0.00016</span></li></ul></li>
+<li><span>No cancer<br>P = 0.992</span><ul><li><span>Test +<br>0.03 → 0.02976</span></li><li><span>Test −<br>0.97 → 0.96224</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 4.14</b> · Probability tree: multiply along a branch (product rule), add the branches that give "Test +" (sum rule)</figcaption><p class="draw">✍ Draw it: root, two branches, two sub-branches each; write the product at each leaf.</p></figure>
+<div class="ex"><b>Example</b> (computed in Python, 4 decimals) · A test for a disease. $P(\text{cancer}) = 0.008$, $P(+ \mid \text{cancer}) = 0.98$, $P(+ \mid \lnot\text{cancer}) = 0.03$. A patient tests positive. Find $P(\text{cancer} \mid +)$.
+<div class="step">Prior and complement: $P(\lnot\text{cancer}) = 1 - 0.008 = 0.992$</div>
+<div class="step">Product rule: $P(+ \mid \text{cancer})\,P(\text{cancer}) = 0.98 \times 0.008 = 0.00784$ and $P(+ \mid \lnot\text{cancer})\,P(\lnot\text{cancer}) = 0.03 \times 0.992 = 0.02976$</div>
+<div class="step">Evidence (sum rule): $P(+) = 0.00784 + 0.02976 = 0.0376$</div>
+<div class="step">Bayes: $P(\text{cancer} \mid +) = \dfrac{0.00784}{0.0376} = 0.2085$; and $P(\lnot\text{cancer} \mid +) = 0.7915$</div>
+<span class="ans">$P(\text{cancer} \mid +) \approx 0.21$. A positive test raises the chance from 0.8% to about 21%, not to 98%.</span></div>
+<div class="note"><b>Common mistake:</b> the test's accuracy $P(+ \mid \text{cancer}) = 0.98$ is <b>not</b> the answer. The answer is the posterior $P(\text{cancer} \mid +)$; the 0.98 is the likelihood, and the small prior (0.008) pulls the posterior down.</div>
+<div class="tw"><table><tr><th>Term</th><th>Symbol</th><th>Cancer example</th></tr>
+<tr><td>Prior</td><td>$P(\text{cancer})$</td><td>0.008</td></tr>
+<tr><td>Likelihood</td><td>$P(+ \mid \text{cancer})$</td><td>0.98</td></tr>
+<tr><td>Evidence</td><td>$P(+)$</td><td>0.0376</td></tr>
+<tr><td>Posterior</td><td>$P(\text{cancer} \mid +)$</td><td>0.2085</td></tr></table></div>
+<div class="recall"><b>Quick recall</b> Posterior = likelihood × prior ÷ evidence; evidence = sum over all cases (total probability); a positive test on a rare disease still leaves the posterior low.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u4-map">
+<h3>4.6 MAP and ML hypotheses, Bayes optimal classifier</h3>
+<p class="hook">Two ways to pick "the best hypothesis": pick the most probable one (MAP), or pick the one that makes the data most likely (ML). <span class="hg">(sabse zyada sambhavit kaun, ya data ko sabse zyada kaun samjha sakta hai)</span></p>
+<div class="def"><b>Definition:</b> The <mark>MAP hypothesis</mark> is the hypothesis with the highest posterior: $$h_{MAP} = \arg\max_{h \in H} P(h \mid D) = \arg\max_{h \in H} P(D \mid h)\,P(h)$$ The <mark>ML hypothesis</mark> ignores the prior: $$h_{ML} = \arg\max_{h \in H} P(D \mid h)$$</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Hypothesis space H and training data D</div>
+<div class="n">For each h in H: compute P(D | h) × P(h)</div>
+<div class="n">Divide every score by P(D) (or simply compare them)</div>
+<div class="n hi">Output the h with the largest value: h_MAP</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.15</b> · Brute-force MAP learning: score every hypothesis, output the best</figcaption><p class="draw">✍ Draw it: oval, parallelogram, three process boxes, highlighted output box, oval.</p></figure>
+<h4>Brute-force MAP learning (steps)</h4>
+<ol>
+<li>For each hypothesis $h$ in $H$, calculate the posterior $P(h \mid D) = \dfrac{P(D \mid h)\,P(h)}{P(D)}$.</li>
+<li>Output the $h_{MAP}$ with the largest posterior.</li>
+</ol>
+<p>It is called "brute force" because every hypothesis in $H$ is scored. It is correct but slow when $H$ is large.</p>
+<div class="ex"><b>Example</b> (computed in Python, 4 decimals) · Hypotheses $h_1$ = cancer, $h_2$ = no cancer; the test result $D$ = positive. From the previous topic: $P(+ \mid \text{cancer}) = 0.98$, $P(\text{cancer}) = 0.008$, $P(+ \mid \lnot\text{cancer}) = 0.03$.
+<div class="step">Score of $h_1$: $P(+ \mid h_1)\,P(h_1) = 0.98 \times 0.008 = 0.00784$</div>
+<div class="step">Score of $h_2$: $P(+ \mid h_2)\,P(h_2) = 0.03 \times 0.992 = 0.02976$</div>
+<div class="step">Normalise (divide by $P(+) = 0.0376$): $P(h_1 \mid +) = 0.2085$, $P(h_2 \mid +) = 0.7915$</div>
+<span class="ans">$h_{MAP} = \lnot\text{cancer}$ (score 0.02976 beats 0.00784)</span></div>
+<h4>When is MAP the same as ML?</h4>
+<ul>
+<li>If every hypothesis has the same prior, $P(h_i) = P(h_j)$, the prior is a constant and $h_{MAP} = h_{ML}$.</li>
+<li>Same example with <b>equal priors</b> (0.5 each): scores become $0.98 \times 0.5 = 0.49$ and $0.03 \times 0.5 = 0.015$. The ML answer is "cancer" (0.98 is the larger likelihood).</li>
+<li>So a strong prior (like the 0.008 for cancer) can flip the answer; ML does not see it.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>ML = Max Likelihood (no prior)</b>; <b>MAP = Max A Posteriori (prior + likelihood)</b>. MAP adds one thing: the prior.</div>
+<h4>Bayes optimal classifier</h4>
+<p>MAP picks one hypothesis and uses its answer. The <mark>Bayes optimal classifier</mark> asks every hypothesis for its vote, weighted by its posterior: $$v_{OB} = \arg\max_{v_j \in V} \sum_{h_i \in H} P(v_j \mid h_i)\,P(h_i \mid D)$$</p>
+<figure class="fig"><div class="canvas"><div class="boxes c3">
+<div class="b"><b>h1</b> posterior 0.4<br>says <b>+</b><br><small>adds 0.4 to +</small></div>
+<div class="b"><b>h2</b> posterior 0.3<br>says <b>−</b><br><small>adds 0.3 to −</small></div>
+<div class="b"><b>h3</b> posterior 0.3<br>says <b>−</b><br><small>adds 0.3 to −</small></div>
+</div><div class="chain"><div class="n">Sum for +: 0.4</div><div class="ar">vs</div><div class="n hi">Sum for −: 0.6 → answer −</div></div></div><figcaption><b>Fig 4.16</b> · Bayes optimal vote: the single best hypothesis (h1) says +, but the weighted majority says −</figcaption><p class="draw">✍ Draw it: three cards with posteriors and votes, then one chain comparing the two sums.</p></figure>
+<div class="ex"><b>Example</b> (Mitchell's textbook example) · Three hypotheses with posteriors $P(h_1 \mid D) = 0.4$, $P(h_2 \mid D) = 0.3$, $P(h_3 \mid D) = 0.3$. $h_1$ predicts $+$; $h_2$ and $h_3$ predict $-$. Classify the new instance.
+<div class="step">$h_{MAP} = h_1$ (highest posterior 0.4), so MAP says $+$</div>
+<div class="step">Vote for $+$: $P(+ \mid h_1)\,P(h_1 \mid D) = 1 \times 0.4 = 0.4$; vote for $-$: $P(- \mid h_2)\,P(h_2 \mid D) + P(- \mid h_3)\,P(h_3 \mid D) = 0.3 + 0.3 = 0.6$</div>
+<div class="step">Compare: $0.6 \gt 0.4$</div>
+<span class="ans">Bayes optimal answer = $-$ (about 60% weight), although $h_{MAP}$ says $+$</span></div>
+<div class="note"><b>Common mistake:</b> "the best hypothesis gives the best answer". Not always: $h_{MAP}$ is the best single hypothesis, but the Bayes optimal classifier can disagree with it. Check the weighted vote, not just the top hypothesis.</div>
+<h4>Gibbs algorithm (cheap approximation)</h4>
+<ul>
+<li>Pick one hypothesis at random, with probability equal to its posterior, and use its prediction.</li>
+<li>No need to score every vote, so it is cheap; its expected error is bounded at twice that of the Bayes optimal classifier (Mitchell, Machine Learning, ch. 6).</li>
+</ul>
+<div class="tw"><table><tr><th>Method</th><th>Uses prior?</th><th>Output</th><th>Cost</th></tr>
+<tr><td>ML</td><td>No</td><td>One hypothesis, max $P(D \mid h)$</td><td>Score each $h$ (likelihood only)</td></tr>
+<tr><td>MAP</td><td>Yes</td><td>One hypothesis, max $P(D \mid h)P(h)$</td><td>Score each $h$</td></tr>
+<tr><td>Bayes optimal</td><td>Yes</td><td>Weighted vote of all $h$; best overall answer</td><td>Highest (every $h$ votes)</td></tr>
+<tr><td>Gibbs</td><td>Yes</td><td>Prediction of one random $h$ (posterior-weighted)</td><td>Low, approximate</td></tr></table></div>
+<div class="recall"><b>Quick recall</b> $h_{MAP}$ = likelihood × prior, max; $h_{ML}$ = likelihood only; equal priors make them equal; Bayes optimal = posterior-weighted vote, which can differ from $h_{MAP}$.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u4-nb">
+<h3>4.7 Naive Bayes classifier (Bayesian view)</h3>
+<p class="hook">Naive Bayes asks, for each class, "how common is this class, and how typical is each feature of the new item for it?", then multiplies. <span class="hg">(class kitni common hai + har feature kitna milta hai = multiply karo)</span></p>
+<div class="def"><b>Definition:</b> The <mark>Naive Bayes classifier</mark> assigns the most probable class $v_{NB}$ for attribute values $a_1, \dots, a_n$, assuming the attributes are <b>conditionally independent given the class</b>: $$v_{NB} = \arg\max_{v_j \in V} P(v_j) \prod_i P(a_i \mid v_j)$$</div>
+<h4>Where the formula comes from (three lines)</h4>
+<ol>
+<li>Bayes: $v_{MAP} = \arg\max_{v_j} P(v_j \mid a_1, \dots, a_n) = \arg\max_{v_j} P(a_1, \dots, a_n \mid v_j)\,P(v_j)$ (the evidence is the same for every class, so it is dropped).</li>
+<li>Naive assumption: $P(a_1, \dots, a_n \mid v_j) = \prod_i P(a_i \mid v_j)$.</li>
+<li>Substitute: $v_{NB} = \arg\max_{v_j} P(v_j)\prod_i P(a_i \mid v_j)$.</li>
+</ol>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Training table (14 days) and new day x</div>
+<div class="n">Count rows: P(v_j) = class count / 14</div>
+<div class="n">Count rows of each class for each attribute value: P(a_i | v_j)</div>
+<div class="n">Multiply prior × all conditional probabilities, per class</div>
+<div class="n hi">Pick the class with the larger product (normalise to see the probability)</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.17</b> · Naive Bayes procedure for the PlayTennis table: count, multiply, decide</figcaption><p class="draw">✍ Draw it: oval, parallelogram, three process boxes, highlighted decision box, oval.</p></figure>
+<div class="mn"><b>Mnemonic</b> <b>C-P-M-D</b>: <b>C</b>ount the rows, <b>P</b>rior first, <b>M</b>ultiply the likelihoods, <b>D</b>ecide by the larger product.</div>
+<h4>The PlayTennis example (Mitchell, 14 days)</h4>
+<p>Table: Outlook, Temperature, Humidity, Wind and PlayTennis for days D1 to D14 (9 Yes, 5 No). New day: <b>Outlook = Sunny, Temperature = Cool, Humidity = High, Wind = Strong</b>. Predict PlayTennis.</p>
+<div class="tw"><table><tr><th>Attribute value</th><th>Count in Yes (of 9)</th><th>Count in No (of 5)</th><th>P(value | Yes)</th><th>P(value | No)</th></tr>
+<tr><td>Outlook = Sunny</td><td>2</td><td>3</td><td>$2/9$</td><td>$3/5$</td></tr>
+<tr><td>Temperature = Cool</td><td>3</td><td>1</td><td>$3/9$</td><td>$1/5$</td></tr>
+<tr><td>Humidity = High</td><td>3</td><td>4</td><td>$3/9$</td><td>$4/5$</td></tr>
+<tr><td>Wind = Strong</td><td>3</td><td>3</td><td>$3/9$</td><td>$3/5$</td></tr>
+<tr><td>Prior</td><td colspan="2">$P(\text{Yes}) = 9/14$, $P(\text{No}) = 5/14$</td><td></td><td></td></tr></table></div>
+<div class="ex"><b>Worked example</b> (computed in Python; the class notes give the same products, 4 decimals) · PlayTennis for Sunny, Cool, High, Strong
+<div class="step">Yes: $P(\text{Yes}) \prod_i P(a_i \mid \text{Yes}) = \dfrac{9}{14} \times \dfrac{2}{9} \times \dfrac{3}{9} \times \dfrac{3}{9} \times \dfrac{3}{9} = 0.0053$</div>
+<div class="step">No: $P(\text{No}) \prod_i P(a_i \mid \text{No}) = \dfrac{5}{14} \times \dfrac{3}{5} \times \dfrac{1}{5} \times \dfrac{4}{5} \times \dfrac{3}{5} = 0.0206$</div>
+<div class="step">Decision: $0.0206 \gt 0.0053$, so $v_{NB} = \text{No}$</div>
+<div class="step">Normalised (divide by the sum $0.0206 + 0.0053 = 0.0259$): $P(\text{No} \mid x) = 0.0206 / 0.0259 = 0.795$; $P(\text{Yes} \mid x) = 0.205$</div>
+<span class="ans">PlayTennis = <b>No</b>, with probability about 0.795</span></div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 560 160" width="560">
+<text class="r" x="90" y="40">Yes</text>
+<rect class="acc" x="100" y="22" width="77" height="26" rx="3"/>
+<text class="l" x="186" y="40">0.0053 → 0.205</text>
+<text class="r" x="90" y="92">No</text>
+<rect class="hi" x="100" y="74" width="300" height="26" rx="3"/>
+<text class="l" x="412" y="92">0.0206 → 0.795</text>
+<line class="arr" x1="100" y1="112" x2="400" y2="112"/>
+<text class="s" x="280" y="138">bar = unnormalised product (No bar = 300 px)</text>
+</svg></div><figcaption><b>Fig 4.18</b> · The two unnormalised scores as bars: No wins by about four to one</figcaption><p class="draw">✍ Draw it: two horizontal bars, the No bar about four times longer; label each with its score.</p></figure>
+<div class="note"><b>Common mistake:</b> counting $P(\text{Sunny} \mid \text{Yes})$ over all 14 rows. It is counted inside the Yes rows only: 2 of 9, not 2 of 14. Divide by the count of that class.</div>
+<h4>Zero counts and the m-estimate</h4>
+<p>If a value never occurs in a class, its count is 0. One zero makes the whole product 0, so that class can never win. The <mark>m-estimate</mark> fixes this: $$P(a_i \mid v_j) = \frac{n_c + m\,p}{n + m}$$ where $n$ = rows in the class, $n_c$ = rows with that value, $p$ = prior estimate $1/k$ ($k$ = number of values of that attribute), and $m$ = equivalent sample size (here $m = 2$).</p>
+<div class="ex"><b>Worked example</b> (computed in Python, 4 decimals) · New day: Outlook = Overcast, Temperature = Cool, Humidity = High, Wind = Strong. $k$ = 3 for Outlook and Temperature, 2 for Humidity and Wind; $m = 2$.
+<div class="step">Plain counts, class No: $P(\text{Overcast} \mid \text{No}) = 0/5 = 0$, so the whole No product is $0$.</div>
+<div class="step">m-estimate, No: $P(\text{Overcast} \mid \text{No}) = \dfrac{0 + 2 \times (1/3)}{5 + 2} = 0.0952$; Cool $= (1 + 2/3)/7 = 0.2381$; High $= (4 + 1)/7 = 0.7143$; Strong $= (3 + 1)/7 = 0.5714$</div>
+<div class="step">Product No $= \dfrac{5}{14} \times 0.0952 \times 0.2381 \times 0.7143 \times 0.5714 = 0.0033$</div>
+<div class="step">Product Yes (same smoothing): $\dfrac{9}{14} \times 0.4242 \times 0.3333 \times 0.3636 \times 0.3636 = 0.0120$</div>
+<span class="ans">Normalised: Yes $= 0.7843$, No $= 0.2157$ → PlayTennis = <b>Yes</b></span></div>
+<div class="note"><b>Common mistake:</b> the plain rule says "No" is impossible for this day (score 0), which is a false certainty caused by one missing count. Smoothing gives every value a small non-zero chance. Apply the same smoothing to <b>both</b> classes, or the comparison is unfair.</div>
+<h4>Why "naive" still works</h4>
+<ul>
+<li>The independence assumption is usually false, but the classifier only needs the <mark>largest</mark> class score to be right, not the exact probabilities.</li>
+<li>Each feature's probability is estimated from its own counts, so training is one pass over the table.</li>
+<li>Naive Bayes only needs the right RANKING of the class scores, not exact probabilities, so the winning class is often still correct even when the independence assumption is false.</li>
+</ul>
+<div class="recall"><b>Quick recall</b> $v_{NB} = \arg\max P(v_j)\prod P(a_i \mid v_j)$; count within each class; a zero count kills the product, so use the m-estimate $(n_c + mp)/(n + m)$ with $p = 1/k$, $m$ = equivalent sample size.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u4-bbn">
+<h3>4.8 Bayesian belief networks</h3>
+<p class="hook">A belief network draws only the "who directly affects whom" arrows, and then the whole joint probability follows from a few small tables. <span class="hg">(kaun kisse seedha depend karta hai, bas woh arrows; baaki sab multiply se)</span></p>
+<div class="def"><b>Definition:</b> A <mark>Bayesian belief network (BBN)</mark> is a directed acyclic graph (DAG) in which each node is a variable, each arc says "conditionally independent of non-descendants given the parents", and each node has a <mark>conditional probability table (CPT)</mark> $P(\text{node} \mid \text{Parents})$.</div>
+<h4>Conditional independence (the idea behind the arcs)</h4>
+<ul>
+<li>$X$ is conditionally independent of $Y$ given $Z$ when $P(X \mid Y, Z) = P(X \mid Z)$ for all values; written short as $P(X \mid Y, Z) = P(X \mid Z)$.</li>
+<li>Once the parents are known, the non-descendants add nothing: in the network below, once Storm and BusTourGroup are known, Lightning and Thunder give no extra information about Campfire.</li>
+<li>Naive Bayes is the special case where every attribute's only parent is the class.</li>
+</ul>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 480 270" width="480">
+<line class="arr" x1="160" y1="55" x2="105" y2="115"/>
+<line class="arr" x1="200" y1="55" x2="300" y2="116"/>
+<line class="arr" x1="190" y1="58" x2="270" y2="212"/>
+<line class="arr" x1="370" y1="58" x2="345" y2="116"/>
+<line class="arr" x1="320" y1="150" x2="305" y2="212"/>
+<line class="arr" x1="90" y1="150" x2="90" y2="212"/>
+<line class="arr" x1="120" y1="145" x2="240" y2="222"/>
+<ellipse class="hi" cx="180" cy="40" rx="60" ry="20"/><text x="180" y="45">Storm</text>
+<ellipse class="hi" cx="380" cy="40" rx="60" ry="20"/><text x="380" y="45">BusTourGroup</text>
+<ellipse cx="90" cy="130" rx="60" ry="20"/><text x="90" y="135">Lightning</text>
+<ellipse class="acc" cx="330" cy="130" rx="60" ry="20"/><text x="330" y="135">Campfire</text>
+<ellipse cx="90" cy="230" rx="60" ry="20"/><text x="90" y="235">Thunder</text>
+<ellipse cx="300" cy="230" rx="60" ry="20"/><text x="300" y="235">ForestFire</text>
+<text class="s" x="240" y="262">arcs as drawn in the class-note figure (6 of the 6 nodes shown)</text>
+</svg></div><figcaption><b>Fig 4.19</b> · Bayesian network (Mitchell's storm example): Campfire's parents are Storm and BusTourGroup</figcaption><p class="draw">✍ Draw it: six ovals (two on top, two in the middle, two at the bottom), arrows from parents to children.</p></figure>
+<h4>Campfire's CPT (from the class-note table)</h4>
+<div class="tw"><table><tr><th>Storm (S)</th><th>BusTourGroup (B)</th><th>P(Campfire = True)</th><th>P(Campfire = False)</th></tr>
+<tr><td>True</td><td>True</td><td>0.4</td><td>0.6</td></tr>
+<tr><td>True</td><td>False</td><td>0.1</td><td>0.9</td></tr>
+<tr><td>False</td><td>True</td><td>0.8</td><td>0.2</td></tr>
+<tr><td>False</td><td>False</td><td>0.2</td><td>0.8</td></tr></table></div>
+<div class="note"><b>Common mistake:</b> reading a CPT row-wise. The two entries for each parent combination (0.4 and 0.6) add to 1 because they are the two outcomes of Campfire under <b>one</b> parent setting, not one row of the table.</div>
+<h4>Joint probability: the chain rule for networks</h4>
+<ul>
+<li>The joint probability of any full assignment is the product of each node's CPT entry given its parents: $$P(y_1, \dots, y_n) = \prod_{i=1}^{n} P(y_i \mid Parents(Y_i))$$</li>
+<li>With 6 Boolean variables there are $2^6 = 64$ joint values; the network needs far fewer numbers, one small table per node.</li>
+</ul>
+<div class="ex"><b>Worked example</b> (computed in Python, 4 decimals) · Priors are <b>not</b> given in the class notes, so assume $P(S = T) = 0.2$ and $P(B = T) = 0.5$ for this example only. Find $P(S, B, C)$ and $P(C = T)$.
+<div class="step">$P(S = T, B = T, C = T) = P(S = T)\,P(B = T)\,P(C = T \mid S = T, B = T) = 0.2 \times 0.5 \times 0.4 = 0.0400$</div>
+<div class="step">Sum over the four $(S, B)$ cases with $C = T$: $0.04 + 0.01 + 0.32 + 0.08$, where the terms are $(T,T)$: $0.2 \times 0.5 \times 0.4$; $(T,F)$: $0.2 \times 0.5 \times 0.1$; $(F,T)$: $0.8 \times 0.5 \times 0.8$; $(F,F)$: $0.8 \times 0.5 \times 0.2$</div>
+<span class="ans">$P(C = T) = 0.4500$ (given the assumed priors)</span></div>
+<div class="note"><b>Common mistake:</b> treating the 0.2 and 0.5 as facts from the notes. They are assumed for this one example only; the notes give only the CPT of Campfire.</div>
+<h4>Inference: asking the network a question</h4>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Query variable (e.g. Campfire) and any observed evidence</div>
+<div class="n">List the hidden variables (not in the query, not observed)</div>
+<div class="n">Sum over every combination of the hidden variables: multiply the CPT entries</div>
+<div class="n hi">Normalise over the query values</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.20</b> · Exact inference by summing out hidden variables</figcaption><p class="draw">✍ Draw it: oval, parallelogram, three process boxes, highlighted box, oval.</p></figure>
+<ul>
+<li><mark>Exact inference</mark>: sum out the hidden variables (as in the example). The class notes state that inference in an arbitrary network is NP-hard, so it becomes slow for large networks.</li>
+<li><mark>Approximate inference</mark>: estimate the probability by repeated random sampling from the network (Monte Carlo); the answer is approximate but scales better.</li>
+<li>If every other variable is known exactly, inference is straightforward: read off one CPT.</li>
+</ul>
+<h4>Learning a belief network (class-note cases)</h4>
+<div class="tw"><table><tr><th>Structure</th><th>Variables observed?</th><th>What to learn</th><th>Method (notes)</th></tr>
+<tr><td>Given</td><td>All observed</td><td>CPT entries</td><td>Estimate each CPT entry from counts (straightforward)</td></tr>
+<tr><td>Given</td><td>Some hidden</td><td>CPT entries</td><td>Gradient ascent on $\ln P(D \mid h)$ with respect to the CPT entries $w_{ijk}$</td></tr>
+<tr><td>Unknown</td><td>Any</td><td>Arcs and CPTs</td><td>Structure must be inferred from the training data (the notes name this case; no method given)</td></tr></table></div>
+<div class="mn"><b>Mnemonic</b> <b>C-G-I</b>: structure given and all <b>C</b>ounted (observed) → count; some hidden → <b>G</b>radient ascent; structure unknown → <b>I</b>nfer it first.</div>
+<div class="ex"><b>Gradient ascent step</b> (class notes, form only) · $w_{ijk} \leftarrow w_{ijk} + \eta \sum_{d \in D} \dfrac{P_h(y_{ij}, u_{ik} \mid d)}{w_{ijk}}$, then renormalise so each CPT still sums to 1. $\eta$ is a small learning rate. The process converges to a <b>locally</b> maximum-likelihood hypothesis.</div>
+<div class="tw"><table><tr><th>Point</th><th>Naive Bayes</th><th>Bayesian belief network</th></tr>
+<tr><td>Independence assumed</td><td>All attributes independent given the class</td><td>Only the stated arcs; partial independence</td></tr>
+<tr><td>Structure</td><td>Fixed: class → every attribute</td><td>Any DAG</td></tr>
+<tr><td>Learning</td><td>Counts only</td><td>Counts (observed case) or gradient ascent (hidden case)</td></tr>
+<tr><td>Inference</td><td>One product</td><td>Sum over hidden variables (can be NP-hard)</td></tr></table></div>
+<div class="recall"><b>Quick recall</b> BBN = DAG + one CPT per node; joint = product of $P(y_i \mid Parents)$; CPT columns sum to 1 per parent setting; hidden variables need gradient ascent.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u4-em">
+<h3>4.9 The EM algorithm</h3>
+<p class="hook">When some values are hidden, guess them, fit the model, re-guess, and repeat until the estimates stop moving. <span class="hg">(pehle andaaza lagao, phir fit karo, phir andaaza sudhaaro, jab tak sthir na ho)</span></p>
+<div class="def"><b>Definition:</b> The <mark>EM (Expectation-Maximisation) algorithm</mark> finds a maximum-likelihood hypothesis when the data has <b>hidden variables</b>. It alternates an <b>E-step</b> (compute the expected value of each hidden variable under the current hypothesis) and an <b>M-step</b> (re-estimate the hypothesis as if those expected values were observed).</div>
+<h4>When is EM needed?</h4>
+<ul>
+<li>Some variables are never observed directly, but the general form of their distribution is known.</li>
+<li>Typical case (class notes): data drawn from a <mark>mixture of k Normal distributions</mark>; we see the points x, not which Normal produced each point.</li>
+<li>The hidden variable is $z_{ij} = 1$ if instance $x_i$ came from the $j$-th Normal, else 0. We only observe $x_i$.</li>
+</ul>
+<div class="ex"><b>Setup</b> (class-note special case) · $k$ Normal distributions with the same known variance $\sigma^2$, chosen with equal probability; hypothesis $h = (\mu_1, \dots, \mu_k)$ holds the means. Without hidden variables, the ML mean is simply the sample mean; with hidden variables, use EM.</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Initial means h = (μ1, μ2) and known σ</div>
+<div class="n">E-step: compute E[z_ij] for every point and every Normal</div>
+<div class="n">M-step: μ_j = Σ E[z_ij] x_i / Σ E[z_ij]</div>
+<div class="n hi">Converged? (means stop changing)</div>
+<div class="n t">Stop: output h = (μ1, μ2)</div>
+</div></div><figcaption><b>Fig 4.21</b> · EM loop: E-step, M-step, repeat until the means stop changing</figcaption><p class="draw">✍ Draw it: oval, parallelogram, two process boxes, decision box, oval; draw an arrow from "No" back up to the E-step.</p></figure>
+<h4>The two formulas</h4>
+<ol>
+<li><b>E-step</b>: $$E[z_{ij}] = \frac{e^{-\frac{(x_i - \mu_j)^2}{2\sigma^2}}}{\sum_{n=1}^{k} e^{-\frac{(x_i - \mu_n)^2}{2\sigma^2}}}$$ This is the probability that $x_i$ came from the $j$-th Normal under the current means.</li>
+<li><b>M-step</b>: $$\mu_j = \frac{\sum_{i=1}^{m} E[z_{ij}]\,x_i}{\sum_{i=1}^{m} E[z_{ij}]}$$ A weighted mean: each point pulls the mean in proportion to its membership probability.</li>
+</ol>
+<div class="note"><b>Common mistake:</b> in the exponent use $2\sigma^2$, not $2\sigma$. With σ = 2, the exponent denominator is $2 \times 2^2 = 8$, not $2 \times 2 = 4$.</div>
+<h4>Computed example: two Normals, σ = 2</h4>
+<p>Data $x$ = 1, 2, 3, 8, 9, 10; known $\sigma = 2$; start $\mu_1 = 4$, $\mu_2 = 6$ (values chosen by us, not from the notes). Computed in Python, 4 decimals.</p>
+<div class="ex"><b>Iteration 1, E-step</b> (worked for $x = 1$) · $(1-4)^2 = 9$, $e^{-9/8} = 0.3247$; $(1-6)^2 = 25$, $e^{-25/8} = 0.0439$
+<div class="step">$E[z_{11}] = \dfrac{0.3247}{0.3247 + 0.0439} = 0.8808$, so $E[z_{12}] = 1 - 0.8808 = 0.1192$</div>
+<div class="step">The same calculation for all six points gives the table below (each row sums to 1).</div>
+<div class="tw"><table><tr><th>$x_i$</th><th>$E[z_{i1}]$</th><th>$E[z_{i2}]$</th></tr>
+<tr><td>1</td><td>0.8808</td><td>0.1192</td></tr>
+<tr><td>2</td><td>0.8176</td><td>0.1824</td></tr>
+<tr><td>3</td><td>0.7311</td><td>0.2689</td></tr>
+<tr><td>8</td><td>0.1824</td><td>0.8176</td></tr>
+<tr><td>9</td><td>0.1192</td><td>0.8808</td></tr>
+<tr><td>10</td><td>0.0759</td><td>0.9241</td></tr>
+<tr><td>Sum</td><td>2.8069</td><td>3.1931</td></tr></table></div>
+<div class="step">M-step, $\mu_1$: $\sum E[z_{i1}]\,x_i \approx 8.00$, so $\mu_1 = 8.00 / 2.8069 = 2.8501$</div>
+<div class="step">M-step, $\mu_2$: $\sum E[z_{i2}]\,x_i \approx 25.00$, so $\mu_2 = 25.00 / 3.1931 = 7.8294$</div>
+<span class="ans">After iteration 1: $\mu_1 \approx 2.8501$, $\mu_2 \approx 7.8294$ (moved towards the two groups {1, 2, 3} and {8, 9, 10})</span></div>
+<div class="ex"><b>Iteration 2</b> (brief) · With $\mu = (2.8501, 7.8294)$ the E-step gives $E[z_{i1}]$ = 0.9955, 0.9846, 0.9485 for x = 1, 2, 3 and 0.0352, 0.0104, 0.0030 for x = 8, 9, 10. The M-step gives
+<span class="ans">$\mu_1 \approx 2.0876$, $\mu_2 \approx 8.8608$</span></div>
+<div class="ex"><b>Iterations 3 to 5</b> (computed in Python, 4 decimals) · iteration 3: $\mu_1 = 2.0298$, $\mu_2 = 8.9667$; iteration 4: $\mu_1 = 2.0280$, $\mu_2 = 8.9717$; iteration 5: $\mu_1 = 2.0280$, $\mu_2 = 8.9720$.
+<span class="ans">The means settle at about 2.03 and 8.97 (close to, but not exactly, the group centres 2 and 9, because every point keeps a small share in the other cluster).</span></div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 480 170" width="480">
+<line class="arr" x1="30" y1="100" x2="470" y2="100"/>
+<text class="s" x="40" y="120">0</text>
+<text class="s" x="462" y="120">12</text>
+<circle class="dot" cx="76" cy="100" r="5"/><circle class="dot" cx="112" cy="100" r="5"/><circle class="dot" cx="148" cy="100" r="5"/>
+<circle class="dot" cx="328" cy="100" r="5"/><circle class="dot" cx="364" cy="100" r="5"/><circle class="dot" cx="400" cy="100" r="5"/>
+<line class="dash" x1="115" y1="60" x2="115" y2="100"/>
+<line class="dash" x1="358" y1="60" x2="358" y2="100"/>
+<text class="l" x="40" y="30">Iteration 2: μ1 = 2.0876, μ2 = 8.8608</text>
+<text class="s" x="240" y="150">dots = data; dashed = iteration-2 means (x = 0 at 40 px)</text>
+</svg></div><figcaption><b>Fig 4.22</b> · Data on a line with the means after iteration 2: each mean sits in the middle of its group</figcaption><p class="draw">✍ Draw it: a number line from 0 to 12, six dots at 1, 2, 3, 8, 9, 10, two dashed marks near 2 and 9.</p></figure>
+<h4>Convergence and limits</h4>
+<ul>
+<li>Standard EM result: each iteration does not decrease the likelihood $P(D \mid h)$; the loop stops when the means stop changing (a fixed point).</li>
+<li>It converges to a <mark>local</mark> maximum, so the start values matter (here 4 and 6 gave the groups near 2 and 9).</li>
+<li>Use several random starts, or a good initial guess, to avoid a poor local answer.</li>
+</ul>
+<div class="tw"><table><tr><th>Point</th><th>k-means</th><th>EM (k Gaussians)</th></tr>
+<tr><td>Assignment</td><td>Hard: each point belongs to one cluster (0 or 1)</td><td>Soft: each point has a probability for each Normal ($E[z_{ij}]$)</td></tr>
+<tr><td>Model</td><td>Distance to centroid only</td><td>Normal distributions with variance $\sigma^2$</td></tr>
+<tr><td>Update</td><td>Mean of assigned points</td><td>Mean of all points, weighted by $E[z_{ij}]$</td></tr>
+<tr><td>Result</td><td>Local optimum</td><td>Local maximum of likelihood</td></tr></table></div>
+<div class="mn"><b>Mnemonic</b> <b>E-M</b>: <b>E</b>xpect the hidden values, then <b>M</b>aximise (re-estimate) with them; repeat.</div>
+<div class="recall"><b>Quick recall</b> E-step: membership probability with $2\sigma^2$ in the exponent; M-step: weighted mean $\sum E x / \sum E$; repeat until the means stop changing; local maximum only.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u4-inference">
+<h3>4.10 Bayesian inference</h3>
+<p class="hook">Bayesian inference never says "the answer is exactly this"; it keeps a whole range of possible values and sharpens it as data arrives. <span class="hg">(har naye data ke saath vishwaas ki range tang hoti jaati hai)</span></p>
+<div class="def"><b>Definition:</b> <mark>Bayesian inference</mark> updates a probability distribution over an unknown parameter $\theta$ using data $D$: $$P(\theta \mid D) \propto P(D \mid \theta)\,P(\theta)$$ The posterior is proportional to likelihood × prior; the constant of proportionality is the evidence $P(D)$, which makes the posterior sum to 1.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Prior<small>Beta(2, 2)</small></div><div class="ar">data 1<br>(7 H, 3 T)</div><div class="n hi">Posterior<small>Beta(9, 5)</small></div><div class="ar">more data</div><div class="n">New posterior<small>becomes the next prior</small></div>
+</div></div><figcaption><b>Fig 4.23</b> · Sequential updating: each posterior becomes the prior for the next batch of data</figcaption><p class="draw">✍ Draw it: three boxes in a row with labelled arrows; write the Beta parameters inside the boxes.</p></figure>
+<h4>Coin example (Beta prior, computed)</h4>
+<p>The coin's probability of heads is $\theta$. Prior belief: $\theta \sim \text{Beta}(2, 2)$ (symmetric, centred at 0.5). Data: 7 heads and 3 tails in 10 tosses.</p>
+<div class="ex"><b>Rule</b> (state it, do not derive it) · Beta prior $\text{Beta}(\alpha, \beta)$ with $h$ heads and $t$ tails gives the posterior $\text{Beta}(\alpha + h,\ \beta + t)$.
+<div class="step">Prior: $\text{Beta}(2, 2)$; prior mean $= 2/(2+2) = 0.5$</div>
+<div class="step">Posterior: $\text{Beta}(2 + 7,\ 2 + 3) = \text{Beta}(9, 5)$</div>
+<div class="step">Posterior mean (full Bayesian estimate): $\dfrac{9}{9 + 5} = \dfrac{9}{14} = 0.6429$</div>
+<div class="step">MAP (mode of the posterior): $\dfrac{\alpha - 1}{\alpha + \beta - 2} = \dfrac{8}{12} = 0.6667$</div>
+<div class="step">MLE (likelihood only, no prior): $\dfrac{7}{10} = 0.7000$</div>
+<span class="ans">Bayesian posterior mean $\approx 0.643$; MAP $\approx 0.667$; MLE $= 0.700$. The prior pulls the estimates towards 0.5.</span></div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 480 265" width="480">
+<line class="arr" x1="40" y1="230" x2="450" y2="230"/>
+<line class="dash" x1="240" y1="40" x2="240" y2="230"/>
+<text class="s" x="240" y="250">θ = 0.5 (prior mean)</text>
+<text class="s" x="40" y="250">0</text>
+<text class="s" x="440" y="250">1</text>
+<polyline class="dash" points="40.0,230.0 60.0,212.9 80.0,197.6 100.0,184.1 120.0,172.4 140.0,162.5 160.0,154.4 180.0,148.1 200.0,143.6 220.0,140.9 240.0,140.0 260.0,140.9 280.0,143.6 300.0,148.1 320.0,154.4 340.0,162.5 360.0,172.4 380.0,184.1 400.0,197.6 420.0,212.9 440.0,230.0"/>
+<polyline class="acc" points="40.0,230.0 60.0,230.0 80.0,230.0 100.0,229.9 120.0,229.6 140.0,228.1 160.0,223.9 180.0,214.5 200.0,197.2 220.0,170.6 240.0,135.7 260.0,97.4 280.0,64.0 300.0,45.4 320.0,49.7 340.0,79.0 360.0,126.4 380.0,176.7 400.0,213.4 420.0,228.4 440.0,230.0"/>
+<text class="l s" x="50" y="30">dashed = prior Beta(2, 2)</text>
+<text class="r s" x="450" y="30">solid = posterior Beta(9, 5)</text>
+</svg></div><figcaption><b>Fig 4.24</b> · Prior Beta(2, 2) and posterior Beta(9, 5) densities, plotted from computed points (peak of the posterior near θ = 0.67)</figcaption><p class="draw">✍ Draw it: axis from 0 to 1, a symmetric hump at 0.5 (dashed), a taller hump shifted right with its peak near 0.67 (solid).</p></figure>
+<div class="note"><b>Common mistake:</b> treating the MAP (0.667) as the posterior mean (0.643). They are different summaries of the same Beta(9, 5) posterior; the mode is at $(\alpha-1)/(\alpha+\beta-2)$, the mean at $\alpha/(\alpha+\beta)$.</div>
+<div class="tw"><table><tr><th>Estimator</th><th>Uses prior?</th><th>What it returns</th><th>Coin value</th></tr>
+<tr><td>MLE</td><td>No</td><td>Value that maximises $P(D \mid \theta)$</td><td>0.700</td></tr>
+<tr><td>MAP</td><td>Yes</td><td>Mode of the posterior</td><td>0.667</td></tr>
+<tr><td>Full Bayesian</td><td>Yes</td><td>Whole posterior; predictions use its mean</td><td>0.643 (mean); next toss P(heads) = 9/14</td></tr></table></div>
+<div class="tw"><table><tr><th>Point</th><th>Frequentist</th><th>Bayesian</th></tr>
+<tr><td>Unknown parameter $\theta$</td><td>A fixed (unknown) number</td><td>A random variable with a distribution</td></tr>
+<tr><td>Probability means</td><td>Long-run frequency of an event</td><td>Degree of belief, updated by data</td></tr>
+<tr><td>Prior knowledge</td><td>Not used in the basic method</td><td>Used explicitly as $P(\theta)$</td></tr>
+<tr><td>Output</td><td>Point estimate, confidence interval</td><td>Posterior distribution (and any summary of it)</td></tr></table></div>
+<h4>Where Bayesian inference is used</h4>
+<ul>
+<li><mark>Spam filtering</mark>: the probability that a message is spam is updated as words are seen (naive Bayes is the simple version).</li>
+<li><mark>Medical diagnosis</mark>: a test result updates the probability of a disease; the prior is the disease rate in the group.</li>
+<li><mark>A/B testing</mark>: a belief about which version converts better is updated as visitors arrive.</li>
+</ul>
+<div class="mn"><b>Mnemonic</b> <b>MLE</b> = <b>L</b>ikelihood only; <b>MAP</b> = <b>M</b>ode of the posterior; <b>Bayes</b> = keep the whole posterior and use its <b>M</b>ean.</div>
+<div class="recall"><b>Quick recall</b> Posterior ∝ likelihood × prior; Beta(α, β) + h heads, t tails → Beta(α + h, β + t); MLE 0.70, MAP 0.667, posterior mean 0.643 in the coin example.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
+
+<section class="topic" id="u4-short">
+<h3>4.11 Short answers (1.5 marks)</h3>
+<dl class="sa">
+<dt>1. What is scalable machine learning?</dt><dd>ML whose time, memory and communication cost grows at an acceptable rate as the data grows (more samples, features or labels). It uses faster or approximate algorithms and/or many machines in parallel.</dd>
+<dt>2. Why does one-vs-rest fail for 1 million labels?</dt><dd>It needs 1 million binary models: about 694 days to train at 1 minute each, about 1 TB of models at 1 MB each, and about 1000 s per test point at $10^{-3}$ s each.</dd>
+<dt>3. What is the difference between multi-class and multi-label classification?</dt><dd>Multi-class: exactly one label out of many (cat, dog or laptop). Multi-label: a set of labels for one item (cat and laptop and apple). The slide's heading merges them; they are different.</dd>
+<dt>4. What is a latent factor model?</dt><dd>Each user and each item gets a few hidden factors (for example romance vs action). The predicted rating is the dot product of the user vector and the item vector, $\hat{r}_{ui} = p_u \cdot q_i$.</dd>
+<dt>5. Differentiate ranking by pair comparison and by group comparison.</dt><dd>Pair comparison: each result says one item beats another (chess). Group comparison: each result compares teams of items (team games such as LoL). Both ask for a ranking of all players from a subset of results.</dd>
+<dt>6. Batch gradient descent versus stochastic gradient descent?</dt><dd>Batch uses all $m$ samples per update: exact but slow per update. SGD uses one sample per update: fast and noisy, and it suits streams of data. Mini-batch uses $b$ samples, a middle path.</dd>
+<dt>7. Differentiate data parallelism and model parallelism.</dt><dd>Data parallelism splits the rows; each worker has a full copy of the model and the gradients are summed. Model parallelism splits the model across machines; used when the model is too big for one machine.</dd>
+<dt>8. What is MapReduce for ML?</dt><dd>A batch gradient is a sum over samples. Map computes partial gradient sums on each data shard; reduce adds them; dividing by $m$ gives the same mean gradient as a single machine.</dd>
+<dt>9. What is transfer learning?</dt><dd>Reuse a model trained on a large dataset: keep its early layers and retrain the last layers on a small dataset for a new task. It needs much less labelled data and compute.</dd>
+<dt>10. What does self-supervised learning mean?</dt><dd>The training labels are made from the data itself, for example hiding a word and predicting it (BERT's masked-word task, 2018). It uses unlabelled data.</dd>
+<dt>11. What is federated learning?</dt><dd>Training happens on devices and raw data never leaves them. Only model updates are sent to a server and averaged (McMahan et al., Google, 2017).</dd>
+<dt>12. What do LIME and SHAP do?</dt><dd>Both explain a model's prediction. LIME (2016) fits a simple model near one prediction. SHAP (Lundberg and Lee, 2017) gives each feature a contribution using Shapley values.</dd>
+<dt>13. Why is accuracy misleading on imbalanced data?</dt><dd>With 1 fraud in 1000 transactions, a model that always says "not fraud" has 99.9% accuracy and catches 0 frauds. Use precision, recall and F1 for the rare class.</dd>
+<dt>14. What is SMOTE?</dt><dd>It creates synthetic minority samples on the line between a minority point $a$ and a minority neighbour $b$: $x_{new} = a + t(b - a)$ with $0 \le t \le 1$ (Chawla et al., 2002).</dd>
+<dt>15. What is Bayesian learning?</dt><dd>Learning in which every hypothesis has a probability, and training data updates that probability with Bayes' theorem. Each example can raise or lower the belief in a hypothesis; prior knowledge is used directly.</dd>
+<dt>16. Write Bayes' theorem for a hypothesis h and data D, and name the four parts.</dt><dd>$P(h \mid D) = \dfrac{P(D \mid h)\,P(h)}{P(D)}$. Posterior $P(h \mid D)$ = likelihood $P(D \mid h)$ × prior $P(h)$ ÷ evidence $P(D)$.</dd>
+<dt>17. What is the difference between h_MAP and h_ML?</dt><dd>$h_{MAP} = \arg\max P(D \mid h)P(h)$ uses the prior; $h_{ML} = \arg\max P(D \mid h)$ ignores it. They are equal when all hypotheses have the same prior.</dd>
+<dt>18. What is the Bayes optimal classifier?</dt><dd>It takes a vote over all hypotheses, each weighted by its posterior, and returns the class with the largest total weight. It can differ from the answer of the single best hypothesis h_MAP.</dd>
+<dt>19. Give the naive Bayes classifier formula and its assumption.</dt><dd>$v_{NB} = \arg\max P(v_j)\prod_i P(a_i \mid v_j)$. It assumes the attribute values are conditionally independent given the class.</dd>
+<dt>20. Why is the m-estimate used in naive Bayes?</dt><dd>A zero count makes the whole product zero. The m-estimate $(n_c + mp)/(n + m)$ gives a small non-zero probability, with $p = 1/k$ and $m$ the equivalent sample size.</dd>
+<dt>21. Define conditional independence.</dt><dd>X is conditionally independent of Y given Z when $P(X \mid Y, Z) = P(X \mid Z)$: once Z is known, Y adds no information about X.</dd>
+<dt>22. What does a Bayesian belief network consist of?</dt><dd>A directed acyclic graph whose nodes are variables and whose arcs show direct dependence, plus one conditional probability table (CPT) per node giving $P(\text{node} \mid \text{parents})$.</dd>
+<dt>23. Write the joint probability formula for a belief network.</dt><dd>$P(y_1, \dots, y_n) = \prod_{i=1}^{n} P(y_i \mid Parents(Y_i))$: the product of each node's CPT entry given its parents.</dd>
+<dt>24. How is a belief network learned when some variables are hidden?</dt><dd>By gradient ascent on $\ln P(D \mid h)$ with respect to the CPT entries $w_{ijk}$, renormalising after each step; it reaches a locally maximum likelihood answer.</dd>
+<dt>25. When is the EM algorithm used?</dt><dd>When the data has hidden variables whose general distribution is known, for example data from a mixture of k Normal distributions where we do not see which Normal produced each point.</dd>
+<dt>26. What are the E-step and the M-step in EM?</dt><dd>E-step: compute the expected value $E[z_{ij}]$ of each hidden variable under the current means. M-step: re-estimate each mean as the weighted average $\sum E[z_{ij}]\,x_i / \sum E[z_{ij}]$.</dd>
+<dt>27. State the Beta update rule for a coin.</dt><dd>A Beta($\alpha$, $\beta$) prior with h heads and t tails gives the posterior Beta($\alpha + h$, $\beta + t$). For a Beta(2, 2) prior and 7 heads in 10 tosses, the posterior is Beta(9, 5).</dd>
+<dt>28. Compare MLE, MAP and the full Bayesian estimate for the coin.</dt><dd>MLE = 7/10 = 0.700 (likelihood only); MAP = mode of Beta(9, 5) = 8/12 = 0.667; full Bayesian = posterior mean 9/14 = 0.643, which is also the predicted probability of heads for the next toss.</dd>
+</dl>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-long">
+<h3>4.12 Long-answer frames (15 marks)</h3>
+
+<h4>Q1. Why must machine learning be scalable? Explain the challenges with the 1-million-label example, and the remedies.</h4>
+<ol>
+<li>Define scalable ML: cost (time, memory, communication) grows at an acceptable rate as the data grows.</li>
+<li>Data growth, as the class slides quote it: about 2.5 exabytes ($2.5 \times 10^{18}$ bytes) added each day. Attribute it: "the class slides quote ...", dated.</li>
+<li>Challenges: many samples; many features (splice-site: 10 million samples, 11 million features, more than 1 TB of memory); data does not fit in memory; many labels; n × n graphs.</li>
+<li>Draw Fig 4.1 (challenge tree: big data and many labels).</li>
+<li>One-vs-rest on 1 million labels: $10^6$ minutes of training = 694.4 days; $10^6$ models × 1 MB = 1 TB; $10^6 \times 10^{-3}$ s = 1000 s per test point.</li>
+<li>Remedies from the slides: swap between memory and disk, online algorithms, parallel and distributed algorithms.</li>
+<li>Draw Fig 4.2 (three remedies, stacked).</li>
+<li>Problem families: stock prediction $x_{t+1} \approx f(x_t, \dots, x_{t-L})$ (Fig 4.3); recommenders (Netflix problem); ranking; semi-supervised learning.</li>
+<li>Recommender check: one user needs $10^9 \times 500 = 5 \times 10^{11}$ operations (about 100 s at the slide's implied rate); all users take about $10^{11}$ s = 3168.8 years, so scoring must be parallel.</li>
+<li>Conclusion: scalability needs faster algorithms and many machines together.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4, (b) = points 5-9.</li>
+</ol>
+
+<h4>Q2. Explain batch, stochastic and mini-batch gradient descent with their update rules. Show the update on the points (1, 2), (2, 3), (3, 5).</h4>
+<ol>
+<li>Define gradient descent: $\beta := \beta - \alpha \nabla$, a step against the gradient with learning rate $\alpha$.</li>
+<li>For $\hat{y} = \beta_0 + \beta_1 x$ with $J_i = \frac{1}{2}(\hat{y}_i - y_i)^2$: $\nabla J_i = (\hat{y}_i - y_i)(1, x_i)$.</li>
+<li>Batch: $\beta := \beta - \alpha \frac{1}{m}\sum_{i=1}^{m} \nabla J_i$. Exact, but one full pass per update.</li>
+<li>SGD: $\beta := \beta - \alpha \nabla J_i$ for one sample. Cheap and noisy; suits streams of data.</li>
+<li>Mini-batch: average over $b$ samples; the usual choice on GPUs.</li>
+<li>Draw Fig 4.5 (three cards: batch, mini-batch, SGD) and Fig 4.6 (SGD loop).</li>
+<li>Two SGD steps from (0, 0) with $\alpha = 0.1$: step 1 gives $(0.2, 0.2)$; step 2 gives $(0.44, 0.68)$.</li>
+<li>One batch update from (0, 0): mean gradient $(-3.333, -7.667)$, so $(\beta_0, \beta_1) = (0.333, 0.767)$. Mini-batch with $b = 2$: $(0.25, 0.4)$.</li>
+<li>Draw the comparison table: samples per update (batch 3, mini-batch 2, SGD 1), updates per pass (1, 1.5, 3), noise (none, medium, high).</li>
+<li>Conclusion: batch is exact but slow per update; SGD is cheap per update; the choice depends on data size.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>
+
+<h4>Q3. How is a batch gradient computed on many machines? Explain data parallelism, model parallelism and MapReduce.</h4>
+<ol>
+<li>Define distributed training: the work is split across several machines.</li>
+<li>Data parallelism: split the rows; each worker holds a full copy of the model; gradients are summed.</li>
+<li>Draw Fig 4.7 (top panel: shards, workers, sum box).</li>
+<li>Model parallelism: split the model across machines; used when the model is too big for one machine's memory.</li>
+<li>Draw Fig 4.7 (bottom panel: data batch, layers 1-2 on A, layers 3-4 on B).</li>
+<li>MapReduce for ML: map computes partial sums on each shard; reduce adds them; divide by $m$.</li>
+<li>Numbers (samples (1, 2), (2, 3), (3, 5) at $\beta = (0, 0)$): mapper 1 gives $(-5, -8)$, mapper 2 gives $(-5, -15)$; reduce gives $(-10, -23)$; divided by 3 it is $(-3.333, -7.667)$, the same as one machine.</li>
+<li>Draw Fig 4.8 (MapReduce flow, five boxes).</li>
+<li>Parameter server holds $\beta$; synchronous updates wait for all workers; asynchronous updates may use stale parameters.</li>
+<li>Name Hadoop, Apache Spark (open-sourced 2010) and MLlib, GPUs and TPUs. Common mistake: parallel is not always faster, because machines must exchange gradients.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>
+
+<h4>Q4. Describe recent trends in learning techniques. Give one example for each.</h4>
+<ol>
+<li>Name each trend with its landmark model and year (CNN and AlexNet 2012, Transformer 2017, BERT 2018, GPT-3 2020).</li>
+<li>Deep learning: CNN for images; RNN and LSTM for sequences; transformer, with attention, behind BERT and GPT models.</li>
+<li>Draw Fig 4.9 (vertical timeline of the landmark years).</li>
+<li>Transfer learning and fine-tuning: keep the early layers of a pre-trained model and retrain the last layers on a small dataset.</li>
+<li>Draw Fig 4.10 (pre-trained model, retrain last layers, new task).</li>
+<li>Self-supervised learning: labels made from the data, for example masked-word prediction (BERT, 2018).</li>
+<li>Generative models: GANs (2014), diffusion models (DDPM, Ho et al., 2020), large language models (GPT-3, 2020). Mnemonic G-D-L.</li>
+<li>Federated learning (McMahan et al., Google, 2017): only model updates leave the device.</li>
+<li>Explainable AI: LIME (2016) explains one prediction; SHAP (Lundberg and Lee, 2017) gives feature contributions. Also name AutoML, continual learning, edge ML and deep reinforcement learning in one line each.</li>
+<li>Conclusion: a trend is a tool; compare it with a simple baseline on your data.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>
+
+<h4>Q5. Explain modern classification methods. How do you handle an imbalanced dataset?</h4>
+<ol>
+<li>Define modern classification methods: stronger or newer ways to predict a class label.</li>
+<li>Gradient-boosted trees: XGBoost (2016), LightGBM (Microsoft, 2017), CatBoost (Yandex, 2017). Strong on tables.</li>
+<li>Deep classifiers: a CNN for images (slides: more than 10,000 labels); BERT (2018), fine-tuned, for text.</li>
+<li>Draw Fig 4.11 (tree: data type points to classifier family).</li>
+<li>Semi-supervised learning (label propagation, self-training) and active learning (the model asks for the labels it is least sure about).</li>
+<li>Extreme multi-label: one-vs-rest is too slow for 1 million labels (see 4.1), so share parameters or search a label tree.</li>
+<li>Imbalance: 1 fraud in 1000. A model that always says "not fraud" has $999/1000 = 99.9\%$ accuracy and 0 recall.</li>
+<li>Balanced weights: $w_{normal} = 0.5005$ and $w_{fraud} = 500$.</li>
+<li>SMOTE: $x_{new} = a + t(b - a)$. With $a = (2, 2)$, $b = (6, 4)$, $t = 0.5$ gives $(4, 3)$. Draw Fig 4.12 (SMOTE: dashed line, square at the midpoint).</li>
+<li>Draw the classic versus modern table; conclusion: judge the rare class by precision, recall and F1.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10.</li>
+</ol>
+
+<h4>Q6. Explain Bayes' theorem in Bayesian learning and solve a rare-disease test problem.</h4>
+<ol>
+<li>Definition: Bayesian learning gives each hypothesis a probability and updates it with data.</li>
+<li>Write $P(h \mid D) = \dfrac{P(D \mid h)\,P(h)}{P(D)}$ and name prior, likelihood, evidence and posterior.</li>
+<li>Explain evidence by total probability: $P(D) = \sum_h P(D \mid h)\,P(h)$.</li>
+<li>Draw Fig 4.14 (probability tree: Cancer 0.008, Test + 0.98, Test + 0.03 for no cancer).</li>
+<li>Given $P(\text{cancer}) = 0.008$, $P(+ \mid \text{cancer}) = 0.98$, $P(+ \mid \lnot\text{cancer}) = 0.03$.</li>
+<li>Product rule: $0.98 \times 0.008 = 0.00784$; $0.03 \times 0.992 = 0.02976$.</li>
+<li>Sum rule: $P(+) = 0.00784 + 0.02976 = 0.0376$.</li>
+<li>Bayes: $P(\text{cancer} \mid +) = 0.00784 / 0.0376 = 0.2085 \approx 0.21$.</li>
+<li>Conclusion: a positive test raises the chance from 0.8% to about 21%, not to 98%.</li>
+<li>Common mistake to avoid: confusing the likelihood 0.98 with the posterior.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (theorem and terms), (b) = points 5-9 (the numerical and conclusion).</li>
+</ol>
+<h4>Q7. What is the difference between h_MAP, h_ML and the Bayes optimal classifier? Illustrate with posteriors 0.4, 0.3 and 0.3.</h4>
+<ol>
+<li>MAP: the hypothesis with the highest posterior, $h_{MAP} = \arg\max P(D \mid h)P(h)$.</li>
+<li>ML: the hypothesis with the highest likelihood, $h_{ML} = \arg\max P(D \mid h)$; the prior is ignored.</li>
+<li>When all priors are equal, $h_{MAP} = h_{ML}$ (the prior is a constant).</li>
+<li>Brute-force MAP: score every hypothesis, normalise, output the largest.</li>
+<li>Draw Fig 4.15 (flow: score each h, output the highest).</li>
+<li>Bayes optimal classifier: $v_{OB} = \arg\max_{v_j} \sum_{h_i} P(v_j \mid h_i)\,P(h_i \mid D)$, a weighted vote of all hypotheses.</li>
+<li>Example: $h_1$ (0.4) predicts +; $h_2$ (0.3) and $h_3$ (0.3) predict −.</li>
+<li>Vote for +: $0.4$; vote for −: $0.3 + 0.3 = 0.6$, so the answer is −.</li>
+<li>Draw Fig 4.16 (three cards with posteriors and votes, then the two sums).</li>
+<li>Conclusion: the single best hypothesis says +, but the Bayes optimal answer is −; the weighted vote is what minimises expected error.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (MAP, ML, equal priors, brute force), (b) = points 5-10 (Bayes optimal and the example).</li>
+</ol>
+<h4>Q8. Explain naive Bayes and classify the day Sunny, Cool, High, Strong using the 14-day PlayTennis table.</h4>
+<ol>
+<li>Definition: naive Bayes picks $v_{NB} = \arg\max_{v_j} P(v_j)\prod_i P(a_i \mid v_j)$.</li>
+<li>Derivation: Bayes' theorem gives $P(a_1,\dots,a_n \mid v_j)P(v_j)$; the conditional independence assumption turns the joint into a product.</li>
+<li>Draw Fig 4.17 (count, prior, multiply, decide).</li>
+<li>Priors from the table: $P(\text{Yes}) = 9/14$, $P(\text{No}) = 5/14$.</li>
+<li>Conditional probabilities counted inside each class: Sunny 2/9 and 3/5; Cool 3/9 and 1/5; High 3/9 and 4/5; Strong 3/9 and 3/5.</li>
+<li>Yes product: $\frac{9}{14} \times \frac{2}{9} \times \frac{3}{9} \times \frac{3}{9} \times \frac{3}{9} = 0.0053$.</li>
+<li>No product: $\frac{5}{14} \times \frac{3}{5} \times \frac{1}{5} \times \frac{4}{5} \times \frac{3}{5} = 0.0206$.</li>
+<li>Decision: No; normalised $P(\text{No} \mid x) = 0.0206 / 0.0259 = 0.795$.</li>
+<li>Zero counts: explain the m-estimate $(n_c + mp)/(n+m)$ and its effect on a zero count.</li>
+<li>Draw Fig 4.18 (two bars: No about four times the Yes bar).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-2 and 3-4 (formula and table), (b) = points 5-10 (numericals and the m-estimate).</li>
+</ol>
+<h4>Q9. Explain Bayesian belief networks: representation, joint probability and learning.</h4>
+<ol>
+<li>Definition: a DAG of variables plus one conditional probability table per node.</li>
+<li>Conditional independence: a node is independent of its non-descendants given its parents.</li>
+<li>Draw Fig 4.19 (six nodes: Storm, BusTourGroup, Lightning, Campfire, Thunder, ForestFire).</li>
+<li>Show the CPT of Campfire: $P(C \mid S, B) = 0.4, 0.1, 0.8, 0.2$ for (T,T), (T,F), (F,T), (F,F).</li>
+<li>Joint probability: $P(y_1,\dots,y_n) = \prod_i P(y_i \mid Parents(Y_i))$.</li>
+<li>Assumed priors $P(S) = 0.2$, $P(B) = 0.5$: $P(S,B,C) = 0.2 \times 0.5 \times 0.4 = 0.04$; $P(C) = 0.45$.</li>
+<li>Inference: exact by summing out hidden variables (NP-hard in general); approximate by sampling.</li>
+<li>Draw Fig 4.20 (flow: query, hidden variables, sum, normalise).</li>
+<li>Learning: structure and all variables known, count; hidden variables, gradient ascent on $\ln P(D \mid h)$; structure unknown, infer it.</li>
+<li>Conclusion: a BBN is more flexible than naive Bayes because it keeps only the dependencies that exist.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (structure and CPT), (b) = points 5-10 (joint, inference, learning).</li>
+</ol>
+<h4>Q10. Explain the EM algorithm with a two-Normal example (σ = 2, start means 4 and 6, data 1, 2, 3, 8, 9, 10).</h4>
+<ol>
+<li>Definition: EM finds a maximum-likelihood hypothesis when some variables are hidden.</li>
+<li>Setup: mixture of k Normals with equal known variance; $z_{ij}$ hidden.</li>
+<li>Draw Fig 4.21 (E-step, M-step, converged? decision).</li>
+<li>E-step: $E[z_{ij}] = e^{-(x_i-\mu_j)^2/2\sigma^2} / \sum_n e^{-(x_i-\mu_n)^2/2\sigma^2}$; here $2\sigma^2 = 8$.</li>
+<li>Point $x = 1$: $e^{-9/8} = 0.3247$, $e^{-25/8} = 0.0439$, so $E[z_{11}] = 0.8808$.</li>
+<li>Sums of the E-values: $\sum E[z_{i1}] = 2.8069$, $\sum E[z_{i2}] = 3.1931$.</li>
+<li>M-step: $\mu_1 = 8.00 / 2.8069 = 2.8501$; $\mu_2 = 25.00 / 3.1931 = 7.8294$.</li>
+<li>Iteration 2 gives $\mu_1 = 2.0876$, $\mu_2 = 8.8608$; draw Fig 4.22 (number line with the means).</li>
+<li>Convergence: a local maximum, so start values matter.</li>
+<li>Table: k-means (hard assignment) versus EM (soft probabilities).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (definition, setup, flow), (b) = points 5-11 (numericals, figure, convergence).</li>
+</ol>
+<h4>Q11. Explain Bayesian inference for a coin with a Beta prior: the posterior, MAP and MLE.</h4>
+<ol>
+<li>Definition: $P(\theta \mid D) \propto P(D \mid \theta)\,P(\theta)$; a distribution over the unknown $\theta$ is updated.</li>
+<li>Draw Fig 4.23 (sequential updating chain: prior, posterior, new prior).</li>
+<li>Beta rule: Beta($\alpha$, $\beta$) with h heads and t tails gives Beta($\alpha + h$, $\beta + t$).</li>
+<li>Prior Beta(2, 2): prior mean 0.5; data 7 heads, 3 tails; posterior Beta(9, 5).</li>
+<li>Posterior mean $9/14 = 0.643$; MAP (mode) $8/12 = 0.667$; MLE $7/10 = 0.700$.</li>
+<li>Draw Fig 4.24 (prior and posterior curves; posterior peak near 0.67).</li>
+<li>Table: MLE uses only likelihood; MAP uses the mode; full Bayesian keeps the posterior and predicts with its mean (9/14 for the next toss).</li>
+<li>Bayesian versus frequentist: a random parameter with a distribution versus a fixed unknown number.</li>
+<li>Applications: spam filtering, medical diagnosis, A/B testing.</li>
+<li>Conclusion: the prior pulls the estimate towards 0.5; more data lessens this pull.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (rule and numericals), (b) = points 6-10 (figure, comparison, applications).</li>
+</ol>
+<a class="top" href="#top">↑ top</a></section>
+</section>

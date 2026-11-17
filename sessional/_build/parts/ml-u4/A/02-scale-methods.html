@@ -1,0 +1,116 @@
+<section class="topic" id="u4-scale-methods">
+<h3>4.2 How ML is scaled: algorithms and systems</h3>
+<p class="hook">Huge data cannot be read in one go, so read it in small pieces and share the work among many machines. <span class="hg">(chhote-chhote tukdon mein padho)</span></p>
+<div class="def"><b>Definition:</b> <mark>Scaling an ML method</mark> means changing either the <b>algorithm</b> (faster optimisation, approximation) or the <b>system</b> (multi-core machines, clusters), so that training time and memory stay practical when the data is large.</div>
+
+<figure class="fig"><div class="canvas"><div class="stack">
+<div class="l">Level 1: faster optimisation algorithms<small>e.g. SGD and mini-batch instead of one full-data update per step</small></div>
+<div class="l">Level 2: approximation algorithms<small>accept a near-optimal answer when the exact one is too costly</small></div>
+<div class="l hi">Level 3: parallel and distributed computing<small>several cores on one machine, or a cluster when data does not fit</small></div>
+</div></div><figcaption><b>Fig 4.4</b> · The three approaches listed on the class slides</figcaption><p class="draw">✍ Draw it: three stacked rows, top to bottom in the order above; shade the bottom one.</p></figure>
+
+<h4>Gradient-descent variants</h4>
+<p>For a line $\hat{y} = \beta_0 + \beta_1 x$, take the per-sample cost $J_i = \frac{1}{2}(\hat{y}_i - y_i)^2$. Its gradient is $\nabla J_i = (\hat{y}_i - y_i)\,(1,\ x_i)$, so $\frac{\partial J_i}{\partial \beta_0} = \hat{y}_i - y_i$ and $\frac{\partial J_i}{\partial \beta_1} = (\hat{y}_i - y_i)\,x_i$.</p>
+<ul>
+<li><mark>Batch gradient descent</mark> uses all $m$ samples for each update: $$\beta := \beta - \alpha \frac{1}{m}\sum_{i=1}^{m} \nabla J_i$$ Exact gradient, but one update needs a full pass over the data.</li>
+<li><mark>Stochastic gradient descent (SGD)</mark> uses one sample per update: $$\beta := \beta - \alpha \nabla J_i$$ Each update is cheap, so it suits data that arrives one row at a time. <span class="hg">(ek row, ek update)</span></li>
+<li><mark>Mini-batch</mark> uses $b$ samples per update (a set $B$): $$\beta := \beta - \alpha \frac{1}{b}\sum_{i \in B} \nabla J_i$$ A middle path, and the usual choice on GPUs.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="boxes c3">
+<div class="b"><b>Batch</b>All $m$ samples per update. Exact but slow per update.</div>
+<div class="b hi"><b>Mini-batch</b>$b$ samples per update. Balanced.</div>
+<div class="b"><b>SGD</b>One sample per update. Fast, noisy.</div>
+</div></div><figcaption><b>Fig 4.5</b> · Three gradient-descent variants: how many samples one update uses</figcaption><p class="draw">✍ Draw it: three cards left to right, the middle one shaded.</p></figure>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n io">Initial $\beta_0$, $\beta_1$, learning rate $\alpha$</div>
+<div class="n">Pick one sample $(x_i, y_i)$</div>
+<div class="n">Compute $\hat{y}_i$, error and $\nabla J_i$</div>
+<div class="n hi">Update $\beta := \beta - \alpha \nabla J_i$</div>
+<div class="n">Repeat for the next sample until converged</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.6</b> · SGD loop, one sample per update</figcaption><p class="draw">✍ Draw it: oval, parallelogram, four process boxes top to bottom with the update box shaded, oval.</p></figure>
+
+<h4>Worked example: 2 SGD steps, then one batch step, on the same 3 points</h4>
+<p>Data: $(x, y) = (1, 2), (2, 3), (3, 5)$. Learning rate $\alpha = 0.1$. Start at $\beta_0 = 0$, $\beta_1 = 0$. Values computed in Python, rounded to 3 decimals.</p>
+<div class="ex"><b>Example A</b> · two SGD steps (one sample each)
+<div class="step">Step 1, sample $(1, 2)$: $\hat{y} = 0 + 0 \times 1 = 0$; error $\hat{y} - y = -2$; $\nabla J = (-2)(1, 1) = (-2, -2)$. Update: $\beta_0 = 0 - 0.1(-2) = 0.2$, $\beta_1 = 0 - 0.1(-2) = 0.2$.</div>
+<div class="step">Step 2, sample $(2, 3)$: $\hat{y} = 0.2 + 0.2 \times 2 = 0.6$; error $= 0.6 - 3 = -2.4$; $\nabla J = (-2.4)(1, 2) = (-2.4, -4.8)$. Update: $\beta_0 = 0.2 - 0.1(-2.4) = 0.44$, $\beta_1 = 0.2 - 0.1(-4.8) = 0.68$.</div>
+<span class="ans">After 2 SGD steps: $\beta_0 = 0.44$, $\beta_1 = 0.68$</span></div>
+
+<div class="ex"><b>Example B</b> · one batch update from $(0, 0)$ using all 3 samples
+<div class="step">Errors at $(0,0)$: $-2, -3, -5$. Sum of errors $= -10$. Sum of error × $x$ $= (-2)(1) + (-3)(2) + (-5)(3) = -23$.</div>
+<div class="step">Mean gradient $= \frac{1}{3}(-10, -23) = (-3.333, -7.667)$. Update: $\beta_0 = 0 - 0.1(-3.333) = 0.333$, $\beta_1 = 0 - 0.1(-7.667) = 0.767$.</div>
+<span class="ans">One batch update: $(\beta_0, \beta_1) = (0.333, 0.767)$</span></div>
+
+<div class="ex"><b>Example C</b> · the same batch gradient split over 2 mappers (MapReduce, see below)
+<div class="step">Mapper 1 (samples 1 and 2): partial sums $(-5, -8)$. Mapper 2 (sample 3): partial sums $(-5, -15)$.</div>
+<div class="step">Reducer adds them: $(-10, -23)$. Divide by $m = 3$: $(-3.333, -7.667)$.</div>
+<span class="ans">Same gradient as Example B, so the same update. The split changes where the work runs, not the answer.</span></div>
+
+<div class="tw"><table><tr><th>Variant</th><th>Samples per update</th><th>Updates per pass ($m = 3$)</th><th>Noise in the gradient</th><th>Result after one update from $(0,0)$</th></tr>
+<tr><td>Batch</td><td>3</td><td>1</td><td>None (exact)</td><td>$(0.333,\ 0.767)$</td></tr>
+<tr><td>Mini-batch ($b = 2$, samples 1 and 2)</td><td>2</td><td>1.5</td><td>Medium</td><td>$(0.25,\ 0.4)$</td></tr>
+<tr><td>SGD (sample 1)</td><td>1</td><td>3</td><td>High</td><td>$(0.2,\ 0.2)$</td></tr></table></div>
+
+<h4>Systems: data and model parallelism</h4>
+<ul>
+<li><mark>Online learning</mark>: the model is updated as each sample arrives and the data need not be stored. Useful for streams such as clicks or transactions.</li>
+<li><mark>Data parallelism</mark>: split the <b>rows</b> across workers. Each worker holds a full copy of the model and computes gradients on its shard. Used when the data is big but the model fits in one machine.</li>
+<li><mark>Model parallelism</mark>: split the <b>model</b> across machines (for example, layers 1-2 on one, layers 3-4 on another). Used when the model itself is too big for one machine's memory.</li>
+<li><mark>Parameter server</mark>: a central store of the current $\beta$. Workers pull $\beta$, compute gradients on their shard and push them back; the server applies the update.</li>
+<li><mark>Synchronous</mark> updates: the server waits for every worker before each update. Consistent, but the slowest worker sets the pace. <mark>Asynchronous</mark> updates: each worker pushes as soon as it is ready. No waiting, but a gradient may be based on an old $\beta$ (stale).</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 600 370" width="600">
+<text class="b" x="300" y="22">Data parallelism: split the rows</text>
+<rect x="20" y="40" width="170" height="44" rx="4"/><text x="105" y="66">Shard 1</text>
+<rect x="215" y="40" width="170" height="44" rx="4"/><text x="300" y="66">Shard 2</text>
+<rect x="410" y="40" width="170" height="44" rx="4"/><text x="495" y="66">Shard 3</text>
+<path class="arr" d="M105 84 L105 120"/><path class="arr" d="M300 84 L300 120"/><path class="arr" d="M495 84 L495 120"/>
+<rect class="hi" x="20" y="122" width="170" height="44" rx="4"/><text class="b" x="105" y="148">Worker 1</text>
+<rect class="hi" x="215" y="122" width="170" height="44" rx="4"/><text class="b" x="300" y="148">Worker 2</text>
+<rect class="hi" x="410" y="122" width="170" height="44" rx="4"/><text class="b" x="495" y="148">Worker 3</text>
+<path class="arr" d="M105 166 L240 200"/><path class="arr" d="M300 166 L300 200"/><path class="arr" d="M495 166 L360 200"/>
+<rect x="190" y="200" width="220" height="44" rx="4"/><text class="b" x="300" y="226">Sum gradients, update</text>
+<text class="s" x="300" y="262">each worker holds a full copy of the model</text>
+<text class="b" x="300" y="296">Model parallelism: split the model</text>
+<rect x="20" y="312" width="150" height="40" rx="4"/><text x="95" y="337">Data batch</text>
+<path class="arr" d="M170 332 L215 332"/>
+<rect class="hi" x="215" y="312" width="170" height="40" rx="4"/><text class="b" x="300" y="337">Layers 1-2 (A)</text>
+<path class="arr" d="M385 332 L410 332"/>
+<rect class="hi" x="410" y="312" width="170" height="40" rx="4"/><text class="b" x="495" y="337">Layers 3-4 (B)</text>
+</svg></div><figcaption><b>Fig 4.7</b> · Data parallelism (top) and model parallelism (bottom); A and B are two machines</figcaption><p class="draw">✍ Draw it: top block: three shards, three workers, one sum box; bottom block: data box, then two model parts side by side.</p></figure>
+
+<h4>MapReduce, Spark and hardware</h4>
+<ul>
+<li><mark>MapReduce for ML</mark>: a batch gradient is a sum over samples, so it splits naturally. <b>Map</b> computes partial gradient sums on each shard; <b>reduce</b> adds them up; divide by $m$ to get the mean. Worked in Example C above. The MapReduce model comes from the Dean and Ghemawat paper (2004).</li>
+<li><mark>Hadoop</mark> (named on the slides) is an open-source implementation of the MapReduce idea. <mark>Apache Spark</mark> (UC Berkeley AMPLab, open-sourced 2010) keeps data in memory between steps, which suits iterative training. <mark>Spark MLlib</mark> is its library of distributed ML algorithms.</li>
+<li><mark>GPUs and TPUs</mark>: chips with thousands of simple cores that do the same operation on many numbers at once, which fits matrix products in gradient computation.</li>
+</ul>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n io">Shards of data (samples 1-2 and sample 3)</div>
+<div class="n">Map: each shard gives partial sums, $(-5, -8)$ and $(-5, -15)$</div>
+<div class="n">Reduce: add partial sums, $(-10, -23)$</div>
+<div class="n">Divide by $m = 3$: mean gradient $(-3.333, -7.667)$</div>
+<div class="n hi">Update $\beta$ (same as batch GD)</div>
+</div></div><figcaption><b>Fig 4.8</b> · MapReduce gradient step on the 3-point example (numbers from Example C)</figcaption><p class="draw">✍ Draw it: a vertical flow of five boxes, the first one a parallelogram; split the Map box into two small boxes side by side if you have room.</p></figure>
+
+<h4>Approximation algorithms</h4>
+<ul>
+<li><mark>Sampling</mark>: train on a random subset of rows when the full data is too costly. Accept a small loss in accuracy for a big saving in time.</li>
+<li><mark>Hashing</mark> (the hashing trick): map very many features into a fixed number of buckets, so the model size stays fixed.</li>
+<li><mark>Dimensionality reduction</mark>: fewer features before learning (PCA, Unit III §3.5).</li>
+</ul>
+
+<div class="mn"><b>Mnemonic</b> <b>F-A-P</b>: <b>F</b>aster optimisation, <b>A</b>pproximation, <b>P</b>arallel or distributed.</div>
+
+<div class="note"><b>Common mistake:</b> SGD is not a worse method on purpose. Each step uses one sample's estimate of the full gradient, so a single step is noisy, but the estimate is right on average. The mistake is to judge SGD by one step; judge it over many passes.</div>
+
+<div class="note"><b>Common mistake:</b> parallel does not always mean faster. Machines must exchange gradients or parameters, and that communication costs time. For data that fits in one machine, a multi-core single machine can be the faster choice.</div>
+
+<div class="recall"><b>Quick recall</b> Batch = all samples per update; SGD = one; mini-batch = $b$. Data parallel splits rows, model parallel splits the model. MapReduce = partial sums (map) + add (reduce).</div>
+<a class="top" href="#top">↑ top</a></section>

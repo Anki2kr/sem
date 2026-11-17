@@ -1,0 +1,75 @@
+<section class="topic" id="u4-anatomy">
+<h3>4.9 Anatomy of a MapReduce job run</h3>
+<p class="hook">One call, <code>waitForCompletion()</code> or <code>submit()</code>, starts a long chain of steps on the cluster. Five parties do the work. <span class="hg">(client, ResourceManager, NodeManagers, application master, HDFS)</span></p>
+<div class="def"><b>Definition:</b> The <mark>anatomy of a MapReduce job run</mark> is the sequence of steps, on YARN (MapReduce 2), from job submission to job completion. The steps are carried out by the <mark>client</mark>, the YARN <mark>ResourceManager</mark>, the <mark>NodeManagers</mark>, the <mark>MapReduce application master</mark> and the distributed file system (HDFS).</div>
+<figure class="fig"><div class="canvas"><div class="boxes c3">
+<div class="b"><b>Client</b>submits the job</div>
+<div class="b hi"><b>ResourceManager</b>allocates containers</div>
+<div class="b"><b>NodeManagers</b>launch and watch containers</div>
+<div class="b"><b>MRAppMaster</b>runs one job</div>
+<div class="b"><b>HDFS</b>shared job files</div>
+</div></div><figcaption><b>Fig 4.44</b> · The five independent entities in a MapReduce job run on YARN</figcaption><p class="draw">✍ Draw it: five boxes (three in the top row, two below), each with a one-line role; the ResourceManager box shaded.</p></figure>
+<ul>
+<li><mark>Client</mark>: calls submit(), which creates the JobSubmitter and runs the submission steps.</li>
+<li><mark>ResourceManager</mark>: the YARN master. Its scheduler allocates containers across the cluster.</li>
+<li><mark>NodeManagers</mark>: one per worker node. They launch the containers they are given and watch them.</li>
+<li><mark>MRAppMaster</mark>: the MapReduce application master. It runs inside a container and coordinates the tasks of one job.</li>
+<li><mark>HDFS</mark>: holds the job JAR, the configuration, the input splits and the final output.</li>
+</ul>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 760 400" width="760">
+<rect x="20" y="30" width="160" height="60" rx="6"/><text class="b" x="100" y="54">Client</text><text class="s" x="100" y="74">1 call submit()</text>
+<rect x="400" y="30" width="180" height="60" rx="6"/><text class="b" x="490" y="54">ResourceManager</text><text class="s" x="490" y="74">8 allocates containers</text>
+<rect x="20" y="300" width="160" height="60" rx="6"/><text class="b" x="100" y="324">HDFS</text><text class="s" x="100" y="344">shared files</text>
+<rect x="280" y="170" width="200" height="80" rx="6"/><text class="b" x="380" y="204">MRAppMaster</text><text class="s" x="380" y="224">in NodeManager 1</text>
+<rect class="hi" x="480" y="290" width="260" height="80" rx="6"/><text class="b" x="610" y="324">YarnChild (task JVM)</text><text class="s" x="610" y="344">9b launch, 11 run task</text>
+<path class="arr" d="M180 45 H400"/><text class="s" x="290" y="38">2 get new application ID</text>
+<path class="arr" d="M180 70 H400"/><text class="s" x="290" y="88">4 submit application</text>
+<path class="arr" d="M100 90 V300"/><text class="l" x="110" y="190">3 copy job resources</text>
+<path class="arr" d="M470 90 V170"/><text class="r" x="460" y="135">5a start container</text>
+<path class="arr" d="M480 215 L560 290"/><text class="l" x="570" y="255">9a start container</text>
+<path class="arr" d="M480 340 H180"/><text class="s" x="330" y="332">10 retrieve job resources</text>
+</svg></div><figcaption><b>Fig 4.45</b> · Anatomy of a job run on YARN with the numbered steps. Steps 5b, 6 and 7 happen inside NodeManager 1 and the application master; step 8 is shown on the ResourceManager box.</figcaption><p class="draw">✍ Draw it: five boxes (Client top left, ResourceManager top right, MRAppMaster in the middle, YarnChild bottom right, HDFS bottom left). Number the arrows in order: 2, 4 and 3 from the client, 5a from the ResourceManager, 9a to YarnChild, 10 back to HDFS.</p></figure>
+<h4>The numbered steps</h4>
+<ol>
+<li><mark>Job submission</mark> (client side). <code>submit()</code> creates a JobSubmitter. It asks the ResourceManager for a new application ID (used as the job ID), checks the output specification (the output directory must not exist, or the job is refused), computes the input splits (a missing input path refuses the job), copies the job JAR, the configuration and the splits to a directory in HDFS named after the job ID, and then calls submitApplication().</li>
+<li><mark>Job initialisation</mark>. The scheduler allocates a container for the application master. The NodeManager launches the MRAppMaster there. The application master creates bookkeeping objects to track progress, reads the input splits from HDFS, creates one map task per split, and creates the number of reduce tasks set by <code>mapreduce.job.reduces</code>. A small job may run as an <mark>uber task</mark>, inside the application master's own JVM, with no containers for its tasks.</li>
+<li><mark>Task assignment</mark>. For a job that is not an uber task, the application master asks the ResourceManager for containers. Map requests come first and have higher priority, because every map must finish before the reduce sort can complete. Reduce requests are made only after 5 percent of the map tasks have finished. With 200 map tasks, the reduce requests start after 10 maps finish.</li>
+<li><mark>Task execution</mark>. The application master starts a container through the NodeManager. The task runs in a Java program whose main class is YarnChild, in its own JVM. Before it runs the task, YarnChild localises the job configuration, the JAR and any distributed-cache files, and then runs the map or the reduce task.</li>
+<li><mark>Progress and status</mark>. The task sends its progress to the application master. <code>waitForCompletion()</code> polls the job once per second and prints the progress if it has changed.</li>
+<li><mark>Completion</mark>. When the last task reports success, the application master marks the job successful and cleans up its working state. The client prints the job counters.</li>
+</ol>
+<h4>Shuffle and sort inside the job run</h4>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Map function emits pairs</div>
+<div class="n">Spill to local disk<small>buffer full: partition and sort by key; combiner may run here</small></div>
+<div class="n">Merge on the map node<small>spill files into one sorted, partitioned output</small></div>
+<div class="n hi">Copy to reducers<small>each reducer fetches its partition from every map</small></div>
+<div class="n">Merge on the reduce node<small>sorted segments merged in key order</small></div>
+<div class="n t">Reduce function runs once per key</div>
+</div></div><figcaption><b>Fig 4.46</b> · Shuffle and sort in a job run: map side (spill, merge) and reduce side (copy, merge)</figcaption><p class="draw">✍ Draw it: six boxes top to bottom with arrows; ovals for the first and last; the copy box shaded.</p></figure>
+<ul>
+<li><mark>Map side</mark>: the map output goes into a memory buffer. When the buffer fills, it is written to disk as a spill. Each spill is partitioned by reducer and sorted by key. The spills are then merged into one sorted output file on the map node's local disk.</li>
+<li><mark>Reduce side</mark>: each reducer copies its own partition from the output of every map task. Copying starts as each map finishes. The copied pieces are merged so that keys are in sorted order, and the reduce function is called once for each key.</li>
+</ul>
+<h4>Failures in a job run</h4>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">A task attempt fails</div>
+<div class="n">Framework starts a new attempt<small>on another node, same input split</small></div>
+<div class="n d">Has the attempt count reached 4?</div>
+<div class="n hi">Yes: the job is marked failed<small>no: the next attempt runs</small></div>
+<div class="n t">Client sees the error</div>
+</div></div><figcaption><b>Fig 4.47</b> · What happens when a task fails: retry up to 4 attempts, then the job fails</figcaption><p class="draw">✍ Draw it: an oval, a box, a diamond, a shaded box, an oval, with arrows; write "no" beside the arrow that goes back to the box.</p></figure>
+<ul>
+<li><mark>Task failure</mark>: the task is retried. The default maximum is 4 attempts for one task; if the last attempt fails, the job fails.</li>
+<li><mark>NodeManager failure</mark>: the ResourceManager stops getting heartbeats from it, and its containers are treated as lost. Map output lives on the failed node's local disk, so completed maps whose output is still needed must run again.</li>
+<li><mark>Application master or ResourceManager failure</mark>: the framework recovers from both.</li>
+</ul>
+<div class="ex"><b>Example</b> Reduce start rule for a job with 200 map tasks.
+<div class="step">Threshold: 5 percent of 200 = 0.05 x 200 = 10.</div>
+<div class="step">The reduce requests are made after 10 map tasks have completed.</div>
+<span class="ans">Reduce requests start after 10 of the 200 maps finish.</span></div>
+<div class="note"><b>Common mistake:</b> A common wrong fix for a failed task is "checkpointing". A MapReduce task is not checkpointed. A failed task is rerun from its input split, and HDFS replication protects the input data.</div>
+<div class="mn"><b>Mnemonic</b> <b>CRNAH</b> = "<b>C</b>ricket <b>R</b>ing <b>N</b>eeds <b>A</b>djusted <b>H</b>elmets": Client, ResourceManager, NodeManagers, Application master, HDFS.</div>
+<div class="recall"><b>Quick recall</b> Submit: application ID, checks, splits, copy to HDFS, submitApplication. Initialise: AM creates tasks. Assign: maps first, reduces after 5 percent of maps. Execute: YarnChild in its own JVM. Failure: 4 attempts, then the job fails.</div>
+<a class="top" href="#top">↑ top</a>
+</section>

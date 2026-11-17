@@ -1,0 +1,46 @@
+<section class="topic" id="u3-lpc2lsf">
+<h3>3.6 LPC to LSF conversion</h3>
+<p class="hook">The conversion is a fixed recipe: build two polynomials, remove the two trivial roots, find the roots on the unit circle, take their angles, sort them, and convert to Hz. <span class="hg">(recipe fix hai: banao, trivial root hatao, root nikalo, angle lo, sort karo)</span></p>
+<div class="def"><b>Definition:</b> <mark>LPC to LSF conversion</mark> maps the predictor coefficients $a_1, \dots, a_p$ to the $p$ line spectral frequencies by forming $P(z)$ and $Q(z)$, finding their roots on the unit circle (after removing the trivial roots), and taking the angles of those roots.</div>
+
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start: LPC coefficients a₁ … aₚ</div>
+<div class="n">Form P(z) = A(z) + z⁻⁽ᵖ⁺¹⁾A(z⁻¹) and Q(z) = A(z) − z⁻⁽ᵖ⁺¹⁾A(z⁻¹)</div>
+<div class="n">Remove trivial roots: divide P by (1+z⁻¹) and Q by (1−z⁻¹) (even p)</div>
+<div class="n hi">Find roots on the unit circle of the reduced P′ and Q′</div>
+<div class="n">Take angles ω = arg z of the roots in the upper half</div>
+<div class="n">Sort: 0 &lt; ω₁ &lt; … &lt; ωₚ &lt; π</div>
+<div class="n">Convert to Hz: f = ω·f_s / 2π</div>
+<div class="n t">Stop: p LSFs</div>
+</div></div><figcaption><b>Fig 3.12</b> · Flowchart of LPC to LSF conversion</figcaption><p class="draw">✍ Draw it: vertical flow of eight boxes (two ovals at the ends), the root-finding box highlighted.</p></figure>
+
+<ul>
+<li><mark>Step 1, form the polynomials</mark>: $P(z)$ and $Q(z)$ as in Topic 3.5, using the exponent $p+1$.</li>
+<li><mark>Step 2, remove trivial roots</mark>: for even $p$, $P$ has the root $z = -1$ and $Q$ has $z = +1$. Dividing by $(1+z^{-1})$ and $(1-z^{-1})$ leaves reduced polynomials $P'$ and $Q'$, each of degree $p$, whose roots come in conjugate pairs.</li>
+<li><mark>Step 3, find the roots</mark>: use polynomial root finding, or a grid search on the unit circle for sign changes followed by bisection. Chebyshev-polynomial root finding for LSFs is due to Kabal and Ramachandran (1986), as a published method.</li>
+<li><mark>Step 4, angles</mark>: the roots that lie on the circle give $\omega = \arg z$. Use one root from each conjugate pair; the pairs give $p/2$ values from $P'$ and $p/2$ from $Q'$.</li>
+<li><mark>Step 5, sort</mark>: arrange all $p$ values in ascending order (notes: this order keeps the filter stable).</li>
+<li><mark>Step 6, Hz</mark>: $f = \dfrac{\omega f_s}{2\pi}$. At $f_s = 8$ kHz, $\omega = \pi$ maps to 4000 Hz.</li>
+<li><mark>Back conversion</mark> (LSF to LPC): rebuild $P'(z) = 1 - 2\cos\omega_1\, z^{-1} + z^{-2}$ and the matching $Q'$ from the LSF pairs, multiply by $(1+z^{-1})$ and $(1-z^{-1})$, then $A(z) = \frac{P(z) + Q(z)}{2}$.</li>
+</ul>
+
+<div class="ex"><b>Worked Example: Order-2 conversion from $a_1 = 0.75$, $a_2 = -0.25$</b>
+<div class="step"><b>LPC polynomial</b> (Unit II result): $A(z) = 1 - 0.75z^{-1} + 0.25z^{-2}$, so $p = 2$ and $z^{-(p+1)} = z^{-3}$.</div>
+<div class="step"><b>Form $P$</b>: $P(z) = A(z) + z^{-3}A(z^{-1}) = 1 - 0.5z^{-1} - 0.5z^{-2} + z^{-3}$.</div>
+<div class="step"><b>Form $Q$</b>: $Q(z) = A(z) - z^{-3}A(z^{-1}) = 1 - z^{-1} + z^{-2} - z^{-3}$.</div>
+<div class="step"><b>Trivial roots</b>: $P(-1) = 1 + 0.5 - 0.5 - 1 = 0$, so $P = (1 + z^{-1})(1 - 1.5z^{-1} + z^{-2})$. And $Q(1) = 0$, so $Q = (1 - z^{-1})(1 + z^{-2})$.</div>
+<div class="step"><b>Reduced</b>: $P' = 1 - 1.5z^{-1} + z^{-2}$ and $Q' = 1 + z^{-2}$.</div>
+<div class="step"><b>Roots of $P'$</b>: $z = 0.75 \pm j\,0.6614$ (both on the circle, $|z| = 1$). Angle: $\omega_1 = \arccos(0.75) = 0.7227$ rad.</div>
+<div class="step"><b>Roots of $Q'$</b>: $z = \pm j$. Angle: $\omega_2 = \pi/2 = 1.5708$ rad.</div>
+<div class="step"><b>Hz at 8 kHz</b>: $f_1 = \dfrac{0.7227 \times 8000}{2\pi} = 920.2$ Hz; $f_2 = \dfrac{1.5708 \times 8000}{2\pi} = 2000$ Hz.</div>
+<div class="step"><b>Interlacing check</b>: $0$ (Q), $0.7227$ (P), $1.5708$ (Q), $\pi$ (P): alternate, so the set is valid.</div>
+<div class="step"><b>Back conversion</b>: $P = (1 + z^{-1})(1 - 1.5z^{-1} + z^{-2})$, $Q = (1 - z^{-1})(1 + z^{-2})$, so $\frac{P + Q}{2} = \dfrac{2 - 1.5z^{-1} + 0.5z^{-2}}{2} = 1 - 0.75z^{-1} + 0.25z^{-2}$. The original $A(z)$ is recovered.</div>
+<span class="ans">LSFs: $\omega_1 = 0.7227$ rad (920.2 Hz) and $\omega_2 = 1.5708$ rad (2000 Hz). Back conversion gives $A(z)$ exactly.</span>
+</div>
+
+<div class="mn"><b>Mnemonic</b> "Build, Strip, Root, Angle, Sort, Hertz": the six steps in order.</div>
+
+<div class="note"><b>Common mistake:</b> forgetting to remove the trivial roots. The roots at angle 0 and $\pi$ then look like two extra LSFs, so the count becomes $p + 2$. A second error to avoid is copying the notes' exponent $p$ instead of $p+1$ (checked in Topic 3.5: it gives 0.9273 rad instead of 0.7227 rad).</div>
+
+<div class="recall"><b>Quick recall</b> Build $P$, $Q$ with $z^{-(p+1)}$; strip $(1+z^{-1})$ and $(1-z^{-1})$; find unit-circle roots; take angles; sort; $f = \omega f_s/2\pi$. Example: $\omega = 0.7227$ rad (920.2 Hz), $\pi/2$ (2000 Hz); back: $A = (P+Q)/2$.</div>
+<a class="top" href="#top">↑ top</a></section>

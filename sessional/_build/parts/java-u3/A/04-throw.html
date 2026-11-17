@@ -1,0 +1,104 @@
+<section class="topic" id="u3-throw">
+<h3>3.4 throw, throws and throwing objects</h3>
+<p class="hook">A smoke detector does not put out the fire. It raises a signal, and the people who are trained to respond take over. <span class="hg">(throw = alarm bajana, catch = jo sunkar kaam sambhale)</span></p>
+<div class="def"><b>Definition:</b> <mark>throw</mark> is a statement that creates an exception object and hands it to the JVM, so that normal flow stops and the nearest matching catch takes over. <mark>throws</mark> is a clause in a method header that declares the checked exceptions the method may pass on to its caller.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Method B<small>throw new IOException(...)</small></div>
+<div class="ar">not caught</div>
+<div class="n">Method A<small>no catch, so it passes up</small></div>
+<div class="ar">not caught</div>
+<div class="n hi">main<small>catch block runs</small></div>
+</div></div>
+<figcaption><b>Fig 3.7</b> · An exception travels up the chain of method calls until a matching catch is found</figcaption><p class="draw">✍ Draw it: three boxes in a row, labelled arrows between them, shade the last box (main) where the catch sits.</p></figure>
+<ul>
+<li>Syntax: <code>throw new IllegalArgumentException("Age cannot be negative");</code>. The operand must be an object of Throwable or of one of its subclasses.</li>
+<li>Control leaves the current method at the throw statement. Lines after it in the same method do not run.</li>
+<li><mark>throws</mark> goes in the method header: <code>static void readFile(String name) throws IOException</code>. It is required for checked exceptions.</li>
+<li>A caller of such a method must catch the exception or declare it with throws again. Otherwise javac reports: <code>unreported exception ...; must be caught or declared to be thrown</code>.</li>
+<li>Unchecked exceptions need no throws clause. Writing one is allowed but not required.</li>
+<li><mark>Rethrow</mark>: a catch block can pass the same exception object up again with <code>throw e;</code>, for example after logging it.</li>
+<li>The message given to the constructor is stored in the object and returned by <code>getMessage()</code>.</li>
+</ul>
+<p>Program: an unchecked exception thrown by our own code.</p>
+<pre class="code" data-file="ThrowDemo.java"><code><span class="k">public</span> <span class="k">class</span> ThrowDemo {
+    <span class="k">static</span> <span class="k">void</span> checkAge(<span class="k">int</span> age) {
+        <span class="k">if</span> (age &lt; 0) {
+            <span class="k">throw</span> <span class="k">new</span> IllegalArgumentException("Age cannot be negative: " + age);
+        }
+        System.out.println("Age " + age + " is valid");
+    }
+
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        checkAge(21);
+        <span class="k">try</span> {
+            checkAge(-4);
+        } <span class="k">catch</span> (IllegalArgumentException e) {
+            System.out.println("Caught: " + e.getMessage());
+        }
+    }
+}</code></pre>
+<pre class="out">Age 21 is valid
+Caught: Age cannot be negative: -4</pre>
+<p>Program: a checked exception. The method header declares it, and main catches it.</p>
+<pre class="code" data-file="ThrowsDemo.java"><code><span class="k">import</span> java.io.IOException;
+
+<span class="k">public</span> <span class="k">class</span> ThrowsDemo {
+    <span class="k">static</span> <span class="k">void</span> readFile(String name) <span class="k">throws</span> IOException {
+        System.out.println("Reading " + name);
+        <span class="k">throw</span> <span class="k">new</span> IOException("Disk not ready for " + name);
+    }
+
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        <span class="k">try</span> {
+            readFile("marks.txt");
+        } <span class="k">catch</span> (IOException e) {
+            System.out.println("Handled: " + e.getMessage());
+        }
+    }
+}</code></pre>
+<pre class="out">Reading marks.txt
+Handled: Disk not ready for marks.txt</pre>
+<p>Program: rethrow. level2 logs the error and passes the same object up to main.</p>
+<pre class="code" data-file="RethrowDemo.java"><code><span class="k">public</span> <span class="k">class</span> RethrowDemo {
+    <span class="k">static</span> <span class="k">void</span> level2(<span class="k">int</span> n) {
+        <span class="k">try</span> {
+            <span class="k">int</span> r = 100 / n;
+            System.out.println("100 / " + n + " = " + r);
+        } <span class="k">catch</span> (ArithmeticException e) {
+            System.out.println("level2 logs: " + e.getMessage());
+            <span class="k">throw</span> e;                         <span class="c">// rethrow the same object</span>
+        }
+    }
+
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        <span class="k">try</span> {
+            level2(4);
+            level2(0);
+        } <span class="k">catch</span> (ArithmeticException e) {
+            System.out.println("main handles: " + e.getMessage());
+        }
+    }
+}</code></pre>
+<pre class="out">100 / 4 = 25
+level2 logs: / by zero
+main handles: / by zero</pre>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">level2(0) raises ArithmeticException</div>
+<div class="n">catch block in level2 logs the message</div>
+<div class="n hi">throw e; rethrows the same object</div>
+<div class="n">level2 ends; the call in main is abandoned</div>
+<div class="n t">catch block in main handles it</div>
+</div></div>
+<figcaption><b>Fig 3.8</b> · Rethrow: the object is caught, logged and sent up to the next handler</figcaption><p class="draw">✍ Draw it: vertical flowchart of five boxes, ovals at start and end, shade the throw e box.</p></figure>
+<div class="tw"><table>
+<tr><th></th><th>throw</th><th>throws</th></tr>
+<tr><td>Where it appears</td><td>Inside a method body</td><td>In the method header</td></tr>
+<tr><td>What it does</td><td>Creates and raises one exception object now</td><td>Declares which checked exceptions may come out</td></tr>
+<tr><td>Followed by</td><td>An object: <code>throw new X(...)</code></td><td>Class names: <code>throws X, Y</code></td></tr>
+<tr><td>Effect</td><td>Current code stops; control jumps to a handler</td><td>The caller must catch the exception or declare it</td></tr>
+<tr><td>Needed for</td><td>Any exception the program raises itself</td><td>Checked exceptions that the method does not handle</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> <b>throw = do it, throws = declare it</b>: throw raises the exception now, throws warns the caller in the header.</div>
+<div class="note"><b>Common mistake:</b> writing <code>throws new Exception("x");</code>. It is a compile error (illegal start of expression). The keyword is throw, and the header is where throws goes.</div>
+<div class="recall"><b>Quick recall</b> throw creates and raises one exception object inside a method. throws in the header declares checked exceptions. A catch block can rethrow with <code>throw e;</code>.</div>
+<a class="top" href="#top">↑ top</a></section>

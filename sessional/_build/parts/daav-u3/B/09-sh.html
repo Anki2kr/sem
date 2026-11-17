@@ -1,0 +1,72 @@
+<section class="topic" id="u3-sh">
+<h3>3.9 Sample and hold</h3>
+<p class="hook">The ADC needs a steady voltage while it converts. A sample-and-hold freezes the input for that time. <span class="hg">(conversion ke time input ko sthir rakhna)</span></p>
+<div class="def"><b>Definition:</b> A <mark>sample-and-hold (S/H)</mark> circuit <mark>samples</mark> the analog input (switch closed, the hold capacitor follows the input), then <mark>holds</mark> the captured voltage (switch open) while the ADC converts.</div>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 560 240" width="560">
+<line x1="60" y1="110" x2="120" y2="110"/>
+<text class="l" x="30" y="114">Vin</text>
+<polygon points="120,80 120,140 170,110"/>
+<text class="s" x="145" y="162">buffer</text>
+<line x1="170" y1="110" x2="236" y2="110"/>
+<rect x="236" y="96" width="72" height="28"/>
+<text x="272" y="114">switch</text>
+<text class="s" x="272" y="82">sample / hold</text>
+<line x1="308" y1="110" x2="340" y2="110"/>
+<circle class="dot" cx="340" cy="110" r="3"/>
+<line x1="340" y1="110" x2="340" y2="150"/>
+<line x1="326" y1="150" x2="354" y2="150"/>
+<line x1="326" y1="158" x2="354" y2="158"/>
+<text class="r" x="316" y="158">C (hold)</text>
+<line x1="340" y1="158" x2="340" y2="190"/>
+<line x1="326" y1="190" x2="354" y2="190"/>
+<line x1="332" y1="196" x2="348" y2="196"/>
+<line x1="338" y1="202" x2="342" y2="202"/>
+<line x1="340" y1="110" x2="380" y2="110"/>
+<polygon points="380,80 380,140 430,110"/>
+<text class="s" x="405" y="162">buffer</text>
+<line class="arr" x1="430" y1="110" x2="480" y2="110"/>
+<text class="l" x="490" y="114">Vout</text>
+</svg></div><figcaption><b>Fig 3.49</b> · Sample-and-hold: input buffer, switch, hold capacitor, output buffer. Switch closed = sample; switch open = hold</figcaption><p class="draw">✍ Draw it: Vin into a buffer triangle, then a switch box, a node with a capacitor (two plates) to ground, then a second buffer triangle and Vout. Label the switch "sample / hold".</p></figure>
+<h4>Why it is needed</h4>
+<ul>
+<li>A successive-approximation ADC takes several clock cycles. If the input moves during that time, the result is wrong.</li>
+<li>Example: a 1 kHz sine of 5 V peak has a maximum slope of 2πfA = 2π × 1000 × 5 = 31,416 V/s.</li>
+<li>In 12 µs (12 cycles of a 1 MHz clock) the input changes by 31,416 × 12 × 10⁻⁶ = 0.377 V, which is about 309 LSB of a 12-bit, 5 V ADC.</li>
+</ul>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 300" width="680">
+<line x1="50" y1="250" x2="640" y2="250"/>
+<line x1="50" y1="30" x2="50" y2="250"/>
+<text class="l" x="24" y="54">5 V</text>
+<text class="l" x="24" y="254">0 V</text>
+<text class="r" x="630" y="270">time</text>
+<text class="l" x="60" y="34">dashed: input   solid: S/H output (droop exaggerated)</text>
+<polyline class="none dash" points="60.0,150.0 61.9,146.6 63.7,143.3 65.6,140.0 67.5,136.7 69.3,133.4 71.2,130.1 73.1,126.9 74.9,123.7 76.8,120.6 78.7,117.5 80.5,114.4 82.4,111.5 84.3,108.6 86.1,105.7 88.0,103.0 89.9,100.3 91.7,97.7 93.6,95.2 95.5,92.8 97.3,90.5 99.2,88.4 101.1,86.3 102.9,84.3 104.8,82.5 106.7,80.7 108.5,79.1 110.4,77.6 112.3,76.3 114.1,75.0 116.0,73.9 117.9,72.9 119.7,72.1 121.6,71.4 123.5,70.9 125.3,70.4 127.2,70.2 129.1,70.0 130.9,70.0 132.8,70.2 134.7,70.4 136.5,70.9 138.4,71.4 140.3,72.1 142.1,72.9 144.0,73.9 145.9,75.0 147.7,76.3 149.6,77.6 151.5,79.1 153.3,80.7 155.2,82.5 157.1,84.3 158.9,86.3 160.8,88.4 162.7,90.5 164.5,92.8 166.4,95.2 168.3,97.7 170.1,100.3 172.0,103.0 173.9,105.7 175.7,108.6 177.6,111.5 179.5,114.4 181.3,117.5 183.2,120.6 185.1,123.7 186.9,126.9 188.8,130.1 190.7,133.4 192.5,136.7 194.4,140.0 196.3,143.3 198.1,146.6 200.0,150.0 201.9,153.4 203.7,156.7 205.6,160.0 207.5,163.3 209.3,166.6 211.2,169.9 213.1,173.1 214.9,176.3 216.8,179.4 218.7,182.5 220.5,185.6 222.4,188.5 224.3,191.4 226.1,194.3 228.0,197.0 229.9,199.7 231.7,202.3 233.6,204.8 235.5,207.2 237.3,209.5 239.2,211.6 241.1,213.7 242.9,215.7 244.8,217.5 246.7,219.3 248.5,220.9 250.4,222.4 252.3,223.7 254.1,225.0 256.0,226.1 257.9,227.1 259.7,227.9 261.6,228.6 263.5,229.1 265.3,229.6 267.2,229.8 269.1,230.0 270.9,230.0 272.8,229.8 274.7,229.6 276.5,229.1 278.4,228.6 280.3,227.9 282.1,227.1 284.0,226.1 285.9,225.0 287.7,223.7 289.6,222.4 291.5,220.9 293.3,219.3 295.2,217.5 297.1,215.7 298.9,213.7 300.8,211.6 302.7,209.5 304.5,207.2 306.4,204.8 308.3,202.3 310.1,199.7 312.0,197.0 313.9,194.3 315.7,191.4 317.6,188.5 319.5,185.6 321.3,182.5 323.2,179.4 325.1,176.3 326.9,173.1 328.8,169.9 330.7,166.6 332.5,163.3 334.4,160.0 336.3,156.7 338.1,153.4 340.0,150.0 341.9,146.6 343.7,143.3 345.6,140.0 347.5,136.7 349.3,133.4 351.2,130.1 353.1,126.9 354.9,123.7 356.8,120.6 358.7,117.5 360.5,114.4 362.4,111.5 364.3,108.6 366.1,105.7 368.0,103.0 369.9,100.3 371.7,97.7 373.6,95.2 375.5,92.8 377.3,90.5 379.2,88.4 381.1,86.3 382.9,84.3 384.8,82.5 386.7,80.7 388.5,79.1 390.4,77.6 392.3,76.3 394.1,75.0 396.0,73.9 397.9,72.9 399.7,72.1 401.6,71.4 403.5,70.9 405.3,70.4 407.2,70.2 409.1,70.0 410.9,70.0 412.8,70.2 414.7,70.4 416.5,70.9 418.4,71.4 420.3,72.1 422.1,72.9 424.0,73.9 425.9,75.0 427.7,76.3 429.6,77.6 431.5,79.1 433.3,80.7 435.2,82.5 437.1,84.3 438.9,86.3 440.8,88.4 442.7,90.5 444.5,92.8 446.4,95.2 448.3,97.7 450.1,100.3 452.0,103.0 453.9,105.7 455.7,108.6 457.6,111.5 459.5,114.4 461.3,117.5 463.2,120.6 465.1,123.7 466.9,126.9 468.8,130.1 470.7,133.4 472.5,136.7 474.4,140.0 476.3,143.3 478.1,146.6 480.0,150.0 481.9,153.4 483.7,156.7 485.6,160.0 487.5,163.3 489.3,166.6 491.2,169.9 493.1,173.1 494.9,176.3 496.8,179.4 498.7,182.5 500.5,185.6 502.4,188.5 504.3,191.4 506.1,194.3 508.0,197.0 509.9,199.7 511.7,202.3 513.6,204.8 515.5,207.2 517.3,209.5 519.2,211.6 521.1,213.7 522.9,215.7 524.8,217.5 526.7,219.3 528.5,220.9 530.4,222.4 532.3,223.7 534.1,225.0 536.0,226.1 537.9,227.1 539.7,227.9 541.6,228.6 543.5,229.1 545.3,229.6 547.2,229.8 549.1,230.0 550.9,230.0 552.8,229.8 554.7,229.6 556.5,229.1 558.4,228.6 560.3,227.9 562.1,227.1 564.0,226.1 565.9,225.0 567.7,223.7 569.6,222.4 571.5,220.9 573.3,219.3 575.2,217.5 577.1,215.7 578.9,213.7 580.8,211.6 582.7,209.5 584.5,207.2 586.4,204.8 588.3,202.3 590.1,199.7 592.0,197.0 593.9,194.3 595.7,191.4 597.6,188.5 599.5,185.6 601.3,182.5 603.2,179.4 605.1,176.3 606.9,173.1 608.8,169.9 610.7,166.6 612.5,163.3 614.4,160.0 616.3,156.7 618.1,153.4 620.0,150.0"/>
+<polyline class="none acc" points="60.0,150.0 62.1,146.2 64.2,142.5 66.3,138.7 68.4,135.0 70.5,131.3 72.6,127.7 74.7,124.1 76.8,120.6 78.9,117.1 81.0,113.7 130.0,114.0 130.0,114.0 130.0,70.0 132.1,70.1 134.2,70.4 136.3,70.8 138.4,71.4 140.5,72.2 142.6,73.2 144.7,74.3 146.8,75.6 148.9,77.1 151.0,78.7 200.0,79.1 200.0,79.1 200.0,150.0 202.1,153.8 204.2,157.5 206.3,161.3 208.4,165.0 210.5,168.7 212.6,172.3 214.7,175.9 216.8,179.4 218.9,182.9 221.0,186.3 270.0,186.7 270.0,186.7 270.0,230.0 272.1,229.9 274.2,229.6 276.3,229.2 278.4,228.6 280.5,227.8 282.6,226.8 284.7,225.7 286.8,224.4 288.9,222.9 291.0,221.3 340.0,221.6 340.0,221.6 340.0,150.0 342.1,146.2 344.2,142.5 346.3,138.7 348.4,135.0 350.5,131.3 352.6,127.7 354.7,124.1 356.8,120.6 358.9,117.1 361.0,113.7 410.0,114.0 410.0,114.0 410.0,70.0 412.1,70.1 414.2,70.4 416.3,70.8 418.4,71.4 420.5,72.2 422.6,73.2 424.7,74.3 426.8,75.6 428.9,77.1 431.0,78.7 480.0,79.1 480.0,79.1 480.0,150.0 482.1,153.8 484.2,157.5 486.3,161.3 488.4,165.0 490.5,168.7 492.6,172.3 494.7,175.9 496.8,179.4 498.9,182.9 501.0,186.3 550.0,186.7 550.0,186.7 550.0,230.0 552.1,229.9 554.2,229.6 556.3,229.2 558.4,228.6 560.5,227.8 562.6,226.8 564.7,225.7 566.8,224.4 568.9,222.9 571.0,221.3 620.0,221.6 620.0,221.6"/>
+</svg></div><figcaption><b>Fig 3.50</b> · S/H output follows the input while sampling and stays flat while holding</figcaption><p class="draw">✍ Draw it: dashed sine; the solid line follows the sine in a short track part at each sample instant, then runs flat (a hold step) until the next sample.</p></figure>
+<h4>Terms to define</h4>
+<ul>
+<li><mark>Acquisition time</mark>: the time the capacitor needs to charge to the new input value within the required accuracy (½ LSB).</li>
+<li><mark>Aperture time</mark>: the delay between the hold command and the switch actually opening. Its variation is the aperture jitter.</li>
+<li><mark>Droop rate</mark>: the slow fall of the held voltage, caused by leakage current. $\frac{dV}{dt} = \frac{I_{leak}}{C}$</li>
+<li><mark>Hold step (pedestal)</mark>: a small jump in the output when the switch opens, because of the charge the switch injects.</li>
+<li><mark>Feedthrough</mark>: a part of the changing input leaks through the switch capacitance to the output while the circuit is in hold.</li>
+</ul>
+<div class="ex"><b>Example: droop check for a 12-bit, 5 V ADC</b>
+<div class="step">C = 0.1 µF, I_leak = 2 nA: dV/dt = 2 × 10⁻⁹ / (0.1 × 10⁻⁶) = 0.02 V/s = 20 mV/s.</div>
+<div class="step">Droop during a 10 ms hold = 20 mV/s × 0.010 s = 0.2 mV.</div>
+<div class="step">LSB = 5 V / 4096 = 1.2207 mV, so ½ LSB = 0.6104 mV. Droop 0.2 mV is below ½ LSB, so it is acceptable.</div>
+<div class="step">Longest hold that keeps droop within ½ LSB: t = (½ LSB) × C / I_leak = 0.6104 mV × 0.1 µF / 2 nA = 30.5 ms.</div>
+<div class="step">Conversion takes 12 cycles × 1 µs = 12 µs, much less than 30.5 ms.</div>
+<div class="step">With I_leak = 10 nA the droop in 10 ms is 1.0 mV, which is above ½ LSB, so the error would be larger than the quantization error.</div>
+<span class="ans">With 2 nA leakage the hold is good. With 10 nA it is not.</span></div>
+<div class="tw"><table>
+<tr><th>Point</th><th>Without S/H</th><th>With S/H</th></tr>
+<tr><td>Input during conversion</td><td>Keeps changing</td><td>Held constant</td></tr>
+<tr><td>Error for a fast sine</td><td>Large, input moves during conversion</td><td>Only droop and hold step</td></tr>
+<tr><td>Extra parts</td><td>None</td><td>Switch, hold capacitor, two buffers</td></tr>
+<tr><td>Output during conversion</td><td>Follows input</td><td>Flat</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> <b>A-A-D-P-F</b>: Acquisition, Aperture, Droop, Pedestal (hold step), Feedthrough.</div>
+<div class="note"><b>Common mistake:</b> droop and hold step are different. Droop is a slow fall during the hold, caused by leakage. The hold step is an instant jump when the switch opens.</div>
+<div class="recall"><b>Quick recall</b> Track (sample), then hold, then convert. Droop = I_leak / C. Keep the droop during conversion below ½ LSB.</div>
+<a class="top" href="#top">↑ top</a></section>

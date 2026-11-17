@@ -1,0 +1,56 @@
+<section class="topic" id="u4-analysis">
+<h3>4.1 Data analysis: introduction</h3>
+<p class="hook">Data analysis answers a question with data. The first decision is the type of question, because the type of question picks the technique. <span class="hg">(sawaal kis tarah ka hai, usi se technique chuni jaati hai)</span></p>
+<div class="def"><b>Definition:</b> <mark>Data analysis</mark> is the process of inspecting, cleaning, transforming and modelling data to find useful information, to answer a question and to support a decision.</div>
+<p><mark>Steps of the analysis</mark> (the same five steps as the data science process in Unit II, section 2.5):</p>
+<ol>
+<li><mark>Acquire</mark>: collect the data from its sources.</li>
+<li><mark>Prepare</mark>: remove duplicates, fill or drop missing values, correct invalid values.</li>
+<li><mark>Analyse</mark>: explore the data (summary statistics, plots), choose a technique, build the model and test it.</li>
+<li><mark>Report</mark>: show the results in a form the decision maker can read.</li>
+<li><mark>Act</mark>: take the decision and measure its effect.</li>
+</ol>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Data analysis techniques</span><ul>
+<li><span>Supervised learning <small>(labelled data)</small></span><ul>
+<li><span>Classification <small>(output is a category)</small></span><ul><li><span>Decision tree</span></li><li><span>Naive Bayes</span></li></ul></li>
+<li><span>Regression <small>(output is a number)</small></span><ul><li><span>Linear regression</span></li></ul></li>
+</ul></li>
+<li><span>Unsupervised learning <small>(no labels)</small></span><ul>
+<li><span>Clustering</span><ul><li><span>k-means</span></li><li><span>Hierarchical</span></li></ul></li>
+<li><span>Association rules</span><ul><li><span>Apriori</span></li></ul></li>
+</ul></li>
+<li><span>Recommendation</span><ul><li><span>Collaborative filtering</span></li></ul></li>
+<li><span>Graph analysis</span><ul><li><span>PageRank</span></li><li><span>Shortest path</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 4.1</b> · Map of the techniques in this unit, grouped by what kind of data they use</figcaption><p class="draw">✍ Draw it: one root box at top, four boxes under it (supervised, unsupervised, recommendation, graph). Under supervised, two boxes (classification, regression). Under unsupervised, two boxes (clustering, association). Add the leaf names in small text.</p></figure>
+<ul>
+<li><mark>Supervised learning</mark>: every training example has a label, the correct answer. The algorithm learns the mapping from input to label. The notes split it into <mark>classification</mark> (categorical output) and <mark>regression</mark> (numerical output).</li>
+<li><mark>Unsupervised learning</mark>: no labels. The algorithm looks for structure in the data, such as groups (clustering) or items that occur together (association rules).</li>
+<li><mark>Reinforcement learning</mark>: the algorithm learns by taking actions in an environment and getting feedback. It is named in the notes but is not a technique of this unit.</li>
+<li><mark>Semi-supervised learning</mark>: a few labels are used together with many unlabelled points. The notes call it useful for novelty detection.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Point of comparison</th><th>Supervised</th><th>Unsupervised</th></tr>
+<tr><td>Input data</td><td>Labelled (input and correct output)</td><td>Unlabelled (input only)</td></tr>
+<tr><td>Goal</td><td>Predict the output for new inputs</td><td>Find structure in the data</td></tr>
+<tr><td>Examples</td><td>Decision tree, linear regression</td><td>k-means, Apriori</td></tr>
+<tr><td>Evaluation</td><td>Compare predictions with known labels (accuracy, RMSE)</td><td>No labels to compare with; judge the groups or rules by their meaning and measures such as support</td></tr>
+</table></div>
+<p><mark>Four types of analytics</mark>: the same data can be analysed to answer four different questions. Each type needs more work than the one before it.</p>
+<figure class="fig"><div class="canvas"><div class="boxes c4">
+<div class="b"><b>Descriptive</b>What happened?<br>Summary of past sales by city.</div>
+<div class="b"><b>Diagnostic</b>Why did it happen?<br>Sales fell where stock ran out.</div>
+<div class="b"><b>Predictive</b>What will happen?<br>Forecast of next month's demand.</div>
+<div class="b hi"><b>Prescriptive</b>What should we do?<br>Restock plan for each city.</div>
+</div></div><figcaption><b>Fig 4.2</b> · The four types of analytics in order of effort</figcaption><p class="draw">✍ Draw it: four boxes in a row, each with its name on top and the question below it. Shade the last box.</p></figure>
+<div class="tw"><table>
+<tr><th>Type</th><th>Question it answers</th><th>Typical technique</th></tr>
+<tr><td>Descriptive</td><td>What happened?</td><td>Averages, counts, charts</td></tr>
+<tr><td>Diagnostic</td><td>Why did it happen?</td><td>Drill-down, correlation, comparison of groups</td></tr>
+<tr><td>Predictive</td><td>What will happen?</td><td>Classification, regression</td></tr>
+<tr><td>Prescriptive</td><td>What should be done?</td><td>Optimisation and rules built on a predictive model</td></tr>
+</table></div>
+<div class="ex"><b>Example: the 5 bills of the notes (section 4.5)</b><div class="step">Descriptive: diapers are in 4 of the 5 bills, beer in 3.</div><div class="step">Predictive: of the bills with diapers, 3 of 4 also contain beer, so the rule Diapers gives Beer has confidence 0.75.</div><div class="step">Prescriptive: place beer near diapers and offer a bundle.</div><span class="ans">Each step uses the output of the one before it. Only the last step changes what the shop does.</span></div>
+<div class="mn"><b>Mnemonic</b> <b>Category, Number, Group, Basket</b>: classification predicts a category, regression predicts a number, clustering forms groups, association finds the items in a basket that go together.</div>
+<div class="note"><b>Common mistake:</b> calling clustering a classification. Classification needs labelled examples. Clustering works on unlabelled data and creates the groups itself.</div>
+<div class="recall"><b>Quick recall</b> Labels given: supervised (classification, regression). No labels: unsupervised (clustering, association). Four analytics: descriptive, diagnostic, predictive, prescriptive.</div>
+<a class="top" href="#top">↑ top</a></section>

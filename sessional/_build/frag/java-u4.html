@@ -1,0 +1,1206 @@
+<section class="unit" id="u4">
+<h2><span class="uno">Unit IV</span>I/O in Java</h2>
+<p class="unit-sub">Java I/O: streams and stream classes, the predefined streams, reading from and writing to the console, reading and writing files, and object serialization.</p>
+
+<section class="topic" id="u4-iobasics">
+<h3>4.1 I/O basics and streams</h3>
+<p class="hook">A Java program gets data from outside (keyboard, file, network) and sends data outside (screen, file, network). Each route is a stream, a pipe with data flowing one way. <span class="hg">(stream = nali, data ek hi direction me jata hai)</span></p>
+<div class="def"><b>Definition:</b> <mark>I/O</mark> (input and output) is the transfer of data between a program and an external source or destination. A <mark>stream</mark> is a sequence of data that flows from a source to a destination in one direction. Java provides the classes for it in the <mark>java.io</mark> package.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Source<small>keyboard, file, network</small></div>
+<div class="ar">input stream</div>
+<div class="n hi">Java program<small>reads, processes, writes</small></div>
+<div class="ar">output stream</div>
+<div class="n">Destination<small>screen, file, network</small></div>
+</div></div>
+<figcaption><b>Fig 4.1</b> · Input stream carries data into the program; output stream carries data out of it</figcaption>
+<p class="draw">✍ Draw it: three boxes in a row (Source, Java program, Destination) joined by two arrows. Write input stream on the left arrow and output stream on the right arrow.</p></figure>
+<ul>
+<li><mark>Input</mark> means data coming into the program. <mark>Output</mark> means data going out of the program to a device or a place.</li>
+<li>One stream works in one direction only. To read and write a file you need an input stream and an output stream.</li>
+<li>Typical sources and destinations: the keyboard, the monitor, a text or binary file, a network connection, another program.</li>
+<li>Java needs I/O for these jobs: accepting user input, displaying results, reading and creating files, storing application data, moving data between systems, and saving and restoring objects.</li>
+<li><mark>java.io</mark> holds the classes for file handling, byte streams, character streams, buffering, data I/O and object serialization. <mark>java.nio</mark> is the newer package with buffers, channels, paths and asynchronous I/O. This unit covers java.io.</li>
+</ul>
+<p>The working of a stream, step by step:</p>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">Source provides data</div>
+<div class="n">Java creates or uses a suitable stream</div>
+<div class="n hi">Data travels through the stream</div>
+<div class="n">Program reads or writes the data</div>
+<div class="n">close() releases the stream</div>
+<div class="n t">End</div>
+</div></div>
+<figcaption><b>Fig 4.2</b> · Life of one stream, from the source to close()</figcaption>
+<p class="draw">✍ Draw it: an oval Start, five boxes in a column, an oval End at the bottom. Arrows join them top to bottom.</p></figure>
+<div class="tw"><table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Source</td><td>Place the data comes from</td></tr>
+<tr><td>Destination</td><td>Place the data is sent to</td></tr>
+<tr><td>Buffer</td><td>Temporary memory that holds data while it moves</td></tr>
+<tr><td>EOF</td><td>End of file: no more data to read (read() returns -1)</td></tr>
+<tr><td>flush()</td><td>Forces buffered output to go to its destination now</td></tr>
+<tr><td>close()</td><td>Releases the resources the stream holds</td></tr>
+</table></div>
+<p><mark>Buffer</mark> is the key speed idea. A program that writes one character at a time to a disk is slow, so the stream collects the data in a buffer and sends it in larger blocks.</p>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Program<small>write() calls</small></div>
+<div class="ar">fills</div>
+<div class="n hi">Buffer<small>temporary memory</small></div>
+<div class="ar">flush() or close()</div>
+<div class="n">Destination<small>file or screen</small></div>
+</div></div>
+<figcaption><b>Fig 4.3</b> · A buffer collects small writes and sends them in one block</figcaption>
+<p class="draw">✍ Draw it: three boxes in a row, Program, Buffer (the middle box, highlighted), Destination. Label the two arrows.</p></figure>
+<div class="ex"><b>Example</b><div class="step">Copy a file: the source file is read through an input stream, and the copy is written through an output stream.</div><div class="step">Two streams are needed, one per direction.</div><span class="ans">One stream per direction, always.</span></div>
+<div class="mn"><b>Mnemonic</b> Input = Read (data comes in), Output = Write (data goes out). The program is always the middle box.</div>
+<div class="note"><b>Common mistake:</b> A stream is not a file. A file is one possible source or destination. The keyboard, the network and another program are sources too.</div>
+<div class="recall"><b>Quick recall</b> I/O moves data between a program and a source or destination. A stream carries it one way, through a buffer when needed, and must be closed. Input stream = in to the program, output stream = out of the program.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-streams">
+<h3>4.2 Types of streams and stream classes</h3>
+<p class="hook">Java has two families of streams: one for raw bytes and one for text characters. Pick the family by the kind of data, then pick the class by the job. <span class="hg">(binary = byte streams, text = character streams)</span></p>
+<div class="def"><b>Definition:</b> A <mark>byte stream</mark> handles data as 8-bit bytes and is used for binary data. A <mark>character stream</mark> handles data as 16-bit Unicode characters and is used for text. Byte streams are based on <mark>InputStream</mark> and <mark>OutputStream</mark>. Character streams are based on <mark>Reader</mark> and <mark>Writer</mark>.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Java I/O streams</span><ul>
+<li><span>Byte streams<br>8-bit, binary data</span><ul><li><span>InputStream</span></li><li><span>OutputStream</span></li></ul></li>
+<li><span>Character streams<br>16-bit, text data</span><ul><li><span>Reader</span></li><li><span>Writer</span></li></ul></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 4.4</b> · Two families of streams, each with an input base class and an output base class</figcaption>
+<p class="draw">✍ Draw it: one box on top, two boxes below (Byte streams, Character streams), two leaf boxes under each.</p></figure>
+<div class="tw"><table>
+<tr><th>Basis</th><th>Byte streams</th><th>Character streams</th></tr>
+<tr><td>Data unit</td><td>Byte (8 bits)</td><td>Character (16-bit Unicode)</td></tr>
+<tr><td>Base classes</td><td>InputStream, OutputStream</td><td>Reader, Writer</td></tr>
+<tr><td>Typical use</td><td>Images, audio, video, PDF, executables</td><td>Text documents</td></tr>
+<tr><td>Encoding</td><td>No character decoding at the stream level</td><td>Character encoding and decoding</td></tr>
+<tr><td>Examples</td><td>FileInputStream, FileOutputStream</td><td>FileReader, FileWriter</td></tr>
+<tr><td>Buffered versions</td><td>BufferedInputStream, BufferedOutputStream</td><td>BufferedReader, BufferedWriter</td></tr>
+</table></div>
+<p>The four abstract base classes and their main methods. Each concrete class you use extends one of these.</p>
+<div class="tw"><table>
+<tr><th>Method</th><th>InputStream (bytes)</th><th>OutputStream (bytes)</th><th>Reader (chars)</th><th>Writer (chars)</th></tr>
+<tr><td>read()</td><td>one byte, int, -1 at end</td><td>n/a</td><td>one char, int, -1 at end</td><td>n/a</td></tr>
+<tr><td>read(byte[]) / read(char[])</td><td>fills a byte array</td><td>n/a</td><td>fills a char array</td><td>n/a</td></tr>
+<tr><td>write(int)</td><td>n/a</td><td>writes one byte</td><td>n/a</td><td>writes one char</td></tr>
+<tr><td>write(byte[]) / write(char[]) / write(String)</td><td>n/a</td><td>writes a byte array</td><td>n/a</td><td>writes a char array or a String</td></tr>
+<tr><td>skip(long n)</td><td>skips n bytes</td><td>n/a</td><td>skips n chars</td><td>n/a</td></tr>
+<tr><td>available()</td><td>estimates readable bytes without blocking</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
+<tr><td>ready()</td><td>n/a</td><td>n/a</td><td>checks whether reading can go on</td><td>n/a</td></tr>
+<tr><td>append()</td><td>n/a</td><td>n/a</td><td>n/a</td><td>appends characters</td></tr>
+<tr><td>flush()</td><td>n/a</td><td>sends buffered bytes out</td><td>n/a</td><td>sends buffered chars out</td></tr>
+<tr><td>close()</td><td>closes</td><td>closes</td><td>closes</td><td>closes</td></tr>
+</table></div>
+<p>Class hierarchy, byte side. Fig 4.5 is the input side and Fig 4.6 the output side.</p>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">InputStream</span><ul>
+<li><span>FileInputStream</span></li>
+<li><span>FilterInputStream<br>base of the filter classes</span><ul><li><span>BufferedInputStream</span></li><li><span>DataInputStream</span></li></ul></li>
+<li><span>ByteArrayInputStream</span></li><li><span>ObjectInputStream</span></li><li><span>PipedInputStream</span></li><li><span>SequenceInputStream</span></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 4.5</b> · InputStream hierarchy</figcaption>
+<p class="draw">✍ Draw it: InputStream on top. Six children in one row. Under FilterInputStream (the second child) draw two boxes.</p></figure>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">OutputStream</span><ul>
+<li><span>FileOutputStream</span></li>
+<li><span>FilterOutputStream<br>base of the filter classes</span><ul><li><span>BufferedOutputStream</span></li><li><span>DataOutputStream</span></li><li><span>PrintStream</span></li></ul></li>
+<li><span>ByteArrayOutputStream</span></li><li><span>ObjectOutputStream</span></li><li><span>PipedOutputStream</span></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 4.6</b> · OutputStream hierarchy</figcaption>
+<p class="draw">✍ Draw it: OutputStream on top, five children, and three boxes under FilterOutputStream.</p></figure>
+<p>Class hierarchy, character side:</p>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Reader</span><ul>
+<li><span>BufferedReader<br>readLine()</span></li>
+<li><span>InputStreamReader<br>bytes to characters</span><ul><li><span>FileReader</span></li></ul></li>
+<li><span>CharArrayReader</span></li><li><span>StringReader</span></li><li><span>PipedReader</span></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 4.7</b> · Reader hierarchy</figcaption>
+<p class="draw">✍ Draw it: Reader on top, five children in a row, FileReader under InputStreamReader.</p></figure>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Writer</span><ul>
+<li><span>BufferedWriter</span></li>
+<li><span>OutputStreamWriter<br>characters to bytes</span><ul><li><span>FileWriter</span></li></ul></li>
+<li><span>CharArrayWriter</span></li><li><span>StringWriter</span></li><li><span>PrintWriter</span></li><li><span>PipedWriter</span></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 4.8</b> · Writer hierarchy</figcaption>
+<p class="draw">✍ Draw it: Writer on top, six children in a row, FileWriter under OutputStreamWriter.</p></figure>
+<p>Important concrete classes, one line each:</p>
+<ul>
+<li><mark>FileInputStream / FileOutputStream</mark>: read or write bytes of a file.</li>
+<li><mark>BufferedInputStream / BufferedOutputStream</mark>: the same bytes through an internal buffer, which is faster.</li>
+<li><mark>DataInputStream / DataOutputStream</mark>: read and write Java primitive types (int, float, double, boolean, char, long) in binary form.</li>
+<li><mark>ObjectInputStream / ObjectOutputStream</mark>: read and write whole objects (serialization, topic 4.8).</li>
+<li><mark>InputStreamReader</mark>: the bridge from bytes to characters. <mark>FileReader</mark> is a shortcut for reading a text file.</li>
+<li><mark>BufferedReader</mark>: reads text quickly and returns a whole line with readLine().</li>
+<li><mark>FileWriter</mark>: writes characters to a text file. <mark>BufferedWriter</mark> buffers it, and newLine() writes a line break.</li>
+<li><mark>PrintWriter</mark>: writes formatted text with print, println and printf.</li>
+<li><mark>StringReader / StringWriter</mark> and the ByteArray classes work in memory, with no file.</li>
+<li><mark>PrintStream</mark>: the type of System.out and System.err.</li>
+</ul>
+<p>Program: byte stream and character stream, both in memory, so no file is needed.</p>
+<pre class="code" data-file="ByteCharDemo.java"><code><span class="k">import</span> java.io.*;
+
+<span class="k">public</span> <span class="k">class</span> ByteCharDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) <span class="k">throws</span> IOException {
+        <span class="c">// Byte stream: reads 8-bit bytes</span>
+        ByteArrayInputStream bin = <span class="k">new</span> ByteArrayInputStream("Java".getBytes());
+        <span class="k">int</span> b;
+        System.out.print("Bytes: ");
+        <span class="k">while</span> ((b = bin.read()) != -1) {
+            System.out.print(b + " ");
+        }
+        System.out.println();
+        <span class="c">// Character stream: reads 16-bit chars</span>
+        StringReader sr = <span class="k">new</span> StringReader("Hi");
+        <span class="k">int</span> c;
+        System.out.print("Chars: ");
+        <span class="k">while</span> ((c = sr.read()) != -1) {
+            System.out.print((<span class="k">char</span>) c + " ");
+        }
+        System.out.println();
+    }
+}</code></pre>
+<pre class="out">Bytes: 74 97 118 97
+Chars: H i</pre>
+<div class="ex"><b>Example</b><div class="step">"Java".getBytes() gives the bytes 74, 97, 118, 97 (the ASCII codes of J, a, v, a).</div><div class="step">read() returns each byte as an int. The loop stops when it gets -1 (end of data).</div><span class="ans">Byte stream output: 74 97 118 97. Character stream output: H i.</span></div>
+<div class="mn"><b>Mnemonic</b> Names that end in <code>Stream</code> handle bytes. Names that end in <code>Reader</code> or <code>Writer</code> handle characters.</div>
+<div class="note"><b>Common mistake:</b> The class notes draw DataInputStream under BufferedInputStream, and DataOutputStream under BufferedOutputStream. That is wrong. The Data and Buffered classes are sibling subclasses of FilterInputStream and FilterOutputStream (Fig 4.5 and Fig 4.6).</div>
+<div class="note"><b>Common mistake:</b> read() returns an int, not a char. Cast it with (char) before printing it as a letter. Printing it without the cast shows the code, for example 65 for A.</div>
+<div class="recall"><b>Quick recall</b> Byte streams (InputStream, OutputStream) move 8-bit binary data. Character streams (Reader, Writer) move 16-bit text. Buffered classes add a buffer, Data classes handle primitive types, and InputStreamReader bridges bytes to characters.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-predef">
+<h3>4.3 The predefined streams</h3>
+<p class="hook">Every Java program starts with three streams already open. You never create them; you only use them. <span class="hg">(ready-made nali: keyboard se input, screen par output aur error)</span></p>
+<div class="def"><b>Definition:</b> The <mark>predefined streams</mark> are the three standard streams that the <mark>System</mark> class provides when a program starts: <mark>System.in</mark> (standard input), <mark>System.out</mark> (standard output) and <mark>System.err</mark> (standard error output).</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">System class</span><ul>
+<li><span>System.in<br>InputStream, keyboard</span></li>
+<li><span>System.out<br>PrintStream, normal output</span></li>
+<li><span>System.err<br>PrintStream, error output</span></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 4.9</b> · The three predefined streams, all fields of the System class</figcaption>
+<p class="draw">✍ Draw it: one box System class on top, three boxes below it, each with its stream name and type.</p></figure>
+<div class="tw"><table>
+<tr><th>Stream</th><th>Type</th><th>Default device</th><th>Used for</th><th>One-line example</th></tr>
+<tr><td>System.in</td><td>InputStream</td><td>Keyboard</td><td>Reading input</td><td><code>int c = System.in.read();</code></td></tr>
+<tr><td>System.out</td><td>PrintStream</td><td>Console (screen)</td><td>Normal output</td><td><code>System.out.println("Hi");</code></td></tr>
+<tr><td>System.err</td><td>PrintStream</td><td>Console (error output)</td><td>Error and warning messages</td><td><code>System.err.println("Error");</code></td></tr>
+</table></div>
+<div class="tw"><table>
+<tr><th>Basis</th><th>System.out</th><th>System.err</th></tr>
+<tr><td>Stream</td><td>Standard output</td><td>Standard error output</td></tr>
+<tr><td>Used for</td><td>Normal output and information</td><td>Warnings and error messages</td></tr>
+<tr><td>Object of</td><td>PrintStream</td><td>PrintStream</td></tr>
+<tr><td>Redirection</td><td>Can be redirected</td><td>Can be redirected, on its own</td></tr>
+</table></div>
+<ul>
+<li><mark>System</mark> is in java.lang, so no import is needed to write System.out or System.err.</li>
+<li><mark>System.in</mark> is connected to the keyboard by default. Its methods read bytes, so for text input you wrap it (see topic 4.4).</li>
+<li><mark>System.out</mark> and <mark>System.err</mark> both print to the screen by default, but they are separate streams. Error messages sent to System.err can be redirected on their own, while normal output keeps going to the screen.</li>
+<li>In this JDK the object behind System.in is a <code>java.io.BufferedInputStream</code>. The static type is InputStream, which is the type the class notes use. The program below prints the runtime class.</li>
+</ul>
+<p>Program: the three streams, with the error line printed last.</p>
+<pre class="code" data-file="PredefinedDemo.java"><code><span class="k">public</span> <span class="k">class</span> PredefinedDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        <span class="c">// the class of each predefined stream object</span>
+        System.out.println("System.in is an object of " + System.in.getClass().getName());
+        System.out.println("System.out is an object of " + System.out.getClass().getName());
+        <span class="c">// error output goes to System.err</span>
+        System.err.println("This line goes to System.err");
+    }
+}</code></pre>
+<pre class="out">System.in is an object of java.io.BufferedInputStream
+System.out is an object of java.io.PrintStream
+This line goes to System.err</pre>
+<div class="mn"><b>Mnemonic</b> I, O, E: In is the keyboard, Out is the screen, Error is the error output.</div>
+<div class="note"><b>Common mistake:</b> System.in is an input stream, so it has read() methods that return bytes. It has no nextLine() or readLine(). Those come from the wrapper classes (BufferedReader, Scanner) built on top of it.</div>
+<div class="recall"><b>Quick recall</b> System.in (InputStream, keyboard), System.out (PrintStream, screen), System.err (PrintStream, error output). All three open automatically, and System is in java.lang.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-console">
+<h3>4.4 Reading from and writing to the console</h3>
+<p class="hook">Keyboard input in Java comes in four sizes: one byte, one line, one token, or one password. Pick the tool by what you want back. <span class="hg">(byte, line, token, password)</span></p>
+<div class="def"><b>Definition:</b> <mark>Console input</mark> is reading data typed at the keyboard. The ways are <mark>System.in.read()</mark> (one byte), a <mark>BufferedReader</mark> around System.in (whole lines), a <mark>Scanner</mark> (typed tokens and lines, from java.util) and a <mark>Console</mark> (java.io, mainly for passwords). <mark>Console output</mark> uses System.out with print, println and printf.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Reading from the keyboard</span><ul>
+<li><span>System.in.read()<br>one byte</span></li>
+<li><span>BufferedReader<br>readLine(), one line</span></li>
+<li><span>Scanner<br>next, nextInt, nextLine</span></li>
+<li><span>Console<br>readLine, readPassword</span></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 4.10</b> · Four ways to read keyboard input, each returns a different amount of data</figcaption>
+<p class="draw">✍ Draw it: one root box, four leaf boxes under it. Write the method and the amount it reads in each leaf.</p></figure>
+
+<h4>(a) System.in.read(): one byte at a time</h4>
+<ul>
+<li>It returns an <mark>int</mark> holding the byte value. Cast it with <code>(char)</code> to see the letter.</li>
+<li>It returns -1 at end of input.</li>
+<li>It reads one byte per call, so it is not practical for whole words. It throws IOException, so the method needs <code>throws IOException</code> or a try block.</li>
+</ul>
+<p>Input typed: A</p>
+<pre class="code" data-file="ConsoleReadByte.java" data-stdin="A"><code><span class="k">import</span> java.io.*;
+
+<span class="k">public</span> <span class="k">class</span> ConsoleReadByte {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) <span class="k">throws</span> IOException {
+        System.out.println("Enter a character:");
+        <span class="k">int</span> ch = System.in.read();          <span class="c">// reads ONE byte, returns int</span>
+        System.out.println("Character: " + (<span class="k">char</span>) ch);
+    }
+}</code></pre>
+<pre class="out">Enter a character:
+Character: A</pre>
+
+<h4>(b) BufferedReader with InputStreamReader: whole lines</h4>
+<ul>
+<li><mark>InputStreamReader</mark> converts the bytes of System.in into characters.</li>
+<li><mark>BufferedReader</mark> wraps it, buffers the data and gives <mark>readLine()</mark>, which returns one whole line as a String. It returns null at end of input.</li>
+<li>readLine() always returns a String. For a number, convert it with <code>Integer.parseInt()</code>.</li>
+<li>readLine() throws IOException.</li>
+</ul>
+<p>Input typed: Amit, then 20</p>
+<pre class="code" data-file="ConsoleBufferedReader.java" data-stdin="Amit|20"><code><span class="k">import</span> java.io.*;
+
+<span class="k">public</span> <span class="k">class</span> ConsoleBufferedReader {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) <span class="k">throws</span> IOException {
+        BufferedReader br = <span class="k">new</span> BufferedReader(<span class="k">new</span> InputStreamReader(System.in));
+        System.out.println("Enter your name:");
+        String name = br.readLine();                 <span class="c">// whole line as String</span>
+        System.out.println("Enter your age:");
+        <span class="k">int</span> age = Integer.parseInt(br.readLine());   <span class="c">// String to int</span>
+        System.out.println("Welcome " + name + ", next year you will be " + (age + 1));
+    }
+}</code></pre>
+<pre class="out">Enter your name:
+Enter your age:
+Welcome Amit, next year you will be 21</pre>
+
+<h4>(c) Scanner: tokens and lines</h4>
+<ul>
+<li>Import it with <code>import java.util.Scanner;</code>. Scanner(System.in) throws no checked exception. Scanner(File), used for files, throws FileNotFoundException, which is checked.</li>
+<li><mark>next()</mark> reads one token, up to the next space. <mark>nextLine()</mark> reads the rest of the current line, spaces included, and can return an empty string.</li>
+<li><mark>nextInt()</mark>, nextFloat(), nextDouble(), nextBoolean() and nextLong() read one typed value.</li>
+<li>After nextInt() the Enter key (newline) is still in the input. A nextLine() call then reads that empty newline. Fix: call nextLine() once more to eat it (Fig 4.11).</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">User types 20, then Enter</div>
+<div class="n">nextInt() reads 20 and stops before the newline</div>
+<div class="n hi">The newline stays in the input</div>
+<div class="n">Extra nextLine() reads the empty rest of that line</div>
+<div class="n">Next nextLine() reads New Delhi</div>
+<div class="n t">Done</div>
+</div></div>
+<figcaption><b>Fig 4.11</b> · Why the first nextLine() after nextInt() returns an empty string</figcaption>
+<p class="draw">✍ Draw it: two ovals (start and end), four boxes in a column between them, the second box highlighted.</p></figure>
+<p>Input typed: Amit Kumar, then 20, then New Delhi</p>
+<pre class="code" data-file="ConsoleScannerDemo.java" data-stdin="Amit Kumar|20|New Delhi"><code><span class="k">import</span> java.util.Scanner;
+
+<span class="k">public</span> <span class="k">class</span> ConsoleScannerDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        Scanner sc = <span class="k">new</span> Scanner(System.in);
+        String first = sc.next();            <span class="c">// one token: "Amit"</span>
+        String rest = sc.nextLine();         <span class="c">// rest of the same line: " Kumar"</span>
+        System.out.println("next(): [" + first + "]");
+        System.out.println("rest of line: [" + rest + "]");
+        <span class="k">int</span> age = sc.nextInt();              <span class="c">// leaves the newline behind</span>
+        sc.nextLine();                       <span class="c">// eat the leftover newline</span>
+        String city = sc.nextLine();         <span class="c">// whole line</span>
+        System.out.println("age: " + age + ", city: " + city);
+        sc.close();
+    }
+}</code></pre>
+<pre class="out">next(): [Amit]
+rest of line: [ Kumar]
+age: 20, city: New Delhi</pre>
+<div class="tw"><table>
+<tr><th>Method</th><th>Reads</th><th>Returns</th></tr>
+<tr><td>next()</td><td>one token (up to whitespace)</td><td>String</td></tr>
+<tr><td>nextLine()</td><td>rest of the line, spaces included</td><td>String</td></tr>
+<tr><td>nextInt()</td><td>one integer token</td><td>int</td></tr>
+<tr><td>nextFloat() / nextDouble()</td><td>one decimal token</td><td>float / double</td></tr>
+<tr><td>nextBoolean() / nextLong()</td><td>one boolean / long token</td><td>boolean / long</td></tr>
+</table></div>
+<div class="note"><b>Common mistake:</b> Without the extra nextLine() in the program above, the output is <code>age: 20, city: </code> with an empty city. The newline after 20 was read as the city.</div>
+
+<h4>(d) Console: passwords and prompts</h4>
+<ul>
+<li><mark>System.console()</mark> returns a Console object, or null when the program is not attached to an interactive terminal. For example, it is null when input and output are redirected (as in the output below), and it can be null inside some IDEs (the class notes mention this).</li>
+<li><mark>readLine(prompt)</mark> shows the prompt and returns a String.</li>
+<li><mark>readPassword(prompt)</mark> returns a char[] and does not show the typed characters. A char[] can be overwritten after use. A String stays in memory until the garbage collector removes it.</li>
+<li>Always check for null before using the Console.</li>
+</ul>
+<pre class="code" data-file="ConsoleFallbackDemo.java"><code><span class="k">import</span> java.io.Console;
+
+<span class="k">public</span> <span class="k">class</span> ConsoleFallbackDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        Console con = System.console();
+        <span class="k">if</span> (con == <span class="k">null</span>) {
+            System.out.println("Console is not available (not a terminal)");
+            <span class="k">return</span>;
+        }
+        String name = con.readLine("Enter name: ");
+        <span class="k">char</span>[] pass = con.readPassword("Enter password: ");
+        con.printf("Welcome %s, password has %d characters%n", name, pass.length);
+    }
+}</code></pre>
+<pre class="out">Console is not available (not a terminal)</pre>
+<p>The output above is the fallback that runs when System.console() is null. In a real terminal, the program shows Enter name:, reads the name, then reads the password without showing it, and prints the welcome line.</p>
+
+<h4>(e) Which input method to use</h4>
+<div class="tw"><table>
+<tr><th>Method</th><th>Package</th><th>Reads</th><th>Checked exception</th><th>Typical use</th></tr>
+<tr><td>System.in.read()</td><td>java.io</td><td>one byte</td><td>IOException</td><td>single characters</td></tr>
+<tr><td>BufferedReader.readLine()</td><td>java.io</td><td>one line</td><td>IOException</td><td>text lines, long input</td></tr>
+<tr><td>Scanner</td><td>java.util</td><td>tokens and lines</td><td>none for Scanner(System.in); Scanner(File) throws FileNotFoundException</td><td>numbers and words</td></tr>
+<tr><td>Console</td><td>java.io</td><td>one line or password</td><td>none</td><td>passwords, real terminal only</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> Byte, Line, Token, Password: System.in.read() gets a byte, BufferedReader gets a line, Scanner gets a token, Console gets a password.</div>
+
+<h4>(f) Console output: print, println and printf</h4>
+<ul>
+<li><mark>print()</mark> writes the value and leaves the cursor on the same line.</li>
+<li><mark>println()</mark> writes the value and moves to the next line.</li>
+<li><mark>printf()</mark> writes formatted text. It adds a newline only if the format has %n.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Basis</th><th>print()</th><th>println()</th><th>printf()</th></tr>
+<tr><td>Purpose</td><td>Displays output</td><td>Displays output</td><td>Displays formatted output</td></tr>
+<tr><td>Newline</td><td>Does not add a newline</td><td>Adds a newline</td><td>Newline only when %n is given</td></tr>
+<tr><td>Use</td><td>Simple output on one line</td><td>Line-based output</td><td>Formatting values with specifiers</td></tr>
+</table></div>
+<div class="tw"><table>
+<tr><th>Specifier</th><th>Meaning</th><th>Example</th></tr>
+<tr><td>%d</td><td>integer</td><td>%d with 20 gives 20</td></tr>
+<tr><td>%f</td><td>floating-point, 6 digits after the point by default</td><td>%.2f with 85.567 gives 85.57</td></tr>
+<tr><td>%s</td><td>String</td><td>%s with Rahul gives Rahul</td></tr>
+<tr><td>%c</td><td>character</td><td>%c with 'A' gives A</td></tr>
+<tr><td>%b</td><td>boolean</td><td>%b with true gives true</td></tr>
+<tr><td>%x</td><td>hexadecimal integer</td><td>%x with 255 gives ff</td></tr>
+<tr><td>%n</td><td>line separator for the platform</td><td>ends the line</td></tr>
+</table></div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">%<small>starts every specifier</small></div>
+<div class="n">.2<small>precision: 2 digits after point</small></div>
+<div class="n hi">f<small>conversion: floating point</small></div>
+</div></div>
+<figcaption><b>Fig 4.12</b> · Anatomy of the format specifier %.2f</figcaption>
+<p class="draw">✍ Draw it: three boxes in a row, labelled %, .2 and f, each with one line under it.</p></figure>
+<pre class="code" data-file="PrintfDemo.java"><code><span class="k">public</span> <span class="k">class</span> PrintfDemo {
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> main(String[] args) {
+        String name = "Rahul";
+        <span class="k">int</span> age = 20;
+        <span class="k">double</span> marks = 85.567;
+        System.out.print("Hello ");            <span class="c">// no newline</span>
+        System.out.print("Java");
+        System.out.println();                  <span class="c">// ends the line</span>
+        System.out.println("Hello again");
+        System.out.printf("Name: %s%nAge: %d%nMarks: %.2f%n", name, age, marks);
+        System.out.printf("Char: %c, Bool: %b, Hex of 255: %x%n", 'A', <span class="k">true</span>, 255);
+    }
+}</code></pre>
+<pre class="out">Hello Java
+Hello again
+Name: Rahul
+Age: 20
+Marks: 85.57
+Char: A, Bool: true, Hex of 255: ff</pre>
+<div class="ex"><b>Example</b><div class="step">Value 85.567 with %.2f: keep two digits after the point, 85.56.</div><div class="step">The third digit is 7, which is 5 or more, so round up.</div><span class="ans">Output 85.57.</span></div>
+<div class="note"><b>Common mistake:</b> printf("%d", 85.5) compiles but fails at run time with IllegalFormatConversionException (d != java.lang.Double). Use %f or %.2f for a double, and %d only for an integer.</div>
+<div class="recall"><b>Quick recall</b> Keyboard: System.in.read() gives one byte, BufferedReader.readLine() one line, Scanner next and nextInt tokens (add nextLine() after nextInt()), Console a password. Output: print no newline, println newline, printf formatted with %n for a newline.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-file">
+<h3>4.5 The File class</h3>
+<p class="hook">A File object is only a path name. Making the object does not make a file on disk. <span class="hg">(object = naam ka tag, file = disk par asli cheez)</span></p>
+<div class="def"><b>Definition:</b> The <mark>File</mark> class (package <code>java.io</code>) represents a file or a directory path. It gives information about that path and can create or delete the entry. It does not read or write the data inside the file; the stream classes do that.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">new File("notes.txt")<small>object in memory only</small></div><div class="ar">createNewFile()</div><div class="n hi">notes.txt<small>file on disk</small></div>
+</div></div><figcaption><b>Fig 4.13</b> · A File object is a path; the file appears on disk only when createNewFile() or an output stream creates it</figcaption><p class="draw">✍ Draw it: three boxes in a row, the first labelled "object in memory only", an arrow labelled createNewFile(), then the box "notes.txt on disk".</p></figure>
+<ul>
+<li><mark>Constructors</mark>: <code>File(String pathname)</code>, <code>File(String parent, String child)</code> and <code>File(File parent, String child)</code>. The path can be relative (<code>notes.txt</code>, taken from the folder where the program runs) or absolute (a full path from the root).</li>
+<li><mark>Creating the object creates nothing</mark>. <code>exists()</code> is false for a new object whose file was never made.</li>
+<li><mark>createNewFile()</mark> makes an empty file and returns <code>true</code>. If the file is already there it returns <code>false</code> and changes nothing, so it never overwrites data.</li>
+<li>Most methods return a <mark>boolean</mark> (true or false). <code>length()</code> returns a <code>long</code>, the size in bytes; it gives 0 for an empty or missing file.</li>
+<li><code>delete()</code> removes a file or an <mark>empty</mark> directory. A folder that still holds files cannot be deleted; <code>delete()</code> returns false.</li>
+<li><code>list()</code> returns a <code>String[]</code> with the names inside a directory. For a plain file it returns <code>null</code>.</li>
+<li><code>createNewFile()</code> throws the checked <code>IOException</code>, so the method using it must declare <code>throws IOException</code> or catch it.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="boxes c3">
+<div class="b hi"><b>Checks (true or false)</b>exists(), canRead(), canWrite(), isFile(), isDirectory()</div>
+<div class="b"><b>Information</b>getName(), getPath(), getAbsolutePath(), length(), list()</div>
+<div class="b"><b>Change the disk</b>createNewFile(), mkdir(), delete()</div>
+</div></div><figcaption><b>Fig 4.14</b> · The File methods grouped by what they do</figcaption><p class="draw">✍ Draw it: three side-by-side boxes with the titles Checks, Information, Change the disk; list the method names under each.</p></figure>
+<div class="tw"><table>
+<tr><th>Method</th><th>Returns</th><th>What it tells or does</th></tr>
+<tr><td><code>exists()</code></td><td>boolean</td><td>true if the file or directory exists</td></tr>
+<tr><td><code>canRead()</code></td><td>boolean</td><td>true if the program may read it</td></tr>
+<tr><td><code>canWrite()</code></td><td>boolean</td><td>true if the program may write to it</td></tr>
+<tr><td><code>isFile()</code></td><td>boolean</td><td>true for a normal file</td></tr>
+<tr><td><code>isDirectory()</code></td><td>boolean</td><td>true for a folder</td></tr>
+<tr><td><code>getName()</code></td><td>String</td><td>Name only, e.g. <code>notes.txt</code></td></tr>
+<tr><td><code>getPath()</code></td><td>String</td><td>Path as it was given to the constructor</td></tr>
+<tr><td><code>getAbsolutePath()</code></td><td>String</td><td>Full path from the root of the disk</td></tr>
+<tr><td><code>length()</code></td><td>long</td><td>Size in bytes; 0 if the file is missing or empty</td></tr>
+<tr><td><code>createNewFile()</code></td><td>boolean</td><td>Creates an empty file; false if it already exists</td></tr>
+<tr><td><code>mkdir()</code></td><td>boolean</td><td>Creates one directory</td></tr>
+<tr><td><code>delete()</code></td><td>boolean</td><td>Deletes a file or an empty directory</td></tr>
+<tr><td><code>list()</code></td><td>String[]</td><td>Names inside a directory; null if it is not a directory</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> <b>Every Reader Writes Files Daily</b>: exists(), canRead(), canWrite(), isFile(), isDirectory(), the five yes/no checks in that order.</div>
+<div class="tw"><table>
+<tr><th>File class</th><th>Stream classes (next topics)</th></tr>
+<tr><td>Path, name, size, permissions, create or delete the entry</td><td>Move the data: read bytes or characters in and out</td></tr>
+<tr><td>Works on the file as a whole</td><td>Works on the contents, one byte or character at a time</td></tr>
+<tr><td>Does not need the file to be open</td><td>The file must be opened (a stream object is created)</td></tr>
+</table></div>
+<p>Program 1: create, check and delete one file.</p>
+<pre class="code" data-file="FileMethodsDemo.java"><code><span class="c">// ready to run: needs no input and creates notes.txt itself</span>
+import java.io.*;
+
+public class FileMethodsDemo {
+    public static void main(String[] args) throws IOException {
+        File f = new File("notes.txt");           <span class="c">// only the object, no file yet</span>
+        System.out.println("Exists before: " + f.exists());
+        System.out.println("Created: " + f.createNewFile());
+        System.out.println("Created again: " + f.createNewFile());
+        System.out.println("Name: " + f.getName());
+        System.out.println("Is file: " + f.isFile());
+        System.out.println("Is directory: " + f.isDirectory());
+        System.out.println("Length: " + f.length() + " bytes");
+        System.out.println("Can read: " + f.canRead());
+        System.out.println("Can write: " + f.canWrite());
+        System.out.println("Deleted: " + f.delete());
+        System.out.println("Exists after: " + f.exists());
+    }
+}</code></pre>
+<pre class="out">Exists before: false
+Created: true
+Created again: false
+Name: notes.txt
+Is file: true
+Is directory: false
+Length: 0 bytes
+Can read: true
+Can write: true
+Deleted: true
+Exists after: false</pre>
+<div class="ex"><b>Example</b>
+<div class="step">Line 1 is false because the object was made but no file exists yet.</div>
+<div class="step">Line 3 is false because createNewFile() finds notes.txt already there and does nothing.</div>
+<div class="step">The length is 0 because the file was created empty and nothing was written.</div>
+<span class="ans">A File object describes a path; the disk changes only when a method such as createNewFile() or delete() runs.</span></div>
+<p>Program 2: a folder with one file. The file is listed, then removed before the folder, because a folder must be empty to be deleted.</p>
+<pre class="code" data-file="DirListDemo.java"><code><span class="c">// ready to run: creates the folder mydir and removes it again</span>
+import java.io.*;
+
+public class DirListDemo {
+    public static void main(String[] args) throws IOException {
+        File dir = new File("mydir");
+        System.out.println("Made folder: " + dir.mkdir());
+        System.out.println("Is directory: " + dir.isDirectory());
+        File f = new File(dir, "one.txt");          <span class="c">// path = mydir/one.txt</span>
+        f.createNewFile();
+        String[] names = dir.list();                <span class="c">// names inside the folder</span>
+        System.out.println("Entries: " + names.length);
+        for (String n : names) {
+            System.out.println("  " + n);
+        }
+        System.out.println("Delete folder while not empty: " + dir.delete());
+        System.out.println("Delete file: " + f.delete());
+        System.out.println("Delete folder: " + dir.delete());
+    }
+}</code></pre>
+<pre class="out">Made folder: true
+Is directory: true
+Entries: 1
+  one.txt
+Delete folder while not empty: false
+Delete file: true
+Delete folder: true</pre>
+<div class="note"><b>Common mistake:</b> thinking <code>new File("data.txt")</code> creates data.txt, or that <code>delete()</code> throws an error for a folder that is not empty. The object is only a path, and a failed delete returns false without an exception.</div>
+<div class="recall"><b>Quick recall</b> File = path plus file-system information (exists, length, list, delete). Creating the object creates nothing; createNewFile() makes an empty file; the data itself is read and written by streams.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-bytefile">
+<h3>4.6 Reading and writing files with byte streams</h3>
+<p class="hook">A byte stream moves the file one byte at a time, so the same code works for text, images or a PDF. <span class="hg">(byte = 8 bits, file ka kachcha data)</span></p>
+<div class="def"><b>Definition:</b> A <mark>byte stream</mark> reads or writes data as 8-bit bytes. For files the classes are <code>FileInputStream</code> (input) and <code>FileOutputStream</code> (output). The data streams <code>DataInputStream</code> and <code>DataOutputStream</code> add typed reading and writing of <code>int</code>, <code>double</code>, <code>boolean</code> and <code>String</code>.</div>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">Open FileOutputStream("name")<small>creates the file, or overwrites it</small></div>
+<div class="n hi">write(byte) or write(byte[])</div>
+<div class="n">close()</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.15</b> · Writing with a byte stream: open, write the bytes, close</figcaption><p class="draw">✍ Draw it: vertical flowchart, oval Start at the top, three boxes (Open, write, close), oval Stop at the bottom; shade the write box.</p></figure>
+<ul>
+<li><mark>FileOutputStream("name")</mark> creates the file, or overwrites it if it exists. <code>FileOutputStream("name", true)</code> appends instead.</li>
+<li><mark>write(int b)</mark> writes one byte. Only the low 8 bits of the int are used, so <code>write(65)</code> writes the byte of 'A'.</li>
+<li><mark>write(byte[] b)</mark> writes the whole array; <code>write(byte[] b, int off, int len)</code> writes <code>len</code> bytes from position <code>off</code>.</li>
+<li>A String must be turned into bytes first: <code>"text".getBytes()</code> returns a <code>byte[]</code>.</li>
+<li><mark>FileInputStream("name")</mark> opens a file for reading. A missing file throws <code>FileNotFoundException</code>, a subclass of <code>IOException</code>.</li>
+<li><mark>read()</mark> returns the next byte as an int from 0 to 255, and <mark>-1</mark> at the end of the file. The value -1 is outside 0 to 255, so it can never be real data.</li>
+<li><code>read(byte[] b)</code> fills the array and returns how many bytes it read, or -1 at the end.</li>
+<li><code>close()</code> releases the file. FileOutputStream does not buffer, so <code>flush()</code> does nothing useful on it; flush() matters for buffered streams such as BufferedOutputStream.</li>
+</ul>
+<figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 560 380" width="560">
+<rect class="hi" x="150" y="20" width="180" height="36" rx="18"/><text x="240" y="43">Start</text>
+<rect x="140" y="70" width="200" height="40" rx="4"/><text x="240" y="95">Open FileInputStream</text>
+<rect class="hi" x="140" y="120" width="200" height="40" rx="4"/><text x="240" y="145">ch = read()</text>
+<polygon points="240,170 330,200 240,230 150,200"/><text x="240" y="205">ch == -1 ?</text>
+<rect x="380" y="180" width="160" height="40" rx="4"/><text x="460" y="205">print (char) ch</text>
+<rect x="140" y="270" width="200" height="40" rx="4"/><text x="240" y="295">close()</text>
+<rect class="hi" x="150" y="330" width="180" height="36" rx="18"/><text x="240" y="353">Stop</text>
+<path class="arr" d="M240 56 V70"/>
+<path class="arr" d="M240 110 V120"/>
+<path class="arr" d="M240 160 V170"/>
+<path class="arr" d="M330 200 H380"/><text class="s" x="355" y="192">no</text>
+<path class="arr" d="M460 180 V140 H340"/>
+<path class="arr" d="M240 230 V270"/><text class="l" x="252" y="256">yes</text>
+<path class="arr" d="M240 310 V330"/>
+</svg></div><figcaption><b>Fig 4.16</b> · Reading loop: read() gives one byte per call; if the value is not -1, print it and read again; at -1 close the stream</figcaption><p class="draw">✍ Draw it: a column of Start, Open, read, a diamond for the -1 test, close and Stop; a box print (char) ch to the right of the diamond with a no arrow, and a loop arrow from it back up to the read box.</p></figure>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">source.txt<small>existing file</small></div><div class="n">FileInputStream<small>read(buffer)</small></div><div class="n hi">byte[1024] buffer</div><div class="n">FileOutputStream<small>write(buffer, 0, n)</small></div><div class="n">copy.txt<small>new file</small></div>
+</div></div><figcaption><b>Fig 4.17</b> · File copy: bytes flow from the source through a buffer array into the copy</figcaption><p class="draw">✍ Draw it: five boxes in a row, left to right, with arrows; mark the middle box as the buffer.</p></figure>
+<p>Program 1: write "Hi" and then one byte with <code>write(65)</code>, read the bytes back and show each value.</p>
+<pre class="code" data-file="ByteWriteReadDemo.java"><code><span class="c">// ready to run: creates bytes.txt itself, no input</span>
+import java.io.*;
+
+public class ByteWriteReadDemo {
+    public static void main(String[] args) throws IOException {
+        FileOutputStream fout = new FileOutputStream("bytes.txt");
+        fout.write("Hi".getBytes());          <span class="c">// 2 bytes: 72 and 105</span>
+        fout.write(65);                       <span class="c">// 1 byte: 65 is 'A'</span>
+        fout.close();
+
+        FileInputStream fin = new FileInputStream("bytes.txt");
+        int ch;
+        while ((ch = fin.read()) != -1) {     <span class="c">// -1 means end of file</span>
+            System.out.println((char) ch + " = " + ch);
+        }
+        fin.close();
+    }
+}</code></pre>
+<pre class="out">H = 72
+i = 105
+A = 65</pre>
+<figure class="fig"><div class="canvas"><div class="stack">
+<div class="l hi"><b>Program data</b><small>int, double, boolean, String</small></div>
+<div class="l"><b>DataOutputStream / DataInputStream</b><small>writeInt(), writeDouble(), writeBoolean(), writeUTF()</small></div>
+<div class="l"><b>FileOutputStream / FileInputStream</b><small>raw bytes, one at a time or as an array</small></div>
+<div class="l hi"><b>File on disk</b><small>binary bytes, not readable as plain text</small></div>
+</div></div><figcaption><b>Fig 4.18</b> · A data stream wraps a byte stream and turns typed values into bytes</figcaption><p class="draw">✍ Draw it: four stacked bars from top to bottom: Program data, DataOutputStream / DataInputStream, FileOutputStream / FileInputStream, File on disk.</p></figure>
+<p>Program 2: copy a file. The program creates the source file first, then copies it in blocks of up to 1024 bytes.</p>
+<pre class="code" data-file="ByteCopyDemo.java"><code><span class="c">// ready to run: creates source.txt itself, then copies it</span>
+import java.io.*;
+
+public class ByteCopyDemo {
+    public static void main(String[] args) throws IOException {
+        FileOutputStream out = new FileOutputStream("source.txt");
+        out.write("Byte streams copy any file.".getBytes());
+        out.close();
+
+        FileInputStream in = new FileInputStream("source.txt");
+        FileOutputStream copy = new FileOutputStream("copy.txt");
+        byte[] buffer = new byte[1024];
+        int n;
+        int total = 0;
+        while ((n = in.read(buffer)) != -1) {  <span class="c">// n = bytes actually read</span>
+            copy.write(buffer, 0, n);          <span class="c">// write only those n bytes</span>
+            total += n;
+        }
+        in.close();
+        copy.close();
+        System.out.println("Bytes copied: " + total);
+        System.out.println("Copy size: " + new File("copy.txt").length() + " bytes");
+    }
+}</code></pre>
+<pre class="out">Bytes copied: 27
+Copy size: 27 bytes</pre>
+<p>Program 3: a data stream writes an int, a double, a boolean and a String. The program reads them back in the same order.</p>
+<pre class="code" data-file="DataStreamDemo.java"><code><span class="c">// ready to run: creates data.bin itself, no input</span>
+import java.io.*;
+
+public class DataStreamDemo {
+    public static void main(String[] args) throws IOException {
+        DataOutputStream dout = new DataOutputStream(new FileOutputStream("data.bin"));
+        dout.writeInt(101);                    <span class="c">// 4 bytes</span>
+        dout.writeDouble(90.5);                <span class="c">// 8 bytes</span>
+        dout.writeBoolean(true);               <span class="c">// 1 byte</span>
+        dout.writeUTF("Rahul");                <span class="c">// 2-byte length + 5 bytes of text</span>
+        dout.close();
+
+        DataInputStream din = new DataInputStream(new FileInputStream("data.bin"));
+        int roll = din.readInt();              <span class="c">// same order as written</span>
+        double marks = din.readDouble();
+        boolean passed = din.readBoolean();
+        String name = din.readUTF();
+        din.close();
+        System.out.println("Roll: " + roll);
+        System.out.println("Marks: " + marks);
+        System.out.println("Passed: " + passed);
+        System.out.println("Name: " + name);
+        System.out.println("File size: " + new File("data.bin").length() + " bytes");
+    }
+}</code></pre>
+<pre class="out">Roll: 101
+Marks: 90.5
+Passed: true
+Name: Rahul
+File size: 20 bytes</pre>
+<div class="tw"><table>
+<tr><th>Method (output)</th><th>Bytes written</th><th>Matching read method</th></tr>
+<tr><td><code>writeInt()</code></td><td>4</td><td><code>readInt()</code></td></tr>
+<tr><td><code>writeDouble()</code></td><td>8</td><td><code>readDouble()</code></td></tr>
+<tr><td><code>writeBoolean()</code></td><td>1</td><td><code>readBoolean()</code></td></tr>
+<tr><td><code>writeUTF()</code></td><td>2 (length) + number of bytes of the text</td><td><code>readUTF()</code></td></tr>
+<tr><td>FileOutputStream <code>write(int)</code></td><td>1 (only the low 8 bits)</td><td>FileInputStream <code>read()</code></td></tr>
+</table></div>
+<div class="ex"><b>Example</b>
+<div class="step">Size of data.bin in Program 3: int 4 + double 8 + boolean 1 + writeUTF "Rahul" (2 + 5) = 4 + 8 + 1 + 7.</div>
+<div class="step">Total = 20 bytes.</div>
+<span class="ans">The file is 20 bytes long, and the program prints "File size: 20 bytes".</span></div>
+<div class="mn"><b>Mnemonic</b> <b>Four, Eight, One</b>: writeInt takes 4 bytes, writeDouble takes 8 bytes, writeBoolean takes 1 byte.</div>
+<div class="note"><b>Common mistake:</b> writing <code>byte b = (byte) fin.read();</code>. A real byte value of 255 becomes -1 after the cast, so the loop stops early. Keep the result in an <code>int</code>, as the program does.</div>
+<div class="note"><b>Common mistake:</b> reading data types in a different order from the writing order (for example readDouble before readInt). The values come out wrong, or an EOFException is thrown.</div>
+<div class="recall"><b>Quick recall</b> FileOutputStream.write sends bytes; FileInputStream.read returns 0 to 255 per call and -1 at end of file. DataOutputStream writes int (4), double (8), boolean (1), UTF (2 + length); read them back in the same order.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-charfile">
+<h3>4.7 Reading and writing files with character streams</h3>
+<p class="hook">A character stream takes text as characters, so a String goes straight into the file with no byte conversion. <span class="hg">(character = ek akshar, Reader = padhne wala, Writer = likhne wala)</span></p>
+<div class="def"><b>Definition:</b> A <mark>character stream</mark> reads or writes 16-bit Unicode characters. The abstract classes are <code>Reader</code> (input) and <code>Writer</code> (output), and they work in characters. The bytes of a file are turned into characters, and back, by the bridge classes <code>InputStreamReader</code> and <code>OutputStreamWriter</code>. <code>FileReader</code> and <code>FileWriter</code> use these bridge classes inside, with the platform's default encoding. The file classes are <code>FileReader</code> and <code>FileWriter</code>; <code>BufferedReader</code>, <code>BufferedWriter</code> and <code>PrintWriter</code> add buffering and extra methods.</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Program<small>write(String)</small></div><div class="n">BufferedWriter<small>keeps text in a buffer</small></div><div class="n">FileWriter<small>chars to bytes</small></div><div class="n hi">student.txt<small>file on disk</small></div>
+</div></div><figcaption><b>Fig 4.19</b> · Wrapping: the program talks to BufferedWriter, which passes text to FileWriter, which writes bytes to the disk</figcaption><p class="draw">✍ Draw it: four boxes in a row, left to right, arrows between them; write the small labels under the boxes.</p></figure>
+<ul>
+<li><mark>FileWriter("name")</mark> creates the file, or <mark>overwrites</mark> it. <code>FileWriter("name", true)</code> is <mark>append mode</mark>: new text goes after the old text (Fig 4.20).</li>
+<li><code>write(String)</code> writes text. FileWriter has no newline method, so put <code>\n</code> inside the string.</li>
+<li><mark>FileReader("name")</mark> with <code>read()</code> returns one character at a time as an int, and -1 at the end. It reads characters, not lines.</li>
+<li><mark>BufferedWriter</mark> holds text in memory and writes it in larger pieces. <code>newLine()</code> writes the line separator of the platform (\n on Linux, \r\n on Windows).</li>
+<li><mark>BufferedReader.readLine()</mark> returns one line without its line terminator, and <mark>null</mark> at the end of the file.</li>
+<li><mark>PrintWriter</mark> offers <code>print()</code>, <code>println()</code> and <code>printf()</code>, the same as System.out. Its methods do not throw IOException; an error only sets a flag that <code>checkError()</code> reports. The constructor <code>PrintWriter(String)</code> does throw the checked FileNotFoundException.</li>
+<li><mark>Scanner(File)</mark> reads a file in tokens: <code>hasNextLine()</code> and <code>nextLine()</code> for lines, <code>next()</code> and <code>nextInt()</code> for single items. The constructor throws the checked FileNotFoundException, so the method must declare or catch it.</li>
+<li><mark>Close the writer.</mark> A BufferedWriter or FileWriter keeps some text in memory. If close() is not called, that text may never reach the file. <code>flush()</code> pushes the buffer out without closing. It matters for buffered writers such as BufferedWriter and PrintWriter; a FileOutputStream does not buffer, so its flush() does nothing useful.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Class</th><th>Direction</th><th>Main methods</th><th>Extra over the basic class</th></tr>
+<tr><td>FileReader</td><td>input</td><td><code>read()</code> one char at a time</td><td>None</td></tr>
+<tr><td>FileWriter</td><td>output</td><td><code>write(String)</code>, <code>write(int)</code></td><td>Overwrite or append mode</td></tr>
+<tr><td>BufferedReader</td><td>input</td><td><code>readLine()</code>, <code>read()</code></td><td>Buffer; reads whole lines</td></tr>
+<tr><td>BufferedWriter</td><td>output</td><td><code>write(String)</code>, <code>newLine()</code>, <code>flush()</code></td><td>Buffer; platform newline</td></tr>
+<tr><td>PrintWriter</td><td>output</td><td><code>print()</code>, <code>println()</code>, <code>printf()</code></td><td>Formatted output; no IOException</td></tr>
+<tr><td>Scanner</td><td>input</td><td><code>nextLine()</code>, <code>next()</code>, <code>nextInt()</code>, <code>hasNextLine()</code></td><td>Splits text into tokens</td></tr>
+</table></div>
+<div class="tw"><table>
+<tr><th>Basis</th><th>Byte streams</th><th>Character streams</th></tr>
+<tr><td>Data unit</td><td>Byte (8 bits)</td><td>Character (16-bit Unicode)</td></tr>
+<tr><td>Main classes</td><td>InputStream, OutputStream</td><td>Reader, Writer</td></tr>
+<tr><td>Main purpose</td><td>Binary data</td><td>Text data</td></tr>
+<tr><td>Typical usage</td><td>Images, audio, PDFs</td><td>Text documents</td></tr>
+<tr><td>Encoding</td><td>No automatic text decoding at the stream level</td><td>Characters converted to bytes and back (bridge classes such as InputStreamReader)</td></tr>
+<tr><td>Read and write methods</td><td>read(), write()</td><td>read(), write()</td></tr>
+<tr><td>Examples</td><td>FileInputStream, FileOutputStream</td><td>FileReader, FileWriter</td></tr>
+<tr><td>Buffered versions</td><td>BufferedInputStream</td><td>BufferedReader, BufferedWriter</td></tr>
+</table></div>
+<p>Important: use byte streams for binary data and character streams for text. Choosing the correct stream keeps the data intact.</p>
+<figure class="fig"><div class="canvas"><div class="boxes c2">
+<div class="b"><b>Overwrite (default)</b>FileWriter("student.txt"). Old content is removed. New text starts at the top of an empty file.</div>
+<div class="b hi"><b>Append</b>FileWriter("student.txt", true). Old content stays. New text is added after the last character.</div>
+</div></div><figcaption><b>Fig 4.20</b> · Overwrite and append modes of FileWriter</figcaption><p class="draw">✍ Draw it: two boxes side by side; in the left one show a file with old text replaced, in the right one old text followed by new text.</p></figure>
+<p>Program 1: write two lines, append a third line, then read the whole file back character by character.</p>
+<pre class="code" data-file="CharWriteAppendDemo.java"><code><span class="c">// ready to run: creates student.txt itself, no input</span>
+import java.io.*;
+
+public class CharWriteAppendDemo {
+    public static void main(String[] args) throws IOException {
+        FileWriter fw = new FileWriter("student.txt");       <span class="c">// creates or overwrites</span>
+        fw.write("Student Name: Rahul\n");
+        fw.write("Course: Java\n");
+        fw.close();
+
+        fw = new FileWriter("student.txt", true);            <span class="c">// true = append mode</span>
+        fw.write("Result: Pass\n");
+        fw.close();
+
+        FileReader fr = new FileReader("student.txt");
+        int ch;
+        while ((ch = fr.read()) != -1) {                     <span class="c">// one character per call</span>
+            System.out.print((char) ch);
+        }
+        fr.close();
+    }
+}</code></pre>
+<pre class="out">Student Name: Rahul
+Course: Java
+Result: Pass</pre>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">try (BufferedWriter bw = new BufferedWriter(new FileWriter("data.txt")))</div>
+<div class="n hi">Use the resource: write, newLine</div>
+<div class="n">Block ends: close() is called automatically, even after an exception</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.21</b> · try-with-resources: the resource named in the brackets is closed when the block ends</figcaption><p class="draw">✍ Draw it: vertical flowchart, oval Start and Stop, three boxes between; shade the middle box.</p></figure>
+<p>Program 2: write two lines with a BufferedWriter, then read them with a BufferedReader in a readLine loop.</p>
+<pre class="code" data-file="BufferedFileDemo.java"><code><span class="c">// ready to run: creates data.txt itself, no input</span>
+import java.io.*;
+
+public class BufferedFileDemo {
+    public static void main(String[] args) throws IOException {
+        BufferedWriter bw = new BufferedWriter(new FileWriter("data.txt"));
+        bw.write("Java I/O");
+        bw.newLine();                         <span class="c">// platform line separator</span>
+        bw.write("Buffered Writer Example");
+        bw.newLine();
+        bw.close();                           <span class="c">// flushes the buffer to the file</span>
+
+        BufferedReader br = new BufferedReader(new FileReader("data.txt"));
+        String line;
+        int count = 0;
+        while ((line = br.readLine()) != null) {   <span class="c">// null = end of file</span>
+            count++;
+            System.out.println(count + ": " + line);
+        }
+        br.close();
+    }
+}</code></pre>
+<pre class="out">1: Java I/O
+2: Buffered Writer Example</pre>
+<p>Program 3: PrintWriter inside try-with-resources writes a formatted record, then a Scanner reads the file line by line.</p>
+<pre class="code" data-file="PrintWriterDemo.java"><code><span class="c">// ready to run: creates result.txt itself, no input</span>
+import java.io.*;
+import java.util.Scanner;
+
+public class PrintWriterDemo {
+    public static void main(String[] args) throws IOException {
+        try (PrintWriter pw = new PrintWriter("result.txt")) {
+            pw.println("Name: Amit");
+            pw.println("Roll No: 101");
+            pw.printf("Marks: %.2f%n", 92.5);     <span class="c">// %n = line separator</span>
+        }                                         <span class="c">// pw is closed here</span>
+        Scanner sc = new Scanner(new File("result.txt"));
+        while (sc.hasNextLine()) {
+            System.out.println(sc.nextLine());
+        }
+        sc.close();
+    }
+}</code></pre>
+<pre class="out">Name: Amit
+Roll No: 101
+Marks: 92.50</pre>
+<p>Program 4: read a name and marks from the keyboard, write them to myfile.txt, then show the file. The input line is typed in the terminal; the checker feeds it from data-stdin.</p>
+<p>Input typed: Amit, then 88</p>
+<pre class="code" data-file="KeyboardToFileDemo.java" data-stdin="Amit|88"><code><span class="c">// reads two lines from the keyboard (console input is in section 4.4)</span>
+import java.io.*;
+
+public class KeyboardToFileDemo {
+    public static void main(String[] args) throws IOException {
+        BufferedReader kb = new BufferedReader(new InputStreamReader(System.in));
+        System.out.println("Enter name:");
+        String name = kb.readLine();
+        System.out.println("Enter marks:");
+        String marks = kb.readLine();
+        BufferedWriter bw = new BufferedWriter(new FileWriter("myfile.txt"));
+        bw.write("Name: " + name);
+        bw.newLine();
+        bw.write("Marks: " + marks);
+        bw.newLine();
+        bw.close();
+        BufferedReader fr = new BufferedReader(new FileReader("myfile.txt"));
+        String line;
+        while ((line = fr.readLine()) != null) {
+            System.out.println(line);
+        }
+        fr.close();
+    }
+}</code></pre>
+<pre class="out">Enter name:
+Enter marks:
+Name: Amit
+Marks: 88</pre>
+<p>Program 5: write a three-line file, then count its lines, words and characters (the newline characters are counted as characters).</p>
+<pre class="code" data-file="LineWordCharCount.java"><code><span class="c">// ready to run: creates sample.txt itself, no input</span>
+import java.io.*;
+
+public class LineWordCharCount {
+    public static void main(String[] args) throws IOException {
+        BufferedWriter bw = new BufferedWriter(new FileWriter("sample.txt"));
+        bw.write("Java is object oriented\n");
+        bw.write("Files store data\n");
+        bw.write("Readers read lines\n");
+        bw.close();
+        BufferedReader br = new BufferedReader(new FileReader("sample.txt"));
+        String line;
+        int lines = 0, words = 0, chars = 0;
+        while ((line = br.readLine()) != null) {
+            lines++;
+            chars += line.length() + 1;             <span class="c">// +1 for the \n that readLine removed</span>
+            String t = line.trim();
+            if (!t.isEmpty()) words += t.split("\\s+").length;   <span class="c">// words = pieces between spaces</span>
+        }
+        br.close();
+        System.out.println("Lines: " + lines);
+        System.out.println("Words: " + words);
+        System.out.println("Characters: " + chars);
+    }
+}</code></pre>
+<pre class="out">Lines: 3
+Words: 10
+Characters: 60</pre>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">Write sample.txt (3 lines), close it</div>
+<div class="n hi">readLine() until null</div>
+<div class="n">lines++ ; words += pieces ; chars += length + 1</div>
+<div class="n">Print the three totals</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.22</b> · Counting program: write the file, read it line by line, add up three totals</figcaption><p class="draw">✍ Draw it: vertical flowchart with ovals at both ends and four boxes between; shade the readLine box and write "repeat until null" beside it.</p></figure>
+<p>General steps of every file program (class notes, section 10.6):</p>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Start</div>
+<div class="n">Specify the file path</div>
+<div class="n">Open the file with a File object and a stream</div>
+<div class="n hi">Select the I/O stream (byte or character)</div>
+<div class="n">Read data, or write data</div>
+<div class="n">Close the stream</div>
+<div class="n t">Stop</div>
+</div></div><figcaption><b>Fig 4.23</b> · General steps of file handling: name the file, open it with a stream, read or write, close</figcaption><p class="draw">✍ Draw it: vertical flowchart with ovals at Start and Stop and five boxes between; shade the Select the I/O stream box and the Read data, or write data box.</p></figure>
+<div class="ex"><b>Example</b>
+<div class="step">Line 1 "Java is object oriented" has 23 characters and 4 words; with its newline it adds 24 to chars.</div>
+<div class="step">Line 2 "Files store data" has 16 characters and 3 words; with its newline it adds 17.</div>
+<div class="step">Line 3 "Readers read lines" has 18 characters and 3 words; with its newline it adds 19.</div>
+<div class="step">Total: lines 3, words 4 + 3 + 3 = 10, characters 24 + 17 + 19 = 60.</div>
+<span class="ans">Lines: 3, Words: 10, Characters: 60, as printed by Program 5.</span></div>
+<div class="mn"><b>Mnemonic</b> <b>Plain overwrites, true appends</b>: FileWriter("f") erases the file; FileWriter("f", true) adds to its end.</div>
+<div class="note"><b>Common mistake:</b> calling <code>new FileWriter("student.txt")</code> again in a later run. The earlier text is erased. Use the second argument <code>true</code> to keep it.</div>
+<div class="note"><b>Common mistake:</b> counting every newLine() as one character. On Windows newLine() writes two characters (\r\n), so the character count changes. Program 5 writes \n directly, so each line adds exactly 1.</div>
+<div class="note"><b>Common mistake:</b> using FileReader's read() to get lines. It returns one character, not one line; use BufferedReader.readLine().</div>
+<div class="recall"><b>Quick recall</b> FileWriter/FileReader handle chars; add true for append; BufferedWriter gives newLine(), BufferedReader gives readLine() (null at end); PrintWriter gives printf and no IOException; close (or try-with-resources) saves the buffer.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-serial">
+<h3>4.8 Object serialization</h3>
+<p class="hook">Serialization turns an object's current state into a stream of bytes, so the object can be stored in a file or sent over a network and rebuilt later. <span class="hg">(object ko bytes mein todna, phir wapas jodna)</span></p>
+<div class="def"><b>Definition:</b> <mark>Serialization</mark> is the process of converting the state of a Java object into a byte stream. <mark>Deserialization</mark> is the reverse: the byte stream is converted back into an object. A class takes part when it implements the marker interface <code>Serializable</code> (package <code>java.io</code>).</div>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Java object<small>state in memory</small></div><div class="n">Serializable<small>class allowed</small></div><div class="n">ObjectOutputStream<small>writeObject()</small></div><div class="n hi">byte stream<small>bytes</small></div><div class="n">File or network</div>
+</div></div><figcaption><b>Fig 4.24</b> · Serialization: the object passes through ObjectOutputStream and leaves as a byte stream</figcaption><p class="draw">✍ Draw it: five boxes in a row with arrows, the box names and small labels as shown; shade the byte stream box.</p></figure>
+<p>Uses of serialization (class notes, section 12.3):</p>
+<ol>
+<li>Saving object state permanently.</li>
+<li>Transferring objects across a network.</li>
+<li>Storing objects in files.</li>
+<li>Supporting caching.</li>
+<li>Sending objects between Java applications.</li>
+<li>Saving application sessions.</li>
+</ol>
+<ul>
+<li><mark>Serializable</mark> is a marker interface: it declares no methods. It only tells Java that the class may be saved.</li>
+<li>Every object reached through a field must also be serializable. String and the wrapper classes already are. If one is not, <code>writeObject()</code> throws <code>NotSerializableException</code>.</li>
+<li><mark>ObjectOutputStream(out)</mark> wraps a byte stream such as a FileOutputStream. <code>writeObject(obj)</code> writes the object and every object it refers to.</li>
+<li><mark>ObjectInputStream(in)</mark> wraps a FileInputStream. <code>readObject()</code> returns an <code>Object</code>, so the result must be cast to the class.</li>
+<li>The stream stores no names. Objects must be read back in the same order in which they were written.</li>
+<li>Reading needs the class at run time. A missing class throws <code>ClassNotFoundException</code>, which is a checked exception.</li>
+<li>The constructor of a serializable class does not run when an object is read back. The field values come from the file.</li>
+<li><mark>transient</mark> fields are not saved. After reading they get the default value (0, null or false).</li>
+<li><mark>static</mark> fields are not saved, because they belong to the class and not to the object. Reading shows the value the static field has at that moment.</li>
+<li><mark>serialVersionUID</mark> is a version number of the class, written as <code>private static final long serialVersionUID = 1L;</code>. If the class changes and the number no longer matches the file, reading throws <code>InvalidClassException</code>.</li>
+</ul>
+<p>Steps to serialize and deserialize:</p>
+<ol>
+<li>Make the class implement <code>Serializable</code>.</li>
+<li>Create the object with <code>new</code>.</li>
+<li>Open an <code>ObjectOutputStream</code> on a <code>FileOutputStream</code>.</li>
+<li>Call <code>writeObject(obj)</code> once for each object, then <code>close()</code>.</li>
+<li>Open an <code>ObjectInputStream</code> on a <code>FileInputStream</code>.</li>
+<li>Call <code>readObject()</code> in the same order, cast each result, then <code>close()</code>.</li>
+</ol>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">File or network</div><div class="n">byte stream</div><div class="n hi">ObjectInputStream<small>readObject()</small></div><div class="n">cast to the class</div><div class="n">object with fields restored</div>
+</div></div><figcaption><b>Fig 4.25</b> · Deserialization: the bytes are read back and rebuilt into an object of the same class</figcaption><p class="draw">✍ Draw it: five boxes in a row, the reverse of Fig 4.24, with arrows pointing right.</p></figure>
+<figure class="fig"><div class="canvas"><div class="boxes c3">
+<div class="b hi"><b>Saved</b>Instance fields such as rollNo, name, marks</div>
+<div class="b"><b>Not saved: transient</b>Field marked transient, e.g. password. Reads back as null or 0</div>
+<div class="b"><b>Not saved: static</b>Class-level field, e.g. college. Reads the current value of the class</div>
+</div></div><figcaption><b>Fig 4.26</b> · Which parts of an object reach the file</figcaption><p class="draw">✍ Draw it: three boxes side by side, left to right: Saved (shaded), Not saved: transient, Not saved: static; write the example field names inside each box.</p></figure>
+<div class="tw"><table>
+<tr><th>Point</th><th>Serialization</th><th>Deserialization</th></tr>
+<tr><td>Meaning</td><td>Object to bytes</td><td>Bytes to object</td></tr>
+<tr><td>Stream class</td><td><code>ObjectOutputStream</code></td><td><code>ObjectInputStream</code></td></tr>
+<tr><td>Method</td><td><code>writeObject(obj)</code></td><td><code>readObject()</code>, returns Object, needs a cast</td></tr>
+<tr><td>Checked exceptions</td><td>IOException</td><td>IOException and ClassNotFoundException</td></tr>
+<tr><td>Class needed</td><td>The class must be Serializable</td><td>The same class, with a matching serialVersionUID</td></tr>
+<tr><td>Transient and static fields</td><td>Not written</td><td>Transient gets a default value; static keeps the class value</td></tr>
+</table></div>
+<p>Program 1: serialize two Student objects into student.dat, then read them back in the same order. The class notes split this into two programs (12.6 writes, 13.4 reads); here both happen in one run.</p>
+<pre class="code" data-file="SerialDemo.java"><code><span class="c">// ready to run: creates student.dat itself, no input</span>
+import java.io.*;
+
+class StudentData implements Serializable {
+    int rollNo; String name; double marks;
+    StudentData(int r, String n, double m) { rollNo = r; name = n; marks = m; }
+}
+
+public class SerialDemo {
+    public static void main(String[] args) throws IOException, ClassNotFoundException {
+        ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("student.dat"));
+        out.writeObject(new StudentData(101, "Rahul", 90.5));   <span class="c">// object 1</span>
+        out.writeObject(new StudentData(102, "Riya", 78.0));    <span class="c">// object 2</span>
+        out.close();
+
+        ObjectInputStream in = new ObjectInputStream(new FileInputStream("student.dat"));
+        StudentData a = (StudentData) in.readObject();           <span class="c">// same order as written</span>
+        StudentData b = (StudentData) in.readObject();
+        in.close();
+        System.out.println(a.rollNo + " " + a.name + " " + a.marks);
+        System.out.println(b.rollNo + " " + b.name + " " + b.marks);
+    }
+}</code></pre>
+<pre class="out">101 Rahul 90.5
+102 Riya 78.0</pre>
+<p>Program 2: a transient field and a static field. The static value is changed before reading, which shows that it is not restored from the file.</p>
+<pre class="code" data-file="TransientStaticDemo.java"><code><span class="c">// ready to run: creates acc.dat itself, no input</span>
+import java.io.*;
+
+class BankAccount implements Serializable {
+    private static final long serialVersionUID = 1L;    <span class="c">// version of this class</span>
+    static String bank = "Old Bank";                    <span class="c">// static: not saved</span>
+    String user;
+    transient String pin;                               <span class="c">// transient: not saved</span>
+    BankAccount(String u, String p) { user = u; pin = p; }
+}
+
+public class TransientStaticDemo {
+    public static void main(String[] args) throws IOException, ClassNotFoundException {
+        ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("acc.dat"));
+        out.writeObject(new BankAccount("Asha", "4321"));
+        out.close();
+        BankAccount.bank = "New Bank";                      <span class="c">// change the static field</span>
+        ObjectInputStream in = new ObjectInputStream(new FileInputStream("acc.dat"));
+        BankAccount a = (BankAccount) in.readObject();
+        in.close();
+        System.out.println("User: " + a.user);
+        System.out.println("PIN: " + a.pin);                <span class="c">// transient: default value</span>
+        System.out.println("Bank: " + BankAccount.bank);    <span class="c">// static: current class value</span>
+    }
+}</code></pre>
+<pre class="out">User: Asha
+PIN: null
+Bank: New Bank</pre>
+<div class="ex"><b>Example</b>
+<div class="step">The constructor sets pin = "4321", but pin is transient, so the file holds only user = "Asha".</div>
+<div class="step">After readObject(), the pin field is not in the file, so it has the default value of a String, which is null.</div>
+<div class="step">bank is static, so it is not in the file; the program changed it to "New Bank" before reading, and that is the value printed.</div>
+<span class="ans">Output: User: Asha, PIN: null, Bank: New Bank.</span></div>
+<div class="mn"><b>Static stays, Transient skips</b>: static belongs to the class and transient is marked to skip. Neither is written to the file.</div>
+<div class="note"><b>Common mistake:</b> forgetting <code>implements Serializable</code>. The program compiles, but <code>writeObject()</code> throws NotSerializableException at run time.</div>
+<div class="note"><b>Common mistake:</b> expecting a transient password or a static counter to come back with the saved value. Transient fields come back as default values; static fields come back with the value the class has at that time.</div>
+<div class="recall"><b>Quick recall</b> Serialization = object to bytes with ObjectOutputStream.writeObject(); deserialization = bytes to object with ObjectInputStream.readObject() and a cast; class must implement Serializable; transient and static are not saved; serialVersionUID is the class version.</div>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-short">
+<h3>4.9 Short answers (1.5 marks)</h3>
+<dl class="sa">
+<dt>1. What is a stream in Java?</dt><dd>A stream is a sequence of data that flows from a source to a destination in one direction. An input stream carries data into the program; an output stream carries data out of it. The classes are in java.io.</dd>
+<dt>2. Define I/O. Which packages provide it?</dt><dd>I/O (input/output) is the transfer of data between a program and an external source or destination. java.io holds the stream, file and buffered classes. java.nio is the newer package with buffers, channels and paths.</dd>
+<dt>3. What is a buffer and why is it used?</dt><dd>A buffer is temporary memory that holds data while it moves. Data is sent in larger blocks, which is faster than one item at a time. flush() sends the buffered data out now.</dd>
+<dt>4. Differentiate byte streams and character streams.</dt><dd>Byte streams (InputStream, OutputStream) handle 8-bit binary data such as images, audio and PDF. Character streams (Reader, Writer) handle 16-bit Unicode text. Names ending in Stream are byte classes; names ending in Reader or Writer are character classes.</dd>
+<dt>5. Name the four abstract base classes of Java I/O.</dt><dd>InputStream and OutputStream for bytes; Reader and Writer for characters. Concrete classes such as FileInputStream and FileReader extend them.</dd>
+<dt>6. What does System.in.read() return?</dt><dd>An int holding one byte, or -1 at the end of input. It reads one byte per call and throws IOException. Cast the result with (char) to see the character.</dd>
+<dt>7. What are the ways to take input from the console in Java?</dt><dd>(1) System.in.read() reads one byte. (2) BufferedReader with InputStreamReader reads one line with readLine(). (3) Scanner (java.util) reads tokens with next() and nextInt(), and lines with nextLine(). (4) Console (java.io) reads a line or a password, and works only in a terminal.</dd>
+<dt>8. Why wrap System.in in InputStreamReader and BufferedReader?</dt><dd>System.in is a byte stream. InputStreamReader converts its bytes into characters, and BufferedReader buffers them and gives readLine(), which returns a whole line as a String.</dd>
+<dt>9. Difference between next() and nextLine() in Scanner.</dt><dd>next() reads one token, up to the next whitespace. nextLine() reads the rest of the current line, spaces included, and can return an empty string.</dd>
+<dt>10. Why does nextLine() return an empty string after nextInt()?</dt><dd>nextInt() reads the number but leaves the Enter key (newline) in the input. The next nextLine() reads that newline as an empty line. Call nextLine() once more to remove it.</dd>
+<dt>11. What is System.console() and when is it null?</dt><dd>It returns the Console object of the program, which gives readLine(prompt) and readPassword(prompt). It returns null when the program is not attached to an interactive terminal, so check for null first.</dd>
+<dt>12. Name the predefined streams and their types.</dt><dd>System.in (InputStream, keyboard), System.out (PrintStream, screen) and System.err (PrintStream, error output). All three open automatically when the program starts.</dd>
+<dt>13. Differentiate print(), println() and printf().</dt><dd>print() writes the value and stays on the same line. println() writes the value and moves to the next line. printf() writes formatted text using format specifiers, and adds a newline only when the format contains %n.</dd>
+<dt>14. List the common printf format specifiers.</dt><dd>%d integer, %f floating-point (6 digits after the point by default), %s String, %c character, %b boolean, %x hexadecimal integer, %n line separator.</dd>
+<dt>15. What is a file?</dt><dd>A named collection of related data stored permanently on a secondary storage device such as a disk, so it stays after the program ends. Java reads and writes it through streams.</dd>
+<dt>16. What is the File class?</dt><dd>A class in <code>java.io</code> that represents a file or directory path. It gives information about the path and can create or delete the entry. It does not read or write the data; streams do that.</dd>
+<dt>17. What does createNewFile() return?</dt><dd><code>true</code> when it creates an empty file, <code>false</code> when the file already exists. It never overwrites the file. It throws the checked IOException.</dd>
+<dt>18. Differentiate byte streams and character streams.</dt><dd>Byte streams (InputStream, OutputStream) move 8-bit bytes and suit binary files such as images. Character streams (Reader, Writer) move 16-bit Unicode characters and suit text files.</dd>
+<dt>19. What does read() of FileInputStream return?</dt><dd>The next byte as an int from 0 to 255, or -1 at the end of the file. Keep the result in an int, not a byte, so that the value 255 is not mistaken for -1.</dd>
+<dt>20. What does FileWriter("a.txt", true) do?</dt><dd>It opens a.txt in append mode: the old content is kept and new text is written after the last character. Without the second argument (or with false) the old content is erased.</dd>
+<dt>21. What does readLine() of BufferedReader return at the end of the file?</dt><dd><code>null</code>. Each line is returned without its line terminator. The loop <code>while ((line = br.readLine()) != null)</code> reads the whole file.</dd>
+<dt>22. Why use BufferedWriter with FileWriter?</dt><dd>It holds characters in a buffer, so the disk is written less often. It adds <code>newLine()</code>, which writes the platform line separator, and <code>flush()</code>. The buffer is written to the file on close().</dd>
+<dt>23. What is the advantage of PrintWriter?</dt><dd>It has <code>print()</code>, <code>println()</code> and <code>printf()</code> like System.out, so formatted text goes to a file. Its methods do not throw IOException; errors are reported by <code>checkError()</code>.</dd>
+<dt>24. What is try-with-resources?</dt><dd>A try statement with a resource declared in brackets, for example <code>try (PrintWriter pw = new PrintWriter("f.txt")) { ... }</code>. The resource is closed automatically when the block ends, even after an exception (Java 7 onward).</dd>
+<dt>25. What is object serialization?</dt><dd>Converting the state of an object into a byte stream with <code>ObjectOutputStream.writeObject()</code>, so that it can be stored in a file or sent over a network. The reverse process is deserialization, done by <code>readObject()</code>.</dd>
+<dt>26. What is the Serializable interface?</dt><dd>A marker interface in <code>java.io</code> with no methods. A class implements it to allow its objects to be serialized. A field whose class is not serializable causes NotSerializableException.</dd>
+<dt>27. What is a transient field?</dt><dd>A field that is not saved during serialization. After <code>readObject()</code> it has the default value: 0 for numbers, false for boolean, null for references such as String. Static fields are not saved either.</dd>
+<dt>28. What is serialVersionUID?</dt><dd>A version number of a serializable class, written as <code>private static final long serialVersionUID = 1L;</code>. If the class changes and the number no longer matches the saved object, reading throws InvalidClassException.</dd>
+</dl>
+<a class="top" href="#top">↑ top</a></section>
+
+<section class="topic" id="u4-long">
+<h3>4.10 Long-answer frames (15 marks)</h3>
+
+<h4>Q1. What is a stream? Explain the various I/O stream classes in Java.</h4>
+<ol>
+<li>Definition: a stream is a sequence of data that flows from a source to a destination in one direction. The classes are in java.io.</li>
+<li>Input and output: input carries data into the program, output carries it out. Draw Fig 4.1 (source, input stream, Java program, output stream, destination).</li>
+<li>Two families: byte streams (8-bit, binary: images, audio, PDF) and character streams (16-bit Unicode text). Draw Fig 4.4 (the two families and their base classes).</li>
+<li>Byte base classes: InputStream (read(), read(byte[]), skip(), available(), close()) and OutputStream (write(int), write(byte[]), flush(), close()).</li>
+<li>Character base classes: Reader (read(), read(char[]), skip(), ready(), close()) and Writer (write(int), write(char[]), write(String), append(), flush(), close()).</li>
+<li>Byte hierarchy: draw Fig 4.5 (InputStream tree) and Fig 4.6 (OutputStream tree). FilterInputStream and FilterOutputStream sit between the base class and BufferedInputStream, DataInputStream and PrintStream.</li>
+<li>Character hierarchy: draw Fig 4.7 (Reader tree) and Fig 4.8 (Writer tree). BufferedReader and BufferedWriter are direct subclasses. FileReader and FileWriter sit under InputStreamReader and OutputStreamWriter.</li>
+<li>Concrete classes, one line each: FileInputStream and FileOutputStream (bytes of a file); BufferedInputStream and BufferedOutputStream (buffered bytes); DataInputStream and DataOutputStream (primitive types); ObjectInputStream and ObjectOutputStream (objects).</li>
+<li>Concrete character classes: InputStreamReader (bytes to characters), FileReader, BufferedReader (readLine), FileWriter, BufferedWriter (newLine), PrintWriter (print, println, printf), StringReader and StringWriter (in memory).</li>
+<li>Example: a byte stream and a character stream over the text "Java" and "Hi" print 74 97 118 97 and H i. The byte stream gives int codes; the character stream gives characters.</li>
+<li>Conclusion: choose the family by the data (bytes for binary, characters for text), then choose the class by the job (buffered, data, object, file, print).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (definition, the two families, base classes with figures), (b) = points 6-11 (hierarchies, concrete classes, example, conclusion).</li>
+</ol>
+
+<h4>Q2. Explain the types of streams in Java. Differentiate byte stream and character stream.</h4>
+<ol>
+<li>Definition: a stream is a flow of data between a source and a destination. Java has two types of streams: byte streams and character streams.</li>
+<li>Byte streams handle 8-bit data, used for binary files such as images, audio, video, PDF and executables. Base classes: InputStream and OutputStream.</li>
+<li>Character streams handle 16-bit Unicode characters, used for text documents. Base classes: Reader and Writer.</li>
+<li>Draw Fig 4.4 (the two types, each with an input and an output base class).</li>
+<li>Table: basis, data unit (byte 8 bits, character 16-bit), base classes, typical use, encoding (character streams decode and encode text; byte streams do not at the stream level).</li>
+<li>Examples: FileInputStream and FileOutputStream for bytes; FileReader and FileWriter for characters.</li>
+<li>Buffered versions: BufferedInputStream and BufferedOutputStream for bytes; BufferedReader and BufferedWriter for characters.</li>
+<li>Mnemonic: names ending in Stream are byte classes; names ending in Reader or Writer are character classes.</li>
+<li>Conclusion: the type of data decides the family (bytes or characters), and the class name shows which family it belongs to.</li>
+<li>If asked as 5 marks (short note): points 1-4 only (definition, the two types, Fig 4.4, base classes), plus the example classes from point 6.</li>
+</ol>
+
+<h4>Q3. What are the predefined streams in Java? Explain System.in, System.out and System.err.</h4>
+<ol>
+<li>Definition: the predefined streams are the three standard streams that the System class provides when a program starts.</li>
+<li>System.in is the standard input stream, an InputStream connected to the keyboard by default.</li>
+<li>System.out is the standard output stream, a PrintStream connected to the console (screen).</li>
+<li>System.err is the standard error output stream, a PrintStream for error and warning messages.</li>
+<li>Draw Fig 4.9 (System class with three children: System.in, System.out, System.err).</li>
+<li>Table: stream, type, default device, used for, one-line example.</li>
+<li>Difference between System.out and System.err: both print to the screen by default, but they are separate streams and can be redirected separately.</li>
+<li>Program: print the class of each stream and send one message to System.err. Output: java.io.BufferedInputStream for System.in (static type InputStream), java.io.PrintStream for System.out, and the error line last.</li>
+<li>Mnemonic: I, O, E = In (keyboard), Out (screen), Error (error output).</li>
+<li>Conclusion: System.in reads input, System.out shows normal output, and System.err keeps error messages separate from it.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (definition and the three streams), (b) = points 5-10 (figure, table, the difference, program, mnemonic, conclusion).</li>
+</ol>
+
+<h4>Q4. Explain the different ways to get input from the console in Java.</h4>
+<ol>
+<li>Console input means reading data typed at the keyboard through System.in.</li>
+<li>Method 1, System.in.read(): reads one byte and returns it as an int; -1 means end of input; cast with (char). It throws IOException.</li>
+<li>Method 2, BufferedReader with InputStreamReader: InputStreamReader turns bytes into characters, BufferedReader gives readLine(), which returns a whole line as a String. Use Integer.parseInt() for a number. It throws IOException.</li>
+<li>Method 3, Scanner (import java.util.Scanner): next() reads a token, nextLine() reads the rest of the line, nextInt(), nextDouble() and others read typed values. After nextInt(), call nextLine() once to remove the leftover newline.</li>
+<li>Method 4, Console (java.io): readLine(prompt) for text and readPassword(prompt) for a password, which is not shown on screen. System.console() returns null when there is no terminal, so check for null.</li>
+<li>Draw Fig 4.10 (four methods under one root, each with the amount it reads).</li>
+<li>Table: method, package, what it reads, checked exception (yes for the first two; none for Scanner(System.in) and Console; Scanner(File) throws FileNotFoundException), typical use.</li>
+<li>Program: ConsoleBufferedReader reads a name and an age, then prints the welcome line. Show the typed input and the output (Welcome Amit, next year you will be 21).</li>
+<li>Mnemonic: Byte, Line, Token, Password.</li>
+<li>Conclusion: pick the method by the amount you need back, a byte, a line, a token or a password.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (the four methods), (b) = points 6-10 (figure, table, program, mnemonic, conclusion).</li>
+</ol>
+
+<h4>Q5. Explain print(), println() and printf() with the format specifiers. Write a program.</h4>
+<ol>
+<li>System.out is a PrintStream. Three methods write to it.</li>
+<li>print(): writes the value and stays on the same line.</li>
+<li>println(): writes the value and moves to the next line.</li>
+<li>printf(): writes formatted text. It adds a newline only if the format contains %n.</li>
+<li>Specifiers: %d integer, %f floating-point (6 digits by default), %s String, %c character, %b boolean, %x hexadecimal integer, %n line separator.</li>
+<li>Draw Fig 4.12 (anatomy of %.2f: percent sign, precision .2, conversion f).</li>
+<li>Example: 85.567 with %.2f gives 85.57, because the third digit is 7.</li>
+<li>Program: print "Hello " then "Java" then println() gives Hello Java; printf with %s, %d and %.2f gives the three lines Name, Age and Marks.</li>
+<li>Common mistake: printf("%d", 85.5) fails at run time with IllegalFormatConversionException. Use %f for a double.</li>
+<li>Conclusion: print and println differ only in the newline; printf gives full control of the layout through specifiers.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (the three methods and specifiers), (b) = points 6-10 (figure, example, program, mistake, conclusion).</li>
+</ol>
+
+<h4>Q6. Write a program to read data from the keyboard and write it to a file myfile.txt. Explain the streams used.</h4>
+<ol>
+<li>Streams used: System.in (InputStream, keyboard) is the source; it is a predefined stream. Draw Fig 4.1 with the keyboard as the source and the file as the destination.</li>
+<li>Read side: wrap System.in in InputStreamReader, then in BufferedReader. Use readLine() to read each line of text the user types (see section 4.4(b)).</li>
+<li>Write side: open FileWriter("myfile.txt") and wrap it in BufferedWriter. Use write() to write each line and newLine() to end the line. Section 4.7 gives the file-writing details.</li>
+<li>Close the streams with close(). close() also flushes a buffered writer, so the data reaches the file.</li>
+<li>Use try and catch for IOException, or declare throws IOException.</li>
+<li>Explain the flow in order: keyboard, input stream, BufferedReader, program, BufferedWriter, output stream, file.</li>
+<li>Program: read lines from the keyboard (BufferedReader / Scanner) and write them to myfile.txt with FileWriter + BufferedWriter (see §4.7).</li>
+<li>Conclusion: a program that copies keyboard input to a file uses one input stream chain and one output stream chain.</li>
+<li>If asked as 4 + 3: (a) = points 1-3 (streams and the read side), (b) = points 4-8 (write side, close, flow, program, conclusion).</li>
+</ol>
+
+<h4>Q7. Explain the File class in Java. List its important methods and write a program that creates, checks and deletes a file.</h4>
+<ol>
+<li>Definition: the File class (java.io) represents a file or directory path; it gives information about the path and can create or delete the entry, but it does not read or write data.</li>
+<li>Constructors: File(String pathname), File(String parent, String child), File(File parent, String child); a path may be relative or absolute.</li>
+<li>Creating a File object creates no file; exists() is false until the file is made.</li>
+<li>Draw Fig 4.13 (object in memory, createNewFile(), file on disk).</li>
+<li>Group the methods: checks (exists, canRead, canWrite, isFile, isDirectory), information (getName, getPath, getAbsolutePath, length, list), change of the disk (createNewFile, mkdir, delete). Draw Fig 4.14.</li>
+<li>createNewFile() returns true when it creates the file and false when the file already exists; it throws IOException, so the method must declare or catch it.</li>
+<li>delete() removes a file or an empty directory and returns false (no exception) for a folder that still has files.</li>
+<li>length() returns the size in bytes as long; list() returns String[] of the names in a directory, null for a plain file.</li>
+<li>Program: File f = new File("notes.txt"); print f.exists() (false); f.createNewFile() (true); createNewFile() again (false); print getName(), isFile(), length() (0 bytes); delete() (true); exists() (false).</li>
+<li>Output of the program: Exists before: false, Created: true, Created again: false, Name: notes.txt, Is file: true, Is directory: false, Length: 0 bytes, Can read: true, Can write: true, Deleted: true, Exists after: false.</li>
+<li>Conclusion: File handles the path and the disk entry; the data itself is handled by the stream classes.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-6 (definition, constructors, object vs file, Fig 4.13, method groups, Fig 4.14), (b) = points 7-11 (delete, length and list, program, output, conclusion).</li>
+</ol>
+<h4>Q8. What is a byte stream? Explain FileInputStream and FileOutputStream with a program that copies a file.</h4>
+<ol>
+<li>Definition: a byte stream reads or writes data as 8-bit bytes; used for binary files such as images, audio and PDFs.</li>
+<li>Classes: InputStream and OutputStream are the abstract bases; FileInputStream and FileOutputStream are used for files.</li>
+<li>FileOutputStream("name") creates or overwrites the file; FileOutputStream("name", true) appends. write(int) writes one byte (only the low 8 bits), write(byte[]) writes an array.</li>
+<li>Draw Fig 4.15 (start, open FileOutputStream, write, close, stop).</li>
+<li>FileInputStream("name") opens the file; read() returns the next byte as an int from 0 to 255, or -1 at the end of the file.</li>
+<li>Draw Fig 4.16 (open, read, test for -1, close); the loop prints the byte and reads again until -1.</li>
+<li>Copy program: create source.txt, then read it with read(buffer) into a 1024-byte array and write each block with write(buffer, 0, n) to copy.txt; total counts the bytes.</li>
+<li>Draw Fig 4.17 (source file, FileInputStream, buffer, FileOutputStream, copy file).</li>
+<li>Output of the copy program: Bytes copied: 27, Copy size: 27 bytes.</li>
+<li>Common mistake: casting read() to byte stops the copy early when a byte with value 255 appears, because it becomes -1.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (definition, classes, FileOutputStream and write, Fig 4.15, FileInputStream and read), (b) = points 6-10 (Fig 4.16, copy program, Fig 4.17, output, common mistake).</li>
+</ol>
+<h4>Q9. Differentiate byte streams and character streams. Write a program that stores user data in a new file and reads the data back to display it.</h4>
+<ol>
+<li>Byte streams move 8-bit bytes (InputStream, OutputStream); character streams move 16-bit Unicode characters (Reader, Writer).</li>
+<li>Use byte streams for binary data (images, audio, PDFs) and character streams for text documents.</li>
+<li>Table: data unit, main classes, purpose, typical usage, encoding (the bridge classes InputStreamReader and OutputStreamWriter convert bytes to characters and back), read and write methods, examples, buffered versions.</li>
+<li>FileWriter("name") writes text and overwrites the file; FileWriter("name", true) appends; write(String) writes a string, and a newline must be written as \n.</li>
+<li>BufferedWriter wraps a FileWriter; newLine() writes the platform line separator; close() writes the buffer to disk.</li>
+<li>Draw Fig 4.19 (program, BufferedWriter, FileWriter, file on disk) and Fig 4.20 (overwrite and append).</li>
+<li>BufferedReader wraps a FileReader; readLine() returns one line without its terminator, or null at the end.</li>
+<li>Program: read name and marks from the keyboard with BufferedReader on System.in, write "Name: ..." and "Marks: ..." lines to myfile.txt with BufferedWriter, close, then read myfile.txt with BufferedReader and print each line.</li>
+<li>Output of the program: Enter name:, Enter marks:, Name: Amit, Marks: 88 (input typed: Amit, 88).</li>
+<li>Draw Fig 4.23 (file steps: path, open, select stream, read or write, close).</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-3 (byte and character streams, usage, table), (b) = points 4-11 (FileWriter, BufferedWriter, reading back, Fig 4.19 and 4.20, program, output, Fig 4.23).</li>
+</ol>
+<h4>Q10. Write a program to count the lines, words and characters of a text file. Explain the classes it uses.</h4>
+<ol>
+<li>Write the file first: a FileWriter inside a BufferedWriter writes three lines, each ending with \n, and close() is called.</li>
+<li>Reading uses BufferedReader over FileReader; readLine() returns each line without its newline, or null at the end.</li>
+<li>Lines: add 1 for each readLine() result that is not null.</li>
+<li>Characters: add line.length() + 1, because readLine() removed the \n; the count includes the newline characters.</li>
+<li>Words: trim the line; if it is not empty, add the number of pieces from split("\\s+").</li>
+<li>Draw Fig 4.22 (write, readLine loop with three counters, print totals).</li>
+<li>Output for the three lines "Java is object oriented", "Files store data", "Readers read lines": Lines: 3, Words: 10, Characters: 60.</li>
+<li>Working: characters 23 + 16 + 18 = 57, plus three newlines = 60; words 4 + 3 + 3 = 10.</li>
+<li>Common mistake: writing newLine() and counting it as one character; on Windows it writes \r\n, two characters.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (writing the file, readers, lines, characters, words), (b) = points 6-10 (Fig 4.22, output, working, common mistake, conclusion).</li>
+</ol>
+<h4>Q11. What is object serialization? Explain the steps and write a program that serializes two objects and reads them back.</h4>
+<ol>
+<li>Definition: serialization converts the state of an object into a byte stream; deserialization converts the byte stream back into an object.</li>
+<li>Uses: saving object state permanently, storing objects in files, transferring objects across a network, caching, sending objects between Java applications, saving sessions.</li>
+<li>The class implements Serializable, a marker interface in java.io with no methods; fields whose class is not serializable cause NotSerializableException.</li>
+<li>Draw Fig 4.24 (object, Serializable, ObjectOutputStream, writeObject, byte stream, file or network).</li>
+<li>Steps: create the objects; open ObjectOutputStream on a FileOutputStream; call writeObject() for each object; close; open ObjectInputStream on a FileInputStream; call readObject() in the same order; cast; close.</li>
+<li>Draw Fig 4.25 (file or network, byte stream, ObjectInputStream readObject(), cast, object restored).</li>
+<li>Program: two StudentData objects (101 Rahul 90.5 and 102 Riya 78.0) are written with two writeObject() calls, then read with two readObject() calls and cast to StudentData.</li>
+<li>Output: 101 Rahul 90.5 and 102 Riya 78.0.</li>
+<li>Table: serialization writes with ObjectOutputStream and writeObject(); deserialization reads with ObjectInputStream and readObject(), which returns Object and needs a cast, and throws ClassNotFoundException as well as IOException.</li>
+<li>Common mistake: forgetting implements Serializable; the program compiles but writeObject() throws NotSerializableException.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-4 (definition, uses, Serializable, Fig 4.24), (b) = points 5-11 (steps, Fig 4.25, program, output, table, common mistake, conclusion).</li>
+</ol>
+<h4>Q12. Explain transient and static fields in serialization with a program that shows which values are restored after reading an object.</h4>
+<ol>
+<li>A transient field is not written to the file; after readObject() it holds the default value: null for String, 0 for numbers, false for boolean.</li>
+<li>A static field belongs to the class, not to the object; it is not written to the file.</li>
+<li>After reading, a static field shows the value the class holds at that moment, not the value saved with the object.</li>
+<li>Draw Fig 4.26 (saved fields, transient field not saved, static field not saved).</li>
+<li>serialVersionUID is a version number of the class; a mismatch when reading throws InvalidClassException.</li>
+<li>Program: class BankAccount with a static bank field, a transient pin field and a user field; the object is written with pin "4321"; bank is changed to "New Bank"; the object is read back.</li>
+<li>Output: User: Asha, PIN: null, Bank: New Bank.</li>
+<li>Working: user is saved, so Asha is printed; pin is transient, so null; bank is static, so the current class value is printed.</li>
+<li>Memory aid: static stays, transient skips; neither is written to the file.</li>
+<li>Common mistake: expecting the saved pin or the old static value to come back.</li>
+<li>If asked as 7.5 + 7.5: (a) = points 1-5 (transient, static, Fig 4.26, serialVersionUID), (b) = points 6-10 (program, output, working, memory aid, common mistake).</li>
+</ol>
+<a class="top" href="#top">↑ top</a></section>
+</section>

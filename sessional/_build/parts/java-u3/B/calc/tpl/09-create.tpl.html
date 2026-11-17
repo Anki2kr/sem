@@ -1,0 +1,67 @@
+<section class="topic" id="u3-create">
+<h3>3.9 Creating threads: Thread class and Runnable interface</h3>
+<p class="hook">A thread needs two things: the code it runs, which is <code>run()</code>, and a thread object that runs it. Java gives two ways to join them. <span class="hg">(kaam kya karna hai aur kaun karega, dono ko jodna)</span></p>
+<div class="def"><b>Definition:</b> A thread is created in one of two ways. Either the class <mark>extends the Thread class</mark> and overrides <code>run()</code>, or the class <mark>implements the Runnable interface</mark> and its object is passed to a <code>Thread</code> constructor. In both cases the thread starts only when <code>start()</code> is called.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Create a thread</span><ul>
+<li><span>Way 1: extend Thread<br>class A extends Thread, override run(), then new A().start()</span></li>
+<li><span>Way 2: implement Runnable<br>class B implements Runnable, write run(), then new Thread(new B()).start()</span></li>
+</ul></li></ul></div></div>
+<figcaption><b>Fig 3.43</b> · The two ways to create a thread; both end with start()</figcaption><p class="draw">✍ Draw it: one root box Create a thread, two child boxes Way 1 and Way 2, one code line under each child.</p></figure>
+<p><b>Way 1: extending Thread</b></p>
+<ul>
+<li>The class inherits <code>start()</code>, <code>join()</code>, <code>getName()</code> and the other <code>Thread</code> methods.</li>
+<li>The code that the thread runs goes in the <mark>run()</mark> method, which the class overrides.</li>
+<li>Java allows only one superclass, so a class that extends <code>Thread</code> cannot extend any other class.</li>
+</ul>
+<p><b>Way 2: implementing Runnable</b></p>
+<ul>
+<li><mark>Runnable</mark> has one method, <code>run()</code>. The class only describes the work.</li>
+<li>The work is handed to a thread with <code>new Thread(task)</code>, or <code>new Thread(task, "name")</code> to give a name.</li>
+<li>The same task object can be given to several Thread objects.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="chain">
+<div class="n">Runnable object (has run)</div>
+<div class="ar">passed to</div>
+<div class="n">Thread object</div>
+<div class="ar">start()</div>
+<div class="n hi">new thread runs run()</div>
+</div></div>
+<figcaption><b>Fig 3.44</b> · Way 2 in order: the task, the thread that carries it, and the call that starts the new thread</figcaption><p class="draw">✍ Draw it: three boxes left to right with labelled arrows: passed to, start().</p></figure>
+<figure class="fig"><div class="canvas"><div class="boxes c2">
+<div class="b hi"><b>start()</b>Creates a new thread. The JVM then calls <code>run()</code> on that new thread. <code>start()</code> returns at once, so main and the new thread run side by side. Works only once per thread object.</div>
+<div class="b"><b>run()</b>An ordinary method call. It runs <code>run()</code> in the thread that made the call, normally main. No new thread is created, so nothing runs side by side.</div>
+</div></div>
+<figcaption><b>Fig 3.45</b> · start() creates a new thread; run() is only a normal method call</figcaption><p class="draw">✍ Draw it: two cards side by side, titled start() and run(), two lines of text under each.</p></figure>
+<div class="tw"><table>
+<tr><th>Basis</th><th>extends Thread</th><th>implements Runnable</th></tr>
+<tr><td>Superclass</td><td>Uses the only superclass slot</td><td>Free to extend another class</td></tr>
+<tr><td>Task and thread</td><td>Task and thread are one object</td><td>Task is separate from the thread object</td></tr>
+<tr><td>One task, many threads</td><td>Not possible: each object is one thread</td><td>Possible: pass the same object to several Thread objects</td></tr>
+<tr><td>Simplicity</td><td>Shorter for very small programs</td><td>One more object to create, but a cleaner design</td></tr>
+<tr><td>Preferred when</td><td>The class has no other superclass and is only a thread</td><td>The class needs another superclass, or the work is separate from the thread</td></tr>
+</table></div>
+<p><mark>Runnable</mark> is generally the better choice, for the two reasons in the table: the class stays free to extend another class, and the work stays separate from the thread. This is the answer to the question "which one is advantageous?" in the past papers.</p>
+<p><b>Common methods of the Thread class</b></p>
+<div class="tw"><table>
+<tr><th>Method</th><th>What it does</th></tr>
+<tr><td><code>start()</code></td><td>Creates the new thread and makes it call <code>run()</code></td></tr>
+<tr><td><code>run()</code></td><td>Holds the code the thread executes; never call it to start a thread</td></tr>
+<tr><td><code>sleep(ms)</code></td><td>Pauses the current thread for <code>ms</code> milliseconds; may throw InterruptedException</td></tr>
+<tr><td><code>join()</code></td><td>The calling thread waits until the target thread is dead</td></tr>
+<tr><td><code>Thread.currentThread()</code></td><td>Returns the Thread object of the code running now</td></tr>
+<tr><td><code>getName()</code>, <code>setName()</code></td><td>Read or change the thread name</td></tr>
+<tr><td><code>isAlive()</code></td><td>True after <code>start()</code> and until the thread dies</td></tr>
+<tr><td><code>setPriority()</code>, <code>getPriority()</code></td><td>Set or read the priority (see 3.10)</td></tr>
+<tr><td><code>yield()</code></td><td>Hint to give up the CPU to other runnable threads</td></tr>
+<tr><td><code>getState()</code></td><td>Current state, see 3.8</td></tr>
+</table></div>
+<p>Program 1, <b>extends Thread</b>: two thread objects of one class. Each <code>start()</code> is followed by <code>join()</code>, so the output is always in the same order.</p>
+{{JAVA ThreadClassDemo}}
+<p>Program 2, <b>implements Runnable</b>: the task is passed to a Thread object, which is given the name Worker-1.</p>
+{{JAVA RunnableDemo}}
+<p>Program 3, <b>start() against run()</b>: the same thread object is run once as a method call and once with start().</p>
+{{JAVA StartRunDemo}}
+<div class="note"><b>Common mistake:</b> <code>t.run()</code> does not create a thread. It runs in the thread that made the call. Only <code>start()</code> creates a new thread.</div>
+<div class="note"><b>Common mistake:</b> two <code>start()</code> calls without a <code>join()</code> give threads that run side by side. Their lines may come out in either order, so the output is not fixed. The programs here call <code>join()</code> to keep the order fixed.</div>
+<div class="recall"><b>Quick recall</b> Extend Thread and override run(), or implement Runnable and pass it to new Thread(). Only start() creates a new thread. Runnable is preferred: it keeps the work separate and leaves the class free to extend another class.</div>
+<a class="top" href="#top">↑ top</a></section>

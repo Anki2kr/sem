@@ -1,0 +1,4 @@
+Result = 3
+finally block for 12 / 4
+Error: / by zero
+finally block for 12 / 0

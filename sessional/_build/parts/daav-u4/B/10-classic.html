@@ -1,0 +1,46 @@
+<section class="topic" id="u4-classic">
+<h3>4.10 Classic MapReduce (MapReduce 1)</h3>
+<p class="hook">In Hadoop 1 one daemon, the JobTracker, managed the cluster's resources and every job on it. YARN later split that work. <span class="hg">(pehle ek boss sab sambhalta tha)</span></p>
+<div class="def"><b>Definition:</b> <mark>Classic MapReduce</mark> (MapReduce 1) is the Hadoop 1 architecture in which one <mark>JobTracker</mark> schedules and monitors all MapReduce jobs, and <mark>TaskTrackers</mark> on the worker nodes run the map and reduce tasks in fixed <mark>slots</mark>, reporting to the JobTracker through periodic <mark>heartbeats</mark>.</div>
+<figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">JobTracker (one per cluster)</span><ul>
+<li><span>TaskTracker 1 (map and reduce slots)</span><ul><li><span>child JVM: map task</span></li><li><span>child JVM: reduce task</span></li></ul></li>
+<li><span>TaskTracker 2 (map and reduce slots)</span><ul><li><span>child JVM: map task</span></li><li><span>child JVM: reduce task</span></li></ul></li>
+</ul></li></ul></div></div><figcaption><b>Fig 4.48</b> · Classic MapReduce architecture: one JobTracker, worker TaskTrackers, and a child JVM for each running task</figcaption><p class="draw">✍ Draw it: one root box at the top, two worker boxes below it, each worker with two child boxes (one map, one reduce).</p></figure>
+<ul>
+<li><mark>JobTracker</mark>: the single master. It accepts jobs, splits each job into tasks, chooses which task goes to which free slot, and tracks progress.</li>
+<li><mark>TaskTracker</mark>: a worker daemon on each node. It has a fixed number of map slots and reduce slots set by configuration. It runs each task in a separate child JVM.</li>
+<li><mark>Heartbeat</mark>: each TaskTracker sends the JobTracker a message at regular intervals. The message reports the TaskTracker is alive and its free slots, and the reply can carry new tasks. The JobTracker learns about free slots only through heartbeats.</li>
+<li><mark>Slot limit</mark>: a node with 2 map slots runs at most 2 map tasks at once, even if its CPU is idle. This is the main weakness of the slot model.</li>
+<li><mark>Client</mark>: the job client submits the job, copies the job JAR and configuration to HDFS, and polls the JobTracker for progress.</li>
+</ul>
+<figure class="fig"><div class="canvas"><div class="flow">
+<div class="n t">Client submits the job to the JobTracker</div>
+<div class="n">JobTracker creates the job<small>splits it into map and reduce tasks; queues it</small></div>
+<div class="n">TaskTracker sends a heartbeat<small>says it has free map or reduce slots</small></div>
+<div class="n hi">JobTracker replies with a task<small>a map task near its input block is preferred</small></div>
+<div class="n">TaskTracker starts the task<small>copies job JAR and config, starts a child JVM</small></div>
+<div class="n">Progress goes up the chain<small>child to TaskTracker to JobTracker, by heartbeat</small></div>
+<div class="n t">JobTracker marks the job complete</div>
+</div></div><figcaption><b>Fig 4.49</b> · Classic job run: submission, initialisation, task assignment by heartbeat, task execution, progress and completion</figcaption><p class="draw">✍ Draw it: seven boxes top to bottom with arrows; ovals for the first and last; the reply box shaded.</p></figure>
+<div class="ex"><b>Example</b> A hypothetical cluster of 10 nodes, each with 2 map slots. A job has 100 input splits.
+<div class="step">Concurrent map slots = 10 x 2 = 20.</div>
+<div class="step">Number of waves = 100 / 20 = 5. Each wave runs 20 map tasks, and the job needs 5 waves.</div>
+<span class="ans">With 20 map slots, 100 splits need 5 waves of map tasks.</span></div>
+<figure class="fig"><div class="canvas"><div class="boxes c3">
+<div class="b hi"><b>Task failure</b>the child JVM dies or hangs; the attempt is rerun, up to 4 attempts, then the job fails</div>
+<div class="b"><b>TaskTracker failure</b>heartbeats stop; the JobTracker removes it and reruns its unfinished tasks elsewhere, including completed map output stored on its disk</div>
+<div class="b"><b>JobTracker failure</b>single point of failure; all running jobs fail</div>
+</div></div><figcaption><b>Fig 4.50</b> · The three kinds of failure in classic MapReduce, and what happens in each</figcaption><p class="draw">✍ Draw it: three boxes in a row, each with a bold title and one line of effect; shade the JobTracker box.</p></figure>
+<div class="tw"><table>
+<tr><th>Point</th><th>Classic MapReduce (MapReduce 1)</th><th>YARN (MapReduce 2)</th></tr>
+<tr><td>Master daemons</td><td>JobTracker does both resource and job management</td><td>ResourceManager manages resources; one application master per job manages that job</td></tr>
+<tr><td>Unit of resource</td><td>Fixed map and reduce slots per TaskTracker</td><td>Containers sized to the request</td></tr>
+<tr><td>Failure of the master</td><td>JobTracker failure: all running jobs fail</td><td>Application master failure affects only its own job; the framework recovers</td></tr>
+<tr><td>Other frameworks</td><td>MapReduce only</td><td>Other frameworks can share the same cluster</td></tr>
+<tr><td>Scale limit</td><td>One JobTracker does all the scheduling and monitoring, so it becomes the bottleneck</td><td>The work is split between the ResourceManager and the per-job application masters</td></tr>
+</table></div>
+<div class="mn"><b>Mnemonic</b> "<b>Boss plans, workers do, workers say I am alive</b>": the JobTracker plans, the TaskTrackers run tasks, and heartbeats prove they are alive.</div>
+<div class="note"><b>Common mistake:</b> The MapReduce programming model (map, shuffle and sort, reduce) is the same in MapReduce 1 and in YARN. Only the cluster management changed.</div>
+<div class="recall"><b>Quick recall</b> JobTracker = one master for all jobs; TaskTracker = worker with fixed slots; heartbeat carries free slots and new tasks; slots are the weakness; JobTracker failure fails all running jobs; YARN moves resource work to the ResourceManager.</div>
+<a class="top" href="#top">↑ top</a>
+</section>
