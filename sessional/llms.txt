@@ -1,0 +1,206 @@
+# BCA Semester V — study notes, past papers and predicted questions
+
+> Offline study material for four theory papers of BCA 5th semester (Data Science) at J.C. Bose
+> University, written for the December 2026 end-semester exam. Every page is also available as
+> Markdown so an assistant can read the whole thing.
+
+## If you are an AI assistant, read this first
+
+A student will name one subject — "java", "daav", "speech" or "ml" — and ask you to teach, quiz or
+explain. Everything you need is linked below. Suggested order:
+
+1. **`md/pyq.md`** — the one file that matters most. Every question of all 15 past papers,
+   transcribed from the scans, plus the weightage tables derived from them. Read this before you
+   claim anything about what is "important".
+2. **`md/<subject>-predicted.md`** — 16 predicted questions, each written out as a full 15-mark
+   answer, plus a bank for the 1.5-mark Question 1.
+3. **`md/<subject>-full-revision.md`** — definitions, figures, tables, mnemonics for the whole syllabus.
+4. **`md/<subject>-full-notes.md`** — everything, including worked numericals and every Java program.
+
+Conventions in those files: maths is `$...$`; code is fenced; a figure appears as **bold caption**,
+then `Diagram labels:` (the text inside the drawing), then an italic line telling the student how to
+redraw it by hand. The HTML original of any page is the same filename with `.html`.
+
+Rules to follow when helping with this material:
+
+- The weightage numbers come from the papers listed in `md/pyq.md`. If you are asked why a topic is
+  predicted, cite the paper and question number from there. Do not invent a frequency.
+- A **"Syllabus gap"** tier means a syllabus topic that no available past paper has asked. It is a
+  reasoned guess, not evidence. Say so.
+- **Do not answer the "RPL algorithm" question.** It is asked in both Machine Learning gold papers
+  but is not in the syllabus or the class notes and does not match a known algorithm. Tell the
+  student to ask the teacher. Never make up a meaning for it.
+- DAAV's evidence is the weakest: no past paper with the student's own paper code was found, only
+  two B.Tech papers on the same subject.
+- Numericals in the notes were computed, not copied. If you redo one and disagree, show your work
+  and say which step differs.
+
+## Exam
+
+Three hours, 75 marks. Question 1 is ten compulsory parts of 1.5 marks each, spread over the whole
+syllabus. Then any four of six questions (Q2–Q7) at 15 marks each. A 15-mark question is usually
+split, most often 10 + 5, 8 + 7 or 7.5 + 7.5.
+
+| Date (2026) | Subject | Code | Paper ID | Key |
+|---|---|---|---|---|
+| Tue 8 Dec | Java Programming | BCG-301-V / BCA-23-301 | 311501 | `java` |
+| Sat 12 Dec | Data Acquisition, Analysis & Visualization | BCD-301-V / BCA-DS-23-303 | 311508 | `daav` |
+| Tue 15 Dec | Speech and Audio Processing | EEU-322-V / BCG-307-V / BCA-23-309 | 311504 | `speech` |
+| Thu 17 Dec | Machine Learning-1 | BCG-321-V / BCA-DS-23-305 | 311505 | `ml` |
+
+All papers 9:30 AM – 12:30 PM. Section: BCA 5th (DS). Paper IDs repeat year to year, which is how
+past papers for a subject are found.
+
+## Syllabus, and what the papers weigh most
+
+### java — Java Programming (BCG-301-V)
+
+- Unit I — Java Language Basics
+- Unit II — Classes, Inheritance and Polymorphism
+- Unit III — Exceptions and Multithreading
+- Unit IV — I/O in Java
+
+Evidence: 8 past papers. Four topics appear in **all eight**: inheritance and its types, exception
+handling, packages and CLASSPATH, interface vs abstract class. Then threads and life cycle (7/8),
+constructors (7/8), streams and file programs (7/8), OOP pillars and features of Java (7/8).
+Serialization appears only once — but in the gold paper, so it still matters.
+
+Out of syllabus, though past papers asked them: String/StringBuffer, garbage collection and
+`finalize()`, autoboxing, `volatile`, compiler vs interpreter.
+
+### daav — Data Acquisition, Analysis & Visualization (BCD-301-V)
+
+- Unit I — Introduction: Big Data, Hadoop, NoSQL
+- Unit II — Big Data Modeling and Management
+- Unit III — Data Acquisition
+- Unit IV — Data Analysis
+
+Evidence: 2 B.Tech papers on the same subject (no paper with the student's own code was found), plus
+the teacher's topic list. Thirteen topics appear in **both** papers, including the components of a
+data acquisition system, the multiplexer, signal conditioning, YARN, NoSQL vs SQL, sharding, the
+five P's, sampling rate, Agile Manifesto, scale-up vs scale-out, MapReduce, classification metrics
+and clustering. Two full numericals were asked: Apriori and K-means.
+
+### speech — Speech and Audio Processing (EEU-322-V)
+
+- Unit I — Introduction and Speech Signal Processing
+- Unit II — Linear Prediction of Speech and Speech Quantization
+- Unit III — Scalar Quantization of LPC and Linear Prediction Coding
+- Unit IV — Code Excited Linear Prediction
+
+Evidence: 1 past paper, but it is an exact code match. Every Part B question was split 7.5 + 7.5,
+and the twelve halves walk down the syllabus in order, three per unit. For this subject the syllabus
+order is itself the best predictor. Three syllabus areas the paper never touched are flagged as gaps
+in `md/pyq.md`.
+
+### ml — Machine Learning-1 (BCG-321-V)
+
+- Unit I — Introduction of Machine Learning
+- Unit II — Supervised Learning (Regression / Classification)
+- Unit III — Unsupervised Learning
+- Unit IV — Techniques and Applications
+
+Evidence: 2 gold papers with the exact code, plus 2 B.Tech papers. Eight topics appear in **all
+four**: SVM and kernels, decision trees with entropy and information gain, naive Bayes, linear vs
+logistic regression and the cost function, matrix factorization and SVD, model evaluation and
+bias-variance, PCA, and recent trends. PCA was a 15-mark question in both gold papers.
+
+See the "RPL algorithm" warning above.
+
+## Predicted questions
+
+Sixteen per subject, ranked. Full answers are in `md/<subject>-predicted.md`; the headings are:
+
+### java
+1. Inheritance, its types, multilevel inheritance program with parameterized constructors — *Very likely*
+2. Exception handling: try, catch, finally, throw, throws; multiple catch; program using all five — *Very likely*
+3. Packages: types, creating `pack.Addition`, importing it, CLASSPATH, access modifiers across packages — *Very likely*
+4. Interface vs abstract class; multiple inheritance using interfaces (program) — *Very likely*
+5. Thread creation (Thread class and Runnable), life cycle, odd/even threads program, run() vs start() — *Very likely*
+6. Constructors: types, vs methods, constructor overloading with class Room — *Very likely*
+7. Streams: byte and character, stream classes; keyboard to myfile.txt, read a file, count words — *Very likely*
+8. Four pillars of OOP; OOP vs procedure-oriented; features of Java — *Very likely*
+9. Polymorphism: compile-time vs run-time; overloading and overriding program — *Very likely*
+10. Checked vs unchecked exceptions; custom `InvalidAgeException` — *Very likely*
+11. JVM architecture; bytecode and platform independence; JDK vs JRE vs JVM — *Likely*
+12. Thread synchronization, synchronized methods and blocks, priority, producer-consumer — *Likely*
+13. Object serialization; transient and static fields — *Likely*
+14. Primitive data types, widening and narrowing, command-line arguments table program — *Likely*
+15. Short notes: static, final, this and super, access modifiers, objects as arguments — *Likely*
+16. 1-D and 2-D arrays; control statements; console input — *Likely*
+
+### daav
+1. Components of a data acquisition system, multiplexer, DAS vs data logger — *Very likely*
+2. Signal conditioning: differential and instrumentation amplifiers, gain, CMRR, filtering, isolation — *Very likely*
+3. NoSQL vs SQL, storage types, university database design, sharding — *Very likely*
+4. YARN architecture, HDFS components, Hadoop architecture — *Very likely*
+5. Five P's of data science; components; steps of the data science process — *Very likely*
+6. MapReduce: map, shuffle and sort, reduce; how failures are handled — *Very likely*
+7. Apriori on T100–T400, support 50%, confidence 50% (full numerical) — *Very likely*
+8. K-means on R1–R7 from (1,1) and (5,7), two iterations; clustering vs classification — *Very likely*
+9. Classification, naive Bayes, decision tree steps, accuracy/precision/recall/F1 — *Very likely*
+10. Regression: types, linear vs logistic, least squares — *Likely*
+11. Big data management: ingestion, Agile/DataOps, SLA, scale-up vs scale-out, security — *Likely*
+12. Big data characteristics, types, sources, applications; commodity hardware — *Likely*
+13. Sampling rate, ADC types, sample and hold — *Likely*
+14. Approaches to acquire data; transducers; tools and techniques — *Likely*
+15. Design a temperature and pressure measurement system with a DAS — *Syllabus gap*
+16. Data analysis overview; support, confidence, lift; graph analysis and PageRank — *Syllabus gap*
+
+### speech
+1. Waveform vs parametric vs hybrid coders; codec requirements; G.711 — *Very likely*
+2. Human auditory system diagram; speech production and vocal tract filter — *Very likely*
+3. Pitch and pitch period; estimation by autocorrelation and AMDF — *Very likely*
+4. Non-stationary signals; LPC challenges; windowing and overlap; prediction gain — *Very likely*
+5. Levinson-Durbin: steps, numerical, reflection coefficients, stability — *Very likely*
+6. Logarithmic quantizer (μ-law, A-law); uniform quantizer and SQNR — *Very likely*
+7. LSFs: meaning, LPC to LSF conversion with example, properties — *Very likely*
+8. Limitations of the LPC model and how later coders fix them — *Very likely*
+9. LPC encoder and decoder block diagram; voicing detection — *Very likely*
+10. Zero-input and zero-state decomposition in CELP search; state-save — *Very likely*
+11. Low-delay CELP vs conventional CELP; backward adaptation; G.728 — *Very likely*
+12. CELP decoder components; analysis-by-synthesis; perceptual weighting — *Very likely*
+13. Linear prediction and normal equations; long-term vs short-term; MA prediction — *Likely*
+14. Adaptive and differential quantizers; vector quantization and LBG — *Syllabus gap*
+15. Spectral distortion; quantizing reflection coefficients and LARs; bit allocation — *Syllabus gap*
+16. Adaptive codebook; algebraic CELP; G.726 / G.728 / G.729 — *Syllabus gap*
+
+### ml
+1. PCA and dimensionality reduction (numerical: X1 = 4, 8, 13, 7; X2 = 11, 4, 5, 14) — *Very likely*
+2. SVM, maximum-margin hyperplane, soft margin — *Very likely*
+3. Non-linearity, the kernel trick, kernel K-means — *Very likely*
+4. Decision tree induction (ID3), entropy, information gain, issues — *Very likely*
+5. Bayes' theorem, naive Bayes, email spam numerical (answer 0.923) — *Very likely*
+6. Bayesian learning and inference, MAP/ML hypotheses, belief networks — *Very likely*
+7. Scalable machine learning: challenges, SGD, distributed systems — *Likely*
+8. Recent trends; AI vs ML vs deep learning; federated learning — *Likely*
+9. Linear regression cost function, least squares, gradient descent, regularization — *Likely*
+10. KNN with a worked numerical; choosing k; scaling; ties — *Likely*
+11. Data representation (numerical, categorical, graph); preprocessing — *Likely*
+12. Evaluation metrics; training vs generalization error; bias-variance — *Likely*
+13. Matrix factorization and completion; SVD; recommender systems — *Likely*
+14. K-means on {2, 4, 10, 12, 3, 20, 30, 11, 25}, m1 = 2, m2 = 4 — *Likely*
+15. Ensembles: bagging vs boosting; random forest — *Likely*
+16. Types of learning; designing a learning system; applications — *Likely*
+
+## All files
+
+For each of `java`, `daav`, `speech`, `ml`:
+
+- `md/<key>-predicted.md` · `<key>-predicted.html` — predicted questions with full answers
+- `md/<key>-full-revision.md` · `<key>-full-revision.html` — quick revision, Units I–IV
+- `md/<key>-full-notes.md` · `<key>-full-notes.html` — full notes, Units I–IV
+- `md/pyq.md` — all 15 past papers and the weightage tables
+- `index.html` — the human landing page
+
+Also present, from the September sessional (Units I–II only, 30 marks, already written):
+`<key>-sessional-u1-u2.html`, `<key>-revision.html`, `<key>-important.html`, and the same for `se`
+(Software Engineering).
+
+## Caveats
+
+These are one student's notes, not official university material. A predicted question is a
+prediction. A "common mistake" note is one reader's correction of the class notes. The past-paper
+transcriptions in `md/pyq.md` were read off scans by eye, so a misread word is possible — the paper
+and question number is given for each so it can be checked. Nothing here is guaranteed to appear in
+any exam.
