@@ -2,6 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://anki1kr.me/sem/</loc></url>
   <url><loc>https://anki1kr.me/sem/llms.txt</loc></url>
+  <url><loc>https://anki1kr.me/sem/md/pyq.md</loc></url>
+
+  <!-- Unit 3+4 only files (AI-focused) -->
+  <url><loc>https://anki1kr.me/sem/md/daav-u3u4.md</loc></url>
+  <url><loc>https://anki1kr.me/sem/md/java-u3u4.md</loc></url>
+  <url><loc>https://anki1kr.me/sem/md/ml-u3u4.md</loc></url>
+  <url><loc>https://anki1kr.me/sem/md/speech-u3u4.md</loc></url>
+
+  <!-- Full notes -->
   <url><loc>https://anki1kr.me/sem/md/daav-full-notes.md</loc></url>
   <url><loc>https://anki1kr.me/sem/md/daav-full-revision.md</loc></url>
   <url><loc>https://anki1kr.me/sem/md/daav-predicted.md</loc></url>
@@ -14,5 +23,4 @@
   <url><loc>https://anki1kr.me/sem/md/speech-full-notes.md</loc></url>
   <url><loc>https://anki1kr.me/sem/md/speech-full-revision.md</loc></url>
   <url><loc>https://anki1kr.me/sem/md/speech-predicted.md</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/pyq.md</loc></url>
 </urlset>

@@ -12,10 +12,13 @@ explain. Everything you need is linked below. Suggested order:
 1. **`md/pyq.md`** — the one file that matters most. Every question of all 15 past papers,
    transcribed from the scans, plus the weightage tables derived from them. Read this before you
    claim anything about what is "important".
-2. **`md/<subject>-predicted.md`** — 16 predicted questions, each written out as a full 15-mark
+2. **`md/<subject>-u3u4.md`** — Unit III and Unit IV only (end-sem scope). Start here when the
+   student asks about end-semester topics. Available for all four subjects:
+   `md/daav-u3u4.md`, `md/java-u3u4.md`, `md/ml-u3u4.md`, `md/speech-u3u4.md`.
+3. **`md/<subject>-predicted.md`** — 16 predicted questions, each written out as a full 15-mark
    answer, plus a bank for the 1.5-mark Question 1.
-3. **`md/<subject>-full-revision.md`** — definitions, figures, tables, mnemonics for the whole syllabus.
-4. **`md/<subject>-full-notes.md`** — everything, including worked numericals and every Java program.
+4. **`md/<subject>-full-revision.md`** — definitions, figures, tables, mnemonics for the whole syllabus.
+5. **`md/<subject>-full-notes.md`** — everything, including worked numericals and every Java program.
 
 Conventions in those files: maths is `$...$`; code is fenced; a figure appears as **bold caption**,
 then `Diagram labels:` (the text inside the drawing), then an italic line telling the student how to
