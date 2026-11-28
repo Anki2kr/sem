@@ -28,13 +28,13 @@ The predicted questions for Machine Learning (BCG-321-V) are derived directly fr
 | Support Vector Machines (SVM) & Kernels | Unit II | 4 | Very likely | Hyperplane, margin derivation $2/\lVert w \rVert$, soft margin, slack variables $\xi_i$, kernel trick. |
 | Decision Trees (ID3, Entropy & IG) | Unit II | 4 | Very likely | Tree construction steps, entropy, information gain numerical, continuous attributes, pruning. |
 | Naive Bayes & Bayes' Theorem | Unit II | 4 | Very likely | Probabilistic classification, conditional independence, email spam / medical numericals, Laplace smoothing. |
-| Principal Component Analysis (PCA) | Unit III | 3 | Very likely | Asked in both Dec 2025 gold papers (15 marks each); covariance matrix, eigenvalues, 2D to 1D numerical. |
+| Principal Component Analysis (PCA) | Unit III | 4 | Very likely | Asked in both Dec 2025 gold papers (15 marks each), and in the Dec 2024 B.Tech paper as “an unsupervised method for dimensionality reduction”; covariance matrix, eigenvalues, 2D to 1D numerical. |
 | Bayesian Learning & Inference | Unit IV | 3 | Very likely | MAP vs ML hypotheses, Bayes optimal classifier, Bayesian belief networks (DAG and CPT). |
 | Linear vs Logistic Regression & Cost Function | Unit II | 4 | Very likely | Least-squares derivation, MSE cost function, gradient descent, sigmoid activation, log-loss. |
 | Matrix Factorization, Completion & SVD | Unit III | 4 | Likely | Singular Value Decomposition (SVD), low-rank approximation, recommender systems. |
 | Model Evaluation & Overfitting | Unit I / II | 4 | Likely | Confusion matrix (accuracy, precision, recall, F1), bias-variance trade-off, training vs test error. |
 | Scalability in Machine Learning | Unit IV | 2 | Likely | Challenges of large datasets, SGD vs mini-batch, data parallelism, model parallelism, MapReduce. |
-| Recent Trends in Machine Learning | Unit IV | 3 | Likely | Deep learning (CNN, RNN, Transformer), reinforcement learning, federated learning, transfer learning. |
+| Recent Trends in Machine Learning | Unit IV | 4 | Very likely | Deep learning (CNN, RNN, Transformer), reinforcement learning, federated learning, transfer learning. |
 | Data Representation & Preprocessing | Unit I | 2 | Likely | Numerical vectors, categorical encodings, graph adjacency, feature scaling, normalisation. |
 | K-Means & Kernel K-Means | Unit III | 2 | Likely | Iterative assignment and re-centering algorithm, WCSS objective, non-linear cluster separation. |
 | K-Nearest Neighbours (KNN) | Unit II | 2 | Likely | Instance-based classification, Euclidean distance, odd k, voting, tie-breaking. |
@@ -52,6 +52,8 @@ The evidence is exceptionally strong: two gold papers from the current BCA schem
 ### Predicted paper
 
 End-semester theory paper structure: Part A (Question 1) contains 10 compulsory short-answer questions (1.5 marks each = 15 marks) spanning the entire syllabus; Part B (Questions 2–7) contains 6 full-length questions (15 marks each), from which the student must attempt any 4 (60 marks). Total = 75 marks, 3 hours.
+
+> **Why this shape:** the official scheme asks for "one and half questions from each Unit" in Part B. The two papers with your own code did not follow it closely: Dec 2025 311504 gave Unit II 30 of 90 Part B marks and Unit IV 30, while 326504 gave Unit II 50 and Unit I nothing. Both made PCA a full 15-mark question. This paper follows 311504: Unit II heaviest (SVM, kernels, decision trees, naive Bayes), a full PCA question for Unit III, and Unit IV split across scalability, recent trends and Bayesian learning. Unit I mostly comes through Question 1.
 
 #### Part A — Compulsory short questions (10 × 1.5 = 15 marks)
 
@@ -113,7 +115,7 @@ Revise from this first: each line is the skeleton of that answer — the recall 
 
 ### Q1. Principal Component Analysis (PCA) & Dimensionality Reduction
 
-Unit III · 15 marks · Very likely · Asked in both Dec 2025 BCA gold papers (15 marks each) and B.Tech papers; core numerical of Unit III.
+Unit III · 15 marks · Very likely · A full 15-mark question in both papers with your own code: this exact table in Dec 2025 BCA paper 311504 Q4, and the covariance matrix and eigenvectors in Dec 2025 B.Sc paper 326504 Q3. Also in both B.Tech papers (Dec 2024 Q3, unnamed; Dec 2021 Q3(a)). 4 of 4 papers.
 
 > **Definition: Principal Component Analysis (PCA)** is an orthogonal linear transformation that converts possibly correlated variables into a set of linearly uncorrelated variables called **principal components** (PCs). The first principal component (**PC1**) accounts for the largest possible variance in the data; each succeeding component accounts for the highest variance possible under the condition that it is orthogonal (perpendicular) to all preceding components.
 
@@ -177,7 +179,7 @@ Draw it: oval, parallelogram, four process boxes, a diamond (no exit goes back u
 
 ### Q2. Support Vector Machines (SVM), Maximum-Margin Hyperplane & Soft Margin
 
-Unit II · 15 marks · Very likely · Asked in all 4 past papers; core linear classifier and margin derivation of Unit II.
+Unit II · 15 marks · Very likely · In all 4 papers: soft margin for 10 marks (Dec 2025 BCA paper 311504 Q2(a)), SVM and the MMH formula for 15 (Dec 2025 B.Sc paper 326504 Q4), the soft-margin formulation for 15 (Dec 2024 B.Tech Q6), and support vectors in Part A (Dec 2021).
 
 > **Definition:** A **Support Vector Machine (SVM)** is a supervised learning classifier that finds the optimal separating **hyperplane** $w^T x + b = 0$ between two linearly or non-linearly separable classes that maximizes the geometric distance (**margin**) to the closest training observations; these boundary-defining training instances are termed **support vectors**.
 
@@ -252,7 +254,7 @@ Draw it: oval, parallelogram, 4 boxes, parallelogram, oval.
 
 ### Q3. Non-Linearity, The Kernel Trick & Kernel K-Means
 
-Unit II · 15 marks · Very likely · Asked in all 4 past papers; essential mechanism for non-linear classification and kernel K-means.
+Unit II · 15 marks · Very likely · The kernel trick was 10 marks in Dec 2025 BCA paper 311504 (Q3(a)); kernel functions are part of Dec 2025 B.Sc paper 326504 Q4 and Dec 2024 B.Tech Q6; kernel K-means is Dec 2025 B.Sc paper 326504 Part A (f).
 
 > **Definition:** The **kernel trick** is a mathematical technique that maps non-linearly separable input data from an input space $\mathbb{R}^d$ into a higher-dimensional feature space $\mathcal{H}$ via an implicit mapping function $\phi(x)$, such that non-linear patterns become linearly separable. A **kernel function** $K(x, z) = \phi(x) \cdot \phi(z)$ computes the inner product directly in feature space without ever explicitly evaluating or storing the coordinates of $\phi(x)$.
 
@@ -307,7 +309,7 @@ Draw it: two concentric circles, 8 dots on the inner circle and 8 squares on the
 
 ### Q4. Decision Tree Induction (ID3), Entropy, Information Gain & Key Issues
 
-Unit II · 15 marks · Very likely · Asked in all 4 past papers; central tree-learning algorithm and numerical in Unit II.
+Unit II · 15 marks · Very likely · In all 4 papers: entropy and information gain in Dec 2025 BCA paper 311504 Q3(b), the algorithm and its issues in Dec 2025 B.Sc paper 326504 Q5(b), with the GINI index in Dec 2024 B.Tech Q4(a), and Dec 2021 Q2(b).
 
 > **Definition:** A **decision tree** is a hierarchical, non-parametric supervised model where each **internal node** represents a test on a feature attribute, each **branch** represents the outcome of that test, and each **leaf node** holds a class label (in classification) or numerical target (in regression). Unseen instances are classified by tracing a root-to-leaf decision path.
 
@@ -366,7 +368,7 @@ Draw it: oval, parallelogram, 4 boxes, diamond "pure?", box "leaf / repeat", ova
 
 ### Q5. Bayes' Theorem, Naive Bayes Classification & Email Spam Numerical
 
-Unit II · 15 marks · Very likely · Asked in all 4 past papers; probabilistic classification and Bayes theorem numerical.
+Unit II · 15 marks · Very likely · This spam numerical is Dec 2025 B.Sc paper 326504 Q5(a), and naive Bayes is a short note in Q7(c) of the same paper. Also Dec 2025 BCA paper 311504 Q5(b), Dec 2021 Q2(a) (a naive Bayes numerical) and Dec 2024 Part A (b). 4 of 4 papers.
 
 > **Definition:** The **Naive Bayes classifier** is a supervised probabilistic classification algorithm grounded in **Bayes' theorem** that operates under the fundamental assumption of **class-conditional independence**, meaning that the presence or value of any given feature attribute is completely independent of all other attributes given the target class label.
 
@@ -421,7 +423,7 @@ Draw it: oval, parallelogram, 3 process boxes, highlighted box, oval.
 
 > **Posterior probability $P(\text{not spam} \mid \text{offer})$:** $P(\text{not spam} \mid \text{offer}) = \frac{P(\text{offer} \mid \text{not spam}) \cdot P(\text{not spam})}{P(\text{offer})} = \frac{0.04}{0.52} = \frac{1}{13} \approx 0.0769 \quad (7.69\%)$
 
-> $P(\text{spam} \mid \text{offer}) = \frac{0.48}{0.52} \approx 0.9231 \text{ (92.31\%)} \implies \text{Email is classified as SPAM.}$
+> P(spam | offer) = 0.48 / 0.52 ≈ 0.9231 (92.31%), so the email is classified as spam.
 
 > **Mnemonic P-L-P**: **P**rior $\times$ **L**ikelihood $\to$ **P**osterior ("Past Learning Predicts").
 
@@ -431,7 +433,7 @@ Draw it: oval, parallelogram, 3 process boxes, highlighted box, oval.
 
 ### Q6. Bayesian Learning, Inference, MAP/ML Hypotheses & Belief Networks
 
-Unit IV · 15 marks · Very likely · Asked in 3 of 4 papers; core theoretical framework for probabilistic machine learning in Unit IV.
+Unit IV · 15 marks · Very likely · In 3 of 4 papers, both gold papers among them: Dec 2025 BCA paper 311504 Q6(b), Dec 2025 B.Sc paper 326504 Q6(b), Dec 2021 Q6(b). Unit IV has only three syllabus topics, so each is likely.
 
 > **Definition: Bayesian learning** is a rigorous statistical machine learning framework that calculates explicit conditional probabilities for candidate hypotheses given prior beliefs and observed empirical training data. **Bayesian inference** utilizes Bayes' theorem to systematically deduce posterior distributions, update beliefs in the presence of uncertainty, and make optimal expected-loss decisions.
 
@@ -496,7 +498,7 @@ Draw it: six ovals (two on top, two in the middle, two at the bottom), arrows fr
 
 ### Q7. Scalable Machine Learning: Challenges, SGD & Distributed Systems
 
-Unit IV · 15 marks · Likely · Asked in 2 papers; key practical challenge and architectural solutions for big data ML.
+Unit IV · 15 marks · Likely · 10 marks in Dec 2025 BCA paper 311504 (Q5(a)); batch vs stochastic gradient descent in Dec 2024 Part A (j). One of only three Unit IV topics.
 
 > **Definition: Scalable machine learning** encompasses the mathematical algorithms and distributed systems architectures that allow machine learning workflows to maintain acceptable training latency, numerical stability, and memory utilisation as dataset size grows by orders of magnitude across sample volume ($N$), feature dimensionality ($D$), and class label cardinality ($K$).
 
@@ -553,7 +555,7 @@ Draw it: top block: three shards, three workers, one sum box; bottom block: data
 
 ### Q8. Recent Trends in Machine Learning & AI vs ML vs Deep Learning
 
-Unit IV · 15 marks · Likely · Asked in 3 papers; syllabus modern trends covering deep learning, reinforcement learning, and federated learning.
+Unit IV · 15 marks · Very likely · In all 4 papers: 10 marks in Dec 2025 BCA paper 311504 (Q6(a)) plus federated learning in Q7(b); AI vs ML vs deep learning and reinforcement learning in Dec 2025 B.Sc paper 326504 Part A (g, i); neural networks and backpropagation in Dec 2024 Q5(b); CNN and LSTM in Dec 2021 Q5.
 
 > **Definition: Recent trends in machine learning** encompass modern structural paradigms that expand learning capability beyond isolated tabular classification: deep multi-layered representation learning, cross-domain knowledge reuse (transfer learning), autonomous sequential reward optimization (reinforcement learning), and privacy-preserving edge collaboration (federated learning).
 
@@ -614,7 +616,7 @@ Draw it: three boxes left to right, labelled arrows "keep early layers" and "sma
 
 ### Q9. Derive the expression for minimizing the cost function in linear regression using ordinary least squares and gradient descent. Differentiate linear and logistic regression, and explain the role of regularization.
 
-Unit II · 15 marks · Very likely · Core mathematical derivation tested across university gold papers (December 2025 BCG-321-V) and degree engineering examinations.
+Unit II · 15 marks · Likely · Asked for 7.5 marks in Dec 2025 B.Sc paper 326504 (Q2(a)) and, word for word, in Dec 2024 B.Tech (Q2(b)). Linear vs logistic regression is Part A in Dec 2025 BCA paper 311504 (b) and Dec 2021 (b).
 
 > **Definition:** In linear regression, the **hypothesis function** $h(x) = \beta_0 + \beta_1 x$ models a continuous output, and the **cost function** $J(\beta_0, \beta_1) = \frac{1}{2m}\sum_{i=1}^{m} (h(x_i) - y_i)^2$ measures the mean squared error across $m$ training samples. Learning consists of finding parameter values $\beta_0, \beta_1$ that minimize $J(\beta_0, \beta_1)$ either analytically via ordinary least squares (normal equations) or iteratively via gradient descent.
 
@@ -685,7 +687,7 @@ Draw it: axes, a U-shaped curve, 3-4 dots sliding down one side to the bottom, l
 
 ### Q10. Explain the K-Nearest Neighbours (KNN) algorithm. Classify a query point with a worked numerical, and discuss the choice of k, the necessity of feature scaling, and tie-breaking strategies.
 
-Unit II · 15 marks · Likely · Featured in university gold papers (December 2025 BCG-321-V Part A) and degree examinations.
+Unit II · 15 marks · Likely · A KNN numerical for 7.5 marks in Dec 2025 B.Sc paper 326504 (Q2(b)); the KNN algorithm and two KNN fill-in or true-false parts in Dec 2025 BCA paper 311504 Part A (e, g, h).
 
 > **Definition: K-Nearest Neighbours (KNN)** is a non-parametric, instance-based supervised learning algorithm that performs classification or regression by locating the $k$ training points geometrically closest to a given query point $Q$, assigning the query point to the majority class among those $k$ neighbours (or their average value in regression).
 
@@ -746,7 +748,7 @@ Draw it: oval, parallelogram, 4 process boxes top to bottom, parallelogram, oval
 
 ### Q11. Explain how data is represented in machine learning systems, covering numerical, categorical, and graph-based representations. Describe data preprocessing and feature engineering techniques.
 
-Unit I · 15 marks · Likely · Fundamental syllabus question tested across university examinations.
+Unit I · 15 marks · Likely · 5 marks in Dec 2025 BCA paper 311504 (Q2(b): numerical, categorical and graph-based representations), with preprocessing and feature engineering in its Part A (d, i); numerical vs graph-based data in Dec 2025 B.Sc paper 326504 Part A (a).
 
 > **Definition:** In machine learning systems, **data representation** encodes real-world entities into structured mathematical objects: each instance is mapped to a numeric **feature vector** $x \in \mathbb{R}^d$ forming an $n \times d$ **feature matrix** $X$, or to a topological **graph** $G = (V, E)$ capturing relational dependencies. **Data preprocessing** and **feature engineering** clean, normalize, and transform raw inputs into informative representations that maximize learner generalization.
 
@@ -806,7 +808,7 @@ Draw it: four circles A, B top and C, D bottom; four lines with weights written 
 
 ### Q12. Explain model evaluation metrics for classification and regression. Differentiate training vs testing data, training vs generalization error, and explain the bias-variance trade-off with overfitting.
 
-Unit I / II · 15 marks · Likely · Prominent exam topic tested across university gold papers (December 2025 BCG-321-V) and degree examinations.
+Unit I / II · 15 marks · Likely · In all 4 papers, mostly in Part A: error metrics for 5 marks in Dec 2025 BCA paper 311504 (Q7(a)) plus bias-variance and overfitting in its Part A; training vs testing data and error, and the confusion matrix, in Dec 2025 B.Sc paper 326504 Part A (b, c, d); model evaluation for 7.5 marks in Dec 2024 B.Tech (Q5(a)).
 
 > **Definition: Model evaluation** assesses an algorithm's predictive performance and generalization capability on unseen data using rigorous mathematical metrics derived from a **confusion matrix** for classification (accuracy, precision, recall, F1-score) or residual errors for regression (MSE, RMSE, MAE, $R^2$). The **bias-variance trade-off** governs model capacity, balancing underfitting (high bias) against overfitting (high variance).
 
@@ -873,7 +875,7 @@ Draw it: X axis complexity, Y axis error. Training error keeps falling; test err
 
 ### Q13. Explain matrix factorization and matrix completion in machine learning. Discuss Singular Value Decomposition (SVD), the role of regularization in the matrix-factorization objective, and applications in recommender systems.
 
-Unit III · 15 marks · Likely · Tested across December 2025 gold papers (Part A concepts) and university degree examinations.
+Unit III · 15 marks · Likely · In all 4 papers: a short note in Dec 2025 B.Sc paper 326504 (Q7(a)); SVD and the regularization term in Dec 2025 BCA paper 311504 Part A (c, f); recommender systems for 7.5 marks in Dec 2024 B.Tech (Q7(b)); Dec 2021 Q3(b).
 
 > **Definition: Matrix factorization** decomposes a large, partially observed user-item rating matrix $R \in \mathbb{R}^{m \times n}$ into the product of two lower-rank latent factor matrices: $R \approx U V^T$, where $U \in \mathbb{R}^{m \times k}$ captures user preferences and $V \in \mathbb{R}^{n \times k}$ captures item characteristics across $k \ll \min(m, n)$ latent dimensions. **Matrix completion** leverages this low-rank structural assumption to impute the unobserved cells, enabling collaborative recommendation.
 
@@ -933,7 +935,7 @@ Draw it: oval, parallelogram, four process boxes, diamond "error small?" with a 
 
 ### Q14. Explain the K-means clustering algorithm. Solve the 1-D numerical for dataset {2, 4, 10, 12, 3, 20, 30, 11, 25} with initial centroids m1 = 2, m2 = 4 until convergence. Explain kernel K-means and show why it is needed.
 
-Unit III · 15 marks · Likely · Landmark syllabus question 9 (class notes p.23) and recurring semester numerical.
+Unit III · 15 marks · Likely · This exact numerical is Dec 2024 B.Tech Q2(a), 7.5 marks. Kernel K-means is Dec 2025 B.Sc paper 326504 Part A (f).
 
 > **Definition: K-means clustering** is an unsupervised partitioning algorithm that divides $n$ unlabeled observations into $k$ non-overlapping clusters by minimizing the **within-cluster sum of squares (WCSS)**, alternating between assigning instances to their nearest Euclidean centroid and recalculating centroids as cluster means. **Kernel K-means** extends this algorithm to discover arbitrary non-linear cluster boundaries by mapping instances into high-dimensional feature space via kernel functions.
 
@@ -1049,7 +1051,7 @@ Draw it: two concentric circles, 8 dots on the inner circle and 8 squares on the
 
 ### Q15. Explain ensemble methods in machine learning. Differentiate bagging and boosting, describe the Random Forest algorithm, and explain when to prefer a Random Forest over a single decision tree.
 
-Unit III · 15 marks · Likely · Major syllabus topic tested across university degree examinations.
+Unit III · 15 marks · Likely · Asked once, in full: bagging vs boosting and random forest for 5 marks in Dec 2021 B.Tech (Q4). It is named in the Unit III syllabus, and Unit III needs about 1.5 Part B questions.
 
 > **Definition: Ensemble learning** combines predictions from multiple base models (weak learners) through voting, averaging, or stacking to build a composite model with superior accuracy, lower variance, and greater stability than any individual constituent model. **Bagging** trains independent models in parallel on bootstrap samples to reduce variance, while **boosting** trains models sequentially to reduce bias. **Random Forest** enhances bagging by introducing random feature subspace sampling at every split.
 
@@ -1129,7 +1131,7 @@ Draw it: two rows of four small boxes (x1 to x4); in row 1 shade x1 and x3, in r
 
 ### Q16. Explain the primary types of machine learning: supervised, unsupervised, and reinforcement learning. Describe the steps in designing a learning system, key perspectives and issues, and real-world applications including medicine.
 
-Unit I · 15 marks · Syllabus gap · Comprehensive foundational question integrating core Unit I syllabus topics.
+Unit I · 15 marks · Likely (mostly as Part A) · Both gold papers ask these in Part A: AI vs ML vs deep learning, reinforcement learning and medical applications (Dec 2025 B.Sc paper 326504 A(g, h, i)), and learning from data (Dec 2025 BCA paper 311504 A(a)).
 
 > **Definition: Machine Learning** is the study of algorithms that improve their performance at task $T$, measured by $P$, through empirical experience $E$ (Tom Mitchell, 1997). The field encompasses three fundamental paradigms: **supervised learning** (learning from labeled pairs $(x, y)$), **unsupervised learning** (discovering latent patterns in unlabeled $x$), and **reinforcement learning** (optimizing sequential action policies through environmental scalar rewards). Designing a learning system requires four sequential design choices and four operational architectural modules.
 

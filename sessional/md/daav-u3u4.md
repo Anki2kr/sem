@@ -1,4 +1,4 @@
-﻿## Unit III Data Acquisition
+## Unit III Data Acquisition
 
 Real-time data acquisition: transducers, instrumentation systems, the data acquisition system (DAS) block by block, signal conditioners (DA, IA), ADC, sample and hold, pressure and temperature DAS designs, and the data logger.
 
@@ -8,7 +8,7 @@ Real-time acquisition means the reading, the processing and the response all hap
 
 > **Definition: Real-time data acquisition** is collecting sensor data and processing it within a fixed time limit, called the **deadline**, so that the result is available while the physical process is still running.
 
-**Fig 3.1 Â· One cycle of a real-time acquisition loop: every step must finish before the next tick**
+**Fig 3.1 · One cycle of a real-time acquisition loop: every step must finish before the next tick**
 
 Diagram labels: Timer tick (fixed interval) | Read sensor (take a sample) | Convert with ADC | Process: scale, filter, check limits | Output: display, alarm or control action | Log the sample to memory | Wait for next tick, then repeat
 
@@ -46,7 +46,7 @@ Examples from practice:
 
 > Sample period: $T_s = \frac{1}{10\,000} = 100\ \mu\text{s}$.
 
-> Each cycle of read, convert, process and output must take less than 100 Âµs.
+> Each cycle of read, convert, process and output must take less than 100 µs.
 
 > **Common mistake:** real time does not mean fast. A very fast system that sometimes misses its deadline is not real-time. The test is "on time every time".
 
@@ -58,7 +58,7 @@ Every measurement starts with a transducer, the device that touches the physical
 
 > **Definition:** A **transducer** is a device that converts one form of energy into another, usually into an electrical signal, so that a physical quantity (the **measurand**) can be measured, recorded or processed.
 
-**Fig 3.2 Â· Active and passive transducers, with examples**
+**Fig 3.2 · Active and passive transducers, with examples**
 
 Diagram labels: Transducers | Active (generates its own output) | Thermocouple | Piezoelectric | Photovoltaic cell | Passive (needs external excitation) | RTD | Thermistor | Strain gauge | LVDT | Potentiometer
 
@@ -75,7 +75,7 @@ Draw it: root box at top, two boxes below it (Active, Passive), then the example
 
 - **Accuracy**: closeness of the reading to the true value.
 - **Precision**: closeness of repeated readings to each other.
-- **Sensitivity**: change in output for a unit change in input, for example mV per Â°C.
+- **Sensitivity**: change in output for a unit change in input, for example mV per °C.
 - **Linearity**: how close the output stays to a straight line through the input range.
 - **Resolution**: the smallest change in the input that gives a visible change in the output.
 - **Hysteresis**: the output for the same input differs when the input is approached from below and from above.
@@ -113,11 +113,11 @@ Selection criteria, in short:
 
 > **Example: sensitivity of an illustrative sensor**
 
-> Output: 0 V at 0 Â°C and 1.0 V at 100 Â°C.
+> Output: 0 V at 0 °C and 1.0 V at 100 °C.
 
-> Sensitivity $= \frac{\Delta V}{\Delta T} = \frac{1.0\ \text{V}}{100\ \text{Â°C}}$.
+> Sensitivity $= \frac{\Delta V}{\Delta T} = \frac{1.0\ \text{V}}{100\ \text{°C}}$.
 
-> $= 0.01\ \text{V/Â°C} = 10\ \text{mV/Â°C}$. (Illustrative numbers, not a real device.)
+> $= 0.01\ \text{V/°C} = 10\ \text{mV/°C}$. (Illustrative numbers, not a real device.)
 
 > **Common mistake:** do not write the sensor and the transducer as two separate blocks of the chain. In a DAS they are the same first element.
 
@@ -129,7 +129,7 @@ An instrumentation system is a chain of small jobs: sense, convert, manipulate, 
 
 > **Definition:** An **instrumentation system** is an arrangement of functional elements that together sense a physical quantity, convert and condition it, transmit it, and present it in a usable form.
 
-**Fig 3.3 Â· Functional elements of a temperature instrument, with a Pt100 as the sensor**
+**Fig 3.3 · Functional elements of a temperature instrument, with a Pt100 as the sensor**
 
 Diagram labels: Primary sensing element | Pt100 senses temperature | Variable conversion | bridge: resistance to voltage | Variable manipulation | amplifier and scaling | Data transmission | cable or bus | Data presentation | display, recorder or PC
 
@@ -143,17 +143,17 @@ Draw it: five boxes in a row joined by arrows, each with its name and a small la
 
 > **Mnemonic Some Cats Make Tasty Pizza** = Sensing, Conversion, Manipulation, Transmission, Presentation (the five elements in order).
 
-> **Example: Pt100 temperature instrument at 100 Â°C**
+> **Example: Pt100 temperature instrument at 100 °C**
 
 > Sensing: $R_T = R_0(1 + \alpha T) = 100 \times (1 + 0.00385 \times 100)$.
 
 > Sensing result: $R_T = 138.5\ \Omega$.
 
-> Conversion: the bridge turns the change from 100 Î© into a small voltage.
+> Conversion: the bridge turns the change from 100 Ω into a small voltage.
 
 > Manipulation: the amplifier scales that voltage to a standard range.
 
-> Transmission and presentation: the value is sent to a controller and shown as 100 Â°C.
+> Transmission and presentation: the value is sent to a controller and shown as 100 °C.
 
 > Five elements, five jobs, one reading.
 
@@ -177,7 +177,7 @@ Instruments differ in two ways: the kind of signal they handle, and how much of 
 
 > **Definition:** An **analog instrument** works on a continuous signal and shows its reading on a moving scale or pen; a **digital instrument** works on coded numbers and shows its reading as digits. The class notes use this analog and digital split for data acquisition systems.
 
-**Fig 3.4 Â· Two ways to classify instrumentation systems**
+**Fig 3.4 · Two ways to classify instrumentation systems**
 
 Diagram labels: Instrumentation systems | By signal | Digital: coded numbers; digital multimeter, digital DAS | By operation | Manual: operator sets range, reads and writes the value | Intelligent: microprocessor with self-check and calibration
 
@@ -217,7 +217,7 @@ A data acquisition system (DAS) takes many sensor signals, turns them into numbe
 
 > **Definition:** A **data acquisition system** is the set of hardware and software that measures physical phenomena with sensors, converts the signals to digital form, and performs conversion, storage, transmission and processing of the data.
 
-**Fig 3.5 Â· Digital DAS: the measurement chain from sensor to computer**
+**Fig 3.5 · Digital DAS: the measurement chain from sensor to computer**
 
 Diagram labels: Transducer | measures | Signal conditioner | amplify, filter | Multiplexer | one channel at a time | Sample and hold | holds the level | ADC | analog to digital | Computer | store, show, analyse
 
@@ -239,17 +239,17 @@ Draw it: six boxes in a row with arrows, the last box shaded; write one short la
 
 > 8 channels, each at 1 000 samples per second, each sample 12 bits.
 
-> Bit rate: 8 Ã— 1 000 Ã— 12 = 96 000 bit/s = 96 kbit/s.
+> Bit rate: 8 × 1 000 × 12 = 96 000 bit/s = 96 kbit/s.
 
-> Byte rate: 96 000 Ã· 8 = 12 000 B/s = 12 kB/s.
+> Byte rate: 96 000 ÷ 8 = 12 000 B/s = 12 kB/s.
 
-> In one hour: 12 000 Ã— 3 600 = 43.2 MB (rough; headers and timestamps not counted).
+> In one hour: 12 000 × 3 600 = 43.2 MB (rough; headers and timestamps not counted).
 
 #### Analog DAS and digital DAS
 
 The class notes divide DAS into analog and digital systems. The analog one has no ADC, so its output goes straight to display and recorders.
 
-**Fig 3.6 Â· Analog DAS: no converter, the conditioned signal goes to three outputs**
+**Fig 3.6 · Analog DAS: no converter, the conditioned signal goes to three outputs**
 
 Diagram labels: Transducer | Signal | conditioner | Multiplexer | Visual display | Graphic recorder | Magnetic recorder
 
@@ -295,7 +295,7 @@ Each block of a DAS has one job and leaves the signal in a known form for the ne
 
 #### Stage 1: from the quantity to a clean signal
 
-**Fig 3.7 Â· Stage 1: transducer and signal conditioner**
+**Fig 3.7 · Stage 1: transducer and signal conditioner**
 
 Diagram labels: Physical quantity | temperature, force | mV or mA, small | Transducer | converts to electrical | noisy, weak | Signal conditioner | clean, scaled voltage
 
@@ -313,7 +313,7 @@ Draw it: three boxes in a row with two labelled arrows between them; shade the c
 
 #### Stage 2: select, hold and convert
 
-**Fig 3.8 Â· Stage 2: channel select, hold and convert**
+**Fig 3.8 · Stage 2: channel select, hold and convert**
 
 Diagram labels: Multiplexer | one channel | one at a time | Sample and hold | freezes the level | held voltage | ADC | n-bit code | digital word | Digital code
 
@@ -345,7 +345,7 @@ Draw it: four boxes in a row with three labelled arrows; shade the last box.
 
 - **Sampling rate** $f_s$ is how often the ADC takes a value. It is not the resolution, which is the number of bits.
 - **Minimum**: for a 1 kHz signal, $f_s \ge 2\ \text{kHz}$. At 2 kHz there are 2 samples per cycle, the theoretical minimum with no margin. In practice the signal is sampled several times faster, for example 5 to 10 times the signal frequency (a design choice, not a fixed standard).
-- At 8 kHz there are 8 samples per cycle, one every 125 Âµs. At 10 kHz there are 10 samples per cycle, one every 100 Âµs (10 kHz is an illustrative choice).
+- At 8 kHz there are 8 samples per cycle, one every 125 µs. At 10 kHz there are 10 samples per cycle, one every 100 µs (10 kHz is an illustrative choice).
 
 > **Example: multiplexed ADC throughput**
 
@@ -353,13 +353,13 @@ Draw it: four boxes in a row with three labelled arrows; shade the last box.
 
 > Per-channel rate: $100\ \text{kS/s} \div 8 = 12.5\ \text{kS/s}$.
 
-> Each channel gets a new sample every 80 Âµs (8 slots of 10 Âµs each).
+> Each channel gets a new sample every 80 µs (8 slots of 10 µs each).
 
-The ADC slots of 10 Âµs are the same 100 kS/s shared among channels. The sample-and-hold keeps each value steady for the duration of one conversion.
+The ADC slots of 10 µs are the same 100 kS/s shared among channels. The sample-and-hold keeps each value steady for the duration of one conversion.
 
 #### Stage 4: process, store, display
 
-**Fig 3.9 Â· Stage 4: processor feeds storage and display; DAC drives an actuator for control**
+**Fig 3.9 · Stage 4: processor feeds storage and display; DAC drives an actuator for control**
 
 Diagram labels: Processor | (MCU or PC) | From ADC | Storage | SSD / HDD | Display | or recorder | DAC | digital to analog | Actuator | valve, motor
 
@@ -382,7 +382,7 @@ The sensor output is only a few millivolts, noisy and often non-linear. The cond
 
 > **Definition: Signal conditioning** is the set of circuits that take the raw output of a transducer and **amplify, filter, linearise, isolate and excite** it, so that it becomes a clean voltage in the range the ADC can digitise.
 
-**Fig 3.10 Â· Signal conditioning chain between sensor and ADC**
+**Fig 3.10 · Signal conditioning chain between sensor and ADC**
 
 Diagram labels: Sensor | mV, noisy | Amplify | small to volts | Filter | remove noise | Linearise and isolate | clean signal | ADC | volts to number
 
@@ -399,7 +399,7 @@ Draw it: five boxes in one row with arrows; shade the ADC box at the end.
 
 A filter is named by the band it passes. (kaunsi frequency pass hogi)
 
-**Fig 3.11 Â· The four basic filter types**
+**Fig 3.11 · The four basic filter types**
 
 Diagram labels: Signal filters | Low-pass: passes below cut-off fc, rolls off above | High-pass: passes above fc, blocks below | Band-pass: passes one band between two cut-offs | Band-reject (notch): blocks one band between two cut-offs
 
@@ -416,7 +416,7 @@ Draw it: root box "Signal filters", four leaf boxes below it, one per type.
 
 > **Output:** $V_o = \frac{R_2}{R_1}\,(V_2 - V_1)$ with R1 = R3 and R2 = R4.
 
-**Fig 3.12 Â· Differential amplifier: one op-amp, four matched resistors, output (R2/R1)(V2 - V1)**
+**Fig 3.12 · Differential amplifier: one op-amp, four matched resistors, output (R2/R1)(V2 - V1)**
 
 Diagram labels: R1 | V1 | - | + | Vo | R2 | R3 | V2 | R4 | Matched pairs: R1 = R3, R2 = R4
 
@@ -428,7 +428,7 @@ Draw it: op-amp triangle; V1 to the minus input through R1; V2 to the plus input
 
 > **Example**
 
-> R1 = R3 = 10 kÎ©, R2 = R4 = 100 kÎ©, V1 = 1.00 V, V2 = 1.25 V.
+> R1 = R3 = 10 kΩ, R2 = R4 = 100 kΩ, V1 = 1.00 V, V2 = 1.25 V.
 
 > Gain $\frac{R_2}{R_1} = \frac{100}{10} = 10$, so $V_o = 10 \times (1.25 - 1.00) = 2.5$ V.
 
@@ -447,7 +447,7 @@ Draw it: op-amp triangle; V1 to the minus input through R1; V2 to the plus input
 
 > **Output:** $V_o = \left(1 + \frac{2R_1}{R_g}\right)\frac{R_3}{R_2}\,(V_2 - V_1)$
 
-**Fig 3.13 Â· Three-op-amp instrumentation amplifier: stage 1 sets the gain with Rg, stage 2 is a difference amplifier**
+**Fig 3.13 · Three-op-amp instrumentation amplifier: stage 1 sets the gain with Rg, stage 2 is a difference amplifier**
 
 Diagram labels: + | - | V1 | V2 | Rg | R1 | R2 | R3 | Vo | Stage 1: 1 + 2R1/Rg | Stage 2: R3/R2
 
@@ -455,7 +455,7 @@ Draw it: two input triangles with Rg joining their minus inputs, a third triangl
 
 > **Example**
 
-> Rg = 1 kÎ©, R1 = 12 kÎ©, R2 = 10 kÎ©, R3 = 100 kÎ©.
+> Rg = 1 kΩ, R1 = 12 kΩ, R2 = 10 kΩ, R3 = 100 kΩ.
 
 > Stage 1 gain: $1 + \frac{2 \times 12}{1} = 25$.
 
@@ -465,9 +465,9 @@ Draw it: two input triangles with Rg joining their minus inputs, a third triangl
 
 > Bridge output 20 mV: $V_o = 250 \times 0.020 = 5.0$ V, the full 0 to 5 V range of the ADC.
 
-> Change only Rg to 2 kÎ©: stage 1 gain $1 + \frac{24}{2} = 13$, total gain 130.
+> Change only Rg to 2 kΩ: stage 1 gain $1 + \frac{24}{2} = 13$, total gain 130.
 
-> Gain 250 with Rg = 1 kÎ©; output 5.0 V for a 20 mV input.
+> Gain 250 with Rg = 1 kΩ; output 5.0 V for a 20 mV input.
 
 | Point | Differential amplifier | Instrumentation amplifier |
 |---|---|---|
@@ -489,7 +489,7 @@ An ADC turns a voltage into a number. Resolution is how many steps the input ran
 
 > **Definition:** An **analog-to-digital converter (ADC)** takes a continuous voltage, **samples** it at regular instants, **quantizes** each sample to the nearest of 2^n levels, and **encodes** the level as an n-bit binary code.
 
-**Fig 3.14 Â· Sampling and quantization: a 3-bit ADC (8 levels) on a 0 to 5 V sine; each step is one LSB = 0.625 V**
+**Fig 3.14 · Sampling and quantization: a 3-bit ADC (8 levels) on a 0 to 5 V sine; each step is one LSB = 0.625 V**
 
 Diagram labels: 5 V | 0 V | time | dashed: analog input solid: 3-bit output | LSB = 0.625 V
 
@@ -502,8 +502,8 @@ Draw it: axes first; dashed sine curve from 2.5 V centre to 0.1 V and 4.9 V peak
 3. **Encoding**: write the level number in binary using n bits.
 - **Resolution**: n bits give 2^n levels. 8-bit gives 256, 10-bit gives 1024, 12-bit gives 4096.
 - **LSB** (least significant bit, one step): LSB = V_FS / 2^n, where V_FS is the full-scale range.
-- **Quantization error**: at most Â±Â½ LSB when the ADC rounds to the nearest level.
-- **Sampling theorem**: fs â‰¥ 2 f_max. Below this rate a false, lower frequency appears in the samples (aliasing). Designers usually sample several times above 2 f_max; that margin is a design choice, not part of the theorem.
+- **Quantization error**: at most ±½ LSB when the ADC rounds to the nearest level.
+- **Sampling theorem**: fs ≥ 2 f_max. Below this rate a false, lower frequency appears in the samples (aliasing). Designers usually sample several times above 2 f_max; that margin is a design choice, not part of the theorem.
 - **Multiplexed ADC**: one ADC shared by many channels through a multiplexer (see the last heading of this topic).
 
 > **Example: 10-bit ADC on 0 to 5 V**
@@ -512,21 +512,21 @@ Draw it: axes first; dashed sine curve from 2.5 V centre to 0.1 V and 4.9 V peak
 
 > LSB = 5 V / 1024 = 4.8828 mV.
 
-> Maximum quantization error = Â±Â½ LSB = Â±2.44 mV.
+> Maximum quantization error = ±½ LSB = ±2.44 mV.
 
 > Input 3.3 V: code = round(3.3 V / 4.8828 mV) = round(675.84) = 676.
 
 > 676 in binary = 1010100100.
 
-> Quantized voltage = 676 Ã— 4.8828 mV = 3.3008 V. Error = 3.3000 - 3.3008 = -0.78 mV, inside Â±2.44 mV.
+> Quantized voltage = 676 × 4.8828 mV = 3.3008 V. Error = 3.3000 - 3.3008 = -0.78 mV, inside ±2.44 mV.
 
 > Code 676 (1010100100); LSB 4.8828 mV; error -0.78 mV (rounded to 2 decimals).
 
 > **Example: sampling a 1 kHz tone**
 
-> Minimum rate = 2 Ã— 1 kHz = 2 kHz (sampling theorem).
+> Minimum rate = 2 × 1 kHz = 2 kHz (sampling theorem).
 
-> Chosen rate fs = 10 kHz gives 10 samples per cycle, one sample every 100 Âµs.
+> Chosen rate fs = 10 kHz gives 10 samples per cycle, one sample every 100 µs.
 
 > fs = 10 kHz is five times the minimum of 2 kHz.
 
@@ -536,7 +536,7 @@ Draw it: axes first; dashed sine curve from 2.5 V centre to 0.1 V and 4.9 V peak
 - 3-bit flash needs 7 comparators; 8-bit flash needs 255.
 - Fastest type (one comparison step), but the hardware and power grow quickly with n.
 
-**Fig 3.15 Â· Flash ADC: all comparators work in parallel, then an encoder gives the binary code**
+**Fig 3.15 · Flash ADC: all comparators work in parallel, then an encoder gives the binary code**
 
 Diagram labels: Analog input Vin | Resistor ladder gives 2^n - 1 reference levels | 2^n - 1 comparators compare all at once | Priority encoder | n-bit binary output
 
@@ -548,7 +548,7 @@ Draw it: input at top, reference ladder and comparator bank as one box, encoder 
 - Each trial value from the DAC is compared with Vin; the bit is kept if the trial is less than or equal to Vin, otherwise cleared.
 - Takes n clock cycles per conversion. Uses one comparator, one DAC and a SAR register. Common in data acquisition.
 
-**Fig 3.16 Â· Successive approximation ADC: the DAC output is compared with Vin, one bit at a time**
+**Fig 3.16 · Successive approximation ADC: the DAC output is compared with Vin, one bit at a time**
 
 Diagram labels: Vin | comparator | + | - | SAR logic | SAR register | DAC | n-bit output code
 
@@ -575,7 +575,7 @@ Draw it: comparator triangle at top left; DAC box bottom left; SAR register and 
 
 > **Result:** $V_{in} = V_{ref}\,\frac{t_2}{t_1}$
 
-**Fig 3.17 Â· Dual-slope ADC: the integrator output rises for the fixed time t1, then falls until it reaches zero after t2**
+**Fig 3.17 · Dual-slope ADC: the integrator output rises for the fixed time t1, then falls until it reaches zero after t2**
 
 Diagram labels: output | phase 1: input, time t1 = 1000 counts | phase 2: reference, t2 = 360 | peak
 
@@ -585,7 +585,7 @@ Draw it: time axis; one rising ramp to a peak; then a falling ramp to zero; mark
 
 > Vref = 2.5 V, t1 = 1000 clock counts, t2 = 360 clock counts measured.
 
-> Vin = Vref Ã— t2/t1 = 2.5 Ã— 360/1000 = 0.9 V.
+> Vin = Vref × t2/t1 = 2.5 × 360/1000 = 0.9 V.
 
 > Vin = 0.9 V.
 
@@ -594,7 +594,7 @@ Draw it: time axis; one rising ramp to a peak; then a falling ramp to zero; mark
 - A counter drives a DAC. The count rises by one each clock cycle until the DAC output reaches Vin; the count is the output code.
 - Simple and cheap, but slow: up to 2^n - 1 clock cycles per conversion.
 
-**Fig 3.18 Â· Counter ADC: increase and compare repeat until the DAC output reaches Vin**
+**Fig 3.18 · Counter ADC: increase and compare repeat until the DAC output reaches Vin**
 
 Diagram labels: Start | Reset counter to 0 | Increase counter by 1 (repeat the compare) | DAC output at least Vin? | Stop: count = digital output
 
@@ -604,9 +604,9 @@ Draw it: oval Start, four process or decision boxes top to bottom, oval Stop; dr
 
 > LSB = 5 V / 256 = 19.53 mV.
 
-> Count 168: DAC = 168 Ã— 19.53 mV = 3.2813 V, less than 3.3 V, so continue.
+> Count 168: DAC = 168 × 19.53 mV = 3.2813 V, less than 3.3 V, so continue.
 
-> Count 169: DAC = 169 Ã— 19.53 mV = 3.3008 V, at least 3.3 V, so stop.
+> Count 169: DAC = 169 × 19.53 mV = 3.3008 V, at least 3.3 V, so stop.
 
 > Output 169 (10101001). Worst case is 255 clock cycles.
 
@@ -637,7 +637,7 @@ Draw it: oval Start, four process or decision boxes top to bottom, oval Stop; dr
 
 > **Common mistake:** the class notes say the multiplexer "acts as a parallel to serial converter". That wording is loose. A multiplexer is a many-to-one selector: it selects one channel at a time and does not convert analog to digital. Write it as: many inputs, one output, one selected at a time.
 
-> **Quick recall** Levels = 2^n; LSB = V_FS / 2^n; error at most Â±Â½ LSB; fs â‰¥ 2 f_max. SAR takes n steps; flash uses 2^n - 1 comparators; counter takes up to 2^n - 1 cycles.
+> **Quick recall** Levels = 2^n; LSB = V_FS / 2^n; error at most ±½ LSB; fs ≥ 2 f_max. SAR takes n steps; flash uses 2^n - 1 comparators; counter takes up to 2^n - 1 cycles.
 
 ### 3.9 Sample and hold
 
@@ -645,7 +645,7 @@ The ADC needs a steady voltage while it converts. A sample-and-hold freezes the 
 
 > **Definition:** A **sample-and-hold (S/H)** circuit **samples** the analog input (switch closed, the hold capacitor follows the input), then **holds** the captured voltage (switch open) while the ADC converts.
 
-**Fig 3.19 Â· Sample-and-hold: input buffer, switch, hold capacitor, output buffer. Switch closed = sample; switch open = hold**
+**Fig 3.19 · Sample-and-hold: input buffer, switch, hold capacitor, output buffer. Switch closed = sample; switch open = hold**
 
 Diagram labels: Vin | buffer | switch | sample / hold | C (hold) | Vout
 
@@ -654,10 +654,10 @@ Draw it: Vin into a buffer triangle, then a switch box, a node with a capacitor 
 #### Why it is needed
 
 - A successive-approximation ADC takes several clock cycles. If the input moves during that time, the result is wrong.
-- Example: a 1 kHz sine of 5 V peak has a maximum slope of 2Ï€fA = 2Ï€ Ã— 1000 Ã— 5 = 31,416 V/s.
-- In 12 Âµs (12 cycles of a 1 MHz clock) the input changes by 31,416 Ã— 12 Ã— 10â»â¶ = 0.377 V, which is about 309 LSB of a 12-bit, 5 V ADC.
+- Example: a 1 kHz sine of 5 V peak has a maximum slope of 2πfA = 2π × 1000 × 5 = 31,416 V/s.
+- In 12 µs (12 cycles of a 1 MHz clock) the input changes by 31,416 × 12 × 10⁻⁶ = 0.377 V, which is about 309 LSB of a 12-bit, 5 V ADC.
 
-**Fig 3.20 Â· S/H output follows the input while sampling and stays flat while holding**
+**Fig 3.20 · S/H output follows the input while sampling and stays flat while holding**
 
 Diagram labels: 5 V | 0 V | time | dashed: input solid: S/H output (droop exaggerated)
 
@@ -665,7 +665,7 @@ Draw it: dashed sine; the solid line follows the sine in a short track part at e
 
 #### Terms to define
 
-- **Acquisition time**: the time the capacitor needs to charge to the new input value within the required accuracy (Â½ LSB).
+- **Acquisition time**: the time the capacitor needs to charge to the new input value within the required accuracy (½ LSB).
 - **Aperture time**: the delay between the hold command and the switch actually opening. Its variation is the aperture jitter.
 - **Droop rate**: the slow fall of the held voltage, caused by leakage current. $\frac{dV}{dt} = \frac{I_{leak}}{C}$
 - **Hold step (pedestal)**: a small jump in the output when the switch opens, because of the charge the switch injects.
@@ -673,17 +673,17 @@ Draw it: dashed sine; the solid line follows the sine in a short track part at e
 
 > **Example: droop check for a 12-bit, 5 V ADC**
 
-> C = 0.1 ÂµF, I_leak = 2 nA: dV/dt = 2 Ã— 10â»â¹ / (0.1 Ã— 10â»â¶) = 0.02 V/s = 20 mV/s.
+> C = 0.1 µF, I_leak = 2 nA: dV/dt = 2 × 10⁻⁹ / (0.1 × 10⁻⁶) = 0.02 V/s = 20 mV/s.
 
-> Droop during a 10 ms hold = 20 mV/s Ã— 0.010 s = 0.2 mV.
+> Droop during a 10 ms hold = 20 mV/s × 0.010 s = 0.2 mV.
 
-> LSB = 5 V / 4096 = 1.2207 mV, so Â½ LSB = 0.6104 mV. Droop 0.2 mV is below Â½ LSB, so it is acceptable.
+> LSB = 5 V / 4096 = 1.2207 mV, so ½ LSB = 0.6104 mV. Droop 0.2 mV is below ½ LSB, so it is acceptable.
 
-> Longest hold that keeps droop within Â½ LSB: t = (Â½ LSB) Ã— C / I_leak = 0.6104 mV Ã— 0.1 ÂµF / 2 nA = 30.5 ms.
+> Longest hold that keeps droop within ½ LSB: t = (½ LSB) × C / I_leak = 0.6104 mV × 0.1 µF / 2 nA = 30.5 ms.
 
-> Conversion takes 12 cycles Ã— 1 Âµs = 12 Âµs, much less than 30.5 ms.
+> Conversion takes 12 cycles × 1 µs = 12 µs, much less than 30.5 ms.
 
-> With I_leak = 10 nA the droop in 10 ms is 1.0 mV, which is above Â½ LSB, so the error would be larger than the quantization error.
+> With I_leak = 10 nA the droop in 10 ms is 1.0 mV, which is above ½ LSB, so the error would be larger than the quantization error.
 
 > With 2 nA leakage the hold is good. With 10 nA it is not.
 
@@ -698,7 +698,7 @@ Draw it: dashed sine; the solid line follows the sine in a short track part at e
 
 > **Common mistake:** droop and hold step are different. Droop is a slow fall during the hold, caused by leakage. The hold step is an instant jump when the switch opens.
 
-> **Quick recall** Track (sample), then hold, then convert. Droop = I_leak / C. Keep the droop during conversion below Â½ LSB.
+> **Quick recall** Track (sample), then hold, then convert. Droop = I_leak / C. Keep the droop during conversion below ½ LSB.
 
 ### 3.10 Designing a pressure measurement system using DAS
 
@@ -717,7 +717,7 @@ A pressure reading is a chain: diaphragm strain, then millivolts from a bridge, 
 - A full bridge uses four active gauges, one in each arm. Gauges on one diagonal stretch together; gauges on the other diagonal compress together.
 - Output: $V_o = V_{ex} \cdot GF \cdot \varepsilon$ for a full bridge, which is four times the quarter-bridge output $\frac{V_{ex}}{4} GF \varepsilon$.
 
-**Fig 3.21 Â· Full bridge: G1 and G3 on one diagonal, G2 and G4 on the other; Vo = Vex Ã— GF Ã— strain**
+**Fig 3.21 · Full bridge: G1 and G3 on one diagonal, G2 and G4 on the other; Vo = Vex × GF × strain**
 
 Diagram labels: G1 | G2 | G3 | G4 | Vo+ | Vo- | +Vex | 0 V
 
@@ -725,7 +725,7 @@ Draw it: a diamond with corners top (+Vex), right (Vo+), bottom (0 V), left (Vo-
 
 #### Step 3: the complete chain
 
-**Fig 3.22 Â· Pressure DAS: sensor, conditioning, digitising, processing**
+**Fig 3.22 · Pressure DAS: sensor, conditioning, digitising, processing**
 
 Diagram labels: Pressure | Diaphragm with strain gauges (strain, change in R) | Full bridge: mV output, Vex = 5 V | Instrumentation amplifier: gain 250 | Low-pass filter (anti-alias) | Sample-and-hold and 12-bit ADC | Processor: code to bar, display, log
 
@@ -733,11 +733,11 @@ Draw it: pressure input oval, seven boxes top to bottom with arrows; shade the p
 
 #### Step 4: design numbers
 
-- **Assumed specification** (for this exercise only): range 0 to 10 bar, full-scale strain 2000 ÂµÎµ, gauge factor 2, excitation Vex = 5 V.
-- **Bridge output at full scale**: 5 Ã— 2 Ã— 0.002 = 0.020 V = 20 mV.
+- **Assumed specification** (for this exercise only): range 0 to 10 bar, full-scale strain 2000 µε, gauge factor 2, excitation Vex = 5 V.
+- **Bridge output at full scale**: 5 × 2 × 0.002 = 0.020 V = 20 mV.
 - **Gain needed**: 5 V / 20 mV = 250.
-- **Amplifier resistors**: Rg = 1 kÎ©, R1 = 12 kÎ©, R2 = 10 kÎ©, R3 = 100 kÎ©. Gain = (1 + 2 Ã— 12 / 1) Ã— (100 / 10) = 25 Ã— 10 = 250.
-- **Sampling**: pressure assumed to change up to 20 Hz, so fs â‰¥ 40 Hz. Choose 200 Hz. The anti-alias filter cut-off sits above 20 Hz and well below fs/2 = 100 Hz.
+- **Amplifier resistors**: Rg = 1 kΩ, R1 = 12 kΩ, R2 = 10 kΩ, R3 = 100 kΩ. Gain = (1 + 2 × 12 / 1) × (100 / 10) = 25 × 10 = 250.
+- **Sampling**: pressure assumed to change up to 20 Hz, so fs ≥ 40 Hz. Choose 200 Hz. The anti-alias filter cut-off sits above 20 Hz and well below fs/2 = 100 Hz.
 
 > **Example: 12-bit ADC, 0 to 5 V, 10 bar full scale**
 
@@ -745,45 +745,45 @@ Draw it: pressure input oval, seven boxes top to bottom with arrows; shade the p
 
 > Pressure per LSB = 10 bar / 4096 = 0.00244 bar = 2.44 mbar.
 
-> Bridge output = 2 mV per bar Ã— pressure. Output after gain = 250 Ã— bridge output. Code = round(output / LSB).
+> Bridge output = 2 mV per bar × pressure. Output after gain = 250 × bridge output. Code = round(output / LSB).
 
-| Pressure | Bridge output | Amplifier output | ADC code | Code back to bar (code Ã— 10 / 4096) |
+| Pressure | Bridge output | Amplifier output | ADC code | Code back to bar (code × 10 / 4096) |
 |---|---|---|---|---|
 | 3 bar | 6 mV | 1.500 V | 1229 | 3.000 bar |
 | 5 bar | 10 mV | 2.500 V | 2048 | 5.000 bar |
 | 8 bar | 16 mV | 4.000 V | 3277 | 8.000 bar |
 
-> Processor rule: pressure (bar) = code Ã— 10 / 4096.
+> Processor rule: pressure (bar) = code × 10 / 4096.
 
 > **Common mistake:** a 12-bit ADC has codes 0 to 4095, so 10 bar (code 4096) is outside the converter. Treat the top of the range as code 4095, or scale the range to 9.99 bar.
 
 - **Calibration**: the processor applies an offset and a gain correction (from a known-pressure test) before showing bar.
 - **Logging**: each code is stored with a time stamp, so the record can be checked later.
 
-> **Quick recall** Strain gauges on a diaphragm, full bridge (20 mV at full scale), instrumentation amplifier (gain 250, 5 V), low-pass filter, S/H and 12-bit ADC, processor: bar = code Ã— 10 / 4096.
+> **Quick recall** Strain gauges on a diaphragm, full bridge (20 mV at full scale), instrumentation amplifier (gain 250, 5 V), low-pass filter, S/H and 12-bit ADC, processor: bar = code × 10 / 4096.
 
 ### 3.11 Designing a temperature measurement system using DAS
 
 Temperature sensors give very different signals: microvolts, millivolts, ohms or a ready voltage. The conditioning changes with the sensor. (har sensor ka output alag hai)
 
-> **Definition:** A temperature DAS converts temperature into an electrical signal with a sensor, conditions it (bridge, amplifier, cold-junction compensation or linearisation, filter), digitises it with a sample-and-hold and ADC, and lets a processor convert the code to Â°C for display and logging.
+> **Definition:** A temperature DAS converts temperature into an electrical signal with a sensor, conditions it (bridge, amplifier, cold-junction compensation or linearisation, filter), digitises it with a sample-and-hold and ADC, and lets a processor convert the code to °C for display and logging.
 
 #### Step 1: choose the sensor
 
 | Sensor | Electrical output | Linearity | Conditioning needed | Typical use |
 |---|---|---|---|---|
-| Thermocouple | Voltage, about 41 ÂµV/Â°C for type K near room temperature | Non-linear | Amplifier, cold-junction compensation, linearisation | Wide temperature range, furnaces, engines |
-| RTD (Pt100) | Resistance: 100 Î© at 0 Â°C, Î± = 0.00385 /Â°C | Close to linear over a moderate range | Bridge or current excitation, IA, lead compensation | Accurate lab and process measurement |
+| Thermocouple | Voltage, about 41 µV/°C for type K near room temperature | Non-linear | Amplifier, cold-junction compensation, linearisation | Wide temperature range, furnaces, engines |
+| RTD (Pt100) | Resistance: 100 Ω at 0 °C, α = 0.00385 /°C | Close to linear over a moderate range | Bridge or current excitation, IA, lead compensation | Accurate lab and process measurement |
 | Thermistor (NTC) | Resistance, falls sharply as temperature rises | Strongly non-linear | Bridge, linearisation | Narrow to moderate range, high sensitivity |
-| LM35 | Voltage, 10 mV per Â°C | Linear | Amplifier or direct to ADC, no cold junction | Simple low-cost monitoring, limited range |
+| LM35 | Voltage, 10 mV per °C | Linear | Amplifier or direct to ADC, no cold junction | Simple low-cost monitoring, limited range |
 
-> **Mnemonic T-R-T-L**: Thermocouple (microvolts, needs cold junction), RTD (ohms, linear-ish), Thermistor (ohms, steep, non-linear), LM35 (10 mV per Â°C).
+> **Mnemonic T-R-T-L**: Thermocouple (microvolts, needs cold junction), RTD (ohms, linear-ish), Thermistor (ohms, steep, non-linear), LM35 (10 mV per °C).
 
 #### Step 2: the chain
 
-**Fig 3.23 Â· Temperature DAS chain: sensor, conditioning, digitising, processing**
+**Fig 3.23 · Temperature DAS chain: sensor, conditioning, digitising, processing**
 
-Diagram labels: Temperature | Sensor (TC, RTD, thermistor or LM35) | Bridge (RTD) or cold-junction sensor (TC) | Instrumentation amplifier | Linearise (table or formula), filter | ADC (10 or 12 bit) | Processor: counts to Â°C, display, log
+Diagram labels: Temperature | Sensor (TC, RTD, thermistor or LM35) | Bridge (RTD) or cold-junction sensor (TC) | Instrumentation amplifier | Linearise (table or formula), filter | ADC (10 or 12 bit) | Processor: counts to °C, display, log
 
 Draw it: temperature oval, six boxes top to bottom with arrows; the TC branch goes through a cold-junction sensor box.
 
@@ -791,38 +791,38 @@ Draw it: temperature oval, six boxes top to bottom with arrows; the TC branch go
 
 - A thermocouple gives a voltage that depends on the difference between the hot junction (measured) and the cold (reference) junction.
 - Measure the cold-junction temperature with a separate sensor (for example an IC sensor), convert it to an equivalent voltage, and add it to the thermocouple voltage.
-- Without compensation: a cold junction at 25 Â°C makes the reading about 25 Â°C too low. Check: 25 Â°C Ã— 41 ÂµV/Â°C = 1.03 mV, which the system reads as 25 Â°C of temperature.
+- Without compensation: a cold junction at 25 °C makes the reading about 25 °C too low. Check: 25 °C × 41 µV/°C = 1.03 mV, which the system reads as 25 °C of temperature.
 
 #### Step 3: the design examples
 
-> **Example 1: Pt100 at 100 Â°C**
+> **Example 1: Pt100 at 100 °C**
 
-> R_T = R_0 (1 + Î±T) = 100 Ã— (1 + 0.00385 Ã— 100).
+> R_T = R_0 (1 + αT) = 100 × (1 + 0.00385 × 100).
 
-> R_T = 100 Ã— 1.385 = 138.5 Î©.
+> R_T = 100 × 1.385 = 138.5 Ω.
 
-> Near 0 Â°C the change is 0.385 Î© per Â°C, so the bridge and amplifier must resolve small resistance changes.
+> Near 0 °C the change is 0.385 Ω per °C, so the bridge and amplifier must resolve small resistance changes.
 
-> Pt100 = 138.5 Î© at 100 Â°C (50 Â°C gives 119.25 Î©).
+> Pt100 = 138.5 Ω at 100 °C (50 °C gives 119.25 Ω).
 
-> **Example 2: LM35 at 25 Â°C and 100 Â°C, 10-bit ADC on 0 to 5 V**
+> **Example 2: LM35 at 25 °C and 100 °C, 10-bit ADC on 0 to 5 V**
 
-> LSB = 5 V / 1024 = 4.8828 mV. One LSB = 4.8828 mV / 10 mV per Â°C = 0.4883 Â°C.
+> LSB = 5 V / 1024 = 4.8828 mV. One LSB = 4.8828 mV / 10 mV per °C = 0.4883 °C.
 
-> At 25 Â°C: output = 10 mV Ã— 25 = 250 mV. Code = round(250 / 4.8828) = round(51.2) = 51.
+> At 25 °C: output = 10 mV × 25 = 250 mV. Code = round(250 / 4.8828) = round(51.2) = 51.
 
-> Back-calculation: 51 Ã— 4.8828 mV = 249.02 mV, which the processor reads as 249.02 / 10 = 24.90 Â°C.
+> Back-calculation: 51 × 4.8828 mV = 249.02 mV, which the processor reads as 249.02 / 10 = 24.90 °C.
 
-> At 100 Â°C: output = 1000 mV. Code = round(1000 / 4.8828) = round(204.8) = 205. Reading: 205 Ã— 4.8828 / 10 = 100.10 Â°C.
+> At 100 °C: output = 1000 mV. Code = round(1000 / 4.8828) = round(204.8) = 205. Reading: 205 × 4.8828 / 10 = 100.10 °C.
 
-> Codes 51 (25 Â°C, reads 24.90 Â°C) and 205 (100 Â°C, reads 100.10 Â°C). Rule: Â°C = code Ã— 0.4883.
+> Codes 51 (25 °C, reads 24.90 °C) and 205 (100 °C, reads 100.10 °C). Rule: °C = code × 0.4883.
 
 - **Sensor selection** also depends on response time, accuracy, cost, the environment and the size of the sensor.
 - **Processor**: stores the conversion (for example a table for the thermistor) and corrects the reading before display.
 
-> **Common mistake:** reading the LM35 output as a temperature. The output is a voltage (10 mV per Â°C). The processor must scale it to Â°C; the ADC only gives counts.
+> **Common mistake:** reading the LM35 output as a temperature. The output is a voltage (10 mV per °C). The processor must scale it to °C; the ADC only gives counts.
 
-> **Quick recall** TC: microvolts plus cold-junction compensation. RTD: R = R0(1 + Î±T), Pt100 gives 138.5 Î© at 100 Â°C. LM35: 10 mV per Â°C. Always convert counts to Â°C in the processor.
+> **Quick recall** TC: microvolts plus cold-junction compensation. RTD: R = R0(1 + αT), Pt100 gives 138.5 Ω at 100 °C. LM35: 10 mV per °C. Always convert counts to °C in the processor.
 
 ### 3.12 Data logger
 
@@ -830,7 +830,7 @@ A data logger is a DAS that runs on its own. It records on a timer and you colle
 
 > **Definition:** A **data logger** is a stand-alone, usually battery-powered data acquisition device. It measures one or more sensor channels at set intervals, time-stamps each reading and stores it in internal memory for later download and analysis.
 
-**Fig 3.24 Â· Data logger blocks: the data path (top row) and the support blocks (below)**
+**Fig 3.24 · Data logger blocks: the data path (top row) and the support blocks (below)**
 
 Diagram labels: Sensors | channels | Signal conditioning | amplify, filter | MUX + ADC | one channel at a time | Microprocessor | time stamp, record | Memory | internal store | Real-time clock | gives the time stamp for each record | Battery and power | runs the logger without mains | Communication | USB, serial or network download | Display (optional) | shows the latest reading
 
@@ -838,7 +838,7 @@ Draw it: five boxes in a row with arrows (sensors to memory); below it four card
 
 #### Working steps
 
-**Fig 3.25 Â· Working cycle of a data logger, repeated at each sampling interval**
+**Fig 3.25 · Working cycle of a data logger, repeated at each sampling interval**
 
 Diagram labels: Clock signal at each sampling interval | Multiplexer selects channel 1; conditioning; ADC converts | Repeat for each channel in turn | Microprocessor adds time stamp and channel number | Record written to memory | Sleep until next interval, then repeat
 
@@ -852,9 +852,9 @@ Draw it: oval at the top, five process boxes, oval at the bottom; write "repeat"
 
 > **Example: how long a 1 MB memory lasts (assumed record layout)**
 
-> Record = 4 channels Ã— 2 bytes + 4-byte time stamp = 12 bytes.
+> Record = 4 channels × 2 bytes + 4-byte time stamp = 12 bytes.
 
-> Records per day at one record per 60 s = 24 Ã— 60 = 1440. Bytes per day = 1440 Ã— 12 = 17,280 bytes (about 17.3 kB).
+> Records per day at one record per 60 s = 24 × 60 = 1440. Bytes per day = 1440 × 12 = 17,280 bytes (about 17.3 kB).
 
 > Records in 1 MB (1,048,576 bytes) = 1,048,576 / 12 = 87,381 (rounded down).
 
@@ -925,9 +925,9 @@ Draw it: oval at the top, five process boxes, oval at the bottom; write "repeat"
 
 - **21. Define the resolution of an ADC in terms of the LSB.**: Resolution is the step size, LSB = V_FS / 2^n, where V_FS is the full-scale range and n the number of bits. An n-bit ADC has 2^n levels.
 
-- **22. State the sampling theorem.**: The sampling rate must be at least twice the highest signal frequency: fs â‰¥ 2 f_max. Below this, aliasing creates a false lower-frequency signal in the samples.
+- **22. State the sampling theorem.**: The sampling rate must be at least twice the highest signal frequency: fs ≥ 2 f_max. Below this, aliasing creates a false lower-frequency signal in the samples.
 
-- **23. Define sampling rate.**: The number of samples taken per second (Hz). The sampling interval is its reciprocal; for a 1 kHz tone sampled at 10 kHz, one sample is taken every 100 Âµs.
+- **23. Define sampling rate.**: The number of samples taken per second (Hz). The sampling interval is its reciprocal; for a 1 kHz tone sampled at 10 kHz, one sample is taken every 100 µs.
 
 - **24. Explain the role of the multiplexer in a data acquisition system.**: It connects one of many analog inputs to the shared sample-and-hold and ADC at a time. One converter can then serve many channels, which reduces cost; each channel is sampled in turn.
 
@@ -979,7 +979,7 @@ Draw it: oval at the top, five process boxes, oval at the bottom; write "repeat"
 5. Data transmission element: carries the signal by cable or bus.
 6. Data presentation element: displays or records the result.
 7. Draw Fig 3.3 (five boxes in a row, each named).
-8. Example: at 100 Â°C, $R = 100 \times (1 + 0.00385 \times 100) = 138.5\ \Omega$; the bridge, amplifier, cable and display then give the reading 100 Â°C.
+8. Example: at 100 °C, $R = 100 \times (1 + 0.00385 \times 100) = 138.5\ \Omega$; the bridge, amplifier, cable and display then give the reading 100 °C.
 9. Mapping: the transducer is the sensing element; conditioning covers conversion and manipulation; processor, display and storage cover presentation.
 10. Conclusion: the sensor only senses; the other four elements make the reading usable.
 11. If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-10.
@@ -1009,7 +1009,7 @@ Draw it: oval at the top, five process boxes, oval at the bottom; write "repeat"
 6. Static characteristics: accuracy, precision, sensitivity, linearity, resolution, hysteresis, drift.
 7. Dynamic characteristic: response time.
 8. Table: active versus passive, with principle and example for each.
-9. Example: sensitivity 1.0 V over 100 Â°C is 10 mV/Â°C (illustrative numbers).
+9. Example: sensitivity 1.0 V over 100 °C is 10 mV/°C (illustrative numbers).
 10. Selection: range, accuracy, response time, environment, output form, cost.
 11. Conclusion: the transducer choice fixes the signal conditioning that follows.
 12. If asked as 7.5 + 7.5: (a) = points 1-5 and the diagram, (b) = points 6-11.
@@ -1023,7 +1023,7 @@ Draw it: oval at the top, five process boxes, oval at the bottom; write "repeat"
 5. Sample and hold: freezes the level during conversion.
 6. ADC: $\text{LSB} = \frac{V_{FS}}{2^{n}} = \frac{5}{1024} = 4.883\ \text{mV}$; rounding error $\pm 2.441\ \text{mV}$.
 7. Draw Fig 3.8 (multiplexer, sample and hold, ADC, digital code).
-8. Sampling example: 100 kS/s shared by 8 channels gives 12.5 kS/s per channel, one sample every 80 Âµs.
+8. Sampling example: 100 kS/s shared by 8 channels gives 12.5 kS/s per channel, one sample every 80 µs.
 9. Processor, storage and display: scaling and analysis; SSD or HDD; Y/T waveforms, bar graphs, FFT.
 10. DAC: returns a digital control value to an analog output for a valve or motor; draw Fig 3.9 with it.
 11. Conclusion: each block changes the signal in one defined way.
@@ -1069,7 +1069,7 @@ Draw it: oval at the top, five process boxes, oval at the bottom; write "repeat"
 6. Define the instrumentation amplifier: three op-amps, high input impedance, high CMRR.
 7. Draw Fig 3.13: two input stages joined by Rg, followed by a difference stage A3.
 8. State the IA gain: Vo = (1 + 2R1/Rg)(R3/R2)(V2 - V1). Rg alone changes the gain.
-9. Worked example: Rg = 1 kÎ©, R1 = 12 kÎ©, R2 = 10 kÎ©, R3 = 100 kÎ© gives 25 Ã— 10 = 250; a 20 mV input gives 5.0 V.
+9. Worked example: Rg = 1 kΩ, R1 = 12 kΩ, R2 = 10 kΩ, R3 = 100 kΩ gives 25 × 10 = 250; a 20 mV input gives 5.0 V.
 10. Table: op-amps (1 or 3), input impedance (low or high), gain set by (R2/R1 or Rg), CMRR, typical use (low-impedance differential signal or bridge and thermocouple).
 11. If asked as 7.5 + 7.5: (a) = points 1-5 with Fig 3.12, (b) = points 6-11 with Fig 3.13 and the table.
 
@@ -1078,10 +1078,10 @@ Draw it: oval at the top, five process boxes, oval at the bottom; write "repeat"
 1. Define the ADC: converts a continuous voltage into an n-bit binary number.
 2. Sampling: read the input at intervals 1/fs; fs in samples per second.
 3. Sampling theorem: fs at least 2 fmax; below this aliasing occurs.
-4. Quantization: round each sample to the nearest of 2^n levels; error at most Â±Â½ LSB.
+4. Quantization: round each sample to the nearest of 2^n levels; error at most ±½ LSB.
 5. Draw Fig 3.14: dashed sine and the solid staircase on the same axes, with the LSB marked.
 6. Encoding: write the level number in n-bit binary.
-7. Resolution: 10 bits give 1024 levels; LSB = 5 V / 1024 = 4.8828 mV; maximum error Â±2.44 mV.
+7. Resolution: 10 bits give 1024 levels; LSB = 5 V / 1024 = 4.8828 mV; maximum error ±2.44 mV.
 8. Input 3.3 V: code = round(675.84) = 676 = 1010100100; quantized voltage 3.3008 V; error -0.78 mV.
 9. Multiplexed ADC: one ADC serves N channels, so each channel gets R/N samples per second.
 10. Conclusion: the ADC resolution sets the smallest voltage it can distinguish.
@@ -1104,45 +1104,45 @@ Draw it: oval at the top, five process boxes, oval at the bottom; write "repeat"
 #### Q12. What is a sample-and-hold circuit? Explain with a diagram, the terms used, and a droop calculation.
 
 1. Define: a circuit that samples the analog input and holds it constant on a capacitor while the ADC converts.
-2. Why: the input moves during conversion. A 1 kHz, 5 V peak sine has a maximum slope of 31,416 V/s; in 12 Âµs it changes by 0.377 V (about 309 LSB of a 12-bit, 5 V ADC).
+2. Why: the input moves during conversion. A 1 kHz, 5 V peak sine has a maximum slope of 31,416 V/s; in 12 µs it changes by 0.377 V (about 309 LSB of a 12-bit, 5 V ADC).
 3. Draw Fig 3.19: input buffer, switch, hold capacitor to ground, output buffer; label sample and hold.
 4. Modes: sample (switch closed, capacitor follows input); hold (switch open, capacitor keeps its voltage).
 5. Draw Fig 3.20: dashed input, solid output that follows during the track part and stays flat during hold.
-6. Terms: acquisition time (charge to within Â½ LSB), aperture time (delay before the switch opens, jitter), droop rate (dV/dt = I_leak/C), hold step (pedestal), feedthrough.
-7. Droop example: C = 0.1 ÂµF, I_leak = 2 nA gives 20 mV/s; 0.2 mV in 10 ms, below Â½ LSB (0.6104 mV).
-8. Longest hold within Â½ LSB: 0.6104 mV Ã— 0.1 ÂµF / 2 nA = 30.5 ms, much longer than the 12 Âµs conversion.
+6. Terms: acquisition time (charge to within ½ LSB), aperture time (delay before the switch opens, jitter), droop rate (dV/dt = I_leak/C), hold step (pedestal), feedthrough.
+7. Droop example: C = 0.1 µF, I_leak = 2 nA gives 20 mV/s; 0.2 mV in 10 ms, below ½ LSB (0.6104 mV).
+8. Longest hold within ½ LSB: 0.6104 mV × 0.1 µF / 2 nA = 30.5 ms, much longer than the 12 µs conversion.
 9. With 10 nA leakage the droop in 10 ms is 1.0 mV, which is too large for a 12-bit conversion.
-10. Conclusion: the S/H keeps the input steady long enough for the ADC; the droop must stay below Â½ LSB.
+10. Conclusion: the S/H keeps the input steady long enough for the ADC; the droop must stay below ½ LSB.
 11. If asked as 7.5 + 7.5: (a) = points 1-6 with Fig 3.19 and Fig 3.20, (b) = points 7-10 with the droop numbers.
 
 #### Q13. Design a pressure measurement system using a DAS for a range of 0 to 10 bar.
 
 1. Sensor: strain-gauge diaphragm; metal foil (gauge factor about 2) or piezoresistive (larger gauge factor, more temperature-sensitive).
-2. Bridge: full bridge with four active gauges; Vo = Vex Ã— GF Ã— strain. Draw Fig 3.21 (diamond with G1 to G4).
-3. Assumed specification: Vex = 5 V, GF = 2, strain 2000 ÂµÎµ at 10 bar, so Vo = 5 Ã— 2 Ã— 0.002 = 20 mV.
-4. Gain needed: 5 V / 20 mV = 250. Amplifier with Rg = 1 kÎ©, R1 = 12 kÎ©, R2 = 10 kÎ©, R3 = 100 kÎ© gives 25 Ã— 10 = 250.
+2. Bridge: full bridge with four active gauges; Vo = Vex × GF × strain. Draw Fig 3.21 (diamond with G1 to G4).
+3. Assumed specification: Vex = 5 V, GF = 2, strain 2000 µε at 10 bar, so Vo = 5 × 2 × 0.002 = 20 mV.
+4. Gain needed: 5 V / 20 mV = 250. Amplifier with Rg = 1 kΩ, R1 = 12 kΩ, R2 = 10 kΩ, R3 = 100 kΩ gives 25 × 10 = 250.
 5. Draw Fig 3.22 (pressure, bridge, IA, filter, S/H and ADC, processor).
 6. Sampling: pressure up to 20 Hz gives fs at least 40 Hz; choose 200 Hz; anti-alias cut-off above 20 Hz and below 100 Hz.
 7. ADC: 12-bit, 0 to 5 V; LSB = 1.2207 mV; 1 LSB = 10 bar / 4096 = 2.44 mbar.
 8. Codes: 3 bar gives 1229, 5 bar gives 2048, 8 bar gives 3277.
-9. Processor: pressure (bar) = code Ã— 10 / 4096; calibrate with a known pressure; show and log with a time stamp.
+9. Processor: pressure (bar) = code × 10 / 4096; calibrate with a known pressure; show and log with a time stamp.
 10. Note: code 4096 is outside a 12-bit ADC, so treat 10 bar as code 4095.
 11. If asked as 7.5 + 7.5: (a) = points 1-5 with Fig 3.22 and Fig 3.21, (b) = points 6-11 with the codes and the processing rule.
 
-#### Q14. Design a temperature measurement system using a DAS. Compare the sensors and compute the readings for a Pt100 at 100 Â°C and an LM35 at 25 Â°C.
+#### Q14. Design a temperature measurement system using a DAS. Compare the sensors and compute the readings for a Pt100 at 100 °C and an LM35 at 25 °C.
 
-1. Sensors: thermocouple (microvolts, non-linear, needs cold-junction compensation), RTD (ohms, close to linear), thermistor (steep, non-linear), LM35 (10 mV per Â°C, linear).
+1. Sensors: thermocouple (microvolts, non-linear, needs cold-junction compensation), RTD (ohms, close to linear), thermistor (steep, non-linear), LM35 (10 mV per °C, linear).
 2. Give the comparison table of output, linearity, conditioning and use.
 3. Draw Fig 3.23: sensor, bridge or cold-junction sensor, IA, linearise and filter, ADC, processor.
-4. Cold-junction compensation: measure the reference junction temperature and add its equivalent voltage; an uncompensated 25 Â°C cold junction reads about 25 Â°C low.
-5. Pt100: R = R0(1 + Î±T) = 100 Ã— (1 + 0.00385 Ã— 100) = 138.5 Î© at 100 Â°C; the change is 0.385 Î© per Â°C near 0 Â°C.
-6. LM35 with a 10-bit ADC on 0 to 5 V: LSB = 4.8828 mV = 0.4883 Â°C; at 25 Â°C output 250 mV, code 51, reads 24.90 Â°C.
-7. LM35 at 100 Â°C: output 1000 mV, code 205, reads 100.10 Â°C.
-8. Processor converts counts to Â°C, corrects the non-linear sensors with a table or formula, and logs the result.
+4. Cold-junction compensation: measure the reference junction temperature and add its equivalent voltage; an uncompensated 25 °C cold junction reads about 25 °C low.
+5. Pt100: R = R0(1 + αT) = 100 × (1 + 0.00385 × 100) = 138.5 Ω at 100 °C; the change is 0.385 Ω per °C near 0 °C.
+6. LM35 with a 10-bit ADC on 0 to 5 V: LSB = 4.8828 mV = 0.4883 °C; at 25 °C output 250 mV, code 51, reads 24.90 °C.
+7. LM35 at 100 °C: output 1000 mV, code 205, reads 100.10 °C.
+8. Processor converts counts to °C, corrects the non-linear sensors with a table or formula, and logs the result.
 9. Note: the LM35 output is a voltage, not a temperature; scale it.
 10. If asked as 7.5 + 7.5: (a) = points 1-4 with the table and Fig 3.23, (b) = points 5-9 with the computed readings.
 
-#### Q15. Explain a data logger. How does a DAS differ from a data logger? (Past paper May 2025, Q5(b): the DAS versus data logger part only; for the DAS components part see Â§3.5)
+#### Q15. Explain a data logger. How does a DAS differ from a data logger? (Past paper May 2025, Q5(b): the DAS versus data logger part only; for the DAS components part see §3.5)
 
 1. Define: a stand-alone, usually battery-powered device that measures sensor channels at set intervals, time-stamps each reading and stores it in internal memory.
 2. Draw Fig 3.24: the data path (sensors, conditioning, MUX + ADC, microprocessor, memory) and the support blocks (real-time clock, battery, communication, display).
@@ -1174,7 +1174,7 @@ Data analysis answers a question with data. The first decision is the type of qu
 4. **Report**: show the results in a form the decision maker can read.
 5. **Act**: take the decision and measure its effect.
 
-**Fig 4.1 Â· Map of the techniques in this unit, grouped by what kind of data they use**
+**Fig 4.1 · Map of the techniques in this unit, grouped by what kind of data they use**
 
 Diagram labels: Data analysis techniques | Supervised learning | (labelled data) | Classification | (output is a category) | Decision tree | Naive Bayes | Regression | (output is a number) | Linear regression | Unsupervised learning | (no labels) | Clustering | k-means | Hierarchical | Association rules | Apriori | Recommendation | Collaborative filtering | Graph analysis | PageRank | Shortest path
 
@@ -1194,7 +1194,7 @@ Draw it: one root box at top, four boxes under it (supervised, unsupervised, rec
 
 **Four types of analytics**: the same data can be analysed to answer four different questions. Each type needs more work than the one before it.
 
-**Fig 4.2 Â· The four types of analytics in order of effort**
+**Fig 4.2 · The four types of analytics in order of effort**
 
 Diagram labels: Descriptive | What happened? | Summary of past sales by city. | Diagnostic | Why did it happen? | Sales fell where stock ran out. | Predictive | What will happen? | Forecast of next month's demand. | Prescriptive | What should we do? | Restock plan for each city.
 
@@ -1231,7 +1231,7 @@ A classifier learns from records whose class is already known, then names the cl
 
 **Steps of building and testing a classifier**:
 
-**Fig 4.3 Â· Train and test flow of a classifier**
+**Fig 4.3 · Train and test flow of a classifier**
 
 Diagram labels: Labelled records | input with known class | Split: 80% train, 20% test | Train the model on the 80% | Predict the class of each test record | Compare with the known classes | Accuracy and confusion matrix
 
@@ -1255,7 +1255,7 @@ A decision tree asks one question at each node and follows the answer down to a 
 
 > **Definition:** A **decision tree** is a tree-like model in which each internal node tests one variable, each branch is one outcome of the test, and each leaf (terminal node) gives a class. It can perform classification or regression.
 
-**Fig 4.4 Â· Decision tree from the class notes: the day is a go day only if the shampoo is finished and it is not raining**
+**Fig 4.4 · Decision tree from the class notes: the day is a go day only if the shampoo is finished and it is not raining**
 
 Diagram labels: Out of shampoo? | Is it raining? | Do not go | Go | Yes | No
 
@@ -1373,7 +1373,7 @@ The notes write the same model as $y = b_0 + b x + e$, where $e$ is the residual
 
 $\beta_1 = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2} \qquad \beta_0 = \bar{y} - \beta_1 \bar{x}$
 
-**Fig 4.5 Â· Five points and the least squares line (computed in the worked example below)**
+**Fig 4.5 · Five points and the least squares line (computed in the worked example below)**
 
 Diagram labels: 1 | 2 | 3 | 4 | 5 | 6 | hours studied (x) | test score (y) | fitted: y = 2.2 + 0.6x
 
@@ -1404,13 +1404,13 @@ Draw it: two axes with arrows, five dots, one straight line that passes near all
 
 > Prediction for x = 6: $\hat{y} = 2.2 + 0.6 \times 6 = 5.8$
 
-> Line: $\hat{y} = 2.2 + 0.6x$. RÂ² = 0.60, RMSE = 0.69, adjusted RÂ² = 0.47. Prediction for 6 hours: 5.8.
+> Line: $\hat{y} = 2.2 + 0.6x$. R² = 0.60, RMSE = 0.69, adjusted R² = 0.47. Prediction for 6 hours: 5.8.
 
-**Reading the metrics**: RMSE is in the same unit as y, so 0.69 means the typical error is about 0.7 marks. A lower RMSE is better. Adjusted RÂ² is the share of the variation explained, corrected for the number of predictors; a higher value is better. The notes say both must be computed on new test data, not on the data used to fit the line.
+**Reading the metrics**: RMSE is in the same unit as y, so 0.69 means the typical error is about 0.7 marks. A lower RMSE is better. Adjusted R² is the share of the variation explained, corrected for the number of predictors; a higher value is better. The notes say both must be computed on new test data, not on the data used to fit the line.
 
 #### Types of regression
 
-**Fig 4.6 Â· Types of regression named in the class notes**
+**Fig 4.6 · Types of regression named in the class notes**
 
 Diagram labels: Regression | Simple linear | one predictor x | Multiple linear | x1, x2,... predictors | Non-linear | polynomial, spline | Penalised | ridge, lasso | Logistic | output is a class, not a number
 
@@ -1433,7 +1433,7 @@ Draw it: a root box "Regression" with five child boxes in a row. Put the small g
 | Task type | Regression | Classification (despite the name) |
 | Example | Predict marks from hours studied | Predict pass or fail from hours studied |
 | Fitting method | Ordinary least squares | Maximum likelihood (in the usual texts) |
-| Error measure | RMSE, adjusted RÂ² | Accuracy, confusion matrix, log loss |
+| Error measure | RMSE, adjusted R² | Accuracy, confusion matrix, log loss |
 
 | Point | Regression | Classification |
 |---|---|---|
@@ -1446,7 +1446,7 @@ Draw it: a root box "Regression" with five child boxes in a row. Put the small g
 
 > **Common mistake:** treating logistic regression as a regression method because of its name. Its output is a class, so it belongs to classification.
 
-> **Common mistake:** judging the fitted line by RÂ² on the training data alone. Compute RMSE and adjusted RÂ² on new test data, or use k-fold cross-validation (see 4.2).
+> **Common mistake:** judging the fitted line by R² on the training data alone. Compute RMSE and adjusted R² on new test data, or use k-fold cross-validation (see 4.2).
 
 > **Quick recall** $\hat{y} = \beta_0 + \beta_1 x$, $\beta_0 = \bar{y} - \beta_1\bar{x}$, $RMSE = \sqrt{SSE/n}$; logistic = sigmoid of a linear score.
 
@@ -1456,7 +1456,7 @@ Clustering groups records that are similar to each other, with no labels given i
 
 > **Definition: Clustering** (cluster analysis) is an unsupervised learning task that divides an unlabelled data set into groups, called **clusters**, so that points in the same cluster are similar and points in different clusters are not. Each cluster gets a cluster ID.
 
-**Fig 4.7 Â· Clustering methods named in the class notes**
+**Fig 4.7 · Clustering methods named in the class notes**
 
 Diagram labels: Clustering methods | Partitioning | non-overlapping groups, centroid based | k-means | mean-shift | Hierarchical | tree of merges | Agglomerative (bottom-up) | Density-based | dense regions, any shape | DBSCAN | Distribution model-based | Gaussian distributions | EM with GMM | Fuzzy | soft: membership in several clusters | Fuzzy c-means
 
@@ -1472,7 +1472,7 @@ k-means chooses k centres, assigns each point to its nearest centre, moves each 
 
 > **Definition: k-means** is a partitioning method. It divides the data into exactly k clusters, where k is given in advance, so that the total squared distance from each point to its cluster centroid is as small as possible.
 
-**Fig 4.8 Â· k-means flowchart**
+**Fig 4.8 · k-means flowchart**
 
 Diagram labels: Start | Input: data, k, initial centres | Assign each point to the nearest centre | Move each centre to the mean of its points | Did any point change cluster? | Yes: go back to the assign step. No: stop | Stop: clusters and centres
 
@@ -1521,13 +1521,13 @@ Draw it: oval Start, parallelogram Input, boxes for assign and move, diamond for
 
 > Two iterations give clusters {R1, R2} and {R3... R7}. Final centres (1.25, 1.5) and (3.9, 5.1).
 
-**Fig 4.9 Â· The seven records after two iterations: clusters and final centres**
+**Fig 4.9 · The seven records after two iterations: clusters and final centres**
 
-Diagram labels: R1 | R2 | R3 | R4 | R5 | R6 | R7 | C1 | C2 | filled dot = cluster 1 Â· plain dot = cluster 2 | cross = final centre | 2 | 4 | 6 | 8 | 1 | 3 | 5 | Records R1 to R7 after two iterations
+Diagram labels: R1 | R2 | R3 | R4 | R5 | R6 | R7 | C1 | C2 | filled dot = cluster 1 · plain dot = cluster 2 | cross = final centre | 2 | 4 | 6 | 8 | 1 | 3 | 5 | Records R1 to R7 after two iterations
 
 Draw it: two axes, seven dots at the coordinates in the table, two dots filled for cluster 1, two crosses for the centres (1.25, 1.5) and (3.9, 5.1).
 
-> **Common mistake:** R3 is exactly the same distance (âˆš13 = 3.606) from both starting centres. Any rule works for a tie; this answer puts R3 in C1 because it is the first centre. Write the rule you used in the exam.
+> **Common mistake:** R3 is exactly the same distance (√13 = 3.606) from both starting centres. Any rule works for a tie; this answer puts R3 in C1 because it is the first centre. Write the rule you used in the exam.
 
 > **Common mistake:** stopping after one iteration. The question asks for two; the centres change again in the second pass.
 
@@ -1539,7 +1539,7 @@ Hierarchical clustering starts with every point as its own cluster and merges th
 
 > **Definition: Agglomerative hierarchical clustering** is a bottom-up method. Each data point starts as a single cluster, the two closest clusters are merged at each step, and the result is a tree (dendrogram) of merges. The number of clusters is chosen by cutting the tree at a level.
 
-**Fig 4.10 Â· Agglomerative clustering: merge steps, then cut the tree**
+**Fig 4.10 · Agglomerative clustering: merge steps, then cut the tree**
 
 Diagram labels: Each point is one cluster | Merge the two closest clusters | Update the distances to the new cluster | One cluster left or k reached? | Cut the tree at the level wanted
 
@@ -1555,7 +1555,7 @@ Draw it: five boxes in a row with arrows; the diamond box has the question insid
 - **DBSCAN**: dense regions form clusters, sparse points are noise; clusters can have any shape. Struggles with varying densities and high dimensions.
 - **EM with GMM**: each cluster is a Gaussian distribution; each point gets a probability for each cluster. Can work where k-means fails.
 - **Fuzzy c-means**: soft clustering; each point has a membership coefficient for each cluster.
-- **Affinity propagation**: no k needed; points send messages to each other until convergence. Its time complexity is O(NÂ²T), the main drawback in the notes.
+- **Affinity propagation**: no k needed; points send messages to each other until convergence. Its time complexity is O(N²T), the main drawback in the notes.
 
 #### Clustering and classification
 
@@ -1621,7 +1621,7 @@ Apriori counts small itemsets first and throws away any itemset with a small sub
 
 > **Apriori property:** every subset of a frequent itemset is also frequent. Equivalently, if an itemset is infrequent, every superset of it is infrequent and can be dropped without counting.
 
-**Fig 4.11 Â· Apriori: frequent itemsets first, then rules**
+**Fig 4.11 · Apriori: frequent itemsets first, then rules**
 
 Diagram labels: Start: transactions, min_sup, min_conf | Count 1-itemsets; keep those with count at least min_sup | Make candidate k-itemsets from frequent (k-1)-itemsets | Drop candidates with an infrequent subset; count the rest | Any frequent itemset of size k? | Keep rules with confidence at least min_conf
 
@@ -1677,7 +1677,7 @@ Collaborative filtering predicts what a person will like from what similar peopl
 
 > **Definition: Collaborative filtering** is a recommendation technique that predicts a user's preference for an item from the preferences of other users (user-based) or from the preferences for similar items (item-based).
 
-**Fig 4.12 Â· The two kinds of collaborative filtering named in the notes**
+**Fig 4.12 · The two kinds of collaborative filtering named in the notes**
 
 Diagram labels: User-based | Item-based
 
@@ -1713,7 +1713,7 @@ Graph analysis answers questions such as: which nodes are most linked, how far a
 
 #### Example graph
 
-**Fig 4.13 Â· Directed graph with 3 nodes and 4 edges (A to B, A to C, B to C, C to A), used for the degree and PageRank examples**
+**Fig 4.13 · Directed graph with 3 nodes and 4 edges (A to B, A to C, B to C, C to A), used for the degree and PageRank examples**
 
 Diagram labels: A | B | C
 
@@ -1765,7 +1765,7 @@ PageRank gives a node a higher score when higher-scored nodes link to it, and sp
 
 #### Community detection
 
-**Fig 4.14 Â· Three questions that graph analysis answers**
+**Fig 4.14 · Three questions that graph analysis answers**
 
 Diagram labels: Degree centrality | Which nodes have the most links? Those are the hubs. | Shortest path | What is the fewest-hop route between two nodes? | Community detection
 
@@ -1791,9 +1791,9 @@ An analysis question becomes a MapReduce job once you decide two things: what th
 
 > **Definition:** To run a data analysis in MapReduce, the programmer writes a **mapper** that emits (key, value) pairs for each record, an optional **combiner** that pre-aggregates those pairs on the mapper's node, a **partitioner** that decides which reducer gets each key, and a **reducer** that aggregates all values of one key. The framework does the shuffle and sort between them.
 
-**Fig 4.15 Â· Word count with a combiner: the same three lines as Fig 1.18, with real keys and values at every stage (9 pairs from the mappers, 8 after the combiner)**
+**Fig 4.15 · Word count with a combiner: the same three lines as Fig 1.18, with real keys and values at every stage (9 pairs from the mappers, 8 after the combiner)**
 
-Diagram labels: Split | Map | Combiner | Shuffle and sort | Reduce | deer bear river | car car river | deer car bear | (deer,1) | (bear,1) | (river,1) | (car,1) | (car,2) | bear â†’ [1,1] | car â†’ [2,1] | deer â†’ [1,1] | river â†’ [1,1] | partition: hash(key) mod r | (bear, 2) | (car, 3) | (deer, 2) | (river, 2)
+Diagram labels: Split | Map | Combiner | Shuffle and sort | Reduce | deer bear river | car car river | deer car bear | (deer,1) | (bear,1) | (river,1) | (car,1) | (car,2) | bear → [1,1] | car → [2,1] | deer → [1,1] | river → [1,1] | partition: hash(key) mod r | (bear, 2) | (car, 3) | (deer, 2) | (river, 2)
 
 Draw it: five columns left to right (Split, Map, Combiner, Shuffle and sort, Reduce). Three small boxes in the first three columns, one tall box for shuffle and sort, four small boxes for reduce. Arrows between columns; label the tall box "partition: hash(key) mod r".
 
@@ -1844,7 +1844,7 @@ One MapReduce job makes one pass over the data. Many analysis tasks need several
 
 > **Definition:** A **MapReduce workflow** is a set of MapReduce jobs in which the output directory of one job is the input directory of another. The jobs form a **chain** (one after another) or a **directed acyclic graph (DAG)** (some jobs depend on several earlier jobs), and each job starts only after the jobs it depends on have finished.
 
-**Fig 4.16 Â· A linear workflow: three jobs in a chain, each reading the HDFS output of the one before**
+**Fig 4.16 · A linear workflow: three jobs in a chain, each reading the HDFS output of the one before**
 
 Diagram labels: Job 1 | word count (Fig 1.18) | HDFS dir | Job 2 | invert, sort by count | Job 3 | map-only filter, more than 2 | Final output
 
@@ -1859,13 +1859,13 @@ Draw it: four boxes in a row joined by arrows; label each arrow "HDFS dir"; shad
 - **ChainMapper and ChainReducer**: let one map task run several mapper functions one after another (ChainMapper), or one reducer followed by mapper functions (ChainReducer). The intermediate data stays inside the task, so no extra HDFS write is needed between the steps.
 - **Apache Oozie**: a workflow scheduler for Hadoop jobs. A **workflow** is a DAG of **action nodes** (a MapReduce job, a Hive or Pig job, a shell step) and **control nodes** (start, end, fork, join, decision, kill). A **coordinator** starts a workflow on a time schedule or when its input data arrives.
 
-**Fig 4.17 Â· A DAG workflow: jobs A and B have no dependency and can run in parallel; job C starts only after both finish**
+**Fig 4.17 · A DAG workflow: jobs A and B have no dependency and can run in parallel; job C starts only after both finish**
 
 Diagram labels: Job A: visits per page | Job B: read page names | Job C: join the two
 
 Draw it: two boxes on top side by side, one box centred below, arrows from both top boxes down into the bottom box.
 
-**Fig 4.18 Â· Oozie layers: the coordinator decides when, the workflow decides what runs in which order**
+**Fig 4.18 · Oozie layers: the coordinator decides when, the workflow decides what runs in which order**
 
 Diagram labels: Coordinator | when to run: daily time or data arrival | starts | Workflow | DAG of action and control nodes | runs | Action | MapReduce, Hive, Pig or shell
 
@@ -1893,7 +1893,7 @@ One call, `waitForCompletion()` or `submit()`, starts a long chain of steps on t
 
 > **Definition:** The **anatomy of a MapReduce job run** is the sequence of steps, on YARN (MapReduce 2), from job submission to job completion. The steps are carried out by the **client**, the YARN **ResourceManager**, the **NodeManagers**, the **MapReduce application master** and the distributed file system (HDFS).
 
-**Fig 4.19 Â· The five independent entities in a MapReduce job run on YARN**
+**Fig 4.19 · The five independent entities in a MapReduce job run on YARN**
 
 Diagram labels: Client | submits the job | ResourceManager | allocates containers | NodeManagers | launch and watch containers | MRAppMaster | runs one job | HDFS | shared job files
 
@@ -1905,7 +1905,7 @@ Draw it: five boxes (three in the top row, two below), each with a one-line role
 - **MRAppMaster**: the MapReduce application master. It runs inside a container and coordinates the tasks of one job.
 - **HDFS**: holds the job JAR, the configuration, the input splits and the final output.
 
-**Fig 4.20 Â· Anatomy of a job run on YARN with the numbered steps. Steps 5b, 6 and 7 happen inside NodeManager 1 and the application master; step 8 is shown on the ResourceManager box.**
+**Fig 4.20 · Anatomy of a job run on YARN with the numbered steps. Steps 5b, 6 and 7 happen inside NodeManager 1 and the application master; step 8 is shown on the ResourceManager box.**
 
 Diagram labels: Client | 1 call submit() | ResourceManager | 8 allocates containers | HDFS | shared files | MRAppMaster | in NodeManager 1 | YarnChild (task JVM) | 9b launch, 11 run task | 2 get new application ID | 4 submit application | 3 copy job resources | 5a start container | 9a start container | 10 retrieve job resources
 
@@ -1922,7 +1922,7 @@ Draw it: five boxes (Client top left, ResourceManager top right, MRAppMaster in 
 
 #### Shuffle and sort inside the job run
 
-**Fig 4.21 Â· Shuffle and sort in a job run: map side (spill, merge) and reduce side (copy, merge)**
+**Fig 4.21 · Shuffle and sort in a job run: map side (spill, merge) and reduce side (copy, merge)**
 
 Diagram labels: Map function emits pairs | Spill to local disk | Merge on the map node | spill files into one sorted, partitioned output | Copy to reducers | each reducer fetches its partition from every map | Merge on the reduce node | sorted segments merged in key order | Reduce function runs once per key
 
@@ -1933,7 +1933,7 @@ Draw it: six boxes top to bottom with arrows; ovals for the first and last; the 
 
 #### Failures in a job run
 
-**Fig 4.22 Â· What happens when a task fails: retry up to 4 attempts, then the job fails**
+**Fig 4.22 · What happens when a task fails: retry up to 4 attempts, then the job fails**
 
 Diagram labels: A task attempt fails | Framework starts a new attempt | on another node, same input split | Has the attempt count reached 4? | Yes: the job is marked failed | no: the next attempt runs | Client sees the error
 
@@ -1963,7 +1963,7 @@ In Hadoop 1 one daemon, the JobTracker, managed the cluster's resources and ever
 
 > **Definition: Classic MapReduce** (MapReduce 1) is the Hadoop 1 architecture in which one **JobTracker** schedules and monitors all MapReduce jobs, and **TaskTrackers** on the worker nodes run the map and reduce tasks in fixed **slots**, reporting to the JobTracker through periodic **heartbeats**.
 
-**Fig 4.23 Â· Classic MapReduce architecture: one JobTracker, worker TaskTrackers, and a child JVM for each running task**
+**Fig 4.23 · Classic MapReduce architecture: one JobTracker, worker TaskTrackers, and a child JVM for each running task**
 
 Diagram labels: JobTracker (one per cluster) | TaskTracker 1 (map and reduce slots) | child JVM: map task | child JVM: reduce task | TaskTracker 2 (map and reduce slots)
 
@@ -1975,7 +1975,7 @@ Draw it: one root box at the top, two worker boxes below it, each worker with tw
 - **Slot limit**: a node with 2 map slots runs at most 2 map tasks at once, even if its CPU is idle. This is the main weakness of the slot model.
 - **Client**: the job client submits the job, copies the job JAR and configuration to HDFS, and polls the JobTracker for progress.
 
-**Fig 4.24 Â· Classic job run: submission, initialisation, task assignment by heartbeat, task execution, progress and completion**
+**Fig 4.24 · Classic job run: submission, initialisation, task assignment by heartbeat, task execution, progress and completion**
 
 Diagram labels: Client submits the job to the JobTracker | JobTracker creates the job | splits it into map and reduce tasks; queues it | TaskTracker sends a heartbeat | says it has free map or reduce slots | JobTracker replies with a task | a map task near its input block is preferred | TaskTracker starts the task | copies job JAR and config, starts a child JVM | Progress goes up the chain | child to TaskTracker to JobTracker, by heartbeat | JobTracker marks the job complete
 
@@ -1989,7 +1989,7 @@ Draw it: seven boxes top to bottom with arrows; ovals for the first and last; th
 
 > With 20 map slots, 100 splits need 5 waves of map tasks.
 
-**Fig 4.25 Â· The three kinds of failure in classic MapReduce, and what happens in each**
+**Fig 4.25 · The three kinds of failure in classic MapReduce, and what happens in each**
 
 Diagram labels: Task failure | TaskTracker failure | JobTracker failure | single point of failure; all running jobs fail
 
@@ -2279,4 +2279,4 @@ Draw it: three boxes in a row, each with a bold title and one line of effect; sh
 9. YARN: the ResourceManager handles resources, one application master per job handles the job, and containers replace fixed slots.
 10. If asked as 7.5 + 7.5: (a) = architecture, job run and example (points 1-6); (b) = failures, limits and comparison with YARN (points 7-9).
 
-â†‘ top
+↑ top

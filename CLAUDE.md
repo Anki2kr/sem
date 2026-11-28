@@ -24,8 +24,8 @@ How it was built (`sessional\_build\`):
   programs (`JDK_BIN` env or the scratchpad JDK path in the file), then `--write` renumbers figures in document
   order and writes `frag\<key>-u<N>.html`. Re-run `--write` after any part-file edit; never hand-edit `frag\*-u3/u4`.
 - `probe.py --full <key>`: layout probe on the full file. `check_java.py` honours `JDK_BIN`; all 105 Java programs
-  (U1-U4) pass. **No JDK is installed on this machine** — a portable Temurin 21 lives in the session scratchpad
-  (`...\scratchpad\jdk\jdk-21.0.13+9`), download again from api.adoptium.net if gone (zip, ~200 MB).
+  (U1-U4) pass. **JDK (since Nov 2026):** `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot\bin` —
+  set `JDK_BIN` to it. The old scratchpad copy was partly wiped by temp cleanup (only javac.exe left); do not use it.
 - Review: `CROSSCHECK-ENDSEM.md` contract; Haiku examiner-reviewers wrote `crosscheck\endsem-<key>-u<N>-review.md`
   (agy was out of quota). Every HIGH/MED was fixed by the owning writer agent. Reviewer numbers were re-derived.
 - Class notes extracted to `classnotes\<key>-u<N>\<pdf>\text.txt` + `pNN.png` (PyMuPDF; Read cannot open PDFs).
@@ -49,6 +49,22 @@ Writers: agy (ml/speech/daav, `tmp\agy-chain.sh <key>`, rules `PREDICT-AGY.md`) 
 Verified: all 8 parts check clean, java-pred 24 programs FAILS 0, `probe.py --pred` 0 issues (Speech only the old
 Fig 1.7), numericals re-computed (PCA, spam 0.923, ML/DAAV K-means, Apriori, Levinson). Open: "RPL algorithm"
 (both Dec 2025 ML papers) unidentified, student asks teacher; when new papers arrive, add to the v2 ledger, rerun writers.
+
+## PYQ sweep + prediction v3 (2026-11-28)
+- DSpace (`dspace-jcboseust.refread.com`, PYQ → BCA → 5th Semester, handle 284) read in full 2021–2025: every
+  Java/ML/Speech paper was already in hand; **no BCD-301-V (DAAV) paper exists**; Speech has only Dec 2025.
+  PYQFort = B.Tech only. Added as RELATED (in-syllabus questions only): DAAV ← MCA Big Data (5493, 4211),
+  B.Tech Big Data Fundamentals PCC-DS-603 (4422, 2957); Speech Unit II ← Analog & Digital Communication EC401
+  (4445, 3203, 2309), Principles of Communication EEN-401 (4481, 3202), Analog Communication ECU-205-V (5585),
+  M.Tech Advanced DSP MEC-202 (4398, 2994). Speech & NLP (PEC-CS-D-701) is a different subject — not used.
+- Official scheme (BCA-DS 2023, as on 16.06.2026): Part B = "one and half questions from each Unit". Every
+  predicted paper now carries a "Why this shape" note; Java paper rebalanced to 15/30/30/15 by unit.
+- Hooks rewritten with real paper + question numbers (DAAV, ML all 16; Java Q11/Q13 → Very likely; Speech
+  Q13/Q14/Q16). Speech Q6 gained 2 PCM numericals, Q14 gained delta modulation / ADM / granular + slope
+  overload (Likely). `md/pyq.md` = 27 papers. `.ans` CSS was `inline-flex` (split maths into columns) → `inline-block`.
+- `to_md.py` now writes `md/<key>-u3u4.md` (the 11-18 hand-made copies had mojibake + BOM, and llms.txt
+  wrongly said end-sem = Units III–IV only; end-sem is I–IV). `sitemap.xml` lists 46 URLs; robots points at it.
+- Backups go inside this project (`_build/tmp/`), never `~/.agents/_backup/` (owner, 2026-11-28).
 
 ## Final site + Markdown copies (2026-11-17)
 `sessional\index.html` is the landing page (how-to-use steps, exam countdown, 4 end-sem cards, September archive collapsed).

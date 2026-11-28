@@ -13,4 +13,4 @@ Allow: /
 User-agent: Googlebot
 Allow: /
 
-Sitemap: https://anki1kr.me/sitemap.xml
+Sitemap: https://anki2kr.github.io/sem/sitemap.xml

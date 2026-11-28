@@ -23,11 +23,23 @@
 <tr><td>Moving average (MA) prediction &amp; AR vs MA vs ARMA models</td><td>Unit II</td><td>1 (Part A)</td><td>Likely</td></tr>
 <tr><td>Vocal tract filter transfer function &amp; all-pole resonators</td><td>Unit I</td><td>1 (Part A)</td><td>Likely</td></tr>
 </table></div>
-<div class="note"><b>Evidence strength:</b> 1 gold university paper (Dec 2025 BCA General 5th Sem, EEU-322-V / BCA-23-309, Paper ID 311505) with exact syllabus matching; every Part-B question was an equal 7.5 + 7.5 mark pair covering Units I&ndash;IV comprehensively.</div>
+<p><b>"Appearances" here counts places inside that one paper (Part A and Part B), not separate papers.</b> Only one Speech and Audio Processing paper exists anywhere: the university archive (searched in full, 28 Nov 2026) has it only for Dec 2025, the first year of this subject. The archive's "Speech and Natural Language Processing" papers (B.Tech 7th sem) are a different subject (grammars, parsing, HMM) with no overlap, so they are not used.</p>
+<p><b>Related papers used for Unit II.</b> Communication and signal-processing papers from the same archive share some of your Unit II topics. Only those questions are counted:</p>
+<div class="tw"><table>
+<tr><th>Paper</th><th>What overlaps your syllabus</th></tr>
+<tr><td>B.Tech (ECE) Analog and Digital Communication, EC401, May 2025</td><td>PCM SQNR numerical with a 7-bit uniform quantizer (Q4, 15); DPCM transmitter and receiver, DPCM vs PCM (Q3(b), 10); delta modulation block diagram (A(c)); sampling theorem (A(h))</td></tr>
+<tr><td>Same paper, May 2024 and May 2023</td><td>Advantages of delta modulation over PCM (2024 A(b)); PCM, its sampling rate and SQNR (2024, 5); compare PAM, DM, PCM and DPCM (2023 Q4, 15)</td></tr>
+<tr><td>B.Tech (EEIOT) Principles of Communication System, EEN-401, May 2025 and May 2024</td><td>A-law and &mu;-law companding (2025 Q7(iii)); delta modulation and adaptive DM (2025 Q6(a), 8); PCM numerical, 512 levels (2025 Q5(c)); granular noise, companding, standard sampling rate for speech (2024 A(a, b, c)); PCM vs DPCM vs DM (2024 Q4, 15)</td></tr>
+<tr><td>B.Tech (ENC) Analog Communication, ECU-205-V, Dec 2025</td><td>What is companding and why we need it (Q6(c)); "quantization is a necessary evil" (A(h)); noise in DM and why adaptive DM (A(i, j))</td></tr>
+<tr><td>M.Tech (ECE) Advanced Digital Signal Processing, MEC-202, May 2025 and May 2024</td><td>Forward linear prediction (2025 Q5(b), 7.5; derive the filter, 2024 Q4(a), 15); ARMA model (2025 A(g)); PSD, periodogram, parametric vs non-parametric spectrum estimation (2024 Q5, A(j); 2025 Q6(b)); DSP in speech coding (2024 Q7(b); 2025 Q7)</td></tr>
+</table></div>
+<p>What this changes: Q6 (logarithmic quantizer) gains two worked PCM numericals; Q14 (adaptive and differential quantizers) moves from "Syllabus gap" to "Likely" and now covers delta modulation, adaptive DM, and granular and slope-overload noise; Q13 and Q16 cite the DSP questions.</p>
+<div class="note"><b>Evidence strength:</b> one paper with your exact code (Dec 2025, EEU-322-V / BCA-23-309, paper 311505), with every Part B question split 7.5 + 7.5 and three halves per unit. That paper tells you the shape of the exam well and the exact questions poorly: the twelve halves it asked are a sample of the syllabus, not a list. Study every syllabus line. The related papers support only Unit II.</div>
 <a class="top" href="#top">&uarr; top</a></section>
 
 <section class="topic" id="pred-paper"><h3>Predicted paper</h3>
 <p class="hook">Complete predicted end-semester theory question paper for Speech and Audio Processing (Dec 2026 examination, 3 hours, 75 marks).</p>
+<div class="note"><b>Why this shape:</b> the official scheme asks the examiner for "one and half questions from each Unit" in Part B. The Dec 2025 paper did exactly that: every Part B question was split 7.5 + 7.5, and the twelve halves went three to a unit, in syllabus order. This paper keeps that shape: Unit I in Q2 and Q3(a), Unit II in Q3(b) and Q4, Unit III in Q5 and Q6(a), Unit IV in Q6(b) and Q7.</div>
 <p><b>Part A (Compulsory &middot; 10 &times; 1.5 marks = 15 marks &middot; answer in 3&ndash;5 lines):</b></p>
 <ol>
 <li>(a) Name the three major anatomical divisions of the human auditory system and their primary functions.</li>
@@ -486,7 +498,7 @@ This provides a simple stability test during speech analysis.</li>
 <a class="top" href="#top">&uarr; top</a></section>
 
 <section class="topic" id="iq6"><h3>Q6. Explain a logarithmic quantizer (&mu;-law, A-law) with its key benefits over other quantizers; role of a quantizer; uniform quantizer and SQNR.</h3>
-<p class="hook">Unit II &middot; 15 marks &middot; Very likely &middot; Dec 2025 Gold paper Part B Q4(b) and Part A; core syllabus topic on speech quantization, companding, and SQNR analysis.</p>
+<p class="hook">Unit II &middot; 15 marks &middot; Very likely &middot; Asked for 7.5 marks in the paper with your own code (Dec 2025 311505 Q4(b)), with the role of a quantizer in its Part A (e). Companding also comes up in related communication papers: A-law and &mu;-law as a short note (B.Tech Principles of Communication, May 2025 Q7(iii)), "what is companding and why do we need it" (B.Tech Analog Communication, Dec 2025 Q6(c)), and two PCM SQNR numericals, worked below.</p>
 <div class="def"><b>Definition:</b> A <mark>quantizer</mark> is a lossy system that maps a continuous amplitude sample $x$ to a discrete reconstruction level $y_k = Q(x)$ from a set of decision boundaries $d_k$, introducing irreversible quantization distortion. A <mark>logarithmic quantizer</mark> (compander) applies non-uniform quantization by compressing the dynamic range of speech via a logarithmic transfer function (&mu;-law or A-law) prior to uniform quantization, and expanding it at the receiver.</div>
 
 <figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 540 180" width="540">
@@ -550,6 +562,18 @@ $$C(x) = \begin{cases} \text{sgn}(x)\,\dfrac{A|x|}{1 + \ln A}, &amp; 0 \le |x| \
 <div class="step">$\ln(128.5) = 4.8559$, $\ln(256) = 5.5452$.</div>
 <div class="step">$C(0.5) = \dfrac{4.8559}{5.5452} = 0.8757$.</div>
 <span class="ans">3-bit uniform SQNR is 19.82 dB; &mu;-law compressed output for $x = 0.5$ is $C(0.5) = 0.8757$.</span>
+</div>
+
+<div class="ex"><b>PCM numericals asked in related papers</b> (both use a full-load sinusoid, so $SQNR = 1.76 + 6.02n$ dB)
+<div class="step">1. <b>B.Tech Analog and Digital Communication, May 2025, Q4:</b> a PCM system uses a uniform quantizer and a 7-bit encoder; bit rate $50 \times 10^6$ b/s. Find (i) the maximum message bandwidth and (ii) the SQNR.</div>
+<div class="step">Samples per second: $f_s = \dfrac{\text{bit rate}}{n} = \dfrac{50 \times 10^6}{7} = 7.143 \times 10^6$ samples/s.</div>
+<div class="step">(i) Nyquist needs $f_s \ge 2W$, so $W_{max} = \dfrac{f_s}{2} = \dfrac{7.143 \times 10^6}{2} = 3.571$ MHz.</div>
+<div class="step">(ii) $SQNR = 1.76 + 6.02 \times 7 = 1.76 + 42.14 = 43.90$ dB.</div>
+<div class="step">2. <b>B.Tech Principles of Communication System, May 2025, Q5(c):</b> a signal band-limited to 4.2 MHz is sent by PCM with 512 levels. Find the bits per sample, the bit rate and the SQNR.</div>
+<div class="step">Bits per sample: $n = \log_2 512 = 9$.</div>
+<div class="step">Sampling at the Nyquist rate: $f_s = 2 \times 4.2 = 8.4$ MHz, so bit rate $= n f_s = 9 \times 8.4 \times 10^6 = 75.6$ Mb/s.</div>
+<div class="step">$SQNR = 1.76 + 6.02 \times 9 = 1.76 + 54.18 = 55.94$ dB.</div>
+<span class="ans">(1) Maximum bandwidth 3.571 MHz, SQNR 43.90 dB. (2) 9 bits per sample, 75.6 Mb/s, SQNR 55.94 dB. Each extra bit adds 6.02 dB.</span>
 </div>
 
 <div class="mn"><b>Mnemonic</b> "CQE": <b>C</b>ompress &rarr; <b>Q</b>uantize uniformly &rarr; <b>E</b>xpand. Rule: "6 dB per bit" ($6.02B + 1.76$). Parameters: $\mu = 255$ (US/Japan), $A = 87.6$ (Europe).</div>

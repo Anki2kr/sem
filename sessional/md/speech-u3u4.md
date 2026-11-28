@@ -1,4 +1,4 @@
-﻿## Unit III Scalar Quantization of LPC and Linear Prediction Coding
+## Unit III Scalar Quantization of LPC and Linear Prediction Coding
 
 How LPC coefficients become bits: spectral distortion, reflection coefficients and log area ratios, bit allocation, line spectral frequencies (conversion and quantization); then the LPC coder itself: production model, encoder/decoder structure, voicing detection and limitations.
 
@@ -8,9 +8,9 @@ Every 20 ms the coder must send the LPC parameters as bits, so each real-valued 
 
 > **Definition: Quantization of LPC parameters** is the mapping of the real-valued predictor coefficients (or an equivalent representation) to a finite set of levels, so that each frame can be sent as a fixed number of bits. The index of the chosen level is transmitted; the decoder looks up the same level from a codebook.
 
-**Fig 3.1 Â· Representations of the LPC parameters, from the direct predictor coefficients to the representations used in codecs**
+**Fig 3.1 · Representations of the LPC parameters, from the direct predictor coefficients to the representations used in codecs**
 
-Diagram labels: LPC parameters per frame | Direct aâ‚– | Unbounded | Stability not guaranteed | Reflection coeff. kâ‚˜ | Bounded (-1, +1) | Stable if all |kâ‚˜| < 1 | Arcsine RC arcsin kâ‚˜, bounded | Log area ratio gâ‚˜ | Unbounded, clip to [-2, +2] | Line spectral freq. | Inside (0, Ï€) | Ordered, stable
+Diagram labels: LPC parameters per frame | Direct aₖ | Unbounded | Stability not guaranteed | Reflection coeff. kₘ | Bounded (-1, +1) | Stable if all |kₘ| < 1 | Arcsine RC arcsin kₘ, bounded | Log area ratio gₘ | Unbounded, clip to [-2, +2] | Line spectral freq. | Inside (0, π) | Ordered, stable
 
 Draw it: root box, then four child boxes (direct, RC, LAR, LSF), each with two short notes underneath.
 
@@ -26,9 +26,9 @@ Draw it: root box, then four child boxes (direct, RC, LAR, LSF), each with two s
 - **Scalar quantization** (class notes): each coefficient is rounded on its own to the nearest level in its codebook. Simple and cheap, but it ignores the link between coefficients.
 - **Vector quantization** (class notes): a group of coefficients is treated as one vector and matched to the nearest codebook vector. It captures the correlation between coefficients and gives lower distortion at the same rate, but the codebook is larger and the search costs more.
 
-**Fig 3.2 Â· Scalar quantization of one LPC coefficient, from the class-notes example**
+**Fig 3.2 · Scalar quantization of one LPC coefficient, from the class-notes example**
 
-Diagram labels: aâ‚ = 0.7321 | real number | Round to step 0.1 | nearest level | Index 7 | this is sent | Decoder | level 7 Ã— 0.1 = 0.7
+Diagram labels: a₁ = 0.7321 | real number | Round to step 0.1 | nearest level | Index 7 | this is sent | Decoder | level 7 × 0.1 = 0.7
 
 Draw it: four boxes in a row, with arrows: real value, rounding, index, decoder output.
 
@@ -77,11 +77,11 @@ A quantized LPC model is good only if its spectrum still looks like the original
 
 > **Definition:** A **spectral distortion measure** is a single number that compares two spectra (for example the original and the quantized LPC envelope) over frequency. A small value means the two spectra are close. **Spectral distortion (SD)** is the root-mean-square difference of the two log spectra, in dB.
 
-**Fig 3.3 Â· Original and quantized LPC envelopes (dB against frequency): the two curves differ by only 0.14 to 0.52 dB at the five points**
+**Fig 3.3 · Original and quantized LPC envelopes (dB against frequency): the two curves differ by only 0.14 to 0.52 dB at the five points**
 
-Diagram labels: +8 | 0 dB | -8 | 0 | Ï€/4 | Ï€/2 | 3Ï€/4 | Ï€ | frequency Ï‰ (rad/sample) | solid: original, a1 = 0.7321 | dashed: quantized, a1 = 0.7
+Diagram labels: +8 | 0 dB | -8 | 0 | π/4 | π/2 | 3π/4 | π | frequency ω (rad/sample) | solid: original, a1 = 0.7321 | dashed: quantized, a1 = 0.7
 
-Draw it: axes with 0 to Ï€ on x and -8 to +8 dB on y; draw the solid curve (starts near +5.7 dB at 0, falls to about -6 dB at Ï€), then a dashed curve just below it.
+Draw it: axes with 0 to π on x and -8 to +8 dB on y; draw the solid curve (starts near +5.7 dB at 0, falls to about -6 dB at π), then a dashed curve just below it.
 
 - **Purpose** (class notes): an objective comparison of two processing methods, a check that the coded speech keeps its perceptual quality, and a tool to tune an algorithm.
 - **Why dB**: the ear responds roughly to the log of power, so the difference is taken between log spectra. $10\log_{10}$ turns power ratios into dB.
@@ -113,7 +113,7 @@ Draw it: axes with 0 to Ï€ on x and -8 to +8 dB on y; draw the solid curve (s
 
 > SD = 0.2738 dB. This frame's SD (0.27 dB) is far below 1 dB; transparency itself is judged on the average over many frames and the outlier count. (Illustrative numbers computed from the model; the frequency points are at $\pi/4$ steps.)
 
-**Fig 3.4 Â· Families of spectral distortion measures from the class notes (SD placed with LSD, as its dB form)**
+**Fig 3.4 · Families of spectral distortion measures from the class notes (SD placed with LSD, as its dB form)**
 
 Diagram labels: Spectral distortion measures | Log-spectrum based | LSD | SD (dB form) | Ratio based | Itakura-Saito | Cepstrum based | Cepstral distance | Envelope based | Spectral envelope distance
 
@@ -131,7 +131,7 @@ Reflection coefficients stay between -1 and +1, so they can be quantized on a fi
 
 > **Definition:** The **reflection coefficients** $k_m$ (also called PARCOR coefficients) are produced by the Levinson-Durbin recursion, one per order $m = 1, \dots, p$. The **log area ratio** is $g_m = \log_{10}\dfrac{1 + k_m}{1 - k_m}$, a log transform of $k_m$ that is unbounded.
 
-**Fig 3.5 Â· Vocal-tract model as a tube of four sections with areas 100, 60, 80, 40; the reflection coefficient at each junction is computed from the two neighbouring areas**
+**Fig 3.5 · Vocal-tract model as a tube of four sections with areas 100, 60, 80, 40; the reflection coefficient at each junction is computed from the two neighbouring areas**
 
 Diagram labels: input | A1 = 100 | A2 = 60 | A3 = 80 | A4 = 40 | k1 = 0.25 | k2 = -0.143 | k3 = 0.333
 
@@ -147,7 +147,7 @@ Draw it: four rectangles side by side, heights decreasing and rising (100, 60, 8
 - **Quantizing LARs** (notes): (1) clip the range; (2) scale and offset to the quantizer range; (3) design a scalar quantizer from the training distribution; (4) allocate more bits to the perceptually important LARs.
 - **Used in**: RCs in early vocoders; LARs in GSM full-rate (the 36-bit LAR block, Topic 3.4).
 
-**Fig 3.6 Â· Log area ratio against reflection coefficient:, shown for from -0.95 to 0.95 (marked points:)**
+**Fig 3.6 · Log area ratio against reflection coefficient:, shown for from -0.95 to 0.95 (marked points:)**
 
 Diagram labels: +2 | 0 | -2 | k = -1 | -0.5 | 0.5 | 1 | steep as |k| goes to 1 | flat near k = 0 | g = \log_{10}\frac{1+k}{1-k} | k | k = -0.5, 0.5, 0.9
 
@@ -178,7 +178,7 @@ Draw it: S-shaped curve through the origin, rising slowly near the middle and st
 
 > The same LAR step gives a k step about five times finer at $k = 0.9$ than at $k = 0$ (0.0219 against 0.1151). Near $|k| \to 1$ (where small errors matter most) the grid is fine. A plain uniform quantizer on $k$ would not do this.
 
-**Fig 3.7 Â· GSM full-rate LAR block: 8 LARs, 36 bits in total (6+6+5+5+4+4+3+3)**
+**Fig 3.7 · GSM full-rate LAR block: 8 LARs, 36 bits in total (6+6+5+5+4+4+3+3)**
 
 Diagram labels: LAR 1 | 6 bits | LAR 2 | LAR 3 | 5 bits | LAR 4 | LAR 5 | 4 bits | LAR 6 | LAR 7 | 3 bits | LAR 8
 
@@ -220,9 +220,9 @@ A frame has only a fixed number of bits, so the coder must decide how many bits 
 
 > **Definition: Bit allocation** is the distribution of a fixed total number of bits among the parameters (or frequency bands) of a signal, so that the total distortion is as small as possible, or the perceived quality as high as possible, for that budget.
 
-**Fig 3.8 Â· Bit allocation procedure: budget, importance, allocation, rounding, quantization**
+**Fig 3.8 · Bit allocation procedure: budget, importance, allocation, rounding, quantization**
 
-Diagram labels: Fixed budget: total bits per frame | Measure importance of each parameter | energy, sensitivity, perception | Allocate bits báµ¢ to each parameter | Round to whole bits, keep the total | Quantize each parameter with its báµ¢ bits | Send indices
+Diagram labels: Fixed budget: total bits per frame | Measure importance of each parameter | energy, sensitivity, perception | Allocate bits bᵢ to each parameter | Round to whole bits, keep the total | Quantize each parameter with its bᵢ bits | Send indices
 
 Draw it: vertical flow of six boxes (two ovals at start and end), the allocation box highlighted.
 
@@ -255,7 +255,7 @@ Draw it: vertical flow of six boxes (two ovals at start and end), the allocation
 
 > Integer allocation: $b = (4, 3, 3, 2)$, total 12 bits. (Rounding rule stated: largest remainder, which keeps the total fixed.)
 
-**Fig 3.9 Â· Rounded allocation for the four-parameter example: the high-variance parameter gets the most bits, total 12**
+**Fig 3.9 · Rounded allocation for the four-parameter example: the high-variance parameter gets the most bits, total 12**
 
 Diagram labels: Parameter 1 | variance 9 | 4 bits | Parameter 2 | variance 3 | 3 bits | Parameter 3 | variance 1 | Parameter 4 | variance 0.5 | 2 bits
 
@@ -293,9 +293,9 @@ LSFs are another way of writing the same LPC filter: the angles of the roots of 
 
 > **Definition: Line spectral frequencies** are the angles $\omega_i$ (in radians, between 0 and $\pi$) of the roots on the unit circle of the two polynomials $P(z)$ and $Q(z)$ built from the LPC polynomial $A(z)$. The set of LSFs describes $A(z)$ exactly, so no information is lost.
 
-**Fig 3.10 Â· Roots of P(z) (filled, brand colour) and Q(z) (plain) on the unit circle for the order-2 example: they interlace**
+**Fig 3.10 · Roots of P(z) (filled, brand colour) and Q(z) (plain) on the unit circle for the order-2 example: they interlace**
 
-Diagram labels: Q: Ï‰ = 0 | P: Ï‰ = 0.7227 | Q: Ï‰ = Ï€/2 | P: Ï‰ = Ï€ | A(z) = 1 - 0.75z^{-1} + 0.25z^{-2} | \pi/2 | \pi
+Diagram labels: Q: ω = 0 | P: ω = 0.7227 | Q: ω = π/2 | P: ω = π | A(z) = 1 - 0.75z^{-1} + 0.25z^{-2} | \pi/2 | \pi
 
 Draw it: a circle, a horizontal axis through its centre, then mark four points on the upper half at angles 0, 0.72 rad, and, labelled Q, P, Q, P in turn; mirror them below.
 
@@ -308,11 +308,11 @@ Draw it: a circle, a horizontal axis through its centre, then mark four points o
 - **Formants**: LSFs that are close together mark a formant (a resonance peak). Wide gaps mean a flat region of the envelope. The notes say each LSF is a resonance or anti-resonance; the sharper statement is the close-pair one.
 - **Local sensitivity**: moving one LSF changes the envelope mostly near its own frequency, which is why LSFs suit quantization better than raw $a_k$.
 
-**Fig 3.11 Â· The two LSFs of the order-2 example on the frequency line from 0 to Ï€**
+**Fig 3.11 · The two LSFs of the order-2 example on the frequency line from 0 to π**
 
-Diagram labels: 0 | Ï€/2 | Ï€ | Ï‰1 = 0.7227 rad | 920 Hz at 8 kHz | Ï‰2 = Ï€/2 rad | 2000 Hz at 8 kHz | \pi/2
+Diagram labels: 0 | π/2 | π | ω1 = 0.7227 rad | 920 Hz at 8 kHz | ω2 = π/2 rad | 2000 Hz at 8 kHz | \pi/2
 
-Draw it: a horizontal line from 0 to Ï€; mark 0.72 rad (about one-quarter of the way from the left) and (the middle), each with its Hz value above or below.
+Draw it: a horizontal line from 0 to π; mark 0.72 rad (about one-quarter of the way from the left) and (the middle), each with its Hz value above or below.
 
 > **Worked Example: Interlacing check on the order-2 example**
 
@@ -354,9 +354,9 @@ The conversion is a fixed recipe: build two polynomials, remove the two trivial 
 
 > **Definition: LPC to LSF conversion** maps the predictor coefficients $a_1, \dots, a_p$ to the $p$ line spectral frequencies by forming $P(z)$ and $Q(z)$, finding their roots on the unit circle (after removing the trivial roots), and taking the angles of those roots.
 
-**Fig 3.12 Â· Flowchart of LPC to LSF conversion**
+**Fig 3.12 · Flowchart of LPC to LSF conversion**
 
-Diagram labels: Start: LPC coefficients aâ‚ â€¦ aâ‚š | Find roots on the unit circle of the reduced Pâ€² and Qâ€² | Take angles Ï‰ = arg z of the roots in the upper half | Sort: 0 < Ï‰â‚ < â€¦ < Ï‰â‚š < Ï€ | Convert to Hz: f = Ï‰Â·f_s / 2Ï€ | Stop: p LSFs
+Diagram labels: Start: LPC coefficients a₁ … aₚ | Find roots on the unit circle of the reduced P′ and Q′ | Take angles ω = arg z of the roots in the upper half | Sort: 0 < ω₁ < … < ωₚ < π | Convert to Hz: f = ω·f_s / 2π | Stop: p LSFs
 
 Draw it: vertical flow of eight boxes (two ovals at the ends), the root-finding box highlighted.
 
@@ -404,7 +404,7 @@ LSFs are quantized because they stay ordered and bounded, so a quantizer can kee
 
 > **Definition: LSF quantization** maps each LSF, or a group of LSFs taken together, to a codebook level, so that the quantized LSFs stay inside $(0, \pi)$, stay in increasing order, and are sent as a fixed number of bits per frame.
 
-**Fig 3.13 Â· Families of LSF quantization methods (class notes)**
+**Fig 3.13 · Families of LSF quantization methods (class notes)**
 
 Diagram labels: LSF quantization methods | Scalar | Each LSF alone | Simple, ignores links | Predictive | Predict from past frames | Quantize the residual | Vector | Whole LSF vector, one codebook | Captures correlation | Split vector | Sub-vectors, one codebook each | Balances cost and quality
 
@@ -419,9 +419,9 @@ Draw it: root box, four method boxes, two short notes under each.
 - **Bit allocation** (notes): give more bits to LSFs that are close together (small errors there are audible), to LSFs in perceptually sensitive regions, and to LSFs that mark formants.
 - **Weighted distance**: codebook search uses a weighted squared error $d = \sum_i w_i(\omega_i - \hat{\omega}_i)^2$, where the weights $w_i$ reflect how sensitive the spectrum is to each LSF.
 
-**Fig 3.14 Â· Stability safeguard after LSF quantization: clip, sort, enforce a minimum gap**
+**Fig 3.14 · Stability safeguard after LSF quantization: clip, sort, enforce a minimum gap**
 
-Diagram labels: Start: quantized LSF vector | Clip each value to [g, Ï€ âˆ’ g] (range) | Sort in ascending order (order) | Push neighbours apart by at least g (spacing) | Stop: stable LSF set | g
+Diagram labels: Start: quantized LSF vector | Clip each value to [g, π − g] (range) | Sort in ascending order (order) | Push neighbours apart by at least g (spacing) | Stop: stable LSF set | g
 
 Draw it: vertical flow of five boxes, two ovals at the ends; the spacing box highlighted.
 
@@ -471,7 +471,7 @@ The LPC model says that a speech sample is a weighted sum of the past samples pl
 
 > **Definition:** The **LPC model of speech production** treats speech as the output of an **all-pole** linear filter (the vocal tract) driven by an **excitation** signal (vocal-cord pulses for voiced sounds, noise for unvoiced sounds): $x[n] = \sum_{k=1}^{p} a_k\,x[n-k] + G\,u[n]$ where $u[n]$ is the excitation, $G$ the gain and $p$ the model order.
 
-**Fig 3.15 Â· LPC speech production model: excitation chosen by the voiced/unvoiced switch, scaled by the gain, then shaped by the all-pole vocal-tract filter**
+**Fig 3.15 · LPC speech production model: excitation chosen by the voiced/unvoiced switch, scaled by the gain, then shaped by the all-pole vocal-tract filter**
 
 Diagram labels: Pulses, period T | White noise | V/UV switch | Gain G | 1 / A(z) | x[n] | voiced: pulses; unvoiced: noise
 
@@ -497,7 +497,7 @@ Draw it: two source boxes (pulses, noise) feeding a switch box, then a gain box,
 | **Voicing flag** | V / UV | Which excitation to use (1 bit) |
 | **Pitch period** | $T$ | Spacing of the pulses (voiced frames only) |
 
-**Fig 3.16 Â· Voiced excitation: pulses every T = 64 samples inside one 160-sample frame**
+**Fig 3.16 · Voiced excitation: pulses every T = 64 samples inside one 160-sample frame**
 
 Diagram labels: T = 64 samples = 8 ms | n = 0 | n = 64 | n = 128 | one 20 ms frame = 160 samples at 8 kHz
 
@@ -550,7 +550,7 @@ An LPC coder is two machines: the encoder analyses a frame and sends a few numbe
 7. **Gain**: compute the residual $e[n] = x[n] - \sum_{k=1}^{p} a_k x[n-k]$ and take its RMS value as $G$.
 8. **Quantize and pack**: quantize every parameter and pack the bits of one frame into a bitstream.
 
-**Fig 3.17 Â· LPC encoder block flow, from raw speech to one frame of bits**
+**Fig 3.17 · LPC encoder block flow, from raw speech to one frame of bits**
 
 Diagram labels: Speech | x[n] | Pre-emphasis | 1 - \alpha z^{-1} | Framing and Hamming window | 20-30 ms | Autocorrelation | R(i) | Levinson-Durbin: | a_k |, | k_m | Convert: |, LAR or LSF | Pitch | T | and voicing flag | Gain | G | from residual RMS | Quantize and pack bits | Bitstream for one frame
 
@@ -565,7 +565,7 @@ Draw it: 10 boxes top to bottom with arrows: speech, pre-emphasis, framing/windo
 5. **De-emphasis**: undo the pre-emphasis (the inverse filter of $1 - \alpha z^{-1}$).
 6. **Smoothing** (optional): interpolate the parameters between frames so that the sound does not jump.
 
-**Fig 3.18 Â· LPC decoder block flow, from bits back to speech**
+**Fig 3.18 · LPC decoder block flow, from bits back to speech**
 
 Diagram labels: Bitstream in | Unpack and dequantize | a_k |, | G | T |, V/UV | Excitation: pulses or noise | Multiply by gain | Synthesis filter | 1/A(z) | De-emphasis | Speech out
 
@@ -605,7 +605,7 @@ Draw it: 7 boxes top to bottom: bitstream in, unpack, excitation (pulses or nois
   2. **Intelligibility**: the essential speech features survive.
   3. **Low complexity**: fit for real-time work on small devices.
   4. **Flexible**: works across speakers and languages once tuned.
-- **Limitations** (notes): synthetic, robotic quality at low rates; poor performance in noise; quantization can cause instability or distortion. Unit III Â§3.11 lists them in full.
+- **Limitations** (notes): synthetic, robotic quality at low rates; poor performance in noise; quantization can cause instability or distortion. Unit III §3.11 lists them in full.
 
 > **Sign convention:** the class notes write the decoder filter as $S(z) = \dfrac{G}{1 + \sum a_k z^{-k}}$, i.e. $A(z) = 1 + \sum a_k z^{-k}$, so their $a_k$ equal minus ours. Both forms give the same filter. In the exam use one convention consistently; these notes use $H(z) = G/A(z)$ with $A(z) = 1 - \sum a_k z^{-k}$, as in Units I-II.
 
@@ -621,7 +621,7 @@ Voicing detection decides, frame by frame, whether the sound came from vibrating
 
 > **Definition: Voicing detection** is the classification of each speech frame as **voiced** (quasi-periodic excitation from the vocal folds, e.g. vowels and nasals) or **unvoiced** (noise-like excitation, e.g. the fricatives /s/ and /f/), usually with a binary flag.
 
-**Fig 3.19 Â· Features used for voicing decisions, grouped by what they measure**
+**Fig 3.19 · Features used for voicing decisions, grouped by what they measure**
 
 Diagram labels: Voicing features | Time domain | ZCR (low = voiced) | Short-time energy | Autocorrelation peak at T | Predictor based | R(1)/R(0) = k1 | Prediction gain G_p | Band energy | Low band vs high band
 
@@ -633,11 +633,11 @@ Draw it: a root box "Voicing features" with three child boxes (Time domain, Pred
 - **Short-time energy (STE)**: energy of one frame, $E = \sum_n x^2[n]$. Voiced frames are usually louder; unvoiced frames are weaker and more variable.
 - **Autocorrelation at the pitch lag**: voiced frames show a strong peak of $R(T)/R(0)$ at the pitch period $T$; unvoiced frames show a weak or no peak.
 - **First reflection coefficient**: $k_1 = R(1)/R(0)$ (the Levinson-Durbin value for order 1). It is large and positive for voiced frames with strong low-frequency energy and close to 0 for noise. Its threshold has to be tuned for each system.
-- **Prediction gain**: $G_p = 10\log_{10}(\sigma_x^2/\sigma_e^2)$ dB. Voiced frames predict well (high $G_p$); unvoiced frames do not (low $G_p$), as in Unit II Â§2.2.
+- **Prediction gain**: $G_p = 10\log_{10}(\sigma_x^2/\sigma_e^2)$ dB. Voiced frames predict well (high $G_p$); unvoiced frames do not (low $G_p$), as in Unit II §2.2.
 - **Band energy**: voiced energy is concentrated in the low frequencies, unvoiced energy is spread over the high frequencies (class notes). Compare the low-band and high-band energy of the frame.
 - **Decision logic**: combine several features with thresholds or a rule set (classic methods). Single features fail in noise, so use at least two.
 
-**Fig 3.20 Â· Voicing decision flow: compute the features, then a decision with two conditions**
+**Fig 3.20 · Voicing decision flow: compute the features, then a decision with two conditions**
 
 Diagram labels: Speech frame (20 ms) | Compute ZCR, E, R(1)/R(0) | ZCR low and R(1)/R(0) high? | yes | Voiced: pulse train | no | Unvoiced: noise | Voicing flag sent: 1 = voiced, 0 = unvoiced
 
@@ -649,7 +649,7 @@ Draw it: a box at the top, a box below it, a diamond with the two conditions, a 
 | **Short-time energy** | Usually high | Low or variable | Class notes |
 | **Autocorrelation at $T$ ** | Strong peak | Weak or none | Class notes |
 | ** $R(1)/R(0)$ ** | Large, positive | Near 0 | Tendency only; tune |
-| **Prediction gain $G_p$ ** | High | Low | Unit II Â§2.2 |
+| **Prediction gain $G_p$ ** | High | Low | Unit II §2.2 |
 | **Band energy** | Concentrated low | Spread high | Class notes |
 
 > **Worked Example: Two frames, one voiced-like and one noise-like**
@@ -695,7 +695,7 @@ LPC is simple and cheap, but it assumes a lot: a straight-line vocal tract, only
 
 > **Limitation of the LPC model:** a place where the model's assumptions differ from real speech, so the decoded speech is less accurate, less natural or less stable than the original.
 
-**Fig 3.21 Â· Limitations of the LPC model, grouped into model, excitation, analysis and perception/coding**
+**Fig 3.21 · Limitations of the LPC model, grouped into model, excitation, analysis and perception/coding**
 
 Diagram labels: LPC limitations | Model | All-pole only (no zeros) | Linear vocal tract | Fixed order p | Excitation | Binary: pulses or noise | Mixed voicing (/z/) | Pitch and voicing errors | Analysis | Stationary frame assumed | Noise corrupts R(i) | Coarticulation ignored | Perception and coding | MSE is not perceptual | Quantization sensitivity | Robotic sound, speaker variation
 
@@ -965,13 +965,13 @@ CELP does not guess the excitation as "buzz for voiced, hiss for unvoiced"; it p
 
 > **Definition: CELP** (Code-Excited Linear Prediction) is an **analysis-by-synthesis** speech coder. The LPC synthesis filter $\frac{1}{A(z)}$ is excited by a vector taken from an **excitation codebook** (an adaptive part for pitch plus a fixed part for the rest). The encoder sends the LPC parameters, the codebook indices and the gains.
 
-**Fig 4.1 Â· CELP model: past excitation (adaptive part, scaled by Î²) plus codevector c_k (fixed part, scaled by g) gives u[n], which the LPC filter 1/A(z) turns into speech**
+**Fig 4.1 · CELP model: past excitation (adaptive part, scaled by β) plus codevector c_k (fixed part, scaled by g) gives u[n], which the LPC filter 1/A(z) turns into speech**
 
-Diagram labels: Adaptive codebook | Î² | Fixed codebook c_k | g | + | u[n] | 1 / A(z) | speech out | delayed by T (pitch)
+Diagram labels: Adaptive codebook | β | Fixed codebook c_k | g | + | u[n] | 1 / A(z) | speech out | delayed by T (pitch)
 
-Draw it: two boxes on the left (adaptive, fixed) each into a gain circle (Î², g); both into a + circle; output u[n] into the box 1/A(z); a feedback arrow from u[n] back up to the adaptive box labelled delay T.
+Draw it: two boxes on the left (adaptive, fixed) each into a gain circle (β, g); both into a + circle; output u[n] into the box 1/A(z); a feedback arrow from u[n] back up to the adaptive box labelled delay T.
 
-**Fig 4.2 Â· Frame and subframe: LPC is sent once per frame, the excitation is searched once per subframe**
+**Fig 4.2 · Frame and subframe: LPC is sent once per frame, the excitation is searched once per subframe**
 
 Diagram labels: Frame | 30 ms (FS-1016) | Subframe | 7.5 ms, 4 per frame | Codebook search | once per subframe
 
@@ -985,13 +985,13 @@ Draw it: three boxes left to right with arrows: Frame, then Subframe, then Codeb
 - **Synthesis**: the decoder runs $u[n]$ through $\frac{1}{A(z)}$; so the LPC filter is the same all-pole model as in Unit III.
 - **Frame vs subframe**: LPC coefficients change slowly, so they are sent once per frame (30 ms in FS-1016). The adaptive and fixed codebook searches run per subframe (7.5 ms), which follows the pitch and the excitation more closely.
 - **Why CELP sounds better**: the encoder chooses the excitation that makes the decoded speech closest to the original (waveform matching). The price is a higher bit rate than LPC-10 (FS-1016 is 4.8 kbps against LPC-10's 2.4 kbps) and more encoder work.
-- **Cost**: the encoder must try many candidates; this is the search cost treated in Â§4.5.
+- **Cost**: the encoder must try many candidates; this is the search cost treated in §4.5.
 
 | Feature | LPC vocoder (Unit III) | CELP |
 |---|---|---|
 | **Excitation** | Impulse train or white noise | Codevectors from adaptive and fixed codebooks |
 | **Voiced / unvoiced decision** | Explicit, sent as a flag | None; the search picks the excitation |
-| **Pitch** | Pitch period T sent as a number | Adaptive codebook lag and gain (T, Î²) |
+| **Pitch** | Pitch period T sent as a number | Adaptive codebook lag and gain (T, β) |
 | **Encoder** | Open loop: analyse, then code | Analysis-by-synthesis: closed loop search |
 | **Quality** | Synthetic, buzzy | Natural, waveform-like |
 | **Example rate** | LPC-10, 2.4 kbps | FS-1016, 4.8 kbps |
@@ -1030,15 +1030,15 @@ The encoder keeps a copy of the decoder inside itself, tries many excitations, l
 
 > **Definition: Analysis-by-synthesis** (AbS) is a **closed-loop** search. For each candidate excitation the encoder **synthesises** the speech the decoder would output, compares it with the original speech after **perceptual weighting**, and keeps the candidate with the minimum weighted error.
 
-**Fig 4.3 Â· Open-loop coding (LPC vocoder style): the error is measured on the residual only, and the decoded speech is never checked**
+**Fig 4.3 · Open-loop coding (LPC vocoder style): the error is measured on the residual only, and the decoded speech is never checked**
 
 Diagram labels: Speech x[n] | LPC analysis | Residual e[n] | Quantise e[n] | Send bits
 
 Draw it: five boxes in a row with arrows: Speech, LPC analysis, Residual, Quantise, Send. No arrow comes back.
 
-**Fig 4.4 Â· Closed-loop AbS: each candidate is synthesised, subtracted from the speech, weighted, and scored; the least-error candidate is kept**
+**Fig 4.4 · Closed-loop AbS: each candidate is synthesised, subtracted from the speech, weighted, and scored; the least-error candidate is kept**
 
-Diagram labels: Candidate u_k | 1 / A(z) | âˆ’ | W(z) | Min error | Speech x[n]
+Diagram labels: Candidate u_k | 1 / A(z) | − | W(z) | Min error | Speech x[n]
 
 Draw it: candidate box, then 1/A(z) box, then a minus circle (with speech entering from below), then W(z), then Min error; a long feedback arrow from Min error back to the candidate box labelled "next k".
 
@@ -1091,15 +1091,15 @@ A CELP encoder works in two loops: a slow loop per frame (LPC shape of the vocal
 
 > **Definition:** A **generic CELP encoder** analyses each speech frame with LPC, quantises the LPC parameters, and then, for every subframe, searches the adaptive and fixed codebooks for the excitation that gives the smallest weighted error. It transmits the LPC index, the codebook indices and the gains.
 
-**Fig 4.5 Â· Generic CELP encoder: frame-level LPC analysis and quantisation, then the subframe search loop, ending with the memory update**
+**Fig 4.5 · Generic CELP encoder: frame-level LPC analysis and quantisation, then the subframe search loop, ending with the memory update**
 
-Diagram labels: Speech input x[n] | Frame + window | 30 ms frame (FS-1016) | LPC analysis | a_k for the frame | LSF quantisation | send LPC index | Interpolate per subframe | smooth change | Subframe target | weighted speech minus ZIR | Adaptive + fixed codebook search | pick T, Î², k, g | Gain quantisation | send gain index | Memory update, send bits
+Diagram labels: Speech input x[n] | Frame + window | 30 ms frame (FS-1016) | LPC analysis | a_k for the frame | LSF quantisation | send LPC index | Interpolate per subframe | smooth change | Subframe target | weighted speech minus ZIR | Adaptive + fixed codebook search | pick T, β, k, g | Gain quantisation | send gain index | Memory update, send bits
 
 Draw it: nine boxes top to bottom with arrows; the first four form the frame block, the next four are the subframe block; the last box is a terminal oval labelled memory update and send bits.
 
-**Fig 4.6 Â· FS-1016 bit rate: bits per frame divided by frame duration**
+**Fig 4.6 · FS-1016 bit rate: bits per frame divided by frame duration**
 
-Diagram labels: 144 bits | per frame | Ã· 0.030 s | 4.8 kbps | FS-1016
+Diagram labels: 144 bits | per frame | ÷ 0.030 s | 4.8 kbps | FS-1016
 
 Draw it: box 144 bits, arrow labelled divide by 0.030 s, box 4.8 kbps.
 
@@ -1107,19 +1107,19 @@ Draw it: box 144 bits, arrow labelled divide by 0.030 s, box 4.8 kbps.
 
   1. **Frame and window**: cut the speech into frames and apply a window (as in Unit II).
   2. **LPC analysis**: find the LPC coefficients $a_k$ for the frame (autocorrelation and Levinson-Durbin, Unit II).
-  3. **LSF quantisation**: convert to line spectral frequencies (Unit III, Â§3.5) and send one index for the frame.
+  3. **LSF quantisation**: convert to line spectral frequencies (Unit III, §3.5) and send one index for the frame.
   4. **Interpolation**: the decoded LPC is interpolated for each subframe, so the filter changes smoothly and not in jumps.
 
 **Subframe level (4 times per frame, 7.5 ms each)**:
 
-  1. **Target**: take the speech, weight it with $W(z)$, and subtract the zero-input response (ZIR) of the filter memory (Â§4.7). What is left is the target $x$ the codebooks must match.
+  1. **Target**: take the speech, weight it with $W(z)$, and subtract the zero-input response (ZIR) of the filter memory (§4.7). What is left is the target $x$ the codebooks must match.
   2. **Adaptive codebook search**: find the lag $T$ and gain $\beta$ (pitch).
-  3. **Fixed codebook search**: find the index $k$ and gain $g$ that match what is left (Â§4.5).
+  3. **Fixed codebook search**: find the index $k$ and gain $g$ that match what is left (§4.5).
   4. **Gain quantisation**: send the quantised $\beta$ and $g$ (gain index).
-  5. **Memory update**: store the chosen excitation in the adaptive buffer and update the filter states for the next subframe (Â§4.6).
+  5. **Memory update**: store the chosen excitation in the adaptive buffer and update the filter states for the next subframe (§4.6).
 - **Bit packing**: the LPC index, the lag and codebook indices, and the gain indices are packed into one frame of bits. The decoder reads them back in the same order.
 - **Why two loops**: LPC changes slowly (vocal tract), while the excitation changes fast (pitch and noise-like detail).
-- **Why the encoder is heavy**: the subframe search tries every fixed-codebook entry; with $2^B$ entries and 4 subframes, a frame needs $4 \times 2^B$ candidate tests (Â§4.5 for ways to cut this).
+- **Why the encoder is heavy**: the subframe search tries every fixed-codebook entry; with $2^B$ entries and 4 subframes, a frame needs $4 \times 2^B$ candidate tests (§4.5 for ways to cut this).
 
 > **Worked Example: Bit rate of one FS-1016 frame**
 
@@ -1151,13 +1151,13 @@ The decoder does no searching at all. It only looks things up, scales them, runs
 
 > **Definition:** A **generic CELP decoder** reads the transmitted indices, rebuilds the excitation $u[n]$ from the adaptive and fixed codebooks with gains $\beta$ and $g$, passes it through the synthesis filter $\frac{1}{A(z)}$, and then applies **postfilters** to improve the sound.
 
-**Fig 4.7 Â· Generic CELP decoder: unpack, decode LPC, fetch and scale the two codevectors, filter through 1/A(z), postfilter**
+**Fig 4.7 · Generic CELP decoder: unpack, decode LPC, fetch and scale the two codevectors, filter through 1/A(z), postfilter**
 
-Diagram labels: Received bits | Unpack indices | LPC, lag T, k, gains | Decode LPC | LSF to a_k, interpolate | Fetch vectors | adaptive (lag T) and fixed c_k | Scale and add | u[n] = Î²Â·past + gÂ·c_k | Synthesis filter 1 / A(z) | Postfilter | see Fig 4.8 | Output speech
+Diagram labels: Received bits | Unpack indices | LPC, lag T, k, gains | Decode LPC | LSF to a_k, interpolate | Fetch vectors | adaptive (lag T) and fixed c_k | Scale and add | u[n] = β·past + g·c_k | Synthesis filter 1 / A(z) | Postfilter | see Fig 4.8 | Output speech
 
 Draw it: a vertical flow of eight shapes (oval for input, boxes for the middle steps, highlighted box for 1/A(z), oval for output) with arrows between them.
 
-**Fig 4.8 Â· Adaptive postfilter chain at the decoder (applied to the output only, not inside the encoder's search loop)**
+**Fig 4.8 · Adaptive postfilter chain at the decoder (applied to the output only, not inside the encoder's search loop)**
 
 Diagram labels: Synthesised speech | Short-term postfilter | formant peaks | Long-term postfilter | pitch peaks | Tilt compensation | undo the tilt | Output
 
@@ -1195,7 +1195,7 @@ Draw it: five boxes left to right with arrows: synthesised speech, short-term po
 | **Computational load** | High | Low |
 | **Postfilter** | Not in the search loop | Applied to the output |
 
-> **Mnemonic** "Decoder = Lookup, Scale, Filter, Polish" (L-S-F-P): unpack and look up, scale with Î² and g, filter with 1/A(z), polish with the postfilters.
+> **Mnemonic** "Decoder = Lookup, Scale, Filter, Polish" (L-S-F-P): unpack and look up, scale with β and g, filter with 1/A(z), polish with the postfilters.
 
 > **Common mistake:** saying the decoder runs the weighting filter $W(z)$ or the codebook search. $W(z)$ and the search are encoder-only; the decoder uses $\frac{1}{A(z)}$ and the postfilters.
 
@@ -1207,13 +1207,13 @@ Searching the codebook means: for every candidate, filter it, measure how well i
 
 > **Definition:** The **excitation codebook search** finds the codevector $c_k$ and gain $g$ that make the weighted synthesised output $y_k = H c_k$ closest to the target vector $x$, measured by the squared error $E_k = \lVert x - g\,y_k \rVert^2$.
 
-**Fig 4.9 Â· Codebook search loop: filter each candidate, score it with the criterion, keep the best, then compute its gain**
+**Fig 4.9 · Codebook search loop: filter each candidate, score it with the criterion, keep the best, then compute its gain**
 
-Diagram labels: Target x (after weighting and ZIR removal) | For each candidate k: y_k = H c_k | filter the codevector | Compute xÂ·y_k and y_kÂ·y_k | Criterion (xÂ·y_k)Â² / (y_kÂ·y_k) | keep the maximum | Gain g = (xÂ·y_k) / (y_kÂ·y_k) | Send index k and gain g
+Diagram labels: Target x (after weighting and ZIR removal) | For each candidate k: y_k = H c_k | filter the codevector | Compute x·y_k and y_k·y_k | Criterion (x·y_k)² / (y_k·y_k) | keep the maximum | Gain g = (x·y_k) / (y_k·y_k) | Send index k and gain g
 
 Draw it: an oval for the input, then four boxes (filter, two dot products, criterion, gain), then an oval for the output; a loop arrow from the criterion box back to the filter box labelled next k.
 
-**Fig 4.10 Â· How the filter is applied to a codevector: the impulse response forms a lower-triangular matrix H, and the product H c_k is the filtered candidate**
+**Fig 4.10 · How the filter is applied to a codevector: the impulse response forms a lower-triangular matrix H, and the product H c_k is the filtered candidate**
 
 Diagram labels: Impulse response h[n] | Lower-triangular H | built from h | y_k = H c_k
 
@@ -1257,7 +1257,7 @@ Draw it: box h[n], arrow, box H (write the 3 x 3 lower-triangular pattern: h0 0 
   - **Overlapping codebook**: each candidate is a shifted copy of the previous one, so the filter work is shared.
   - **Sparse codevectors**: few non-zero entries, so $H c_k$ is cheap to compute.
   - **Ternary codevectors**: values only $-1$, $0$, $+1$.
-  - **Algebraic codebook**: pulse positions are chosen by rule, not stored (Â§4.11).
+  - **Algebraic codebook**: pulse positions are chosen by rule, not stored (§4.11).
 
 > **Quick recall** $y_k = Hc_k$; $g = \frac{x^Ty_k}{y_k^Ty_k}$; $E_{min} = x^Tx - \frac{(x^Ty_k)^2}{y_k^Ty_k}$; choose the $k$ with the largest $\frac{(x^Ty_k)^2}{y_k^Ty_k}$.
 
@@ -1267,7 +1267,7 @@ Every candidate must start the filter from the same memory, so the method saves 
 
 > **Definition:** The **state-save method** is a way to run the codebook search efficiently. The **filter state** (the memory of the synthesis filter: its past output values) is saved once at the start of the subframe. Each candidate is run from that saved state, and the state is advanced only once, using the winning candidate.
 
-**Fig 4.11 Â· State-save flow: save once, restore for each candidate, pick the best, then advance the state with the winner only**
+**Fig 4.11 · State-save flow: save once, restore for each candidate, pick the best, then advance the state with the winner only**
 
 Diagram labels: Save filter state s0 | For candidate k: restore s0, filter c_k, compute error E_k | All candidates tried? (no: next k) | Pick the k with least E_k | Filter the winner from s0 with gain g | Store its last output as new state | Ready for next subframe
 
@@ -1278,7 +1278,7 @@ Draw it: oval (save), box (restore and filter), diamond (all candidates tried? w
 **Steps**:
 
   1. Save the state $s_0$ (memory after the previous subframe).
-  2. For each candidate $k$: restore $s_0$, run the filter on $g\,c_k$, and compute the error $E_k$ (as in Â§4.5).
+  2. For each candidate $k$: restore $s_0$, run the filter on $g\,c_k$, and compute the error $E_k$ (as in §4.5).
   3. Keep the candidate with the least error.
   4. Advance the state: filter the winner from $s_0$ once more and store its last output as the new state.
 - **Why restore**: without restoring, the second candidate would start from the end of the first candidate's output, and the search would compare unequal starting points.
@@ -1318,18 +1318,18 @@ The filter output splits into two parts: what the old memory produces by itself,
 
 > **Definition:** By **superposition** of a linear filter, the total output is the sum of two parts: the **zero-input response** (ZIR), produced by the filter memory alone with the input set to zero; and the **zero-state response** (ZSR), produced by the input alone with the memory set to zero. So $y[n] = y_{ZIR}[n] + y_{ZSR}[n]$.
 
-**Fig 4.12 Â· Superposition: the memory alone gives the ZIR (computed once); the candidate input alone gives the ZSR; their sum is the full output**
+**Fig 4.12 · Superposition: the memory alone gives the ZIR (computed once); the candidate input alone gives the ZSR; their sum is the full output**
 
-Diagram labels: Memory y[âˆ’1] | Filter (input 0) | ZIR | Input c_k | Filter (state 0) | ZSR = H c_k | + | Full output | full output = zero-input response + zero-state response
+Diagram labels: Memory y[−1] | Filter (input 0) | ZIR | Input c_k | Filter (state 0) | ZSR = H c_k | + | Full output | full output = zero-input response + zero-state response
 
 Draw it: two rows of boxes. Top row: memory, filter (input 0), ZIR. Bottom row: input c_k, filter (state 0), ZSR = H c_k. Both rows meet at a + circle, then an arrow to Full output.
 
 - **Superposition**: the filter is linear, so the response to (memory + input) equals the response to memory plus the response to input. Hence $y[n] = y_{ZIR}[n] + y_{ZSR}[n]$.
 - **ZIR**: set the input to zero, keep the memory. It depends only on the saved state, so it is the same for every candidate. Compute it once per subframe.
-- **ZSR**: set the memory to zero, feed the candidate. For codevector $c_k$ this is $y_{ZSR} = H c_k$ (the same $H$ as Â§4.5).
+- **ZSR**: set the memory to zero, feed the candidate. For codevector $c_k$ this is $y_{ZSR} = H c_k$ (the same $H$ as §4.5).
 - **New target**: $x' = x - y_{ZIR}$. Subtract the ZIR once from the target, then search: each candidate needs only $H c_k$.
 - **ZIR is not scaled by the gain**: the gain multiplies only the candidate part. The equation is $x - y_{ZIR} - g\,H c_k$, so $x' - g\,Hc_k$ is correct; $g$ must not multiply the ZIR.
-- **Same answer**: in general both methods pick exactly the same codevector and give the same error, by superposition (Â§4.6). This method only computes it with fewer operations.
+- **Same answer**: in general both methods pick exactly the same codevector and give the same error, by superposition (§4.6). This method only computes it with fewer operations.
 - **State update**: after the winner is chosen, the filter is run with the winner's full excitation so the memory is ready for the next subframe.
 
 > **Worked Example: Full output = ZIR + ZSR for $y[n] = 0.5\,y[n-1] + x[n]$ **
@@ -1346,7 +1346,7 @@ Draw it: two rows of boxes. Top row: memory, filter (input 0), ZIR. Bottom row: 
 
 > $y_{ZIR} = [1, 0.5, 0.25]$; $y_{ZSR} = [1, 0.5, -0.75]$; full $y = [2, 1, -0.5]$. Winner $c_1$ with gain $0.5448$ and error $0.0045$ (4 decimals).
 
-| Feature | State-save (Â§4.6) | Zero-input zero-state (this section) |
+| Feature | State-save (§4.6) | Zero-input zero-state (this section) |
 |---|---|---|
 | **Memory handling** | Restore saved state for each candidate | ZIR computed once, subtracted from the target |
 | **Per-candidate work** | Full filter pass with the restored state | Only the ZSR, $H c_k$ (no memory term) |
@@ -1366,9 +1366,9 @@ Voiced speech repeats itself every pitch period, so the excitation can be predic
 
 > **Definition:** The **adaptive codebook** (ACB) is a buffer that stores the **past excitation** $u[n]$. The codevector for **lag** $T$ is the buffer segment that starts $T$ samples back: $v_T[n] = u[n-T]$. It does the job of the long-term (pitch) predictor of Unit II, but as a codebook searched inside the analysis-by-synthesis loop.
 
-**Fig 4.13 Â· Adaptive codebook: the codevector for lag T is the buffer segment T samples back, copied into the current subframe**
+**Fig 4.13 · Adaptive codebook: the codevector for lag T is the buffer segment T samples back, copied into the current subframe**
 
-Diagram labels: older excitation | u[nâˆ’T] segment | recent | current subframe | lag T samples | codevector v_T[n] = u[nâˆ’T]
+Diagram labels: older excitation | u[n−T] segment | recent | current subframe | lag T samples | codevector v_T[n] = u[n−T]
 
 Draw it: a long strip (past buffer) with the current-subframe box at its right end; a double arrow from the segment start to the subframe start labelled lag T; a down arrow from the segment to the codevector box under it.
 
@@ -1380,13 +1380,13 @@ Draw it: a long strip (past buffer) with the current-subframe box at its right e
 
   1. Take $v[n] = u[n-T]$ from the buffer while $n - T \lt 0$.
   2. For $n - T \ge 0$, copy the already-built value $v[n-T]$.
-- **Fractional lags**: a real pitch period is not a whole number of samples. The buffer is then interpolated (with a band-limited, FIR-type interpolation filter) to give a value between two samples. G.729 uses 1/3-sample steps for lags 19 1/3 to 84 2/3 (see Â§4.14).
+- **Fractional lags**: a real pitch period is not a whole number of samples. The buffer is then interpolated (with a band-limited, FIR-type interpolation filter) to give a value between two samples. G.729 uses 1/3-sample steps for lags 19 1/3 to 84 2/3 (see §4.14).
 - **Gain $\beta$ **: the adaptive part is scaled by $\beta$ and the fixed codebook adds the rest of the excitation: $u[n] = \beta\,u[n-T] + g\,c_k[n]$. (pitch wala hissa beta se, baaki fixed codebook g se)
 - **Why it helps**: after the adaptive part removes the periodic component, the fixed codebook only has to model the noise-like residue. The fixed codebook then has less to model, so it needs fewer bits for the same quality.
 
 | Point | Adaptive codebook | Fixed codebook (stochastic or algebraic) |
 |---|---|---|
-| **Source of vectors** | Past excitation (the buffer) | Stored table (stochastic) or pulses built by rule (algebraic, Â§4.11) |
+| **Source of vectors** | Past excitation (the buffer) | Stored table (stochastic) or pulses built by rule (algebraic, §4.11) |
 | **What it models** | Pitch (periodic part) | Remaining noise-like innovation |
 | **Transmitted index** | Lag $T$ (integer or fractional) | Codevector index $k$ |
 | **Gain** | $\beta$ | $g$ |
@@ -1414,9 +1414,9 @@ The coder first makes a rough guess of the pitch lag from the signal, then tests
 
 > **Definition: Adaptive codebook search** finds the lag $T$ and gain $\beta$ that minimise the weighted error between the target $x$ and the synthesised adaptive codevector $\beta\,y_T$, where $y_T = H\,v_T$ is the adaptive codevector passed through the weighted synthesis filter (impulse response $h$, matrix $H$).
 
-**Fig 4.14 Â· Adaptive codebook search: open-loop pitch, closed-loop lag test, gain, then the target update for the fixed codebook**
+**Fig 4.14 · Adaptive codebook search: open-loop pitch, closed-loop lag test, gain, then the target update for the fixed codebook**
 
-Diagram labels: Open-loop pitch | T_{ol} | (rough, once per frame) | Candidate lags near | (integer, then fractional) | For each | T |: build | v_T |, filter to | y_T = Hv_T | Score | \dfrac{(x^T y_T)^2}{y_T^T y_T} | and keep the best | Gain | \beta = \dfrac{x^T y_T}{y_T^T y_T} | and new target | x_2 = x - \beta\,y_T | Fixed-codebook search on | x_2 | (Â§4.5, Â§4.11)
+Diagram labels: Open-loop pitch | T_{ol} | (rough, once per frame) | Candidate lags near | (integer, then fractional) | For each | T |: build | v_T |, filter to | y_T = Hv_T | Score | \dfrac{(x^T y_T)^2}{y_T^T y_T} | and keep the best | Gain | \beta = \dfrac{x^T y_T}{y_T^T y_T} | and new target | x_2 = x - \beta\,y_T | Fixed-codebook search on | x_2 | (§4.5, §4.11)
 
 Draw it: six boxes top to bottom: open-loop pitch, candidate lags, filter to y_T, score and best T (highlight), gain and new target, fixed-codebook search (oval).
 
@@ -1428,7 +1428,7 @@ Draw it: six boxes top to bottom: open-loop pitch, candidate lags, filter to y_T
 - **Target update**: the adaptive part is removed from the target, $x_2 = x - \beta\,y_T$. The fixed codebook then searches only for what is left.
 - **Relative lag coding**: in G.729 the first subframe sends its lag $P_1$ with 8 bits. The second subframe sends $P_2$ with only 5 bits, as an offset from $P_1$ (Fig 4.15). The second lag is near the first one, so 3 bits are saved.
 
-**Fig 4.15 Â· G.729 lag coding: the first subframe gives an absolute lag, the second only an offset (saves 3 bits)**
+**Fig 4.15 · G.729 lag coding: the first subframe gives an absolute lag, the second only an offset (saves 3 bits)**
 
 Diagram labels: P1: 8 bits, absolute lag (subframe 1) | offset | P2: 5 bits, relative to P1 (subframe 2)
 
@@ -1436,7 +1436,7 @@ Draw it: two boxes side by side with an arrow between them labelled offset; writ
 
 > **Worked Example: Choosing the lag (N = 4, toy values, 4 decimal places)**
 
-> Target $x = [0.8,\ 0.5,\ -0.2,\ 0.4]$, weighted synthesis response $h = [1,\ 0.5,\ 0.25]$. Past buffer as in Â§4.8. Candidate lags $T = 3, 4, 5$.
+> Target $x = [0.8,\ 0.5,\ -0.2,\ 0.4]$, weighted synthesis response $h = [1,\ 0.5,\ 0.25]$. Past buffer as in §4.8. Candidate lags $T = 3, 4, 5$.
 
 > Lag $T = 3$: $v_3 = [0.3, 0.9, -0.4, 0.3]$ (periodic extension), $y_3 = Hv_3 = [0.3, 1.05, 0.125, 0.325]$. Then $x^T y_3 = 0.8700$, $y_3^T y_3 = 1.3138$, score $= 0.8700^2 / 1.3138 = 0.5761$.
 
@@ -1460,7 +1460,7 @@ LD-CELP keeps the delay tiny by coding 5 samples at a time and by never waiting 
 
 > **Definition: Low-Delay CELP** is a CELP coder whose algorithmic delay is kept very small. It uses short excitation vectors and **backward adaptation** of the LPC synthesis filter and the gain, so it needs no frame buffering and no look-ahead. ITU-T G.728 is the standard example, with a delay of 0.625 ms.
 
-**Fig 4.16 Â· The four parts of coding delay; LD-CELP removes the first two**
+**Fig 4.16 · The four parts of coding delay; LD-CELP removes the first two**
 
 Diagram labels: Frame buffering (wait for a full frame) | Look-ahead (future samples) | Processing (search, bit packing) | Transmission (bits on the link)
 
@@ -1479,9 +1479,9 @@ Draw it: four boxes in a row, left to right: frame buffering, look-ahead, proces
 - **Backward LPC**: the 50th-order synthesis filter is re-estimated from past decoded speech every 4 vectors, that is every 20 samples (2.5 ms). Nothing has to be sent.
 - **Backward gain**: the excitation gain is predicted from past gains by a 10th-order predictor on the log gain.
 - **Weighting filter**: the perceptual weighting filter is computed in the encoder by LPC analysis of past input speech (backward in time), so nothing is transmitted. The 50th-order synthesis filter and the gain are backward-adapted from past decoded speech and excitation, which the decoder also has.
-- **Result**: G.728 has an algorithmic delay of 0.625 ms and a one-way coding delay under 2 ms, at 16 kbps (Â§4.13).
+- **Result**: G.728 has an algorithmic delay of 0.625 ms and a one-way coding delay under 2 ms, at 16 kbps (§4.13).
 
-**Fig 4.17 Â· Forward adaptation sends its parameters; backward adaptation re-estimates them from past decoded speech at both ends**
+**Fig 4.17 · Forward adaptation sends its parameters; backward adaptation re-estimates them from past decoded speech at both ends**
 
 Diagram labels: Forward: parameters are sent | Frame analysis | Bits: LPC + gain | Decoder uses bits | Backward: nothing is sent | Past decoded speech | Re-estimate LPC | Same on both sides
 
@@ -1495,7 +1495,7 @@ Draw it: two rows of three boxes. Top row labelled forward: frame analysis, bits
 | **Accuracy** | Matches the current frame | Lags a little behind the speech |
 | **Example in this unit** | G.729 (LSP, pitch and gains sent) | G.726 and G.728 (no parameters sent) |
 
-**Fig 4.18 Â· LD-CELP loop: the synthesis filter comes from past decoded speech, so only the 10-bit index is sent for each vector**
+**Fig 4.18 · LD-CELP loop: the synthesis filter comes from past decoded speech, so only the 10-bit index is sent for each vector**
 
 Diagram labels: Past decoded speech | backward | LPC and gain re-estimated (every 2.5 ms) | Synthesis filter (50th order) | Search 5-sample vector
 
@@ -1523,7 +1523,7 @@ ACELP stores no codebook at all: each fixed codevector is built from a few signe
 
 > **Definition: Algebraic CELP** (ACELP) uses an **algebraic fixed codebook**. Each codevector is **sparse**: it has only a few non-zero pulses, each of amplitude $+1$ or $-1$, placed at positions fixed by an interleaved rule. The codevector is computed from its index instead of being read from a stored table.
 
-**Fig 4.19 Â· ACELP tracks (G.729): each pulse may sit only on its own track; the large circles mark an example codevector with 4 pulses**
+**Fig 4.19 · ACELP tracks (G.729): each pulse may sit only on its own track; the large circles mark an example codevector with 4 pulses**
 
 Diagram labels: i0 | i1 | i2 | i3 (3, 8..) | i3 (4, 9..) | 0 | subframe positions (40 samples) | 39
 
@@ -1541,14 +1541,14 @@ Draw it: five dotted rows (i0, i1, i2, i3 with 3 and 8, i3 with 4 and 9) on one 
 | $i_2$ | 2, 7,..., 37 | 8 | 3 |
 | $i_3$ | 3, 8,..., 38 and 4, 9,..., 39 | 16 | 4 (the extra bit picks the set) |
 
-- **Bit count**: positions $3 + 3 + 3 + 4 = 13$ bits, signs $4$ bits (one per pulse), total **17 bits per subframe**. Two subframes give 34 bits per frame, the same as C1 + S1 and C2 + S2 in Â§4.14.
+- **Bit count**: positions $3 + 3 + 3 + 4 = 13$ bits, signs $4$ bits (one per pulse), total **17 bits per subframe**. Two subframes give 34 bits per frame, the same as C1 + S1 and C2 + S2 in §4.14.
 - **Size of the codebook**: $8 \times 8 \times 8 \times 16 = 8192 = 2^{13}$ position patterns, and $2^4$ sign patterns, so $2^{17} = 131072$ codevectors per subframe, with no table in memory.
 - **Search**: only a few positions per pulse are allowed, so the search is a small, focused search over pulse positions. It does not test every stored vector.
-- **Where used**: G.729 (Â§4.14) is ACELP-based. The GSM-EFR and AMR family are also described as ACELP-based coders.
+- **Where used**: G.729 (§4.14) is ACELP-based. The GSM-EFR and AMR family are also described as ACELP-based coders.
 
-**Fig 4.20 Â· Building an algebraic codevector: positions and signs come from the index; nothing is read from a table**
+**Fig 4.20 · Building an algebraic codevector: positions and signs come from the index; nothing is read from a table**
 
-Diagram labels: Choose a pulse position on each track | Choose the sign (+1 or -1) of each pulse | Build | c[n] |: zero everywhere except the 4 pulses | Scale by gain | g |: | g\,c[n] | Add to the adaptive part (Â§4.8): | u[n] = \beta\,u[n-T] + g\,c[n]
+Diagram labels: Choose a pulse position on each track | Choose the sign (+1 or -1) of each pulse | Build | c[n] |: zero everywhere except the 4 pulses | Scale by gain | g |: | g\,c[n] | Add to the adaptive part (§4.8): | u[n] = \beta\,u[n-T] + g\,c[n]
 
 Draw it: a vertical chain of five boxes; first and last are ovals; the third box (build c[n]) is highlighted.
 
@@ -1575,7 +1575,7 @@ Draw it: a vertical chain of five boxes; first and last are ovals; the third box
 
 > **Mnemonic** "Four pulses, four tracks, four signs": 3 + 3 + 3 + 4 = 13 position bits, plus 4 sign bits = 17 bits per subframe.
 
-> **Common mistake:** "algebraic" does not mean ACELP drops the other parts. It still has the LPC filter and the adaptive codebook (Â§4.8). Only the fixed codebook is algebraic.
+> **Common mistake:** "algebraic" does not mean ACELP drops the other parts. It still has the LPC filter and the adaptive codebook (§4.8). Only the fixed codebook is algebraic.
 
 > **Quick recall** ACELP fixed codebook: 4 pulses of $\pm 1$ on 4 interleaved tracks (every 5th position). G.729: 13 position bits + 4 sign bits = 17 bits per subframe, $2^{17}$ codevectors, no stored table.
 
@@ -1583,17 +1583,17 @@ Draw it: a vertical chain of five boxes; first and last are ovals; the third box
 
 G.726 codes only the difference between each sample and its prediction, and both ends adapt the step size and the predictor from the codes they already share, so no side information is sent. (difference code karo, aur dono taraf same cheezein peeche ke data se adapt hoti hain)
 
-> **Definition: ITU-T G.726** (1990) is an **ADPCM** standard (adaptive differential PCM) for 8 kHz speech. It runs at 40, 32, 24 or 16 kbps, that is 5, 4, 3 or 2 bits per sample. Its input is 64 kbps G.711 A-law or Î¼-law PCM, which is converted to uniform PCM inside the coder.
+> **Definition: ITU-T G.726** (1990) is an **ADPCM** standard (adaptive differential PCM) for 8 kHz speech. It runs at 40, 32, 24 or 16 kbps, that is 5, 4, 3 or 2 bits per sample. Its input is 64 kbps G.711 A-law or μ-law PCM, which is converted to uniform PCM inside the coder.
 
-**Fig 4.21 Â· G.726 encoder: the difference from the prediction is quantized; the predictor works on reconstructed samples, so no side information is sent**
+**Fig 4.21 · G.726 encoder: the difference from the prediction is quantized; the predictor works on reconstructed samples, so no side information is sent**
 
-Diagram labels: x[n] PCM in | âˆ’ | Adaptive quantizer | Code I[n] out | Inverse quantizer | + | Reconstructed xÌƒ | Predictor | feedback: predictor runs on reconstructed samples
+Diagram labels: x[n] PCM in | − | Adaptive quantizer | Code I[n] out | Inverse quantizer | + | Reconstructed x̃ | Predictor | feedback: predictor runs on reconstructed samples
 
 Draw it: top row x[n], minus circle, adaptive quantizer, code out; below the quantizer an inverse quantizer, then a plus circle and the reconstructed box; predictor at bottom left fed back from the reconstructed box.
 
-**Fig 4.22 Â· G.726 decoder: the same predictor and step-size adaptation run on the received codes, so the decoder stays in step with the encoder**
+**Fig 4.22 · G.726 decoder: the same predictor and step-size adaptation run on the received codes, so the decoder stays in step with the encoder**
 
-Diagram labels: Code I[n] in | Inverse quantizer | + | Reconstructed xÌƒ[n] out | Adaptive predictor | step size and predictor both adapt from past codes
+Diagram labels: Code I[n] in | Inverse quantizer | + | Reconstructed x̃[n] out | Adaptive predictor | step size and predictor both adapt from past codes
 
 Draw it: code in, inverse quantizer, plus circle, reconstructed output box on the right; predictor below the inverse quantizer, with a long feedback line from the output box back to the predictor.
 
@@ -1631,7 +1631,7 @@ Draw it: code in, inverse quantizer, plus circle, reconstructed output box on th
 
 G.728 is LD-CELP packed into 16 kbps: every 5-sample vector costs 10 bits, and the filters and gains are rebuilt at the decoder from past decoded speech, so nothing else is sent. (5 sample ka vector, 10 bits, bas yahi bheja jaata hai)
 
-> **Definition: ITU-T G.728** (1992) is a **low-delay CELP** coder at 16 kbps (Â§4.10). It codes 5 samples at a time with a 10-bit index from a shape codebook and a gain codebook. The LPC synthesis filter, the gain and the postfilter are all adapted **backward** from decoded speech.
+> **Definition: ITU-T G.728** (1992) is a **low-delay CELP** coder at 16 kbps (§4.10). It codes 5 samples at a time with a 10-bit index from a shape codebook and a gain codebook. The LPC synthesis filter, the gain and the postfilter are all adapted **backward** from decoded speech.
 
 | Parameter | G.728 value |
 |---|---|
@@ -1647,18 +1647,18 @@ G.728 is LD-CELP packed into 16 kbps: every 5-sample vector costs 10 bits, and t
 | **Delay** | Algorithmic 0.625 ms; one-way coding delay under 2 ms |
 | **Sent to the decoder** | Only the 10-bit index per vector (no LPC, no pitch) |
 
-**Fig 4.23 Â· G.728 structure: the synthesis filter and gain are adapted backward from decoded speech, so only the 10-bit index crosses the channel**
+**Fig 4.23 · G.728 structure: the synthesis filter and gain are adapted backward from decoded speech, so only the 10-bit index crosses the channel**
 
 Diagram labels: Input speech | Search: shape + gain | Index out (10 bits) | Gain predictor | Backward LPC analysis | Index in | Codebook and gain | Synthesis filter | Postfilter | decoded speech
 
 Draw it: top row of three boxes for the encoder search and index; bottom row of decoder boxes (index in, codebook and gain, synthesis filter, postfilter) left to right; two boxes above (gain predictor and backward LPC) with arrows down into the decoder and one arrow up from the synthesis filter output to backward LPC.
 
-- **Encoder**: the coder is analysis-by-synthesis (Â§4.2): it tries the shape and gain codevectors, runs each through the synthesis filter, and keeps the index with the smallest weighted error. The search uses the perceptual weighting filter, which the encoder computes from past input speech; nothing is sent.
+- **Encoder**: the coder is analysis-by-synthesis (§4.2): it tries the shape and gain codevectors, runs each through the synthesis filter, and keeps the index with the smallest weighted error. The search uses the perceptual weighting filter, which the encoder computes from past input speech; nothing is sent.
 - **Index**: 7 bits pick one of 128 shape vectors; 3 bits pick the gain (1 sign bit and 2 magnitude bits, so 8 gain levels). Together 10 bits per 5 samples.
 - **Backward LPC**: the 50th-order synthesis filter is recomputed from the decoded speech itself, every 4 vectors (2.5 ms). Both encoder and decoder do the same calculation, so no coefficients are sent.
 - **Backward gain**: a 10th-order predictor forecasts the log of the gain from past gains. The predictor runs at both ends and is never sent; only the 3 gain bits inside the 10-bit index are transmitted.
 - **Postfilter**: an adaptive postfilter at the decoder reshapes the output to make the coding noise less audible. It is part of the decoder only.
-- **Why it is "low delay"**: 5-sample vectors and backward adaptation mean no frame buffering and no look-ahead (Â§4.10). The algorithmic delay is 0.625 ms.
+- **Why it is "low delay"**: 5-sample vectors and backward adaptation mean no frame buffering and no look-ahead (§4.10). The algorithmic delay is 0.625 ms.
 
 > **Worked Example: The 16 kbps figure**
 
@@ -1672,7 +1672,7 @@ Draw it: top row of three boxes for the encoder search and index; bottom row of 
 
 > **Mnemonic** "Five samples, ten bits, sixteen kbps": 5 samples per vector, 10 bits per vector, 1600 vectors per second.
 
-> **Common mistake:** G.728 does not send LPC coefficients, pitch or the weighting filter each frame. Only the 10-bit index is sent. Writing "LSP and pitch are sent" describes G.729 (Â§4.14), not G.728.
+> **Common mistake:** G.728 does not send LPC coefficients, pitch or the weighting filter each frame. Only the 10-bit index is sent. Writing "LSP and pitch are sent" describes G.729 (§4.14), not G.728.
 
 > **Quick recall** G.728 = LD-CELP, 16 kbps, 5-sample vectors (0.625 ms), 10-bit index (7 shape + 3 gain), 128 shape vectors, backward 50th-order synthesis filter updated every 2.5 ms, backward gain, postfilter at the decoder, algorithmic delay 0.625 ms.
 
@@ -1682,17 +1682,17 @@ G.729 packs each 10 ms of speech into 80 bits, which is 8 kbps, and it is widely
 
 > **Definition: ITU-T G.729** (1996) is a **conjugate-structure ACELP** (CS-ACELP) coder at 8 kbps. It works on 10 ms frames, each with two 5 ms subframes. It sends the LPC as line spectral pairs, the pitch lags, the algebraic (ACELP) codevectors and the gains, with a total of 80 bits per frame.
 
-**Fig 4.24 Â· G.729 timing: a 10 ms frame with two 5 ms subframes; the 5 ms look-ahead makes the algorithmic delay 15 ms**
+**Fig 4.24 · G.729 timing: a 10 ms frame with two 5 ms subframes; the 5 ms look-ahead makes the algorithmic delay 15 ms**
 
 Diagram labels: Frame 1 = 10 ms = 80 samples | SF 1 (5 ms) | SF 2 (5 ms) | Look-ahead (5 ms) | 0 ms | 5 | 10 | 15 ms
 
 Draw it: a time axis 0 to 15 ms; first 10 ms split into two 5 ms boxes (SF 1, SF 2); a dashed 5 ms box for the look-ahead; a bracket under all 15 ms labelled algorithmic delay.
 
 - **Frame and subframes**: 10 ms = 80 samples at 8 kHz; each subframe is 5 ms = 40 samples. The LPC is updated once per frame, and the pitch and codebook are searched per subframe.
-- **Look-ahead and delay**: 5 ms of future speech is used for the analysis, so the algorithmic delay is $10 + 5 = 15$ ms $= 120$ samples. Compare Â§4.10: G.728 has 0.625 ms.
-- **LPC as LSPs**: the 10th-order LPC is converted to line spectral frequencies (LSF, Â§3.5; G.729 calls them LSPs) and quantized with 18 bits: a switched, MA-predictive two-stage VQ with indices L0 (1 bit), L1 (7), L2 (5), L3 (5).
+- **Look-ahead and delay**: 5 ms of future speech is used for the analysis, so the algorithmic delay is $10 + 5 = 15$ ms $= 120$ samples. Compare §4.10: G.728 has 0.625 ms.
+- **LPC as LSPs**: the 10th-order LPC is converted to line spectral frequencies (LSF, §3.5; G.729 calls them LSPs) and quantized with 18 bits: a switched, MA-predictive two-stage VQ with indices L0 (1 bit), L1 (7), L2 (5), L3 (5).
 - **Pitch**: subframe 1 sends an absolute lag $P_1$ with 8 bits. Its fractional lags run from 19 1/3 to 84 2/3 in steps of 1/3, and its integer lags run from 85 to 143. That is 197 + 59 = 256 codes = $2^8$. Subframe 2 sends $P_2$ with 5 bits, relative to $P_1$. A parity bit $P_0$ (1 bit) goes with $P_1$.
-- **Fixed codebook**: 4 pulses of $\pm 1$ on the ACELP tracks (Â§4.11): 13 position bits and 4 sign bits = 17 bits per subframe.
+- **Fixed codebook**: 4 pulses of $\pm 1$ on the ACELP tracks (§4.11): 13 position bits and 4 sign bits = 17 bits per subframe.
 - **Gains**: a two-stage gain codebook, GA (3 bits) and GB (4 bits) per subframe, so 7 bits per subframe.
 - **Weighting filter**: $W(z) = \dfrac{A(z/\gamma_1)}{A(z/\gamma_2)}$, with $\gamma_1$ and $\gamma_2$ adapted each frame.
 - **Annex A**: a reduced-complexity version of G.729 for cheaper hardware. It simplifies the weighting filter to a fixed form.
@@ -1710,7 +1710,7 @@ Draw it: a time axis 0 to 15 ms; first 10 ms split into two 5 ms boxes (SF 1, SF
 | Gains GA2 3 + GB2 4 (subframe 2) | 7 |
 | **Total** | **80** |
 
-**Fig 4.25 Â· G.729 bit tree: 18 + 33 + 29 = 80 bits per 10 ms frame**
+**Fig 4.25 · G.729 bit tree: 18 + 33 + 29 = 80 bits per 10 ms frame**
 
 Diagram labels: Frame: 80 bits | LSP: 18 bits | Subframe 1: 33 bits | Pitch P1 8 + parity P0 1 | Codebook C1 + signs S1: 17 | Gains GA1 + GB1: 7 | Subframe 2: 29 bits | Pitch P2: 5 | Codebook C2 + signs S2: 17 | Gains GA2 + GB2: 7
 
@@ -1729,7 +1729,7 @@ Draw it: root box Frame 80 bits; three children (LSP 18, Subframe 1 33, Subframe
 | Point | G.711 | G.726 | G.728 | G.729 |
 |---|---|---|---|---|
 | **Rate** | 64 kbps | 40, 32, 24 or 16 kbps | 16 kbps | 8 kbps |
-| **Technique** | PCM (A-law / Î¼-law companding) | ADPCM | LD-CELP | CS-ACELP |
+| **Technique** | PCM (A-law / μ-law companding) | ADPCM | LD-CELP | CS-ACELP |
 | **Frame / vector size** | One sample at a time | One sample | 5-sample vector (0.625 ms) | 10 ms frame, 5 ms subframes |
 | **Delay** | No frame delay (sample by sample) | 0.125 ms | 0.625 ms (under 2 ms one-way) | 15 ms |
 | **Adaptation** | None (fixed companding) | Backward (step size, predictor) | Backward (LPC, gain) | Forward (LSP, pitch and gains sent) |
@@ -1789,7 +1789,7 @@ Draw it: root box Frame 80 bits; three children (LSP 18, Subframe 1 33, Subframe
 
 - **23. How many bits does a G.729 ACELP subframe use for the fixed codebook?**: 13 position bits ($3 + 3 + 3 + 4$) plus 4 sign bits = 17 bits per 5 ms subframe. Two subframes give 34 bits per frame.
 
-- **24. Bit rates of G.726 and its input.**: 40, 32, 24 and 16 kbps, which is 5, 4, 3 and 2 bits per sample at 8 kHz. The input is 64 kbps G.711 A-law or Î¼-law PCM, converted to uniform PCM.
+- **24. Bit rates of G.726 and its input.**: 40, 32, 24 and 16 kbps, which is 5, 4, 3 and 2 bits per sample at 8 kHz. The input is 64 kbps G.711 A-law or μ-law PCM, converted to uniform PCM.
 
 - **25. Bit rate of G.728 and how it is reached.**: 16 kbps: 5-sample vectors, 10 bits per vector (7-bit shape + 3-bit gain). $1600 \text{ vectors/s} \times 10 \text{ bits} = 16000$ bit/s.
 
@@ -1952,7 +1952,7 @@ Draw it: root box Frame 80 bits; three children (LSP 18, Subframe 1 33, Subframe
 #### Q12. Explain ITU-T G.726 (ADPCM): its encoder and decoder, its bit rates, and why it needs no side information.
 
 1. **Definition**: G.726 (1990) is an ADPCM standard for 8 kHz speech at 40, 32, 24 or 16 kbps, that is 5, 4, 3 or 2 bits per sample.
-2. **Input**: 64 kbps G.711 A-law or Î¼-law PCM, converted to uniform PCM inside the coder.
+2. **Input**: 64 kbps G.711 A-law or μ-law PCM, converted to uniform PCM inside the coder.
 3. **Difference coding**: the coder quantizes $d[n] = x[n] - \hat{x}[n]$, and rebuilds $\tilde{x}[n] = \hat{x}[n] + \hat{e}[n]$.
 4. **Draw Fig 4.21** (encoder loop: minus circle, adaptive quantizer, code out, inverse quantizer, plus circle, predictor fed by the reconstructed signal).
 5. **Backward quantizer**: the step size is updated from past codes (large code: step grows; small code: step shrinks).
@@ -1974,7 +1974,7 @@ Draw it: root box Frame 80 bits; three children (LSP 18, Subframe 1 33, Subframe
 6. **Backward gain**: a 10th-order predictor on the log gain, run at both ends.
 7. **Postfilter**: adaptive, at the decoder only.
 8. Worked check: 8000 / 5 = 1600 vectors per second; 1600 x 10 = 16000 bit/s = 16 kbps.
-9. **Delay**: algorithmic 0.625 ms; one-way coding delay under 2 ms (see the LD-CELP topic, Â§4.10).
+9. **Delay**: algorithmic 0.625 ms; one-way coding delay under 2 ms (see the LD-CELP topic, §4.10).
 10. **Sent to the decoder**: only the 10-bit index; no LPC coefficients, no pitch, no weighting filter.
 11. **Conclusion**: G.728 gets low delay and 16 kbps by sending a tiny index per 5 samples and doing all adaptation backward.
 12. If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-11.
@@ -1994,4 +1994,4 @@ Draw it: root box Frame 80 bits; three children (LSP 18, Subframe 1 33, Subframe
 11. **Conclusion**: G.729 gives the lowest rate of the four but the longest delay; G.728 gives low delay at twice the rate; G.726 keeps delay at one sample at the cost of more bits.
 12. If asked as 7.5 + 7.5: (a) = points 1-6, (b) = points 7-11.
 
-â†‘ top
+↑ top

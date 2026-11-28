@@ -535,8 +535,7 @@ pre code {
   overflow-y: hidden;
 }
 .ans {
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
   border: 2px solid var(--good);
   background: var(--good-bg);
   color: var(--good);
@@ -1093,6 +1092,83 @@ svg.sv {
   .def, .mn, .note, .recall, .ex, .hook, .draw { padding: 12px 14px; }
   .back-top { bottom: 16px; right: 16px; }
 }
+/* Flat reading layout (owner, 2026-11-28): two layers only, the page and the content on it.
+   No cards, no box around figures, callouts are a coloured left line. Kept last so it wins. */
+:root { --maxw: 760px; }
+main { padding: 0 22px 96px; }
+@media (min-width: 641px) { .cover .in { padding: 0 22px; } }
+body { font-size: 17px; line-height: 1.75; }
+.topic, .topic:hover {
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  border-top: 1px solid var(--rule);
+  padding: 30px 0 8px; margin: 0;
+}
+nav.toc { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin: 28px 0 8px; }
+.topic > h3 { margin: 0 0 18px; }
+.topic p { margin: 0 0 14px; }
+li { margin: 8px 0; }
+li > ul, li > ol { margin-top: 6px; }
+figure.fig, figure.fig:hover {
+  background: none; border: 0; border-radius: 0; box-shadow: none; transform: none;
+  padding: 0; margin: 26px 0;
+}
+figure.fig figcaption { margin-top: 10px; }
+.def, .mn, .note, .recall, .ex, .hook, .draw {
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  border-left: 3px solid var(--rule);
+  padding: 4px 0 4px 16px; margin: 20px 0;
+}
+.def, .hook { border-left-color: var(--brand); }
+.mn { border-left-color: #d4a514; }
+.note { border-left-color: var(--bad); }
+.recall { border-left-color: var(--good); }
+.draw { margin-top: 8px; font-size: 15px; color: var(--muted); }
+.ex .step { margin: 10px 0; }
+.boxes.c5 { --c: 3; }
+main { overflow-wrap: break-word; }
+@media (max-width: 640px) {
+  /* Tables fit the screen: no 520px minimum, tighter cells, long words may break. */
+  table, .tw table { min-width: 0; font-size: 14px; line-height: 1.45; }
+  th, td { padding: 6px 7px; overflow-wrap: break-word; }
+  /* 3+ column tables (marked .stack by the page script): one block per row, label above value. */
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: auto; }
+  table.stack tr:first-child { display: none; }
+  table.stack tr { border: 1px solid var(--rule); border-radius: 8px; margin: 0 0 10px; padding: 4px 0; }
+  table.stack td { border: 0; padding: 4px 10px; background: none; }
+  table.stack td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 700; color: var(--brand); }
+  table.stack td:first-child { font-weight: 700; }
+  th { font-size: 12.5px; letter-spacing: 0; text-transform: none; }
+  .boxes, .boxes.c2, .boxes.c3, .boxes.c4, .boxes.c5 { --c: 1; }
+  .boxes > .b { overflow-wrap: anywhere; }
+  main { padding: 0 16px 70px; }
+  body { font-size: 16.5px; line-height: 1.7; }
+  /* Mobile first: no figure may need sideways scrolling. SVGs fit the screen (tap opens zoom). */
+  figure.fig .canvas { overflow-x: visible; }
+  svg.sv { max-width: 100%; height: auto; }
+  .katex-display, .katex { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+  .katex { display: inline-block; vertical-align: middle; }
+  /* Trees become a vertical outline: root on top, children stacked under a left spine. */
+  .tree { overflow: visible; text-align: left; }
+  .tree ul { display: block; padding: 0 0 0 22px; margin: 0; }
+  .tree > ul { padding-left: 0; }
+  .tree li { display: block; padding: 8px 0 0 18px; }
+  .tree li::before, .tree li:first-child::before, .tree li:last-child::before, .tree li:only-child::before {
+    content: ""; position: absolute; top: 0; left: 0; right: auto; width: 0; height: 100%;
+    border: 0; border-left: 2px solid var(--ink); border-radius: 0;
+  }
+  .tree li:last-child::before { height: 25px; }
+  .tree li::after, .tree li:first-child::after, .tree li:last-child::after, .tree li:only-child::after {
+    content: ""; position: absolute; top: 25px; left: 0; right: auto; width: 15px; height: 0;
+    border: 0; border-top: 2px solid var(--ink); border-radius: 0;
+  }
+  .tree ul ul::before { display: none; }
+  .tree > ul > li { padding-left: 0; }
+  .tree > ul > li::before, .tree > ul > li::after { display: none; }
+  .tree li > span { max-width: none; }
+  .topic, .topic:hover { padding: 24px 0 6px; margin: 0; border-radius: 0; }
+  .def, .mn, .note, .recall, .ex, .hook, .draw { padding: 2px 0 2px 12px; }
+}
+
 @media print {
   #progress-bar, .back-top, #zoom, .copy-btn, .toc-filter, .theme-toggle-btn { display: none !important; }
   .cover { background: none; color: #000; padding: 0; border: none; }
@@ -2222,6 +2298,15 @@ Maruti Swift is running at 60 km/h</pre>
 <div id="zoom"><div class="zb"><button class="zout" type="button">&minus;</button><button class="zin" type="button">+</button><button class="zx" type="button">Close</button></div><div class="zc"></div></div>
 <script>
 (function(){
+  // 0. Tables with 3+ columns: label every cell with its column header, so the phone CSS can
+  //    stack each row as a block instead of making the reader scroll sideways.
+  document.querySelectorAll('main table').forEach(function(t){
+    var head = t.rows[0]; if (!head || head.cells.length < 3) return;
+    var labels = Array.prototype.map.call(head.cells, function(c){ return c.innerText.trim(); });
+    t.classList.add('stack');
+    for (var i = 1; i < t.rows.length; i++)
+      Array.prototype.forEach.call(t.rows[i].cells, function(c, j){ c.setAttribute('data-label', labels[j] || ''); });
+  });
   // 1. Zoom Modal
   var z = document.getElementById('zoom'), c = z ? z.querySelector('.zc') : null, s = 1;
   function set(){ if(c) c.style.transform = 'scale(' + s + ')'; }

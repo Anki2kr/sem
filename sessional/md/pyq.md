@@ -4,12 +4,49 @@ Every question below was read off the original scanned paper, page by page. The 
 not in this repository (they belong to the university); this file is the transcription, so the
 weightage tables can be checked against their evidence.
 
-Papers: 15. Java 8, Machine Learning 4, DAAV 2, Speech 1.
+Papers: 27. Java 8, Machine Learning 4, DAAV 2 + 4 related, Speech 1 + 8 related.
 
 Paper IDs repeat year to year, so a paper ID is how you find the right past paper for a subject.
 
 Legend for tiers: **GOLD** = same subject code as the paper being sat. **STRONG** = same paper slot
 or the old code for the same subject. **MEDIUM** = another degree's paper on the same subject.
+**RELATED** = a different subject whose units overlap part of this one; only its in-syllabus
+questions are counted.
+
+## How the papers were found (last searched 28 Nov 2026)
+
+- **University archive** — DSpace, J.C. Bose University of Science and Technology (YMCA),
+  `dspace-jcboseust.refread.com`, path *Previous Year Question Papers → BCA → 5th Semester → year*.
+  The BCA 5th-semester collection was read in full for 2021–2025, plus BCA 4th and 6th semester and
+  B.Sc (Maths and Computing). Every Java, ML and Speech paper there is already in this file; two
+  extra listings (handles 4199 and 6042) are byte-identical copies of papers below.
+- **No DAAV paper with code BCD-301-V exists in the archive**, in any year. DAAV is a DS-only paper
+  new in the 2023 scheme. The four RELATED papers were found by searching the whole archive.
+- **Only one Speech and Audio Processing paper exists** (Dec 2025): the subject is new in this
+  scheme. Eight communication and DSP papers that share part of its Unit II are listed under Speech.
+- **PYQFort** (`pyqfort.com/colleges/ymca`) covers B.Tech branches only, with no BCA section.
+  A general web search found no other copy of any BCA paper.
+
+## The official paper pattern (BCA-DS 2023 scheme, as on 16.06.2026)
+
+The scheme printed above every syllabus in this course says: *Part I, Question 1, has 10
+short-answer parts covering the entire syllabus, 15 marks. In Part II the examiner sets six
+questions, **one and a half questions from each Unit**, 15 marks each. Question 1 is compulsory;
+the student attempts four more from Part II.*
+
+So each unit is worth about 22.5 of the 90 Part B marks, and **no unit can be skipped safely** —
+the end-semester paper covers Units I–IV. How closely examiners follow it:
+
+| Paper | Unit I | Unit II | Unit III | Unit IV |
+|---|---|---|---|---|
+| Speech S1 (gold) | 22.5 | 22.5 | 22.5 | 22.5 — exact |
+| Java J1 (gold) | 13 | 37 | 22 | 18 |
+| ML M1 (gold) | 10 | 30 | 15 | 30 |
+| ML M2 (gold) | 0 | 50 | 20 | 7.5 |
+
+ML rows do not reach 90 because of questions with no unit: M1 has 5 marks on the "RPL algorithm",
+M2 has 5 on RPL and 7.5 on self-organizing maps (out of syllabus). Unit I tends to get its share
+through Question 1 rather than Part B.
 
 ---
 
@@ -435,20 +472,26 @@ Asked but outside the syllabus: self-organizing maps (M2 Q6a), AR/ARMA/ARIMA and
 
 ---
 
-# DAAV — 2 papers
+# DAAV — 2 papers + 4 related
 
 Exam being sat: BCD-301-V / BCA-DS-23-303, paper **311508**, Sat 12 Dec 2026.
 
-No past paper for the BCA paper code was found. Both papers below are the B.Tech paper on the same
-subject, so the evidence here is weaker than for the other three subjects. If a BCD-301-V paper
-turns up, it outranks both.
+No past paper for the BCA paper code exists in the university archive (searched in full, 28 Nov
+2026). D1 and D2 are the B.Tech paper on the same subject. R1–R4 are big-data papers from MCA and
+B.Tech DS that overlap DAAV's Units I and IV (big data, Hadoop, NoSQL, MapReduce, YARN); they say
+nothing about Unit III (data acquisition) or most of Unit II. The evidence here is weaker than for
+the other three subjects. If a BCD-301-V paper turns up, it outranks all of these.
 
 | # | Paper | Code | ID | Tier |
 |---|---|---|---|---|
 | D1 | May 2025, B.Tech (CE (DS)) Sixth Sem | PCC-DS-602 | 016602 | MEDIUM |
 | D2 | May 2024, B.Tech (CE (DS)) Sixth Sem | PCC-DS-602 | 016602 | MEDIUM |
+| R1 | Dec 2025, MCA III Sem, Big Data Analytics | MCA-201-V / MCA-20-201 | 602301 | RELATED |
+| R2 | Dec 2024, MCA III Sem, Big Data | MCA-20-201 | 602301 | RELATED |
+| R3 | May 2025, B.Tech (CEDS) Sixth Sem, Big Data Fundamentals | PCC-DS-603 | 016603 | RELATED |
+| R4 | May 2024, B.Tech (CE(DS)) Sixth Sem, Big Data Fundamentals | PCC-DS-603 | 016603 | RELATED |
 
-Both 3 hours, 75 marks, same shape as the BCA paper.
+All six are 3 hours, 75 marks, same shape as the BCA paper.
 
 ## D1 — May 2025, PCC-DS-602, paper 016602
 
@@ -550,9 +593,96 @@ Both 3 hours, 75 marks, same shape as the BCA paper.
 Asked but outside the BCD-301-V syllabus: charts for time-series data (D1 Q2b), multilabel vs
 multiclass classification (D2 A(a)).
 
+## R1–R4 — related big-data papers (Units I and IV only)
+
+These are different subjects. Only the questions that fall inside the BCD-301-V syllabus matter;
+the rest (HBase, Hive, Pig, Avro, Hadoop compression and serialization, HDFS commands, crowd
+sourcing, Hadoop high availability) are out of syllabus and listed only so the record is complete.
+
+### R1 — Dec 2025, MCA III Sem, Big Data Analytics (MCA-201-V / MCA-20-201), paper 602301
+
+**Part A:** (a) Define Big Data. (b) Mention any two real world examples of Big Data applications.
+(c) Define sharding in NoSQL databases. (d) What do you understand by replication in distributed
+databases? (e) What is the role of Hadoop in Big Data processing? (f) What is serialization in Hadoop
+I/O? (g) What is the role of YARN in Hadoop? (h) What do you mean by crowd sourcing analytics?
+(i) Give one use case of Avro in Hadoop. (j) What is the role of NameNode and DataNode in HDFS?
+
+**Part B**
+- Q2 (a) Discuss the need for Big Data. Explain how key trends have led to the generation of the Big Data era. (10) (b) Discuss two major application areas of Big Data. (5)
+- Q3 (a) Describe various NoSQL data models with suitable examples. (10) (b) Explain consistency and replication in distributed NoSQL systems. (5)
+- Q4 (a) How is high availability achieved in HDFS? (10) (b) Design a NoSQL database for an online shopping system to store product, customer, and order information. Explain the choice of data model and justify the design. (5)
+- Q5 (a) What is MapReduce? Explain the phases of MapReduce with an example. (10) (b) Explain the structure and working of YARN in Hadoop 2.0. (5)
+- Q6 (a) Discuss the anatomy of a MapReduce job run. (10) (b) How are failures handled in classic Map-reduce and YARN? (5)
+- Q7 Write short notes on: (a) Master-Slave vs. Peer-Peer replication. (b) Hadoop Serialization. (c) Shuffle and sort mechanism. (15)
+
+### R2 — Dec 2024, MCA III Sem, Big Data (MCA-20-201), paper 602301
+
+**Part A:** (a) What is the role of name node in HDFS? (b) What are the challenges faced by
+conventional data systems? (c) Define the five Vs of Big Data. (d) What benefits do NoSQL databases
+provide over RDBMS? (e) Define shard key. (f) What is the purpose of version stamping? (g) What
+happens during 'High Availability' setup in Hadoop? (h) List any three commands for performing HDFS
+file operations. (i) What is the primary purpose of Avro in the context of big data processing?
+(j) What does Map (k, v) → &lt;k′, v′&gt;* and Reduce (k′, &lt;v′&gt;*) → &lt;k′, v″&gt;* signify?
+
+**Part B**
+- Q2 Write short notes on: (a) Compression in Hadoop. (b) Merits and Demerits of crowd sourcing. (c) Shuffle and Sort in MapReduce. (15)
+- Q3 (a) Discuss the advantages of schemaless databases. How do they differ from traditional relational databases? (5) (b) Explain the key concepts of sharding in databases. (10)
+- Q4 (a) How does HDFS ensure fault tolerance and high availability? Also, specify how data is stored, accessed, and managed in HDFS. (10) (b) Explain the properties of databases as per CAP theorem. (5)
+- Q5 (a) Explain the anatomy of a Map Reduce job run through a suitable diagram. (10) (b) How are failures handled in MapReduce? (5)
+- Q6 (a) Explain how YARN manages resources and job scheduling in a Hadoop cluster? (10) (b) What is meant by NoSQL database and its aggregate data models? (5)
+- Q7 (a) Explain the Hadoop ecosystem and its key components. Discuss the role of each component in a typical Hadoop-based data processing pipeline. (10) (b) Explain how big data is transforming operations and decision-making in any two industries. (5)
+
+### R3 — May 2025, B.Tech (CEDS) Sixth Sem, Big Data Fundamentals (PCC-DS-603), paper 016603
+
+**Part A:** (a) Provide two real world applications of big data. (b) How are joins and relationships
+handled in HBase? (c) How does Hive optimize queries to minimize full table scans? (d) What is the
+role of HMaster and Region Server in HBase? (e) What is the input and output type format of map and
+reduce phase? (f) Define Hanging tasks. (g) What does speculative execution of tasks in MapReduce
+imply? (h) Explain the use of Quorum Journal Nodes. (i) Define Uberized tasks. (j) What do you
+understand about the split-brain scenario when ensuring High Availability in HDFS?
+
+**Part B**
+- Q2 (a) Describe the architecture and components of Apache Hadoop. How does it enable efficient Big Data processing? (10) (b) Explain the characteristics of Big Data and its role in modern data analytics. How does it differ from traditional data processing? (5)
+- Q3 (a) Explain the design and working of HDFS. How does it handle large-scale data storage efficiently? (10) (b) What are data ingestion tools such as Apache Flume and Apache Sqoop and what roles do they play in the Hadoop ecosystem? (5)
+- Q4 (a) Explain the anatomy of a MapReduce job run. What are the key phases involved in its execution? (10) (b) How does the CAP Theorem apply to NoSQL databases and why is it important? (5)
+- Q5 (a) How does HBase differ from traditional relational databases (RDBMS)? Explain with examples. (10) (b) Consider a collection named 'customer' with customer_id, customer_name and email as its fields. Provide queries to perform CRUD operations using MongoDB. (5)
+- Q6 (a) What are the different failure scenarios in a MapReduce job? How does Hadoop handle failures efficiently? (10) (b) Compare and contrast Pig and Hive in the Hadoop ecosystem. In what scenarios would you use one over the other? (5)
+- Q7 Write short notes on: (a) Key commands available in the HDFS Command Line Interface (5) (b) Explain the role of serialization and compression in Hadoop. (5) (c) Shuffle and Sort Mechanism in MapReduce. (5)
+
+### R4 — May 2024, B.Tech (CE(DS)) Sixth Sem, Big Data Fundamentals (PCC-DS-603), paper 016603
+
+**Part A:** (a) When do you call a data big? (b) What is the role of name node? (c) What are the
+challenges of conventional system? (d) What are the various dimensions of growth of big data?
+(e) Who is generating big data and what are the ecosystem projects used for processing? (f) What are
+the various features of big data? (g) Explain HiveQL. (h) What is meant by Job Tracker? (i) Explain
+Hbase. (j) Can Reducers communicate with each other? Give reason to support your answer.
+
+**Part B**
+- Q2 (a) Explain Hadoop ecosystem in detail. (7) (b) What are the steps followed while analysing big data? (8)
+- Q3 (a) Why is HDFS preferred over RDBMS? (5) (b) Explain the interface of Hadoop file system. (10)
+- Q4 (a) Discuss the various steps involved in the MapReduce process. (7) (b) What are the configuration parameters required to be specified in MapReduce? (8)
+- Q5 (a) Discuss the various types of Map-reduce. (7) (b) What are the primary components of the Pig Latin language? (8)
+- Q6 (a) Discuss the various file systems available in Hadoop. (7) (b) What do you understand by NoSQL? How is it different from SQL? (8)
+- Q7 Can you provide a real-world example of when you would use Pig over other frameworks like MapReduce, and describe why it would be more beneficial? Also, explain the architecture of Apache Pig. (15)
+
+### What the related papers add to DAAV
+
+| In-syllabus topic | D1–D2 (DAAV) | R1–R4 (related) |
+|---|---|---|
+| NoSQL vs SQL, NoSQL data models, NoSQL database design | 2 / 2 | 4 / 4 — R1 Q3a, Q4b; R2 Q3a, Q6b, A(d); R3 Q5b; R4 Q6b |
+| MapReduce phases, anatomy of a job run, failures | 2 / 2 | 4 / 4 — R1 Q5a, Q6a, Q6b; R2 Q5a, Q5b; R3 Q4a, Q6a; R4 Q4a |
+| Hadoop architecture and ecosystem, HDFS | 1 / 2 | 4 / 4 — R1 Q4a; R2 Q4a, Q7a; R3 Q2a, Q3a; R4 Q2a, Q3 |
+| Big data: characteristics, Vs, applications, challenges | 2 / 2 | 4 / 4 — R1 Q2; R2 A(b, c), Q7b; R3 Q2b; R4 A(a, c, d, f) |
+| YARN | 2 / 2 | 2 / 4 — R1 Q5b, A(g); R2 Q6a |
+| Sharding and replication | 2 / 2 | 2 / 4 — R1 Q3b, Q7a, A(c, d); R2 Q3b, A(e) |
+| CAP theorem | 0 / 2 | 2 / 4 — R2 Q4b; R3 Q4b |
+| Data ingestion (Flume, Sqoop) | 1 / 2 | 1 / 4 — R3 Q3b |
+
+None of R1–R4 covers DAAV Unit III (data acquisition) or the data science half of Unit II.
+
 ---
 
-# SPEECH AND AUDIO PROCESSING — 1 paper
+# SPEECH AND AUDIO PROCESSING — 1 paper + 8 related
 
 Exam being sat: EEU-322-V / BCG-307-V / BCA-23-309, paper **311504**, Tue 15 Dec 2026.
 
@@ -609,3 +739,59 @@ Three Unit II and Unit III syllabus areas were **not** touched by this paper and
 adaptive/differential quantizers and vector quantization (LBG), spectral distortion measures and
 LSF/LAR quantization and bit allocation, and the adaptive codebook / algebraic CELP / G.726-G.728-G.729
 comparison. Treat them as gaps that could appear, not as topics proven to be asked.
+
+## Related communication and DSP papers (Speech Unit II only)
+
+The archive was searched for every subject that might share topics with Speech and Audio Processing.
+**Speech and Natural Language Processing** (B.Tech 7th sem, PEC-CS-D-701, Dec 2024 and Dec 2025) is
+a different subject — grammars, parsing, HMM, part-of-speech tagging — and shares nothing with speech
+coding, so it is not used. The papers below share part of Unit II (quantization, PCM, DPCM, linear
+prediction, PSD). Only the overlapping questions are transcribed.
+
+| # | Paper | Code | ID |
+|---|---|---|---|
+| C1 | May 2025, B.Tech (ECE) 4th Sem, Analog and Digital Communication | EC401 | 008401 |
+| C2 | May 2024, B.Tech (ECE) 4th Sem, Analog and Digital Communication | EC-401 | 008402 |
+| C3 | May 2023, B.Tech (ECE) 4th Sem, Analog and Digital Communication | EC401 | 008402 |
+| C4 | May 2025, B.Tech (EEIOT) 4th Sem, Principles of Communication System | EEN-401 | 017401 |
+| C5 | May 2024, B.Tech (EEIOT) 4th Sem, Principle of Communication Systems | EEN-401 | 017401 |
+| C6 | Dec 2025, B.Tech (ENC) 3rd Sem, Analog Communication | ECP 304 / ECU-205-V | 015304 |
+| C7 | May 2025, M.Tech (ECE) 2nd Sem, Advanced Digital Signal Processing | MEC-202 / EEP-104-V | 505202 |
+| C8 | May 2024, M.Tech (ECE) II Sem, Advanced Digital Signal Processing | MEC-202 | 505202 |
+
+**Quantization, PCM, DPCM, delta modulation**
+- C1 Q4: A PCM system uses a uniform quantizer followed by a 7-bit binary encoder. The bit rate of the system is equal to 50 × 10⁶ b/s. (i) What is the maximum message bandwidth for which the system operates satisfactorily? (ii) Determine the output signal-to-quantization noise ratio when a full-load sinusoidal modulating wave of frequency 1 MHz is applied to the input. (15)
+- C1 Q3(b): Describe the differential Pulse Code Modulation (DPCM) working at Transmitter and at receiver. Also, describe the advantage of DPCM over PCM. (10)
+- C1 A(c): Draw the block diagram of Delta modulation scheme. A(h): Describe in brief Sampling Theorem.
+- C2 Q7(b): Describe in detail the PCM technique with focus on its sampling rate, and signal to quantization Noise ratio. (5) · C2 A(b): Enumerate the advantages of delta modulation over PCM.
+- C3 Q4: Define TDM. Also, make comparisons among PAM, DM, PCM and DPCM. (15)
+- C4 Q5(b): What do you mean by pulse code modulation? With the help of a neat diagram explain the generation of PCM. (6)
+- C4 Q5(c): A signal is band limited to 4.2 MHz and is transmitted using PCM. The number of quantization levels is 512. Calculate (i) Number of bits (ii) Bit rate (iii) Output signal to quantization noise ratio. (3)
+- C4 Q6(a): What do you mean by delta modulation? Discuss the advantages and disadvantages of delta modulation. Also explain adaptive delta modulation. (8)
+- C4 Q7(iii): A law and μ law of companding (short note).
+- C5 A(a): Explain the term Granular noise. A(b): What do you mean by Companding? A(c): Define Nyquist Rate. What is the standard sampling frequency for speech signals?
+- C5 Q4: Explain generation and demodulation of PCM with mathematical analysis. Compare it with DPCM and Delta modulation technique. (15)
+- C6 Q6(c): What is companding and why do we require it? (5)
+- C6 A(h): Why we call quantization as necessary evil? A(i): What are the noise effects in delta modulation? A(j): Why do we require adaptive delta modulation when already delta modulation is there?
+
+**Linear prediction, ARMA, power spectrum**
+- C7 Q5(b): Explain the process of forward linear prediction. (7.5) · C7 A(g): What is ARMA Model?
+- C7 Q6(b): Explain the non-parametric method of spectrum estimation in detail. (7.5)
+- C7 Q7: Explain the applications of DSP in the radar, image processing and speech processing. (15)
+- C8 Q4(a): Derive the equation for the forward linear prediction filter for a stationary random process. (15)
+- C8 Q5(a): Explain the concept of the power spectral density (PSD) of a signal. Describe the principle behind the Maximum Entropy Method (MEM) for spectral estimation. (7.5)
+- C8 Q5(b): A discrete-time signal is generated. Using different methods like the periodogram and Welch method, estimate and compare the power spectrum of the signal. Analyze the effects of windowing techniques on the estimated spectrum. (7.5)
+- C8 A(j): Differentiate between parametric and non-parametric methods for power spectrum estimation. · C8 Q7(b): Describe the role of filter banks and other DSP algorithms in speech coding and feature extraction for speech recognition. (7.5)
+
+| Speech syllabus topic | Related questions | Count |
+|---|---|---|
+| PCM, uniform quantizer SQNR | C1 Q4, C2 Q7b, C4 Q5b-c, C5 Q4 | 4 papers |
+| PCM vs DPCM vs delta modulation | C1 Q3b, C3 Q4, C5 Q4 | 3 papers |
+| Delta modulation, adaptive DM, granular noise | C1 A(c), C2 A(b), C4 Q6a, C5 A(a), C6 A(i, j) | 5 papers |
+| Companding, A-law and μ-law | C4 Q7(iii), C5 A(b), C6 Q6c | 3 papers |
+| Linear prediction derivation | C7 Q5b, C8 Q4a | 2 papers |
+| PSD and periodogram | C7 Q6b, C8 Q5a-b, A(j) | 2 papers |
+
+These are not your subject, so they say nothing about how often your examiner picks these topics.
+What they do show: when an examiner in this university asks about PCM, DPCM, delta modulation or
+companding, these are the forms the question takes, including the numericals.

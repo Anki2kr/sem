@@ -1,5 +1,5 @@
 <section class="topic" id="iq9"><h3>Q9. Derive the expression for minimizing the cost function in linear regression using ordinary least squares and gradient descent. Differentiate linear and logistic regression, and explain the role of regularization.</h3>
-<p class="hook">Unit II · 15 marks · Very likely · Core mathematical derivation tested across university gold papers (December 2025 BCG-321-V) and degree engineering examinations.</p>
+<p class="hook">Unit II · 15 marks · Likely · Asked for 7.5 marks in Dec 2025 B.Sc paper 326504 (Q2(a)) and, word for word, in Dec 2024 B.Tech (Q2(b)). Linear vs logistic regression is Part A in Dec 2025 BCA paper 311504 (b) and Dec 2021 (b).</p>
 <div class="def"><b>Definition:</b> In linear regression, the <mark>hypothesis function</mark> $h(x) = \beta_0 + \beta_1 x$ models a continuous output, and the <mark>cost function</mark> $J(\beta_0, \beta_1) = \frac{1}{2m}\sum_{i=1}^{m} (h(x_i) - y_i)^2$ measures the mean squared error across $m$ training samples. Learning consists of finding parameter values $\beta_0, \beta_1$ that minimize $J(\beta_0, \beta_1)$ either analytically via ordinary least squares (normal equations) or iteratively via gradient descent.</div>
 <figure class="fig"><div class="canvas"><div class="flow">
 <div class="n t">Training data (x, y)</div>
@@ -92,7 +92,7 @@ $$\beta_1 := 0 - 0.05 \times (-13.2) = 0.66$$
 <a class="top" href="#top">↑ top</a></section>
 
 <section class="topic" id="iq10"><h3>Q10. Explain the K-Nearest Neighbours (KNN) algorithm. Classify a query point with a worked numerical, and discuss the choice of k, the necessity of feature scaling, and tie-breaking strategies.</h3>
-<p class="hook">Unit II · 15 marks · Likely · Featured in university gold papers (December 2025 BCG-321-V Part A) and degree examinations.</p>
+<p class="hook">Unit II · 15 marks · Likely · A KNN numerical for 7.5 marks in Dec 2025 B.Sc paper 326504 (Q2(b)); the KNN algorithm and two KNN fill-in or true-false parts in Dec 2025 BCA paper 311504 Part A (e, g, h).</p>
 <div class="def"><b>Definition:</b> <mark>K-Nearest Neighbours (KNN)</mark> is a non-parametric, instance-based supervised learning algorithm that performs classification or regression by locating the $k$ training points geometrically closest to a given query point $Q$, assigning the query point to the majority class among those $k$ neighbours (or their average value in regression).</div>
 <figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 490 470" width="490">
 <path class="arr" d="M40 410 H455"/><path class="arr" d="M40 410 V30"/>
@@ -175,7 +175,7 @@ $$\beta_1 := 0 - 0.05 \times (-13.2) = 0.66$$
 <a class="top" href="#top">↑ top</a></section>
 
 <section class="topic" id="iq11"><h3>Q11. Explain how data is represented in machine learning systems, covering numerical, categorical, and graph-based representations. Describe data preprocessing and feature engineering techniques.</h3>
-<p class="hook">Unit I · 15 marks · Likely · Fundamental syllabus question tested across university examinations.</p>
+<p class="hook">Unit I · 15 marks · Likely · 5 marks in Dec 2025 BCA paper 311504 (Q2(b): numerical, categorical and graph-based representations), with preprocessing and feature engineering in its Part A (d, i); numerical vs graph-based data in Dec 2025 B.Sc paper 326504 Part A (a).</p>
 <div class="def"><b>Definition:</b> In machine learning systems, <mark>data representation</mark> encodes real-world entities into structured mathematical objects: each instance is mapped to a numeric <mark>feature vector</mark> $x \in \mathbb{R}^d$ forming an $n \times d$ <mark>feature matrix</mark> $X$, or to a topological <mark>graph</mark> $G = (V, E)$ capturing relational dependencies. <mark>Data preprocessing</mark> and <mark>feature engineering</mark> clean, normalize, and transform raw inputs into informative representations that maximize learner generalization.</div>
 <figure class="fig"><div class="canvas"><div class="chain">
 <div class="n">Raw object<small>house, email, image</small></div>
@@ -247,7 +247,7 @@ $$A = \begin{bmatrix}
 <a class="top" href="#top">↑ top</a></section>
 
 <section class="topic" id="iq12"><h3>Q12. Explain model evaluation metrics for classification and regression. Differentiate training vs testing data, training vs generalization error, and explain the bias-variance trade-off with overfitting.</h3>
-<p class="hook">Unit I / II · 15 marks · Likely · Prominent exam topic tested across university gold papers (December 2025 BCG-321-V) and degree examinations.</p>
+<p class="hook">Unit I / II · 15 marks · Likely · In all 4 papers, mostly in Part A: error metrics for 5 marks in Dec 2025 BCA paper 311504 (Q7(a)) plus bias-variance and overfitting in its Part A; training vs testing data and error, and the confusion matrix, in Dec 2025 B.Sc paper 326504 Part A (b, c, d); model evaluation for 7.5 marks in Dec 2024 B.Tech (Q5(a)).</p>
 <div class="def"><b>Definition:</b> <mark>Model evaluation</mark> assesses an algorithm's predictive performance and generalization capability on unseen data using rigorous mathematical metrics derived from a <mark>confusion matrix</mark> for classification (accuracy, precision, recall, F1-score) or residual errors for regression (MSE, RMSE, MAE, $R^2$). The <mark>bias-variance trade-off</mark> governs model capacity, balancing underfitting (high bias) against overfitting (high variance).</div>
 <figure class="fig"><div class="canvas"><div class="stack">
 <div class="l hi">Dataset: 1000 labelled examples</div>
@@ -327,7 +327,7 @@ where $\sigma^2$ is irreducible environmental noise.</li>
 <a class="top" href="#top">↑ top</a></section>
 
 <section class="topic" id="iq13"><h3>Q13. Explain matrix factorization and matrix completion in machine learning. Discuss Singular Value Decomposition (SVD), the role of regularization in the matrix-factorization objective, and applications in recommender systems.</h3>
-<p class="hook">Unit III · 15 marks · Likely · Tested across December 2025 gold papers (Part A concepts) and university degree examinations.</p>
+<p class="hook">Unit III · 15 marks · Likely · In all 4 papers: a short note in Dec 2025 B.Sc paper 326504 (Q7(a)); SVD and the regularization term in Dec 2025 BCA paper 311504 Part A (c, f); recommender systems for 7.5 marks in Dec 2024 B.Tech (Q7(b)); Dec 2021 Q3(b).</p>
 <div class="def"><b>Definition:</b> <mark>Matrix factorization</mark> decomposes a large, partially observed user-item rating matrix $R \in \mathbb{R}^{m \times n}$ into the product of two lower-rank latent factor matrices: $R \approx U V^T$, where $U \in \mathbb{R}^{m \times k}$ captures user preferences and $V \in \mathbb{R}^{n \times k}$ captures item characteristics across $k \ll \min(m, n)$ latent dimensions. <mark>Matrix completion</mark> leverages this low-rank structural assumption to impute the unobserved cells, enabling collaborative recommendation.</div>
 <figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 230" width="680">
 <text x="110" y="24">U: users x factors</text>
@@ -440,7 +440,7 @@ $$q_i \leftarrow q_i + \eta\, (e_{ui} p_u - \lambda q_i)$$</li>
 <a class="top" href="#top">↑ top</a></section>
 
 <section class="topic" id="iq14"><h3>Q14. Explain the K-means clustering algorithm. Solve the 1-D numerical for dataset {2, 4, 10, 12, 3, 20, 30, 11, 25} with initial centroids m1 = 2, m2 = 4 until convergence. Explain kernel K-means and show why it is needed.</h3>
-<p class="hook">Unit III · 15 marks · Likely · Landmark syllabus question 9 (class notes p.23) and recurring semester numerical.</p>
+<p class="hook">Unit III · 15 marks · Likely · This exact numerical is Dec 2024 B.Tech Q2(a), 7.5 marks. Kernel K-means is Dec 2025 B.Sc paper 326504 Part A (f).</p>
 <div class="def"><b>Definition:</b> <mark>K-means clustering</mark> is an unsupervised partitioning algorithm that divides $n$ unlabeled observations into $k$ non-overlapping clusters by minimizing the <mark>within-cluster sum of squares (WCSS)</mark>, alternating between assigning instances to their nearest Euclidean centroid and recalculating centroids as cluster means. <mark>Kernel K-means</mark> extends this algorithm to discover arbitrary non-linear cluster boundaries by mapping instances into high-dimensional feature space via kernel functions.</div>
 <figure class="fig"><div class="canvas"><div class="flow">
 <div class="n t">Start</div>
@@ -579,7 +579,7 @@ $$\lVert \phi(x) - \mu_j^\phi \rVert^2 = K(x, x) - \frac{2}{|C_j|}\sum_{x_i \in 
 <a class="top" href="#top">↑ top</a></section>
 
 <section class="topic" id="iq15"><h3>Q15. Explain ensemble methods in machine learning. Differentiate bagging and boosting, describe the Random Forest algorithm, and explain when to prefer a Random Forest over a single decision tree.</h3>
-<p class="hook">Unit III · 15 marks · Likely · Major syllabus topic tested across university degree examinations.</p>
+<p class="hook">Unit III · 15 marks · Likely · Asked once, in full: bagging vs boosting and random forest for 5 marks in Dec 2021 B.Tech (Q4). It is named in the Unit III syllabus, and Unit III needs about 1.5 Part B questions.</p>
 <div class="def"><b>Definition:</b> <mark>Ensemble learning</mark> combines predictions from multiple base models (weak learners) through voting, averaging, or stacking to build a composite model with superior accuracy, lower variance, and greater stability than any individual constituent model. <mark>Bagging</mark> trains independent models in parallel on bootstrap samples to reduce variance, while <mark>boosting</mark> trains models sequentially to reduce bias. <mark>Random Forest</mark> enhances bagging by introducing random feature subspace sampling at every split.</div>
 <figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 290" width="680">
 <rect x="240" y="8" width="200" height="34" rx="6"/><text x="340" y="30">Training data (n rows)</text>
@@ -673,7 +673,7 @@ $$\lVert \phi(x) - \mu_j^\phi \rVert^2 = K(x, x) - \frac{2}{|C_j|}\sum_{x_i \in 
 <a class="top" href="#top">↑ top</a></section>
 
 <section class="topic" id="iq16"><h3>Q16. Explain the primary types of machine learning: supervised, unsupervised, and reinforcement learning. Describe the steps in designing a learning system, key perspectives and issues, and real-world applications including medicine.</h3>
-<p class="hook">Unit I · 15 marks · Syllabus gap · Comprehensive foundational question integrating core Unit I syllabus topics.</p>
+<p class="hook">Unit I · 15 marks · Likely (mostly as Part A) · Both gold papers ask these in Part A: AI vs ML vs deep learning, reinforcement learning and medical applications (Dec 2025 B.Sc paper 326504 A(g, h, i)), and learning from data (Dec 2025 BCA paper 311504 A(a)).</p>
 <div class="def"><b>Definition:</b> <mark>Machine Learning</mark> is the study of algorithms that improve their performance at task $T$, measured by $P$, through empirical experience $E$ (Tom Mitchell, 1997). The field encompasses three fundamental paradigms: <mark>supervised learning</mark> (learning from labeled pairs $(x, y)$), <mark>unsupervised learning</mark> (discovering latent patterns in unlabeled $x$), and <mark>reinforcement learning</mark> (optimizing sequential action policies through environmental scalar rewards). Designing a learning system requires four sequential design choices and four operational architectural modules.</div>
 <figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 700 250" width="700">
 <rect x="20" y="30" width="140" height="36" rx="6"/><text x="90" y="48">Data</text>

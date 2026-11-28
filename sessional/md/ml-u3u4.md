@@ -1,4 +1,4 @@
-﻿## Unit III Unsupervised Learning
+## Unit III Unsupervised Learning
 
 Clustering with K-means and kernel K-means, dimensionality reduction with PCA and kernel PCA, matrix factorization and completion for recommender systems, and ensemble methods: voting, bagging, boosting and random forests.
 
@@ -25,7 +25,7 @@ Teacher ne answer key nahi di, sirf data ka dher diya hai. Algorithm khud dekhta
 - **Hard clustering**: each point belongs to exactly one cluster.
 - **Soft clustering**: the output is a probability of the point belonging to each cluster (for example 0.7 to cluster A and 0.3 to cluster B). (fuzzy clustering bhi isi mein aata hai)
 
-**Fig 3.1 Â· Types of clustering methods (hard vs soft, then the method families)**
+**Fig 3.1 · Types of clustering methods (hard vs soft, then the method families)**
 
 Diagram labels: Clustering methods | Hard clustering | (one cluster per point) | Partitioning | K-means, PAM, CLARA | Hierarchical | Density-based | Distribution / model-based | Grid-based | Soft clustering | (probability per cluster) | Fuzzy clustering
 
@@ -38,7 +38,7 @@ Draw it: root box at the top, two children (Hard, Soft), five leaves under Hard 
 - **Minkowski**: $d = \left(\sum_i |x_i - y_i|^p\right)^{1/p}$; $p = 1$ gives Manhattan, $p = 2$ gives Euclidean.
 - **Hamming** (for categorical data): count of positions where the two values differ.
 
-> **Example** Â· $P = (1, 2, 3)$, $Q = (4, 2, 7)$; differences $(-3, 0, -4)$
+> **Example** · $P = (1, 2, 3)$, $Q = (4, 2, 7)$; differences $(-3, 0, -4)$
 
 > Euclidean: $\sqrt{9 + 0 + 16} = \sqrt{25}$
 
@@ -55,7 +55,7 @@ Draw it: root box at the top, two children (Hard, Soft), five leaves under Hard 
 - **Compactness**: points lie close to the cluster centre. K-means uses this idea.
 - **Connectivity**: points are linked through neighbours, even if the two ends of a chain are far apart.
 
-**Fig 3.2 Â· What clustering does with unlabelled data**
+**Fig 3.2 · What clustering does with unlabelled data**
 
 Diagram labels: Unlabelled data | points only | cluster | Groups | each with a cluster-ID | use | Segments, labels, or input for a supervised model
 
@@ -80,7 +80,7 @@ Har point ko uske sabse nazdeek wale centre ko de do, phir centre ko apne group 
 
 > **Definition: K-means** partitions $n$ points into $k$ clusters (k fixed in advance) by minimising the **within-cluster sum of squares** (WCSS): $J = \sum_{j=1}^{k} \sum_{x_i \in C_j} \lVert x_i - \mu_j \rVert^2$ where each cluster centre (centroid) is the mean of its members: $\mu_j = \frac{1}{|C_j|}\sum_{x_i \in C_j} x_i$
 
-**Fig 3.3 Â· K-means flowchart (assign, average, repeat)**
+**Fig 3.3 · K-means flowchart (assign, average, repeat)**
 
 Diagram labels: Start | Data points and the value of k | Pick k initial centres | Assign each point to its nearest centre (Euclidean) | Recompute each centre as the mean of its cluster | No: clusters are final | Stop
 
@@ -102,7 +102,7 @@ Draw it: oval, parallelogram, four process boxes, a diamond with two exits (yes 
 
 Data (two features): x1 = 1, 2, 2, 3, 4, 5 and x2 = 1, 1, 3, 2, 3, 5. Initial centres $v_1 = (2, 1)$ and $v_2 = (2, 3)$. Distances are rounded to 3 decimals.
 
-> **Pass 1** Â· distances from the initial centres
+> **Pass 1** · distances from the initial centres
 
 | Point | d to $v_1 = (2,1)$ | d to $v_2 = (2,3)$ | Assigned |
 |---|---|---|---|
@@ -117,7 +117,7 @@ Data (two features): x1 = 1, 2, 2, 3, 4, 5 and x2 = 1, 1, 3, 2, 3, 5. Initial ce
 
 > Cluster 2 = {x3, x5, x6}: $v_2 = \left(\frac{2+4+5}{3}, \frac{3+3+5}{3}\right) = (3.67, 3.67)$
 
-> **Pass 2** Â· centres $(2.00, 1.33)$ and $(3.67, 3.67)$
+> **Pass 2** · centres $(2.00, 1.33)$ and $(3.67, 3.67)$
 
 | Point | d to $v_1$ | d to $v_2$ | Assigned |
 |---|---|---|---|
@@ -132,7 +132,7 @@ Data (two features): x1 = 1, 2, 2, 3, 4, 5 and x2 = 1, 1, 3, 2, 3, 5. Initial ce
 
 > Cluster 2 = {x5, x6}: $v_2 = \left(\frac{4+5}{2}, \frac{3+5}{2}\right) = (4.50, 4.00)$
 
-> **Pass 3** Â· centres $(2.00, 1.75)$ and $(4.50, 4.00)$
+> **Pass 3** · centres $(2.00, 1.75)$ and $(4.50, 4.00)$
 
 | Point | d to $v_1$ | d to $v_2$ | Assigned |
 |---|---|---|---|
@@ -145,7 +145,7 @@ Data (two features): x1 = 1, 2, 2, 3, 4, 5 and x2 = 1, 1, 3, 2, 3, 5. Initial ce
 
 > No point changed cluster, so the algorithm stops. Final: C1 = {(1,1), (2,1), (2,3), (3,2)} with centre (2.00, 1.75); C2 = {(4,3), (5,5)} with centre (4.50, 4.00).
 
-**Fig 3.4 Â· Final clusters of the class-notes data (k = 2), with computed centres**
+**Fig 3.4 · Final clusters of the class-notes data (k = 2), with computed centres**
 
 Diagram labels: x1 | x2 | 1 | 2 | 3 | 4 | 5 | v1 (2, 1.75) | v2 (4.5, 4) | dot = cluster 1, square = cluster 2 | ring = centroid
 
@@ -178,7 +178,7 @@ Run k-means for several values of k, record WCSS, and plot it. WCSS always falls
 | 3 | 3.17 | 4.08 |
 | 4 | 1.50 | 1.67 |
 
-**Fig 3.5 Â· Elbow plot: WCSS against k for the class-notes data**
+**Fig 3.5 · Elbow plot: WCSS against k for the class-notes data**
 
 Diagram labels: WCSS | k | 22.33 | 1 | 7.25 | 2 | 3.17 | 3 | 1.50 | 4 | elbow: bend after k = 2
 
@@ -270,7 +270,7 @@ Data {2, 4, 10, 12, 3, 20, 30, 11, 25}, Euclidean distance (for 1-D, $|x - m|$).
 - **Shape**: it works well only for round (spherical) clusters of similar size. It cannot find rings or curved groups, which motivates kernel k-means (topic 3.3).
 - **Data type**: needs numeric features; categorical data needs another method.
 
-> **Application** Â· colour quantization or compression: keep the k centres (the code-book) and store only one index per pixel or block, so the image needs much less storage. This lossy method is called vector quantization in the notes.
+> **Application** · colour quantization or compression: keep the k centres (the code-book) and store only one index per pixel or block, so the image needs much less storage. This lossy method is called vector quantization in the notes.
 
 > **Mnemonic** AAR: **A**ssign each point to the nearest centre, **A**verage to get new centres, **R**epeat until nobody moves.
 
@@ -282,7 +282,7 @@ Do ring ek ke andar ek, k-means ko dikhao: woh ek seedhi line se cut karega aur 
 
 > **Definition: Kernel K-means** is K-means carried out in a **feature space** $\phi(x)$ that is reached through a **kernel function** $K(x,z) = \phi(x) \cdot \phi(z)$. The feature map $\phi$ is never computed directly; only kernel values are used.
 
-**Fig 3.6 Â· Two concentric rings: a straight-line split (plain K-means) mixes them**
+**Fig 3.6 · Two concentric rings: a straight-line split (plain K-means) mixes them**
 
 Diagram labels: inner ring (dots) and outer ring (squares)
 
@@ -300,9 +300,9 @@ Draw it: two concentric circles, 8 dots on the inner circle and 8 squares on the
 - Kernels from Unit II: polynomial $K(x,z) = (x \cdot z + c)^d$, and Gaussian (RBF) $K(x,z) = e^{-\gamma \lVert x - z \rVert^2}$.
 - Because only kernel values are needed, the feature space can even be infinite-dimensional (the RBF case).
 
-**Fig 3.7 Â· Kernel K-means idea: move the points to a space where the groups separate, then cluster there**
+**Fig 3.7 · Kernel K-means idea: move the points to a space where the groups separate, then cluster there**
 
-Diagram labels: Input space | rings, not separable by a line | feature map Ï† (implicit) | Feature space | groups become separable | k-means in feature space | Clusters
+Diagram labels: Input space | rings, not separable by a line | feature map φ (implicit) | Feature space | groups become separable | k-means in feature space | Clusters
 
 Draw it: five boxes left to right, the middle one highlighted, the arrow label "feature map" in brackets.
 
@@ -366,7 +366,7 @@ Ek table mein 100 columns hain, par model ko shayad 10 hi kaafi hain. Ya toh 10 
 - As the number of dimensions grows, data becomes sparse and the distances between random points become almost equal. The class notes show this with 200 random points: the ratio of the standard deviation to the mean of the pairwise distances falls as the dimension rises.
 - Distance-based methods (K-means, KNN) then cannot tell near points from far points well. This is the **curse of dimensionality**.
 
-> **Example** Â· fraction of the cube $[-1,1]^d$ that lies inside the unit ball. $V_d = \dfrac{\pi^{d/2}}{\Gamma(d/2+1)}$ and the fraction is $V_d / 2^d$.
+> **Example** · fraction of the cube $[-1,1]^d$ that lies inside the unit ball. $V_d = \dfrac{\pi^{d/2}}{\Gamma(d/2+1)}$ and the fraction is $V_d / 2^d$.
 
 > $d = 2$: $\pi / 4 = 0.7854$ (78.54 %)
 
@@ -393,7 +393,7 @@ Ek table mein 100 columns hain, par model ko shayad 10 hi kaafi hain. Ya toh 10 
 - Regression: $\mathrm{MSE} = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2$ (RMSE is its square root).
 - Classification: $\text{misclassification rate} = \dfrac{\text{no. of misclassified examples}}{\text{total no. of examples}}$.
 
-**Fig 3.8 Â· Two ways to reduce dimensions; the notes name forward, backward, PCA and LDA**
+**Fig 3.8 · Two ways to reduce dimensions; the notes name forward, backward, PCA and LDA**
 
 Diagram labels: Dimensionality reduction | Feature selection | keep k of n original features | Forward selection | Backward selection | Filter / wrapper / embedded | Feature extraction | k new features from n | PCA (unsupervised, linear) | LDA (supervised, linear) | Kernel PCA, autoencoders (non-linear)
 
@@ -413,7 +413,7 @@ For $i = 0, 1, \ldots$, repeat until $E(F_{i+1}) \ge E(F_i)$:
   3. set $F_{i+1} = F_i \cup \{x_m\}$.
 3. Output $F_i$ as the best subset.
 
-**Fig 3.9 Â· Forward selection flowchart (notes' procedure)**
+**Fig 3.9 · Forward selection flowchart (notes' procedure)**
 
 Diagram labels: Start | F = empty set, E = infinity | Add the feature with the least error to F | Does the error still fall? | Output F (yes: go back to the try box) | Stop
 
@@ -423,7 +423,7 @@ Draw it: oval, process box, process box, highlighted box, diamond with a loop ba
 - **Cost** (notes): going from n features to k needs $n + (n-1) + \cdots + (n-k)$ trainings, which is $O(n^2)$. For n = 4 and k = 2 this is $4 + 3 + 2 = 9$ trainings.
 - **Backward selection**: start with all n features and at each step remove the feature whose removal causes the least error, $m = \arg\min_j E(F_i - \{x_j\})$, stopping when the error stops falling.
 
-**Fig 3.10 Â· Backward selection flowchart (notes' procedure)**
+**Fig 3.10 · Backward selection flowchart (notes' procedure)**
 
 Diagram labels: Start | F = all n features | Remove the feature whose removal causes the least error | Does the error still fall? | Output F (yes: go back to the try box) | Stop
 
@@ -464,7 +464,7 @@ Data 10 dimensions mein ho sakta hai, par uska zyada tar "phailaav" 2 ya 3 seedh
 - PCs are **orthogonal**, so their correlation is zero. Keeping only the first p PCs gives a p-dimensional view of the data.
 - Class slides (quoted): PC1 variance 9.88, PC2 variance 3.03, zero correlation between them. The slide's original variances were V1 = 6.67 and V2 = 6.24; their sum, 12.91, equals 9.88 + 3.03, so rotating the axes keeps the total variance.
 
-**Fig 3.11 Â· The four points of the numerical below, with the mean and the two PC directions through it**
+**Fig 3.11 · The four points of the numerical below, with the mean and the two PC directions through it**
 
 Diagram labels: X1 | X2 | 2 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | PC1 | PC2 | (4,11) | (8,4) | (13,5) | (7,14) | mean
 
@@ -486,7 +486,7 @@ Draw it: axes 0 to 14 (X1) and 0 to 16 (X2); four dots; the mean in the middle; 
 6. Choose p by the explained variance $\lambda_i / \sum_j \lambda_j$ (the slides mention keeping, for example, 70 % of the total variance; no fixed rule exists).
 7. Build F with the p eigenvectors as rows and compute $X_{new} = F\,(X - \bar{X})$: each column is one example in p dimensions.
 
-**Fig 3.12 Â· PCA steps as a flowchart**
+**Fig 3.12 · PCA steps as a flowchart**
 
 Diagram labels: Start | Data matrix X (N examples, n features) | Standardise if units differ; compute means | Covariance matrix S (divisor N minus 1) | Eigenvalues from det(S minus lambda I) = 0 | Eigenvectors, normalised; sort by eigenvalue | Enough variance kept? (no: keep one more PC) | Project: X_new = F times (X minus mean) | Stop
 
@@ -499,7 +499,7 @@ Draw it: oval, parallelogram, four process boxes, a diamond (no exit goes back u
 | X1 | 4 | 8 | 13 | 7 |
 | X2 | 11 | 4 | 5 | 14 |
 
-> **Example** Â· values rounded to 4 decimals
+> **Example** · values rounded to 4 decimals
 
 > **Step 2, means:** $\bar{X}_1 = \frac{4+8+13+7}{4} = 8$, $\bar{X}_2 = \frac{11+4+5+14}{4} = 8.5$.
 
@@ -525,7 +525,7 @@ Draw it: oval, parallelogram, four process boxes, a diamond (no exit goes back u
 
 > Reduced data: the four points become the single numbers -4.3052, 3.7361, 5.6928, -5.1238 on the PC1 axis.
 
-**Fig 3.13 Â· Scree plot of the numerical: bar height is the eigenvalue, the label gives the share of total variance**
+**Fig 3.13 · Scree plot of the numerical: bar height is the eigenvalue, the label gives the share of total variance**
 
 Diagram labels: 30.38 | 82.1 % | PC1 | 6.62 | 17.9 % | PC2 | eigenvalue (variance) per PC
 
@@ -550,7 +550,7 @@ Draw it: a baseline, two bars (the first one about 4.6 times taller than the sec
 
 Agar data ek curve ya ring ki shakal mein hai, toh koi bhi seedhi axis use achhi tarah summarise nahi karegi. Kernel PCA PCA ko feature space mein chalata hai, jahan wahi curve seedha ho sakta hai. (curve ko seedha karke PCA)
 
-> **Definition: Kernel PCA** is PCA carried out in a feature space $\phi(x)$, reached through a kernel $K(x,z) = \phi(x) \cdot \phi(z)$, so that it can extract **non-linear** principal components. It uses only the $n \times n$ kernel matrix (SchÃ¶lkopf, Smola and MÃ¼ller, 1998).
+> **Definition: Kernel PCA** is PCA carried out in a feature space $\phi(x)$, reached through a kernel $K(x,z) = \phi(x) \cdot \phi(z)$, so that it can extract **non-linear** principal components. It uses only the $n \times n$ kernel matrix (Schölkopf, Smola and Müller, 1998).
 
 #### Why PCA is not enough
 
@@ -563,9 +563,9 @@ Agar data ek curve ya ring ki shakal mein hai, toh koi bhi seedhi axis use achhi
 - Polynomial: $K(x,z) = (x \cdot z + c)^d$.
 - Gaussian (RBF): $K(x,z) = e^{-\gamma \lVert x - z \rVert^2}$; $\gamma$ controls the width.
 
-**Fig 3.14 Â· The three kernels of Unit II and what each gives Kernel PCA**
+**Fig 3.14 · The three kernels of Unit II and what each gives Kernel PCA**
 
-Diagram labels: Kernel choice | Linear | gives ordinary PCA | Polynomial | (xÂ·z + c)^d | RBF / Gaussian | e^(âˆ’Î³â€–xâˆ’zâ€–Â²)
+Diagram labels: Kernel choice | Linear | gives ordinary PCA | Polynomial | (x·z + c)^d | RBF / Gaussian | e^(−γ‖x−z‖²)
 
 Draw it: one root box, three leaves; write the formula under each leaf name.
 
@@ -577,7 +577,7 @@ Draw it: one root box, three leaves; write the formula under each leaf name.
 4. **Normalise**: scale each eigenvector so that $\lambda_k (\alpha_k \cdot \alpha_k) = 1$, i.e. $\alpha_k \leftarrow \alpha_k / \sqrt{\lambda_k}$ (unit length of the feature-space axis).
 5. **Project**: the k-th component of a point $x$ is $y_k(x) = \sum_{i=1}^{n} \alpha_{ki}\, \tilde{K}(x_i, x)$ where $\tilde{K}(x_i, x)$ is the centred kernel between a training point and the new point.
 
-**Fig 3.15 Â· Kernel PCA steps as a flowchart**
+**Fig 3.15 · Kernel PCA steps as a flowchart**
 
 Diagram labels: Start | Data points and a kernel K | Kernel matrix K (n by n) | Centre it: K-tilde | Eigen-decompose K-tilde; sort eigenvalues | Project: y_k(x) = sum of alpha times centred kernel | Stop
 
@@ -629,11 +629,11 @@ A big rating table is mostly empty. Matrix factorization squeezes it into two sm
 
 > **Definition: Matrix factorization** writes a matrix $R$ of size $m \times n$ as the product of two smaller matrices, $R \approx UV^T$, where $U$ is $m \times k$, $V$ is $n \times k$, and $k$ (the number of **latent factors**) is much smaller than $m$ and $n$.
 
-**Fig 3.16 Â· Latent factors on a 3-user, 3-movie example: two hidden factors (action, comedy) give U and Váµ€; their product RÌ‚ holds a predicted rating for every user-movie cell**
+**Fig 3.16 · Latent factors on a 3-user, 3-movie example: two hidden factors (action, comedy) give U and Vᵀ; their product R̂ holds a predicted rating for every user-movie cell**
 
-Diagram labels: U: users x factors | action | comedy | A | 2.00 | 0.50 | B | C | 1.50 | Ã— | Váµ€: factors x movies | M1 | M2 | M3 | = | RÌ‚: predicted | 4.25 | 3.75 | 4.50 | A x M1 = 2.00 x 2.00 + 0.50 x 0.50 = 4.25
+Diagram labels: U: users x factors | action | comedy | A | 2.00 | 0.50 | B | C | 1.50 | × | Vᵀ: factors x movies | M1 | M2 | M3 | = | R̂: predicted | 4.25 | 3.75 | 4.50 | A x M1 = 2.00 x 2.00 + 0.50 x 0.50 = 4.25
 
-Draw it: three grids in a row, U (3 rows, 2 columns), Váµ€ (2 rows, 3 columns), RÌ‚ (3 by 3), with Ã— and = between them; label the factor rows and the movie columns.
+Draw it: three grids in a row, U (3 rows, 2 columns), Vᵀ (2 rows, 3 columns), R̂ (3 by 3), with × and = between them; label the factor rows and the movie columns.
 
 - **Row of U** = how strongly one user relates to each of the k hidden features; **row of V** = how strongly one item has each feature.
 - **Prediction** for user u and item i is the dot product: $\hat{r}_{ui} = p_u \cdot q_i = \sum_{f=1}^{k} p_{uf}\, q_{if}$ (here $p_u$ is row u of U and $q_i$ is row i of V).
@@ -643,9 +643,9 @@ Draw it: three grids in a row, U (3 rows, 2 columns), Váµ€ (2 rows, 3 column
 
 #### Types of matrix factorization
 
-**Fig 3.17 Â· Types of matrix factorization: SVD, NMF, and gradient descent on observed ratings**
+**Fig 3.17 · Types of matrix factorization: SVD, NMF, and gradient descent on observed ratings**
 
-Diagram labels: Matrix factorization | SVD | (exact, U Î£ Váµ€) | needs a full matrix | NMF | (R â‰ˆ WH) | all entries â‰¥ 0 | Gradient descent | (learn P, Q from observed ratings) | used for ratings
+Diagram labels: Matrix factorization | SVD | (exact, U Σ Vᵀ) | needs a full matrix | NMF | (R ≈ WH) | all entries ≥ 0 | Gradient descent | (learn P, Q from observed ratings) | used for ratings
 
 Draw it: root box, three children (SVD, NMF, Gradient descent), one short note under each.
 
@@ -655,9 +655,9 @@ Draw it: root box, three children (SVD, NMF, Gradient descent), one short note u
 
 #### Learning the factors: error, MSE, gradient descent
 
-**Fig 3.18 Â· Gradient-descent training loop for matrix factorization (repeat over all observed pairs until the error stops falling)**
+**Fig 3.18 · Gradient-descent training loop for matrix factorization (repeat over all observed pairs until the error stops falling)**
 
-Diagram labels: Start | Observed ratings, k, learning rate Î· | Start P and Q with small random values | Move p_u and q_i a small step against the error | Error small enough, or epochs done? | Output P and Q; predict any missing cell | Stop
+Diagram labels: Start | Observed ratings, k, learning rate η | Start P and Q with small random values | Move p_u and q_i a small step against the error | Error small enough, or epochs done? | Output P and Q; predict any missing cell | Stop
 
 Draw it: oval, parallelogram, four process boxes, diamond "error small?" with a loop arrow back up, parallelogram, oval.
 
@@ -675,21 +675,21 @@ Draw it: oval, parallelogram, four process boxes, diamond "error small?" with a 
 
 > Each factor moves in the direction of the other factor, scaled by the error.
 
-> **Mnemonic "Error Ã— doosra factor"**: p moves by error times q, q moves by error times p. Each one is pushed by the other.
+> **Mnemonic "Error × doosra factor"**: p moves by error times q, q moves by error times p. Each one is pushed by the other.
 
 > **Common mistake:** the notes' derivation line $p' = p + \alpha\,\partial e^2/\partial p$ has the wrong sign. Gradient descent subtracts the gradient, so $p' = p - \alpha\,\partial e^2/\partial p$. With $\partial e^2/\partial p = -2eq$ this gives $p + 2\alpha e q$, which is the correct final update. Numerical 7 uses $\eta e q$ (the factor 2 absorbed into the step size). Both are the same idea with a different step size: with $\eta = 0.1$ and the factor 2, the same one-step update gives 5.72 instead of 3.68. Use the form the question states.
 
 #### Worked numericals (Numericals 1 to 7, recomputed in Python)
 
-> **Numerical 1** Â· factorize $R = \begin{bmatrix} 4 & 8 \\ 6 & 12 \end{bmatrix}$
+> **Numerical 1** · factorize $R = \begin{bmatrix} 4 & 8 \\ 6 & 12 \end{bmatrix}$
 
-> Column 2 = 2 Ã— column 1, so the rank is 1. Choose $U = \begin{bmatrix} 4 \\ 6 \end{bmatrix}$, $V = \begin{bmatrix} 1 \\ 2 \end{bmatrix}$, so $V^T = [1 \;\; 2]$.
+> Column 2 = 2 × column 1, so the rank is 1. Choose $U = \begin{bmatrix} 4 \\ 6 \end{bmatrix}$, $V = \begin{bmatrix} 1 \\ 2 \end{bmatrix}$, so $V^T = [1 \;\; 2]$.
 
 > $UV^T = \begin{bmatrix} 4 \cdot 1 & 4 \cdot 2 \\ 6 \cdot 1 & 6 \cdot 2 \end{bmatrix} = \begin{bmatrix} 4 & 8 \\ 6 & 12 \end{bmatrix}$ (checked: equal to R)
 
 > Exact factorization with k = 1.
 
-> **Numerical 2** Â· $U = \begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$, $V = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$; find $\hat{R} = UV^T$
+> **Numerical 2** · $U = \begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$, $V = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$; find $\hat{R} = UV^T$
 
 > $V^T = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$ (V is symmetric here)
 
@@ -697,7 +697,7 @@ Draw it: oval, parallelogram, four process boxes, diamond "error small?" with a 
 
 > $\hat{R} = \begin{bmatrix} 4 & 3 \\ 5 & 3 \end{bmatrix}$
 
-> **Numericals 3 and 4** Â· user $u_A = [2, 1]$; items $v_X = [1, 3]$ and $v_Y = [2, 1]$
+> **Numericals 3 and 4** · user $u_A = [2, 1]$; items $v_X = [1, 3]$ and $v_Y = [2, 1]$
 
 > $\hat{r}_{AX} = (2 \cdot 1) + (1 \cdot 3) = 5$
 
@@ -705,7 +705,7 @@ Draw it: oval, parallelogram, four process boxes, diamond "error small?" with a 
 
 > Both predicted ratings are 5.
 
-> **Numericals 5 and 6** Â· actual 4, predicted 3.5; then three movies: actual 4, 5, 2; predicted 3, 4, 3
+> **Numericals 5 and 6** · actual 4, predicted 3.5; then three movies: actual 4, 5, 2; predicted 3, 4, 3
 
 > $e = 4 - 3.5 = 0.5$, squared error $= 0.5^2 = 0.25$
 
@@ -713,7 +713,7 @@ Draw it: oval, parallelogram, four process boxes, diamond "error small?" with a 
 
 > Error 0.5, squared error 0.25; MSE = 1.
 
-> **Numerical 7** Â· one gradient step: $r = 5$, $p = 2$, $q = 1$, $\eta = 0.1$, no regularization
+> **Numerical 7** · one gradient step: $r = 5$, $p = 2$, $q = 1$, $\eta = 0.1$, no regularization
 
 > Prediction $\hat{r} = p q = 2$; error $e = 5 - 2 = 3$
 
@@ -729,7 +729,7 @@ Draw it: oval, parallelogram, four process boxes, diamond "error small?" with a 
 
 | Idea | Symbol in notes | Meaning |
 |---|---|---|
-| Latent factors | $k$ | Hidden features, k â‰ª m, n |
+| Latent factors | $k$ | Hidden features, k ≪ m, n |
 | User factor | $p_u$ or row of U | How much user u likes each feature |
 | Item factor | $q_i$ or row of V | How much item i has each feature |
 | Error | $e_{ui} = r_{ui} - \hat{r}_{ui}$ | Actual minus predicted |
@@ -737,7 +737,7 @@ Draw it: oval, parallelogram, four process boxes, diamond "error small?" with a 
 
 **Applications:** recommenders (movies, products), compression of large tables, noise reduction, filling missing values, latent-feature discovery. Matrix completion (next topic) uses the same factors to fill blanks.
 
-> **Quick recall** R â‰ˆ UVáµ€ with k latent factors. Predict rÌ‚ = p Â· q. Error e = r âˆ’ rÌ‚. Train on observed cells only: p += Î· e q, q += Î· e p. MSE = (1/n) Î£ eÂ².
+> **Quick recall** R ≈ UVᵀ with k latent factors. Predict r̂ = p · q. Error e = r − r̂. Train on observed cells only: p += η e q, q += η e p. MSE = (1/n) Σ e².
 
 ### 3.8 Matrix completion
 
@@ -745,7 +745,7 @@ A rating table where most cells are blank. Matrix completion uses the cells that
 
 > **Definition: Matrix completion** estimates the missing entries of a partially observed matrix using the observed entries and an assumption about its structure, most often that the full matrix has **low rank**.
 
-**Fig 3.19 Â· Matrix completion pipeline: observed cells and a low-rank assumption give the factors, and the factors fill the blanks**
+**Fig 3.19 · Matrix completion pipeline: observed cells and a low-rank assumption give the factors, and the factors fill the blanks**
 
 Diagram labels: Partial matrix | blanks =? | assume low rank | Fit factors | on observed cells | dot product | Completed matrix
 
@@ -757,21 +757,21 @@ Draw it: five boxes left to right, arrows labelled "assume low rank" and "dot pr
 - **Netflix problem**: the rating matrix is expected to be low-rank, because user preferences can often be described by a few factors, such as genre and time of release.
 - **Hard in general**: the general completion problem is NP-hard, but tractable algorithms recover the exact matrix with high probability under suitable conditions.
 
-**Fig 3.20 Â· Methods of matrix completion: algebraic and baseline methods, factorization, and nuclear-norm minimisation**
+**Fig 3.20 · Methods of matrix completion: algebraic and baseline methods, factorization, and nuclear-norm minimisation**
 
-Diagram labels: Matrix completion methods | Algebraic (rank 1) | determinant = 0 | proportional rows | Baseline averages | user, item, overall | Factorization | learn P, Q; predict p Â· q | Nuclear norm | convex, Î»â€–Xâ€–*
+Diagram labels: Matrix completion methods | Algebraic (rank 1) | determinant = 0 | proportional rows | Baseline averages | user, item, overall | Factorization | learn P, Q; predict p · q | Nuclear norm | convex, λ‖X‖*
 
 Draw it: root box, four children, two leaves under the first child, one leaf under each of the others.
 
 #### Method 1: rank-1 completion (algebra)
 
-- **2 Ã— 2 test**: for $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$, rank 1 needs $\det(A) = ad - bc = 0$. If one entry is missing, solve this equation for it.
+- **2 × 2 test**: for $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$, rank 1 needs $\det(A) = ad - bc = 0$. If one entry is missing, solve this equation for it.
 - **Proportional rows**: if one row is a multiple of another, copy the multiple to the blank.
 - **Limit**: the rule works only when the other entries fix the missing value uniquely.
 
 #### Method 2: baseline estimates (averages)
 
-- **Simple average**: predicted = sum of observed values Ã· number of observed values (Numerical 12).
+- **Simple average**: predicted = sum of observed values ÷ number of observed values (Numerical 12).
 - **User-item baseline**: $\hat{r}_{ui} = \bar{r}_u + \bar{r}_i - \bar{r}$, using the user's average, the item's average and the overall average. It is a baseline, not a factorization.
 
 #### Method 3 and 4 (one point each)
@@ -781,7 +781,7 @@ Draw it: root box, four children, two leaves under the first child, one leaf und
 
 #### Worked numericals (Numericals 8 to 13, recomputed in Python)
 
-> **Numerical 8** Â· $R = \begin{bmatrix} 2 & 4 \\ 3 & x \end{bmatrix}$ has rank 1; find $x$
+> **Numerical 8** · $R = \begin{bmatrix} 2 & 4 \\ 3 & x \end{bmatrix}$ has rank 1; find $x$
 
 > Rank 1 means $\det(R) = 0$: $(2 \cdot x) - (4 \cdot 3) = 0$
 
@@ -789,33 +789,33 @@ Draw it: root box, four children, two leaves under the first child, one leaf und
 
 > $x = 6$; completed matrix $\begin{bmatrix} 2 & 4 \\ 3 & 6 \end{bmatrix}$ (rank checked = 1)
 
-> **Numerical 9** Â· $R = \begin{bmatrix} 2 & 4 & 6 \\ 4 & x & 12 \\ 6 & 12 & 18 \end{bmatrix}$, rank 1
+> **Numerical 9** · $R = \begin{bmatrix} 2 & 4 & 6 \\ 4 & x & 12 \\ 6 & 12 & 18 \end{bmatrix}$, rank 1
 
-> Row 2 = 2 Ã— row 1, so $[4, x, 12] = 2 \times [2, 4, 6] = [4, 8, 12]$
+> Row 2 = 2 × row 1, so $[4, x, 12] = 2 \times [2, 4, 6] = [4, 8, 12]$
 
 > $x = 8$ (rank checked = 1)
 
-> **Numerical 10** Â· $R = \begin{bmatrix} 1 & 2 & 3 \\ 2 & 4 & x \\ 3 & 6 & 9 \end{bmatrix}$, rank 1
+> **Numerical 10** · $R = \begin{bmatrix} 1 & 2 & 3 \\ 2 & 4 & x \\ 3 & 6 & 9 \end{bmatrix}$, rank 1
 
-> Use the 2 Ã— 2 minor from rows 1, 2 and columns 1, 3: $\begin{vmatrix} 1 & 3 \\ 2 & x \end{vmatrix} = 1 \cdot x - 3 \cdot 2 = 0$
+> Use the 2 × 2 minor from rows 1, 2 and columns 1, 3: $\begin{vmatrix} 1 & 3 \\ 2 & x \end{vmatrix} = 1 \cdot x - 3 \cdot 2 = 0$
 
 > $x - 6 = 0$, so $x = 6$
 
 > $x = 6$ (completed matrix has rows 2, 4, 6 and 3, 6, 9)
 
-> **Numerical 11** Â· $R = \begin{bmatrix} 2 & 4 & 6 \\ 4 & 8 &? \\ 6 & 12 & 18 \end{bmatrix}$, rank 1
+> **Numerical 11** · $R = \begin{bmatrix} 2 & 4 & 6 \\ 4 & 8 &? \\ 6 & 12 & 18 \end{bmatrix}$, rank 1
 
-> Row 2 = 2 Ã— row 1, so the blank is $2 \times 6 = 12$
+> Row 2 = 2 × row 1, so the blank is $2 \times 6 = 12$
 
 > Missing value 12 (rank checked = 1)
 
-> **Numerical 12** Â· a user rated 4, 5, 3, 4; estimate the fifth rating from the average
+> **Numerical 12** · a user rated 4, 5, 3, 4; estimate the fifth rating from the average
 
 > $(4 + 5 + 3 + 4) \div 4 = 16 \div 4 = 4$
 
 > Predicted rating 4 (baseline only; ignores other users and items)
 
-> **Numerical 13** Â· user A average 4, movie X average 3, overall average 3.5
+> **Numerical 13** · user A average 4, movie X average 3, overall average 3.5
 
 > $\hat{r}_{AX} = \bar{r}_A + \bar{r}_X - \bar{r} = 4 + 3 - 3.5 = 3.5$
 
@@ -829,8 +829,8 @@ Draw it: root box, four children, two leaves under the first child, one leaf und
 | Q2 $u = [3, 2]$, $v = [2, 1]$ | 8 | 8 | $6 + 2$ |
 | Q3 actual 4, predicted 3, squared error | 1 | 1 | $(4-3)^2$ |
 | Q4 $\begin{bmatrix} 3 & 6 \\ 4 & x \end{bmatrix}$ rank 1 | **8/3** | **8** | $3x - 24 = 0$ gives $x = 8$; with 8/3 the determinant is $-16$ |
-| Q5 rows proportional, $x$ in row 2 | 10 | 10 | row 2 = 2 Ã— row 1 |
-| Q6 actual 3, 4, 5; predicted 4, 4, 3 | 5/3 â‰ˆ 1.667 | 5/3 â‰ˆ 1.667 | $(1 + 0 + 4)/3$ |
+| Q5 rows proportional, $x$ in row 2 | 10 | 10 | row 2 = 2 × row 1 |
+| Q6 actual 3, 4, 5; predicted 4, 4, 3 | 5/3 ≈ 1.667 | 5/3 ≈ 1.667 | $(1 + 0 + 4)/3$ |
 | Q7 $u = [1, 2]$, $v = [3, 2]$ | 7 | 7 | $3 + 4$ |
 
 > **Common mistake:** the notes' answer key gives $x = 8/3$ for Q4. The determinant condition is $3x - 6 \cdot 4 = 3x - 24 = 0$, so $x = 8$. Check: $\begin{bmatrix} 3 & 6 \\ 4 & 8 \end{bmatrix}$ has determinant 0; with $8/3$ it does not.
@@ -847,9 +847,9 @@ Draw it: root box, four children, two leaves under the first child, one leaf und
 
 The two are linked: factorization is often the tool that solves completion. Factors are learned from observed entries (topic 3.7), then used to predict the missing ones.
 
-> **Mnemonic "Rank 1 = ek row, baaki uske gunaa"**: if rank is 1, every row is a multiple of one row, so every 2 Ã— 2 minor has determinant 0.
+> **Mnemonic "Rank 1 = ek row, baaki uske gunaa"**: if rank is 1, every row is a multiple of one row, so every 2 × 2 minor has determinant 0.
 
-> **Quick recall** Completion = fill blanks using observed cells and a low-rank assumption. Rank 1 test: det = ad âˆ’ bc = 0 or proportional rows. Baseline: $r_u + r_i - r$. Factorization: predict $p \cdot q$.
+> **Quick recall** Completion = fill blanks using observed cells and a low-rank assumption. Rank 1 test: det = ad − bc = 0 or proportional rows. Baseline: $r_u + r_i - r$. Factorization: predict $p \cdot q$.
 
 ### 3.9 Ensemble methods and model combination
 
@@ -857,7 +857,7 @@ No single learner is always the most accurate. Take several imperfect learners, 
 
 > **Definition:** An **ensemble** combines several **base learners** (weak learners) so that the combined model is more accurate and stable than any single member. A weak learner has high bias or high variance.
 
-**Fig 3.21 Â· Model-combination schemes: parallel multi-expert methods (global fusion or local selection) and serial multistage methods**
+**Fig 3.21 · Model-combination schemes: parallel multi-expert methods (global fusion or local selection) and serial multistage methods**
 
 Diagram labels: Model combination | Multi-expert | (parallel) | Global: voting, stacking | Local: mixture of experts | Multistage | (serial) | Cascading
 
@@ -885,7 +885,7 @@ Draw it: root box, two children (Multi-expert, Multistage); Multi-expert has two
 | Final answer | Class with most votes | Class with highest average probability |
 | Weights | Weighted majority if weights given | Weighted average of probabilities |
 
-**Fig 3.22 Â· Soft voting with equal weights (1/3 each), using the three probability outputs of the example; the highest average gives class 1**
+**Fig 3.22 · Soft voting with equal weights (1/3 each), using the three probability outputs of the example; the highest average gives class 1**
 
 Diagram labels: Test record x | clf1 | clf2 | clf3 | [0.2, 0.8] | [0.1, 0.9] | [0.8, 0.2] | Average: [0.367, 0.633] | Argmax: class 1
 
@@ -897,7 +897,7 @@ Draw it: input box on top, three classifier boxes with arrows, a probability box
 
 > Class 0: $\frac{0.2 + 0.1 + 0.8}{3} = \frac{1.1}{3} = 0.367$; Class 1: $\frac{0.8 + 0.9 + 0.2}{3} = \frac{1.9}{3} = 0.633$ (sum = 1)
 
-> Ensemble probabilities $[0.367, 0.633]$ â†’ class 1 (above the 0.5 threshold)
+> Ensemble probabilities $[0.367, 0.633]$ → class 1 (above the 0.5 threshold)
 
 > **Common mistake:** the notes use weight 0.33 and get 0.363 and 0.627, whose sum is 0.99, not 1. The exact weight is 1/3, which gives 0.367 and 0.633. The notes' figure rounds the class-0 average to 36.6%; the exact value is 36.7%.
 
@@ -915,7 +915,7 @@ Draw it: input box on top, three classifier boxes with arrows, a probability box
 
 > Class 1: $(90 + 10 + 1 + 25 + 5)/5 = 26.2\%$; class 2: $(8 + 80 + 85 + 65 + 90)/5 = 65.6\%$; class 3: $(2 + 10 + 14 + 10 + 5)/5 = 8.2\%$
 
-> Average $[26.2\%, 65.6\%, 8.2\%]$ â†’ final prediction class 2
+> Average $[26.2\%, 65.6\%, 8.2\%]$ → final prediction class 2
 
 > **Example: hard voting** (votes from three classifiers on one record)
 
@@ -936,7 +936,7 @@ Draw it: input box on top, three classifier boxes with arrows, a probability box
 
 > **Common mistake:** an ensemble is not automatically better. Members must be better than random and make different errors. Three copies of the same weak model give the same answer three times.
 
-> **Quick recall** Ensemble = many weak learners combined. Voting: hard = majority label, soft = average of probabilities, weighted by w. Bagging cuts variance, boosting cuts bias, stacking uses a meta-learner. Unit II Â§2.12 gives the first look.
+> **Quick recall** Ensemble = many weak learners combined. Voting: hard = majority label, soft = average of probabilities, weighted by w. Bagging cuts variance, boosting cuts bias, stacking uses a meta-learner. Unit II §2.12 gives the first look.
 
 ### 3.10 Bagging (bootstrap aggregating)
 
@@ -944,13 +944,13 @@ One training set gives one tree, and that tree changes a lot if the data changes
 
 > **Definition: Bagging** (bootstrap aggregating) trains the same base learner on several **bootstrap samples**, each drawn from the training data **with replacement**, then combines the models by **majority vote** (classification) or **averaging** (regression).
 
-**Fig 3.23 Â· Bagging: B bootstrap samples (drawn with replacement) each train one tree, in parallel; the trees' outputs are aggregated**
+**Fig 3.23 · Bagging: B bootstrap samples (drawn with replacement) each train one tree, in parallel; the trees' outputs are aggregated**
 
 Diagram labels: Training data (n rows) | Sample 1 | Sample 2 | Sample B | each sample: n rows drawn WITH replacement | Tree 1 | Tree 2 | Tree B | Vote (classification) or average (regression)
 
 Draw it: one training box on top, three sample boxes (the last one labelled B), a tree box under each, all arrows meeting in a wide "vote or average" box at the bottom.
 
-**Fig 3.24 Â· Bagging algorithm flowchart: draw, grow, store, repeat B times, then aggregate**
+**Fig 3.24 · Bagging algorithm flowchart: draw, grow, store, repeat B times, then aggregate**
 
 Diagram labels: Start | Training data (n rows), number of trees B | Draw n rows with replacement (one bootstrap sample) | Grow one tree on that sample | Store the tree; keep the rows left out (out-of-bag) | All B trees built? (if no, repeat the draw) | Aggregate: majority vote or average | Output combined prediction | Stop
 
@@ -959,7 +959,7 @@ Draw it: oval, parallelogram, three process boxes, diamond "all B built?" with a
 #### Bootstrap sampling
 
 - **Bootstrap**: randomly create samples out of the data **with replacement**; each sample has n rows, but some rows repeat and some are missing.
-- **Distinct rows**: the chance a given row is never drawn in n draws is $(1 - \frac{1}{n})^n$. As $n$ grows this goes to $e^{-1} \approx 0.368$, so on average about 63.2% of the $n$ original rows appear in a bootstrap sample, for large $n$ (Unit II Â§2.12).
+- **Distinct rows**: the chance a given row is never drawn in n draws is $(1 - \frac{1}{n})^n$. As $n$ grows this goes to $e^{-1} \approx 0.368$, so on average about 63.2% of the $n$ original rows appear in a bootstrap sample, for large $n$ (Unit II §2.12).
 - **Out-of-bag (OOB) rows**: the rows a tree never saw. They act as a free test set for that tree.
 
 | n (rows) | $(1 - 1/n)^n$ = share left out | Distinct share |
@@ -1025,7 +1025,7 @@ The first model makes mistakes. The next model is told to focus on those exact m
 
 > **Definition: Boosting** builds a **strong learner** from many **weak learners** trained **in sequence**; each new learner gives more weight to the examples the previous ones got wrong. A weak learner classifies slightly better than random guessing.
 
-**Fig 3.25 Â· Boosting: weak learners in sequence, each one re-weighting the examples the previous ones misclassified**
+**Fig 3.25 · Boosting: weak learners in sequence, each one re-weighting the examples the previous ones misclassified**
 
 Diagram labels: Model 1 | equal weights | raise weight of errors | Model 2 | focuses on errors | Model 3 | weighted vote | Strong learner
 
@@ -1036,7 +1036,7 @@ Draw it: four boxes left to right with arrows labelled "raise weight of errors" 
 - **Sequence matters**: unlike bagging, each model depends on the previous ones, so boosting cannot run all models in parallel.
 - **AdaBoost**: the first really successful boosting algorithm, built for binary classification; labels are $\pm 1$.
 
-**Fig 3.26 Â· AdaBoost flowchart: weighted stump, error, vote weight, weight update, repeat T rounds, then the signed weighted vote**
+**Fig 3.26 · AdaBoost flowchart: weighted stump, error, vote weight, weight update, repeat T rounds, then the signed weighted vote**
 
 Diagram labels: Start | Data | (x_i, y_i) |, | y_i \in \{-1, +1\} |, rounds T | Set every weight | w_i = 1/n | Fit a weak learner (stump) to the weighted data | Error | \epsilon_t | = sum of weights of wrong points | Vote weight | \alpha_t = \tfrac{1}{2}\ln\frac{1-\epsilon_t}{\epsilon_t} | Update weights, then divide by their sum | t = T? (if no, go to next round) | Final | H(x) = \text{sign}(\sum_t \alpha_t h_t(x)) | Stop
 
@@ -1058,11 +1058,11 @@ Draw it: oval, parallelogram, four process boxes, diamond "t = T?" with a loop b
 
 #### Worked example: round 1 on eight points
 
-> **Example** Â· $x = 1, \dots, 8$; $y = +1, +1, -1, -1, -1, +1, +1, -1$; stump $h_1$: predict $+1$ if $x \lt 2.5$, else $-1$ (computed in Python; this stump is the unique best)
+> **Example** · $x = 1, \dots, 8$; $y = +1, +1, -1, -1, -1, +1, +1, -1$; stump $h_1$: predict $+1$ if $x \lt 2.5$, else $-1$ (computed in Python; this stump is the unique best)
 
 > Start: $w_i = 1/8 = 0.125$ for all 8 points, so $\sum w = 1$.
 
-> Wrong points: $x = 6$ and $x = 7$ (labelled +1, predicted âˆ’1). $\epsilon_1 = 0.125 + 0.125 = 0.25$.
+> Wrong points: $x = 6$ and $x = 7$ (labelled +1, predicted −1). $\epsilon_1 = 0.125 + 0.125 = 0.25$.
 
 > $\alpha_1 = \tfrac{1}{2}\ln\frac{0.75}{0.25} = \tfrac{1}{2}\ln 3 = 0.5493$; $e^{-\alpha_1} = 0.5774$; $e^{\alpha_1} = 1.7321$.
 
@@ -1072,8 +1072,8 @@ Draw it: oval, parallelogram, four process boxes, diamond "t = T?" with a loop b
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| $y$ | +1 | +1 | âˆ’1 | âˆ’1 | âˆ’1 | +1 | +1 | âˆ’1 |
-| $h_1$ | +1 | +1 | âˆ’1 | âˆ’1 | âˆ’1 | âˆ’1 | âˆ’1 | âˆ’1 |
+| $y$ | +1 | +1 | −1 | −1 | −1 | +1 | +1 | −1 |
+| $h_1$ | +1 | +1 | −1 | −1 | −1 | −1 | −1 | −1 |
 | Right? | yes | yes | yes | yes | yes | **no** | **no** | yes |
 | $w_2$ | 1/12 | 1/12 | 1/12 | 1/12 | 1/12 | 1/4 | 1/4 | 1/12 |
 
@@ -1091,7 +1091,7 @@ Round 2 is not worked here: after round 1 the two misclassified points carry hal
 |---|---|---|
 | Training | Parallel, independent | Sequential, dependent |
 | Data for each model | Bootstrap samples | Same data, re-weighted |
-| Model weights | Equal | Based on accuracy (Î±) |
+| Model weights | Equal | Based on accuracy (α) |
 | Mainly reduces | Variance (overfitting) | Bias (underfitting) |
 | Base learner | Deep trees | Stumps (weak) |
 | Noise and outliers | Robust | Sensitive |
@@ -1102,15 +1102,15 @@ Round 2 is not worked here: after round 1 the two misclassified points carry hal
 - **Advantages**: resilient, versatile across problems, and "provably effective".
 - **Disadvantages**: sensitive to outliers, because each model is forced to fix the errors of the one before, including errors on bad points.
 
-> **Common mistake:** the notes say boosting "curbs over-fitting easily". Boosting can overfit noisy data, as the notes themselves say in the risk point of Unit II Â§2.12. Write both.
+> **Common mistake:** the notes say boosting "curbs over-fitting easily". Boosting can overfit noisy data, as the notes themselves say in the risk point of Unit II §2.12. Write both.
 
 > **Common mistake:** the notes say boosting is "almost impossible to scale up". This is overstated: boosting is sequential, so it is harder to parallelise across models, but libraries such as XGBoost and LightGBM are built for large data (check their documentation for current limits).
 
 > **Common mistake:** the notes call weak learners "prone to overfitting" (page 9) but also say they have high bias (page 1). A stump is too simple, so it underfits (high bias). Write "high bias" for weak learners.
 
-> **Mnemonic "E-A-U-N"**: **E**rror of the weak learner (Îµ), **A**lpha (the vote weight), **U**pdate the weights, **N**ormalise them. Repeat T rounds.
+> **Mnemonic "E-A-U-N"**: **E**rror of the weak learner (ε), **A**lpha (the vote weight), **U**pdate the weights, **N**ormalise them. Repeat T rounds.
 
-> **Quick recall** Boosting = sequential weak learners that re-weight mistakes; cuts bias. AdaBoost: Îµ = sum of wrong weights; Î± = Â½ ln((1âˆ’Îµ)/Îµ); wrong weights Ã—e^{Î±}, right Ã—e^{âˆ’Î±}; normalise; vote sign(Î£ Î± h). Gradient boosting fits residuals.
+> **Quick recall** Boosting = sequential weak learners that re-weight mistakes; cuts bias. AdaBoost: ε = sum of wrong weights; α = ½ ln((1−ε)/ε); wrong weights ×e^{α}, right ×e^{−α}; normalise; vote sign(Σ α h). Gradient boosting fits residuals.
 
 ### 3.12 Random forests
 
@@ -1118,13 +1118,13 @@ Bagging with one extra rule: at every split, a tree may look at only a few rando
 
 > **Definition:** A **random forest** is bagging of decision trees with one extra rule: each tree is grown on a bootstrap sample, and at each split only a **random subset of m features** out of the p available is considered for the best split.
 
-**Fig 3.27 Â· Random forest feature sampling: each split gets a fresh random subset of m = 2 features out of p = 4**
+**Fig 3.27 · Random forest feature sampling: each split gets a fresh random subset of m = 2 features out of p = 4**
 
 Diagram labels: split 1 | x1 | x2 | x3 | x4 | split 2
 
 Draw it: two rows of four small boxes (x1 to x4); in row 1 shade x1 and x3, in row 2 shade x2 and x4; write "split 1" and "split 2" on the left.
 
-**Fig 3.28 Â· Random forest algorithm: bootstrap rows, random features at every split, B trees, then vote or average**
+**Fig 3.28 · Random forest algorithm: bootstrap rows, random features at every split, B trees, then vote or average**
 
 Diagram labels: Start | Training data (n rows), B trees, m features per split | Draw a bootstrap sample (n rows, with replacement) | Store the tree; keep its out-of-bag rows | B trees built? | Aggregate: majority vote or average | Output prediction | Stop
 
@@ -1141,7 +1141,7 @@ Draw it: oval, parallelogram, three process boxes, diamond "B trees built?" with
 
 #### Worked arithmetic: features per split
 
-> **Example** Â· how many features each split may try (computed in Python)
+> **Example** · how many features each split may try (computed in Python)
 
 > Classification with p = 13: $\sqrt{13} = 3.606$, so m = 3 (round down)
 
@@ -1164,7 +1164,7 @@ Draw it: oval, parallelogram, three process boxes, diamond "B trees built?" with
 
 #### The iris exercise: what can and cannot be concluded
 
-- Bagging: 100 trees, max_features = 3, random_state = 0. The notes report a test score of 0.9555555555555556. The test set has 0.3 Ã— 150 = 45 flowers, and $43/45 = 0.9556$, so the bagged model got 2 of 45 wrong.
+- Bagging: 100 trees, max_features = 3, random_state = 0. The notes report a test score of 0.9555555555555556. The test set has 0.3 × 150 = 45 flowers, and $43/45 = 0.9556$, so the bagged model got 2 of 45 wrong.
 - Random forest: 100 trees, max_depth = 2. The notes show **no** output for this cell, and its train-test split has no fixed random_state, so its score changes from run to run.
 - The notes conclude the two results are "the same". That is not shown: the trees differ in depth (2 versus unlimited) and in features per split (2 versus 3), and the notes report only the bagging score.
 
@@ -1174,7 +1174,7 @@ Draw it: oval, parallelogram, three process boxes, diamond "B trees built?" with
 
 > **Mnemonic "B-F-V"**: **B**ootstrap rows, **F**eature subset at every split, **V**ote (or average) the trees.
 
-> **Quick recall** Random forest = bagging + m random features per split (âˆšp for classification, p/3 for regression, check your library). Prediction: vote or average, never the mean of tree accuracies. m = p gives bagging. OOB rows give a free error estimate.
+> **Quick recall** Random forest = bagging + m random features per split (√p for classification, p/3 for regression, check your library). Prediction: vote or average, never the mean of tree accuracies. m = p gives bagging. OOB rows give a free error estimate.
 
 ### 3.13 Short answers (1.5 marks)
 
@@ -1309,7 +1309,7 @@ Draw it: oval, parallelogram, three process boxes, diamond "B trees built?" with
 #### Q6. Explain kernel PCA and compare it with PCA. Work out the three-point example.
 
 1. State why linear PCA fails on curved structure.
-2. Define kernel PCA: PCA in feature space through a kernel; SchÃ¶lkopf, Smola and MÃ¼ller (1998).
+2. Define kernel PCA: PCA in feature space through a kernel; Schölkopf, Smola and Müller (1998).
 3. List kernels from Unit II: linear, polynomial, RBF; draw Fig 3.14 (kernel tree).
 4. Steps: kernel matrix, centring with 1_n, eigen-decomposition of K-tilde, normalisation by 1 over root lambda, projection. Draw Fig 3.15.
 5. Example with x = 0, 1, 2 and gamma = 0.5: kernel matrix and centred matrix values.
@@ -1323,13 +1323,13 @@ Draw it: oval, parallelogram, three process boxes, diamond "B trees built?" with
 #### Q7. Explain matrix factorization for a recommender system. How are ratings predicted?
 
 1. Define: $R \approx UV^T$, with k latent factors; one line on why k is much smaller than m and n.
-2. Draw Fig 3.16 (R is m x n, approximated by U (m x k) times Váµ€ (k x n)).
+2. Draw Fig 3.16 (R is m x n, approximated by U (m x k) times Vᵀ (k x n)).
 3. Meaning of the factors: a row of U is a user's strength on each hidden feature; a row of V is an item's.
 4. Prediction: $\hat{r}_{ui} = p_u \cdot q_i = \sum_f p_{uf} q_{if}$; example $[2, 1] \cdot [1, 3] = 5$.
 5. Why it saves space: $m \cdot n$ cells against $(m + n)k$ numbers; 5 x 10 with k = 2 gives 50 against 30.
 6. Training on observed cells only: error $e = r - \hat{r}$, squared error, and the regularised loss with $\lambda$.
 7. Draw Fig 3.18 (gradient-descent training loop over the observed pairs).
-8. Update rules: $p \leftarrow p + \eta e q$ and $q \leftarrow q + \eta e p$, both with old values; one-step example $r = 5$, $p = 2$, $q = 1$, $\eta = 0.1$ gives 2 â†’ 3.68.
+8. Update rules: $p \leftarrow p + \eta e q$ and $q \leftarrow q + \eta e p$, both with old values; one-step example $r = 5$, $p = 2$, $q = 1$, $\eta = 0.1$ gives 2 → 3.68.
 9. Types: SVD, NMF and the gradient-descent method (truncated SVD and ALS are further methods).
 10. Applications: recommendations, compression, noise reduction, missing values. If asked as 7.5 + 7.5: (a) = points 1-5 (idea, prediction, storage), (b) = points 6-10 (training, update, example, applications).
 
@@ -1343,7 +1343,7 @@ Draw it: oval, parallelogram, three process boxes, diamond "B trees built?" with
 6. 2 x 2 test: rank 1 needs $\det = ad - bc = 0$; $\begin{bmatrix} 2 & 4 \\ 3 & x \end{bmatrix}$ gives $x = 6$.
 7. Proportional rows: row 2 = 2 x row 1 gives x = 8 in Numerical 9; a 2 x 2 minor gives x = 6 in Numerical 10.
 8. Draw Fig 3.20 (methods tree: algebraic, baseline, factorization, nuclear norm).
-9. Baselines: average of observed values (4); user + item âˆ’ overall gives 4 + 3 âˆ’ 3.5 = 3.5.
+9. Baselines: average of observed values (4); user + item − overall gives 4 + 3 − 3.5 = 3.5.
 10. Matrix factorization versus completion table; the notes' answer to Q4 is wrong (8/3 should be 8). If asked as 7.5 + 7.5: (a) = points 1-5, (b) = points 6-10 (plus the table if time allows).
 
 #### Q9. Explain ensemble learning and the voting schemes with a worked example.
@@ -1414,7 +1414,7 @@ A model that trains quickly on 10,000 rows may take far longer on 10 million row
 - The slides also quote Wal-Mart at more than 2.5 petabytes per hour, Twitter at 7 TB per day and Facebook at 10 TB per day. Quote them only as "the class slides quote...".
 - Big data alone is not the problem: the algorithm has to finish in time and fit in memory. (time bhi, memory bhi)
 
-**Fig 4.1 Â· The challenges listed on the class slides, grouped by size and by number of labels**
+**Fig 4.1 · The challenges listed on the class slides, grouped by size and by number of labels**
 
 Diagram labels: Scalability challenges | Big data | (size) | Many samples | Many features | Does not fit in memory | Many labels | (categories) | Images: over 10,000 labels | Article tags: millions
 
@@ -1426,11 +1426,11 @@ Draw it: root box, two children (Big data, Many labels), three leaves under Big 
 - **Large number of features**: the slides' splice-site example has 10 million samples and 11 million features, and needs more than 1 TB of memory (the slide writes "> 1T memory").
 - **Data does not fit in memory**: the full matrix cannot be loaded at once.
 - **Large number of labels**: image classification with more than 10,000 labels; recommending tags for articles with millions of labels.
-- **Graph methods**: some semi-supervised methods build an n Ã— n graph, which is huge when n is in millions.
+- **Graph methods**: some semi-supervised methods build an n × n graph, which is huge when n is in millions.
 
 #### Current ways out (from the slides)
 
-**Fig 4.2 Â· The three remedies the class slides list for data that does not fit in memory**
+**Fig 4.2 · The three remedies the class slides list for data that does not fit in memory**
 
 Diagram labels: Swap between memory and disk | out-of-core: read the data in pieces | Online algorithms | learn from one sample (or a few) at a time | Parallel algorithms on distributed systems | many machines share the work
 
@@ -1439,7 +1439,7 @@ Draw it: three stacked rows, top to bottom in the order above; shade the bottom 
 #### Problem families the slides use
 
 - **Regression**: line fitting, polynomial curve fitting, and stock price prediction. For stocks, the slides have more than 20,000 stocks and want a function $f$ with $x_{t+1} \approx f(x_t, x_{t-1}, \dots, x_{t-L})$, where $x_t$ holds the prices of all stocks on day $t$.
-- **Recommender systems**: the **Netflix problem** is a users Ã— movies rating matrix in which most cells are empty; the task is to fill the empty cells. (khaali khaane bharne hain)
+- **Recommender systems**: the **Netflix problem** is a users × movies rating matrix in which most cells are empty; the task is to fill the empty cells. (khaali khaane bharne hain)
 - **Collaborative filtering**: predict what you like from what similar users liked ("customers who bought this item also bought...").
 - **Latent factor model**: each user and each movie gets a few hidden numbers (factors such as romance vs action, comedy vs horror). A predicted rating is the dot product $\hat{r}_{ui} = p_u \cdot q_i$.
 - **Ranking**: order players from a subset of comparisons. By pair comparison (chess: A beats B, B beats C) or by group comparison (team games such as Halo or LoL, where the team is the item).
@@ -1447,7 +1447,7 @@ Draw it: three stacked rows, top to bottom in the order above; shade the bottom 
 
 #### Stock prediction input (from the slides)
 
-**Fig 4.3 Â· Stock prediction as a learning problem: past prices in, next-day prices out**
+**Fig 4.3 · Stock prediction as a learning problem: past prices in, next-day prices out**
 
 Diagram labels: Days | t-L | to | t | observed prices | input | Function | f | learned | output | Day | t+1 | predicted prices
 
@@ -1458,25 +1458,25 @@ Draw it: three boxes left to right, arrows labelled "input" and "output"; label 
 | Challenge | What it means | Slide example | Usual remedy |
 |---|---|---|---|
 | Many samples | Too many rows for one pass or one machine | 10 million samples | Online learning, SGD (4.2) |
-| Many features | Very wide data matrix | 11 million features | Feature selection, dimensionality reduction (Unit III Â§3.4) |
+| Many features | Very wide data matrix | 11 million features | Feature selection, dimensionality reduction (Unit III §3.4) |
 | Data > memory | Whole data cannot be loaded | > 1 TB | Out-of-core, distributed storage |
 | Many labels | One binary model per label | 1 million labels | Label-tree or ranking methods (4.4) |
 | Huge rating matrix | Scoring every user is slow | Billions of users and items | Factor models, parallel scoring |
-| n Ã— n graph | Memory grows with nÂ² | n above 1 million | Sampling, approximation |
+| n × n graph | Memory grows with n² | n above 1 million | Sampling, approximation |
 
 #### Worked numericals (the slide arithmetic, recomputed)
 
-> **Example A** Â· 1 million labels, traditional one-vs-rest (Python, rounded to 1 decimal)
+> **Example A** · 1 million labels, traditional one-vs-rest (Python, rounded to 1 decimal)
 
-> Training: $10^6$ binary problems Ã— 1 minute = $10^6$ minutes. $\dfrac{10^6}{60 \times 24} = 694.4$ days.
+> Training: $10^6$ binary problems × 1 minute = $10^6$ minutes. $\dfrac{10^6}{60 \times 24} = 694.4$ days.
 
-> Model size: $10^6$ models Ã— 1 MB = $10^6$ MB = 1 TB (decimal units, 1 TB = $10^6$ MB).
+> Model size: $10^6$ models × 1 MB = $10^6$ MB = 1 TB (decimal units, 1 TB = $10^6$ MB).
 
-> Prediction for one test point: $10^6$ binary predictions Ã— $10^{-3}$ s = $1000$ s = 16.7 minutes.
+> Prediction for one test point: $10^6$ binary predictions × $10^{-3}$ s = $1000$ s = 16.7 minutes.
 
 > 694 days to train (694.4 rounded; the slide says 694), 1 TB of models, 1000 s per test point
 
-> **Example B** Â· recommender: $m = 10^9$ items and $k = 500$ factors (the slide says $k > 500$), $10^9$ users (the slide says billions), 100 s per user
+> **Example B** · recommender: $m = 10^9$ items and $k = 500$ factors (the slide says $k > 500$), $10^9$ users (the slide says billions), 100 s per user
 
 > One user's row of predictions: $m \times k = 10^9 \times 500 = 5 \times 10^{11}$ operations. The slide's "more than 100 seconds" implies about $5 \times 10^{9}$ operations per second (the slide does not state this rate).
 
@@ -1500,7 +1500,7 @@ Huge data cannot be read in one go, so read it in small pieces and share the wor
 
 > **Definition: Scaling an ML method** means changing either the **algorithm** (faster optimisation, approximation) or the **system** (multi-core machines, clusters), so that training time and memory stay practical when the data is large.
 
-**Fig 4.4 Â· The three approaches listed on the class slides**
+**Fig 4.4 · The three approaches listed on the class slides**
 
 Diagram labels: Level 1: faster optimisation algorithms | Level 2: approximation algorithms | Level 3: parallel and distributed computing
 
@@ -1514,13 +1514,13 @@ For a line $\hat{y} = \beta_0 + \beta_1 x$, take the per-sample cost $J_i = \fra
 - **Stochastic gradient descent (SGD)** uses one sample per update: $\beta:= \beta - \alpha \nabla J_i$ Each update is cheap, so it suits data that arrives one row at a time. (ek row, ek update)
 - **Mini-batch** uses $b$ samples per update (a set $B$): $\beta:= \beta - \alpha \frac{1}{b}\sum_{i \in B} \nabla J_i$ A middle path, and the usual choice on GPUs.
 
-**Fig 4.5 Â· Three gradient-descent variants: how many samples one update uses**
+**Fig 4.5 · Three gradient-descent variants: how many samples one update uses**
 
 Diagram labels: Batch | All | m | samples per update. Exact but slow per update. | Mini-batch | b | samples per update. Balanced. | SGD | One sample per update. Fast, noisy.
 
 Draw it: three cards left to right, the middle one shaded.
 
-**Fig 4.6 Â· SGD loop, one sample per update**
+**Fig 4.6 · SGD loop, one sample per update**
 
 Diagram labels: Start | Initial | \beta_0 |, | \beta_1 |, learning rate | \alpha | Pick one sample | (x_i, y_i) | Compute | \hat{y}_i |, error and | \nabla J_i | Update | \beta:= \beta - \alpha \nabla J_i | Repeat for the next sample until converged | Stop
 
@@ -1530,7 +1530,7 @@ Draw it: oval, parallelogram, four process boxes top to bottom with the update b
 
 Data: $(x, y) = (1, 2), (2, 3), (3, 5)$. Learning rate $\alpha = 0.1$. Start at $\beta_0 = 0$, $\beta_1 = 0$. Values computed in Python, rounded to 3 decimals.
 
-> **Example A** Â· two SGD steps (one sample each)
+> **Example A** · two SGD steps (one sample each)
 
 > Step 1, sample $(1, 2)$: $\hat{y} = 0 + 0 \times 1 = 0$; error $\hat{y} - y = -2$; $\nabla J = (-2)(1, 1) = (-2, -2)$. Update: $\beta_0 = 0 - 0.1(-2) = 0.2$, $\beta_1 = 0 - 0.1(-2) = 0.2$.
 
@@ -1538,15 +1538,15 @@ Data: $(x, y) = (1, 2), (2, 3), (3, 5)$. Learning rate $\alpha = 0.1$. Start at 
 
 > After 2 SGD steps: $\beta_0 = 0.44$, $\beta_1 = 0.68$
 
-> **Example B** Â· one batch update from $(0, 0)$ using all 3 samples
+> **Example B** · one batch update from $(0, 0)$ using all 3 samples
 
-> Errors at $(0,0)$: $-2, -3, -5$. Sum of errors $= -10$. Sum of error Ã— $x$ $= (-2)(1) + (-3)(2) + (-5)(3) = -23$.
+> Errors at $(0,0)$: $-2, -3, -5$. Sum of errors $= -10$. Sum of error × $x$ $= (-2)(1) + (-3)(2) + (-5)(3) = -23$.
 
 > Mean gradient $= \frac{1}{3}(-10, -23) = (-3.333, -7.667)$. Update: $\beta_0 = 0 - 0.1(-3.333) = 0.333$, $\beta_1 = 0 - 0.1(-7.667) = 0.767$.
 
 > One batch update: $(\beta_0, \beta_1) = (0.333, 0.767)$
 
-> **Example C** Â· the same batch gradient split over 2 mappers (MapReduce, see below)
+> **Example C** · the same batch gradient split over 2 mappers (MapReduce, see below)
 
 > Mapper 1 (samples 1 and 2): partial sums $(-5, -8)$. Mapper 2 (sample 3): partial sums $(-5, -15)$.
 
@@ -1568,7 +1568,7 @@ Data: $(x, y) = (1, 2), (2, 3), (3, 5)$. Learning rate $\alpha = 0.1$. Start at 
 - **Parameter server**: a central store of the current $\beta$. Workers pull $\beta$, compute gradients on their shard and push them back; the server applies the update.
 - **Synchronous** updates: the server waits for every worker before each update. Consistent, but the slowest worker sets the pace. **Asynchronous** updates: each worker pushes as soon as it is ready. No waiting, but a gradient may be based on an old $\beta$ (stale).
 
-**Fig 4.7 Â· Data parallelism (top) and model parallelism (bottom); A and B are two machines**
+**Fig 4.7 · Data parallelism (top) and model parallelism (bottom); A and B are two machines**
 
 Diagram labels: Data parallelism: split the rows | Shard 1 | Shard 2 | Shard 3 | Worker 1 | Worker 2 | Worker 3 | Sum gradients, update | each worker holds a full copy of the model | Model parallelism: split the model | Data batch | Layers 1-2 (A) | Layers 3-4 (B)
 
@@ -1580,7 +1580,7 @@ Draw it: top block: three shards, three workers, one sum box; bottom block: data
 - **Hadoop** (named on the slides) is an open-source implementation of the MapReduce idea. **Apache Spark** (UC Berkeley AMPLab, open-sourced 2010) keeps data in memory between steps, which suits iterative training. **Spark MLlib** is its library of distributed ML algorithms.
 - **GPUs and TPUs**: chips with thousands of simple cores that do the same operation on many numbers at once, which fits matrix products in gradient computation.
 
-**Fig 4.8 Â· MapReduce gradient step on the 3-point example (numbers from Example C)**
+**Fig 4.8 · MapReduce gradient step on the 3-point example (numbers from Example C)**
 
 Diagram labels: Shards of data (samples 1-2 and sample 3) | Map: each shard gives partial sums, | (-5, -8) | and | (-5, -15) | Reduce: add partial sums, | (-10, -23) | Divide by | m = 3 |: mean gradient | (-3.333, -7.667) | Update | \beta | (same as batch GD)
 
@@ -1590,7 +1590,7 @@ Draw it: a vertical flow of five boxes, the first one a parallelogram; split the
 
 - **Sampling**: train on a random subset of rows when the full data is too costly. Accept a small loss in accuracy for a big saving in time.
 - **Hashing** (the hashing trick): map very many features into a fixed number of buckets, so the model size stays fixed.
-- **Dimensionality reduction**: fewer features before learning (PCA, Unit III Â§3.5).
+- **Dimensionality reduction**: fewer features before learning (PCA, Unit III §3.5).
 
 > **Mnemonic F-A-P**: **F**aster optimisation, **A**pproximation, **P**arallel or distributed.
 
@@ -1608,7 +1608,7 @@ One large model can be trained once and then reused for many tasks, and some mod
 
 The landmarks here run to 2020; newer models keep building on the same ideas.
 
-**Fig 4.9 Â· Timeline of landmark models and methods (2012-2020)**
+**Fig 4.9 · Timeline of landmark models and methods (2012-2020)**
 
 Diagram labels: 2012 | AlexNet: deep convolutional network for images | 2014 | GANs: generator and discriminator (Goodfellow et al.) | 2015 | ResNet: very deep networks with skip connections | 2016 | LIME: explains one prediction; XGBoost: boosted trees | 2017 | Transformer; federated learning (Google); SHAP | 2018 | BERT: pre-trained transformer for text | 2020 | GPT-3: large language model; DDPM: diffusion models
 
@@ -1634,7 +1634,7 @@ Draw it: a vertical line, seven dots at equal gaps, year on the left of each dot
 - **Continual / online learning**: learn from a stream of data without forgetting old knowledge (forgetting is the risk). Example: a spam filter that keeps learning new spam styles.
 - **Edge ML**: the model runs on the device (phone, camera, sensor) instead of a distant server. Less delay, less data sent, and it can work offline. Example: wake-word detection on a smart speaker.
 
-**Fig 4.10 Â· Transfer learning and fine-tuning as a pipeline**
+**Fig 4.10 · Transfer learning and fine-tuning as a pipeline**
 
 Diagram labels: Pre-trained model | trained on large data | keep early layers | Retrain last layers | fine-tuning | small data | New task | your own classes
 
@@ -1657,16 +1657,16 @@ One classifier does not fit all data: a table, a photo and a text message each n
 
 > **Definition: Modern classification methods** are stronger or newer ways to predict a class label: gradient-boosted trees for tables, deep networks for images and text, and methods built for few labels, very many labels and imbalanced classes.
 
-**Fig 4.11 Â· Rough guide: the type of data points to the family of classifier**
+**Fig 4.11 · Rough guide: the type of data points to the family of classifier**
 
 Diagram labels: Choose a classifier | Tabular data | (rows and columns) | Gradient-boosted trees | XGBoost, LightGBM, CatBoost | Images | CNN | Text | Transformer | e.g. BERT, fine-tuned | Very few labels | Few-shot, semi-supervised, active learning
 
 Draw it: root box, four children, one leaf under each child.
 
-- **Gradient-boosted trees**: many small decision trees added one after another, each fixing the errors of the last (boosting, Unit III Â§3.11). **XGBoost** (2016) adds regularisation; **LightGBM** (Microsoft, 2017) grows trees leaf-wise for speed; **CatBoost** (Yandex, 2017) handles categorical columns directly. Strong on tabular data.
+- **Gradient-boosted trees**: many small decision trees added one after another, each fixing the errors of the last (boosting, Unit III §3.11). **XGBoost** (2016) adds regularisation; **LightGBM** (Microsoft, 2017) grows trees leaf-wise for speed; **CatBoost** (Yandex, 2017) handles categorical columns directly. Strong on tabular data.
 - **Deep neural classifiers**: a **CNN** for images (the slides mention image classification with more than 10,000 labels); a **transformer** such as **BERT** (2018) for text, fine-tuned on a labelled set.
-- **Ensembles and stacking**: stacking trains a meta-model that learns how to combine the predictions of several base classifiers (Unit III Â§3.9 covers voting; bagging is Â§3.10).
-- **Semi-supervised learning**: uses a few labels plus many unlabelled points. Label propagation spreads labels over a similarity graph (its cost is the n Ã— n graph of 4.1); self-training adds the model's confident predictions as new labels.
+- **Ensembles and stacking**: stacking trains a meta-model that learns how to combine the predictions of several base classifiers (Unit III §3.9 covers voting; bagging is §3.10).
+- **Semi-supervised learning**: uses a few labels plus many unlabelled points. Label propagation spreads labels over a similarity graph (its cost is the n × n graph of 4.1); self-training adds the model's confident predictions as new labels.
 - **Active learning**: the model asks a human to label the points it is least sure about, so a small labelling budget goes further.
 - **Extreme multi-label classification**: one item can have many labels out of millions (article tags, from 4.1). Training one binary model per label is too slow, so methods share parameters across labels or search a label tree, and rank the top-k labels.
 - **Few-shot classification**: learn a class from only a handful of labelled examples. **Zero-shot classification**: classify a class that was never in the training set, using a text description or a shared embedding space.
@@ -1680,13 +1680,13 @@ When one class is rare (fraud, disease), accuracy hides the failure. Three remed
 - **Class weights**: make a mistake on a rare class cost more in the loss. A common "balanced" weight is $w_c = \dfrac{N}{K\,n_c}$ ($N$ samples, $K$ classes, $n_c$ samples in class $c$).
 - **Better metrics**: use precision, recall and F1 for the rare class instead of accuracy.
 
-**Fig 4.12 Â· SMOTE: the synthetic point lies on the line between two minority points**
+**Fig 4.12 · SMOTE: the synthetic point lies on the line between two minority points**
 
 Diagram labels: feature 1 | feature 2 | A (2, 2) | B (6, 4) | synthetic (4, 3), t = 0.5 | filled = minority, hollow = majority, square = synthetic
 
 Draw it: two axes, two filled dots (A and B), a dashed line between them, a square at the midpoint, four hollow dots around them.
 
-> **Example** Â· 1000 transactions, 1 fraud (Python, exact values)
+> **Example** · 1000 transactions, 1 fraud (Python, exact values)
 
 > A model that always says "not fraud": accuracy $= \dfrac{999}{1000} = 99.9\%$. Its fraud recall $= \dfrac{0}{1} = 0$.
 
@@ -1718,9 +1718,9 @@ Every new piece of evidence changes what we believe; Bayesian learning is simply
 
 > **Definition: Bayesian learning** treats each hypothesis $h$ as having a **probability**. Training data $D$ updates that probability using **Bayes' theorem**: $P(h \mid D) = \frac{P(D \mid h)\,P(h)}{P(D)}$
 
-**Fig 4.13 Â· Bayesian learning as a belief-update loop: prior + data gives posterior**
+**Fig 4.13 · Bayesian learning as a belief-update loop: prior + data gives posterior**
 
-Diagram labels: Start | Prior belief P(h) and training data D | Likelihood P(D | h) for each hypothesis h | Multiply: P(D | h) Ã— P(h) | Divide by evidence P(D) | Posterior P(h | D) | Stop (posterior is the new belief)
+Diagram labels: Start | Prior belief P(h) and training data D | Likelihood P(D | h) for each hypothesis h | Multiply: P(D | h) × P(h) | Divide by evidence P(D) | Posterior P(h | D) | Stop (posterior is the new belief)
 
 Draw it: oval, parallelogram, three process boxes, a highlighted box, oval.
 
@@ -1745,13 +1745,13 @@ Draw it: oval, parallelogram, three process boxes, a highlighted box, oval.
 - **Sum rule**: $P(A) = P(A, B) + P(A, \lnot B)$.
 - **Total probability**: if $B_1, \dots, B_n$ cover every case, $P(A) = \sum_i P(A \mid B_i)\,P(B_i)$; this gives the evidence $P(D)$ in the theorem.
 
-**Fig 4.14 Â· Probability tree: multiply along a branch (product rule), add the branches that give "Test +" (sum rule)**
+**Fig 4.14 · Probability tree: multiply along a branch (product rule), add the branches that give "Test +" (sum rule)**
 
-Diagram labels: All patients | Cancer | P = 0.008 | Test + | 0.98 â†’ 0.00784 | Test âˆ’ | 0.02 â†’ 0.00016 | No cancer | P = 0.992 | 0.03 â†’ 0.02976 | 0.97 â†’ 0.96224
+Diagram labels: All patients | Cancer | P = 0.008 | Test + | 0.98 → 0.00784 | Test − | 0.02 → 0.00016 | No cancer | P = 0.992 | 0.03 → 0.02976 | 0.97 → 0.96224
 
 Draw it: root, two branches, two sub-branches each; write the product at each leaf.
 
-> **Example** (computed in Python, 4 decimals) Â· A test for a disease. $P(\text{cancer}) = 0.008$, $P(+ \mid \text{cancer}) = 0.98$, $P(+ \mid \lnot\text{cancer}) = 0.03$. A patient tests positive. Find $P(\text{cancer} \mid +)$.
+> **Example** (computed in Python, 4 decimals) · A test for a disease. $P(\text{cancer}) = 0.008$, $P(+ \mid \text{cancer}) = 0.98$, $P(+ \mid \lnot\text{cancer}) = 0.03$. A patient tests positive. Find $P(\text{cancer} \mid +)$.
 
 > Prior and complement: $P(\lnot\text{cancer}) = 1 - 0.008 = 0.992$
 
@@ -1772,7 +1772,7 @@ Draw it: root, two branches, two sub-branches each; write the product at each le
 | Evidence | $P(+)$ | 0.0376 |
 | Posterior | $P(\text{cancer} \mid +)$ | 0.2085 |
 
-> **Quick recall** Posterior = likelihood Ã— prior Ã· evidence; evidence = sum over all cases (total probability); a positive test on a rare disease still leaves the posterior low.
+> **Quick recall** Posterior = likelihood × prior ÷ evidence; evidence = sum over all cases (total probability); a positive test on a rare disease still leaves the posterior low.
 
 ### 4.6 MAP and ML hypotheses, Bayes optimal classifier
 
@@ -1780,9 +1780,9 @@ Two ways to pick "the best hypothesis": pick the most probable one (MAP), or pic
 
 > **Definition:** The **MAP hypothesis** is the hypothesis with the highest posterior: $h_{MAP} = \arg\max_{h \in H} P(h \mid D) = \arg\max_{h \in H} P(D \mid h)\,P(h)$ The **ML hypothesis** ignores the prior: $h_{ML} = \arg\max_{h \in H} P(D \mid h)$
 
-**Fig 4.15 Â· Brute-force MAP learning: score every hypothesis, output the best**
+**Fig 4.15 · Brute-force MAP learning: score every hypothesis, output the best**
 
-Diagram labels: Start | Hypothesis space H and training data D | For each h in H: compute P(D | h) Ã— P(h) | Divide every score by P(D) (or simply compare them) | Output the h with the largest value: h_MAP | Stop
+Diagram labels: Start | Hypothesis space H and training data D | For each h in H: compute P(D | h) × P(h) | Divide every score by P(D) (or simply compare them) | Output the h with the largest value: h_MAP | Stop
 
 Draw it: oval, parallelogram, three process boxes, highlighted output box, oval.
 
@@ -1793,7 +1793,7 @@ Draw it: oval, parallelogram, three process boxes, highlighted output box, oval.
 
 It is called "brute force" because every hypothesis in $H$ is scored. It is correct but slow when $H$ is large.
 
-> **Example** (computed in Python, 4 decimals) Â· Hypotheses $h_1$ = cancer, $h_2$ = no cancer; the test result $D$ = positive. From the previous topic: $P(+ \mid \text{cancer}) = 0.98$, $P(\text{cancer}) = 0.008$, $P(+ \mid \lnot\text{cancer}) = 0.03$.
+> **Example** (computed in Python, 4 decimals) · Hypotheses $h_1$ = cancer, $h_2$ = no cancer; the test result $D$ = positive. From the previous topic: $P(+ \mid \text{cancer}) = 0.98$, $P(\text{cancer}) = 0.008$, $P(+ \mid \lnot\text{cancer}) = 0.03$.
 
 > Score of $h_1$: $P(+ \mid h_1)\,P(h_1) = 0.98 \times 0.008 = 0.00784$
 
@@ -1815,13 +1815,13 @@ It is called "brute force" because every hypothesis in $H$ is scored. It is corr
 
 MAP picks one hypothesis and uses its answer. The **Bayes optimal classifier** asks every hypothesis for its vote, weighted by its posterior: $v_{OB} = \arg\max_{v_j \in V} \sum_{h_i \in H} P(v_j \mid h_i)\,P(h_i \mid D)$
 
-**Fig 4.16 Â· Bayes optimal vote: the single best hypothesis (h1) says +, but the weighted majority says âˆ’**
+**Fig 4.16 · Bayes optimal vote: the single best hypothesis (h1) says +, but the weighted majority says −**
 
-Diagram labels: h1 | posterior 0.4 | says | + | adds 0.4 to + | h2 | posterior 0.3 | âˆ’ | adds 0.3 to âˆ’ | h3 | Sum for +: 0.4 | vs | Sum for âˆ’: 0.6 â†’ answer âˆ’
+Diagram labels: h1 | posterior 0.4 | says | + | adds 0.4 to + | h2 | posterior 0.3 | − | adds 0.3 to − | h3 | Sum for +: 0.4 | vs | Sum for −: 0.6 → answer −
 
 Draw it: three cards with posteriors and votes, then one chain comparing the two sums.
 
-> **Example** (Mitchell's textbook example) Â· Three hypotheses with posteriors $P(h_1 \mid D) = 0.4$, $P(h_2 \mid D) = 0.3$, $P(h_3 \mid D) = 0.3$. $h_1$ predicts $+$; $h_2$ and $h_3$ predict $-$. Classify the new instance.
+> **Example** (Mitchell's textbook example) · Three hypotheses with posteriors $P(h_1 \mid D) = 0.4$, $P(h_2 \mid D) = 0.3$, $P(h_3 \mid D) = 0.3$. $h_1$ predicts $+$; $h_2$ and $h_3$ predict $-$. Classify the new instance.
 
 > $h_{MAP} = h_1$ (highest posterior 0.4), so MAP says $+$
 
@@ -1845,7 +1845,7 @@ Draw it: three cards with posteriors and votes, then one chain comparing the two
 | Bayes optimal | Yes | Weighted vote of all $h$; best overall answer | Highest (every $h$ votes) |
 | Gibbs | Yes | Prediction of one random $h$ (posterior-weighted) | Low, approximate |
 
-> **Quick recall** $h_{MAP}$ = likelihood Ã— prior, max; $h_{ML}$ = likelihood only; equal priors make them equal; Bayes optimal = posterior-weighted vote, which can differ from $h_{MAP}$.
+> **Quick recall** $h_{MAP}$ = likelihood × prior, max; $h_{ML}$ = likelihood only; equal priors make them equal; Bayes optimal = posterior-weighted vote, which can differ from $h_{MAP}$.
 
 ### 4.7 Naive Bayes classifier (Bayesian view)
 
@@ -1859,9 +1859,9 @@ Naive Bayes asks, for each class, "how common is this class, and how typical is 
 2. Naive assumption: $P(a_1, \dots, a_n \mid v_j) = \prod_i P(a_i \mid v_j)$.
 3. Substitute: $v_{NB} = \arg\max_{v_j} P(v_j)\prod_i P(a_i \mid v_j)$.
 
-**Fig 4.17 Â· Naive Bayes procedure for the PlayTennis table: count, multiply, decide**
+**Fig 4.17 · Naive Bayes procedure for the PlayTennis table: count, multiply, decide**
 
-Diagram labels: Start | Training table (14 days) and new day x | Count rows: P(v_j) = class count / 14 | Multiply prior Ã— all conditional probabilities, per class | Stop
+Diagram labels: Start | Training table (14 days) and new day x | Count rows: P(v_j) = class count / 14 | Multiply prior × all conditional probabilities, per class | Stop
 
 Draw it: oval, parallelogram, three process boxes, highlighted decision box, oval.
 
@@ -1879,7 +1879,7 @@ Table: Outlook, Temperature, Humidity, Wind and PlayTennis for days D1 to D14 (9
 | Wind = Strong | 3 | 3 | $3/9$ | $3/5$ |
 | Prior | $P(\text{Yes}) = 9/14$, $P(\text{No}) = 5/14$ |  |  |  |
 
-> **Worked example** (computed in Python; the class notes give the same products, 4 decimals) Â· PlayTennis for Sunny, Cool, High, Strong
+> **Worked example** (computed in Python; the class notes give the same products, 4 decimals) · PlayTennis for Sunny, Cool, High, Strong
 
 > Yes: $P(\text{Yes}) \prod_i P(a_i \mid \text{Yes}) = \dfrac{9}{14} \times \dfrac{2}{9} \times \dfrac{3}{9} \times \dfrac{3}{9} \times \dfrac{3}{9} = 0.0053$
 
@@ -1891,9 +1891,9 @@ Table: Outlook, Temperature, Humidity, Wind and PlayTennis for days D1 to D14 (9
 
 > PlayTennis = **No**, with probability about 0.795
 
-**Fig 4.18 Â· The two unnormalised scores as bars: No wins by about four to one**
+**Fig 4.18 · The two unnormalised scores as bars: No wins by about four to one**
 
-Diagram labels: Yes | 0.0053 â†’ 0.205 | No | 0.0206 â†’ 0.795 | bar = unnormalised product (No bar = 300 px)
+Diagram labels: Yes | 0.0053 → 0.205 | No | 0.0206 → 0.795 | bar = unnormalised product (No bar = 300 px)
 
 Draw it: two horizontal bars, the No bar about four times longer; label each with its score.
 
@@ -1903,7 +1903,7 @@ Draw it: two horizontal bars, the No bar about four times longer; label each wit
 
 If a value never occurs in a class, its count is 0. One zero makes the whole product 0, so that class can never win. The **m-estimate** fixes this: $P(a_i \mid v_j) = \frac{n_c + m\,p}{n + m}$ where $n$ = rows in the class, $n_c$ = rows with that value, $p$ = prior estimate $1/k$ ($k$ = number of values of that attribute), and $m$ = equivalent sample size (here $m = 2$).
 
-> **Worked example** (computed in Python, 4 decimals) Â· New day: Outlook = Overcast, Temperature = Cool, Humidity = High, Wind = Strong. $k$ = 3 for Outlook and Temperature, 2 for Humidity and Wind; $m = 2$.
+> **Worked example** (computed in Python, 4 decimals) · New day: Outlook = Overcast, Temperature = Cool, Humidity = High, Wind = Strong. $k$ = 3 for Outlook and Temperature, 2 for Humidity and Wind; $m = 2$.
 
 > Plain counts, class No: $P(\text{Overcast} \mid \text{No}) = 0/5 = 0$, so the whole No product is $0$.
 
@@ -1913,7 +1913,7 @@ If a value never occurs in a class, its count is 0. One zero makes the whole pro
 
 > Product Yes (same smoothing): $\dfrac{9}{14} \times 0.4242 \times 0.3333 \times 0.3636 \times 0.3636 = 0.0120$
 
-> Normalised: Yes $= 0.7843$, No $= 0.2157$ â†’ PlayTennis = **Yes**
+> Normalised: Yes $= 0.7843$, No $= 0.2157$ → PlayTennis = **Yes**
 
 > **Common mistake:** the plain rule says "No" is impossible for this day (score 0), which is a false certainty caused by one missing count. Smoothing gives every value a small non-zero chance. Apply the same smoothing to **both** classes, or the comparison is unfair.
 
@@ -1937,7 +1937,7 @@ A belief network draws only the "who directly affects whom" arrows, and then the
 - Once the parents are known, the non-descendants add nothing: in the network below, once Storm and BusTourGroup are known, Lightning and Thunder give no extra information about Campfire.
 - Naive Bayes is the special case where every attribute's only parent is the class.
 
-**Fig 4.19 Â· Bayesian network (Mitchell's storm example): Campfire's parents are Storm and BusTourGroup**
+**Fig 4.19 · Bayesian network (Mitchell's storm example): Campfire's parents are Storm and BusTourGroup**
 
 Diagram labels: Storm | BusTourGroup | Lightning | Campfire | Thunder | ForestFire
 
@@ -1959,7 +1959,7 @@ Draw it: six ovals (two on top, two in the middle, two at the bottom), arrows fr
 - The joint probability of any full assignment is the product of each node's CPT entry given its parents: $P(y_1, \dots, y_n) = \prod_{i=1}^{n} P(y_i \mid Parents(Y_i))$
 - With 6 Boolean variables there are $2^6 = 64$ joint values; the network needs far fewer numbers, one small table per node.
 
-> **Worked example** (computed in Python, 4 decimals) Â· Priors are **not** given in the class notes, so assume $P(S = T) = 0.2$ and $P(B = T) = 0.5$ for this example only. Find $P(S, B, C)$ and $P(C = T)$.
+> **Worked example** (computed in Python, 4 decimals) · Priors are **not** given in the class notes, so assume $P(S = T) = 0.2$ and $P(B = T) = 0.5$ for this example only. Find $P(S, B, C)$ and $P(C = T)$.
 
 > $P(S = T, B = T, C = T) = P(S = T)\,P(B = T)\,P(C = T \mid S = T, B = T) = 0.2 \times 0.5 \times 0.4 = 0.0400$
 
@@ -1971,7 +1971,7 @@ Draw it: six ovals (two on top, two in the middle, two at the bottom), arrows fr
 
 #### Inference: asking the network a question
 
-**Fig 4.20 Â· Exact inference by summing out hidden variables**
+**Fig 4.20 · Exact inference by summing out hidden variables**
 
 Diagram labels: Start | Query variable (e.g. Campfire) and any observed evidence | List the hidden variables (not in the query, not observed) | Normalise over the query values | Stop
 
@@ -1989,14 +1989,14 @@ Draw it: oval, parallelogram, three process boxes, highlighted box, oval.
 | Given | Some hidden | CPT entries | Gradient ascent on $\ln P(D \mid h)$ with respect to the CPT entries $w_{ijk}$ |
 | Unknown | Any | Arcs and CPTs | Structure must be inferred from the training data (the notes name this case; no method given) |
 
-> **Mnemonic C-G-I**: structure given and all **C**ounted (observed) â†’ count; some hidden â†’ **G**radient ascent; structure unknown â†’ **I**nfer it first.
+> **Mnemonic C-G-I**: structure given and all **C**ounted (observed) → count; some hidden → **G**radient ascent; structure unknown → **I**nfer it first.
 
-> **Gradient ascent step** (class notes, form only) Â· $w_{ijk} \leftarrow w_{ijk} + \eta \sum_{d \in D} \dfrac{P_h(y_{ij}, u_{ik} \mid d)}{w_{ijk}}$, then renormalise so each CPT still sums to 1. $\eta$ is a small learning rate. The process converges to a **locally** maximum-likelihood hypothesis.
+> **Gradient ascent step** (class notes, form only) · $w_{ijk} \leftarrow w_{ijk} + \eta \sum_{d \in D} \dfrac{P_h(y_{ij}, u_{ik} \mid d)}{w_{ijk}}$, then renormalise so each CPT still sums to 1. $\eta$ is a small learning rate. The process converges to a **locally** maximum-likelihood hypothesis.
 
 | Point | Naive Bayes | Bayesian belief network |
 |---|---|---|
 | Independence assumed | All attributes independent given the class | Only the stated arcs; partial independence |
-| Structure | Fixed: class â†’ every attribute | Any DAG |
+| Structure | Fixed: class → every attribute | Any DAG |
 | Learning | Counts only | Counts (observed case) or gradient ascent (hidden case) |
 | Inference | One product | Sum over hidden variables (can be NP-hard) |
 
@@ -2014,11 +2014,11 @@ When some values are hidden, guess them, fit the model, re-guess, and repeat unt
 - Typical case (class notes): data drawn from a **mixture of k Normal distributions**; we see the points x, not which Normal produced each point.
 - The hidden variable is $z_{ij} = 1$ if instance $x_i$ came from the $j$ -th Normal, else 0. We only observe $x_i$.
 
-> **Setup** (class-note special case) Â· $k$ Normal distributions with the same known variance $\sigma^2$, chosen with equal probability; hypothesis $h = (\mu_1, \dots, \mu_k)$ holds the means. Without hidden variables, the ML mean is simply the sample mean; with hidden variables, use EM.
+> **Setup** (class-note special case) · $k$ Normal distributions with the same known variance $\sigma^2$, chosen with equal probability; hypothesis $h = (\mu_1, \dots, \mu_k)$ holds the means. Without hidden variables, the ML mean is simply the sample mean; with hidden variables, use EM.
 
-**Fig 4.21 Â· EM loop: E-step, M-step, repeat until the means stop changing**
+**Fig 4.21 · EM loop: E-step, M-step, repeat until the means stop changing**
 
-Diagram labels: Start | Initial means h = (Î¼1, Î¼2) and known Ïƒ | E-step: compute E[z_ij] for every point and every Normal | M-step: Î¼_j = Î£ E[z_ij] x_i / Î£ E[z_ij] | Converged? (means stop changing) | Stop: output h = (Î¼1, Î¼2)
+Diagram labels: Start | Initial means h = (μ1, μ2) and known σ | E-step: compute E[z_ij] for every point and every Normal | M-step: μ_j = Σ E[z_ij] x_i / Σ E[z_ij] | Converged? (means stop changing) | Stop: output h = (μ1, μ2)
 
 Draw it: oval, parallelogram, two process boxes, decision box, oval; draw an arrow from "No" back up to the E-step.
 
@@ -2027,13 +2027,13 @@ Draw it: oval, parallelogram, two process boxes, decision box, oval; draw an arr
 1. **E-step**: $E[z_{ij}] = \frac{e^{-\frac{(x_i - \mu_j)^2}{2\sigma^2}}}{\sum_{n=1}^{k} e^{-\frac{(x_i - \mu_n)^2}{2\sigma^2}}}$ This is the probability that $x_i$ came from the $j$ -th Normal under the current means.
 2. **M-step**: $\mu_j = \frac{\sum_{i=1}^{m} E[z_{ij}]\,x_i}{\sum_{i=1}^{m} E[z_{ij}]}$ A weighted mean: each point pulls the mean in proportion to its membership probability.
 
-> **Common mistake:** in the exponent use $2\sigma^2$, not $2\sigma$. With Ïƒ = 2, the exponent denominator is $2 \times 2^2 = 8$, not $2 \times 2 = 4$.
+> **Common mistake:** in the exponent use $2\sigma^2$, not $2\sigma$. With σ = 2, the exponent denominator is $2 \times 2^2 = 8$, not $2 \times 2 = 4$.
 
-#### Computed example: two Normals, Ïƒ = 2
+#### Computed example: two Normals, σ = 2
 
 Data $x$ = 1, 2, 3, 8, 9, 10; known $\sigma = 2$; start $\mu_1 = 4$, $\mu_2 = 6$ (values chosen by us, not from the notes). Computed in Python, 4 decimals.
 
-> **Iteration 1, E-step** (worked for $x = 1$) Â· $(1-4)^2 = 9$, $e^{-9/8} = 0.3247$; $(1-6)^2 = 25$, $e^{-25/8} = 0.0439$
+> **Iteration 1, E-step** (worked for $x = 1$) · $(1-4)^2 = 9$, $e^{-9/8} = 0.3247$; $(1-6)^2 = 25$, $e^{-25/8} = 0.0439$
 
 > $E[z_{11}] = \dfrac{0.3247}{0.3247 + 0.0439} = 0.8808$, so $E[z_{12}] = 1 - 0.8808 = 0.1192$
 
@@ -2055,13 +2055,13 @@ Data $x$ = 1, 2, 3, 8, 9, 10; known $\sigma = 2$; start $\mu_1 = 4$, $\mu_2 = 6$
 
 > After iteration 1: $\mu_1 \approx 2.8501$, $\mu_2 \approx 7.8294$ (moved towards the two groups {1, 2, 3} and {8, 9, 10})
 
-> **Iteration 2** (brief) Â· With $\mu = (2.8501, 7.8294)$ the E-step gives $E[z_{i1}]$ = 0.9955, 0.9846, 0.9485 for x = 1, 2, 3 and 0.0352, 0.0104, 0.0030 for x = 8, 9, 10. The M-step gives $\mu_1 \approx 2.0876$, $\mu_2 \approx 8.8608$
+> **Iteration 2** (brief) · With $\mu = (2.8501, 7.8294)$ the E-step gives $E[z_{i1}]$ = 0.9955, 0.9846, 0.9485 for x = 1, 2, 3 and 0.0352, 0.0104, 0.0030 for x = 8, 9, 10. The M-step gives $\mu_1 \approx 2.0876$, $\mu_2 \approx 8.8608$
 
-> **Iterations 3 to 5** (computed in Python, 4 decimals) Â· iteration 3: $\mu_1 = 2.0298$, $\mu_2 = 8.9667$; iteration 4: $\mu_1 = 2.0280$, $\mu_2 = 8.9717$; iteration 5: $\mu_1 = 2.0280$, $\mu_2 = 8.9720$. The means settle at about 2.03 and 8.97 (close to, but not exactly, the group centres 2 and 9, because every point keeps a small share in the other cluster).
+> **Iterations 3 to 5** (computed in Python, 4 decimals) · iteration 3: $\mu_1 = 2.0298$, $\mu_2 = 8.9667$; iteration 4: $\mu_1 = 2.0280$, $\mu_2 = 8.9717$; iteration 5: $\mu_1 = 2.0280$, $\mu_2 = 8.9720$. The means settle at about 2.03 and 8.97 (close to, but not exactly, the group centres 2 and 9, because every point keeps a small share in the other cluster).
 
-**Fig 4.22 Â· Data on a line with the means after iteration 2: each mean sits in the middle of its group**
+**Fig 4.22 · Data on a line with the means after iteration 2: each mean sits in the middle of its group**
 
-Diagram labels: 0 | 12 | Iteration 2: Î¼1 = 2.0876, Î¼2 = 8.8608 | dots = data; dashed = iteration-2 means (x = 0 at 40 px)
+Diagram labels: 0 | 12 | Iteration 2: μ1 = 2.0876, μ2 = 8.8608 | dots = data; dashed = iteration-2 means (x = 0 at 40 px)
 
 Draw it: a number line from 0 to 12, six dots at 1, 2, 3, 8, 9, 10, two dashed marks near 2 and 9.
 
@@ -2086,9 +2086,9 @@ Draw it: a number line from 0 to 12, six dots at 1, 2, 3, 8, 9, 10, two dashed m
 
 Bayesian inference never says "the answer is exactly this"; it keeps a whole range of possible values and sharpens it as data arrives. (har naye data ke saath vishwaas ki range tang hoti jaati hai)
 
-> **Definition: Bayesian inference** updates a probability distribution over an unknown parameter $\theta$ using data $D$: $P(\theta \mid D) \propto P(D \mid \theta)\,P(\theta)$ The posterior is proportional to likelihood Ã— prior; the constant of proportionality is the evidence $P(D)$, which makes the posterior sum to 1.
+> **Definition: Bayesian inference** updates a probability distribution over an unknown parameter $\theta$ using data $D$: $P(\theta \mid D) \propto P(D \mid \theta)\,P(\theta)$ The posterior is proportional to likelihood × prior; the constant of proportionality is the evidence $P(D)$, which makes the posterior sum to 1.
 
-**Fig 4.23 Â· Sequential updating: each posterior becomes the prior for the next batch of data**
+**Fig 4.23 · Sequential updating: each posterior becomes the prior for the next batch of data**
 
 Diagram labels: Prior | Beta(2, 2) | data 1 | (7 H, 3 T) | Posterior | Beta(9, 5) | more data | New posterior | becomes the next prior
 
@@ -2098,7 +2098,7 @@ Draw it: three boxes in a row with labelled arrows; write the Beta parameters in
 
 The coin's probability of heads is $\theta$. Prior belief: $\theta \sim \text{Beta}(2, 2)$ (symmetric, centred at 0.5). Data: 7 heads and 3 tails in 10 tosses.
 
-> **Rule** (state it, do not derive it) Â· Beta prior $\text{Beta}(\alpha, \beta)$ with $h$ heads and $t$ tails gives the posterior $\text{Beta}(\alpha + h,\ \beta + t)$.
+> **Rule** (state it, do not derive it) · Beta prior $\text{Beta}(\alpha, \beta)$ with $h$ heads and $t$ tails gives the posterior $\text{Beta}(\alpha + h,\ \beta + t)$.
 
 > Prior: $\text{Beta}(2, 2)$; prior mean $= 2/(2+2) = 0.5$
 
@@ -2112,9 +2112,9 @@ The coin's probability of heads is $\theta$. Prior belief: $\theta \sim \text{Be
 
 > Bayesian posterior mean $\approx 0.643$; MAP $\approx 0.667$; MLE $= 0.700$. The prior pulls the estimates towards 0.5.
 
-**Fig 4.24 Â· Prior Beta(2, 2) and posterior Beta(9, 5) densities, plotted from computed points (peak of the posterior near Î¸ = 0.67)**
+**Fig 4.24 · Prior Beta(2, 2) and posterior Beta(9, 5) densities, plotted from computed points (peak of the posterior near θ = 0.67)**
 
-Diagram labels: Î¸ = 0.5 (prior mean) | 0 | 1 | dashed = prior Beta(2, 2) | solid = posterior Beta(9, 5)
+Diagram labels: θ = 0.5 (prior mean) | 0 | 1 | dashed = prior Beta(2, 2) | solid = posterior Beta(9, 5)
 
 Draw it: axis from 0 to 1, a symmetric hump at 0.5 (dashed), a taller hump shifted right with its peak near 0.67 (solid).
 
@@ -2141,7 +2141,7 @@ Draw it: axis from 0 to 1, a symmetric hump at 0.5 (dashed), a taller hump shift
 
 > **Mnemonic MLE** = **L**ikelihood only; **MAP** = **M**ode of the posterior; **Bayes** = keep the whole posterior and use its **M**ean.
 
-> **Quick recall** Posterior âˆ likelihood Ã— prior; Beta(Î±, Î²) + h heads, t tails â†’ Beta(Î± + h, Î² + t); MLE 0.70, MAP 0.667, posterior mean 0.643 in the coin example.
+> **Quick recall** Posterior ∝ likelihood × prior; Beta(α, β) + h heads, t tails → Beta(α + h, β + t); MLE 0.70, MAP 0.667, posterior mean 0.643 in the coin example.
 
 ### 4.11 Short answers (1.5 marks)
 
@@ -2175,7 +2175,7 @@ Draw it: axis from 0 to 1, a symmetric hump at 0.5 (dashed), a taller hump shift
 
 - **15. What is Bayesian learning?**: Learning in which every hypothesis has a probability, and training data updates that probability with Bayes' theorem. Each example can raise or lower the belief in a hypothesis; prior knowledge is used directly.
 
-- **16. Write Bayes' theorem for a hypothesis h and data D, and name the four parts.**: $P(h \mid D) = \dfrac{P(D \mid h)\,P(h)}{P(D)}$. Posterior $P(h \mid D)$ = likelihood $P(D \mid h)$ Ã— prior $P(h)$ Ã· evidence $P(D)$.
+- **16. Write Bayes' theorem for a hypothesis h and data D, and name the four parts.**: $P(h \mid D) = \dfrac{P(D \mid h)\,P(h)}{P(D)}$. Posterior $P(h \mid D)$ = likelihood $P(D \mid h)$ × prior $P(h)$ ÷ evidence $P(D)$.
 
 - **17. What is the difference between h_MAP and h_ML?**: $h_{MAP} = \arg\max P(D \mid h)P(h)$ uses the prior; $h_{ML} = \arg\max P(D \mid h)$ ignores it. They are equal when all hypotheses have the same prior.
 
@@ -2207,9 +2207,9 @@ Draw it: axis from 0 to 1, a symmetric hump at 0.5 (dashed), a taller hump shift
 
 1. Define scalable ML: cost (time, memory, communication) grows at an acceptable rate as the data grows.
 2. Data growth, as the class slides quote it: about 2.5 exabytes ($2.5 \times 10^{18}$ bytes) added each day. Attribute it: "the class slides quote...", dated.
-3. Challenges: many samples; many features (splice-site: 10 million samples, 11 million features, more than 1 TB of memory); data does not fit in memory; many labels; n Ã— n graphs.
+3. Challenges: many samples; many features (splice-site: 10 million samples, 11 million features, more than 1 TB of memory); data does not fit in memory; many labels; n × n graphs.
 4. Draw Fig 4.1 (challenge tree: big data and many labels).
-5. One-vs-rest on 1 million labels: $10^6$ minutes of training = 694.4 days; $10^6$ models Ã— 1 MB = 1 TB; $10^6 \times 10^{-3}$ s = 1000 s per test point.
+5. One-vs-rest on 1 million labels: $10^6$ minutes of training = 694.4 days; $10^6$ models × 1 MB = 1 TB; $10^6 \times 10^{-3}$ s = 1000 s per test point.
 6. Remedies from the slides: swap between memory and disk, online algorithms, parallel and distributed algorithms.
 7. Draw Fig 4.2 (three remedies, stacked).
 8. Problem families: stock prediction $x_{t+1} \approx f(x_t, \dots, x_{t-L})$ (Fig 4.3); recommenders (Netflix problem); ranking; semi-supervised learning.
@@ -2295,10 +2295,10 @@ Draw it: axis from 0 to 1, a symmetric hump at 0.5 (dashed), a taller hump shift
 4. Brute-force MAP: score every hypothesis, normalise, output the largest.
 5. Draw Fig 4.15 (flow: score each h, output the highest).
 6. Bayes optimal classifier: $v_{OB} = \arg\max_{v_j} \sum_{h_i} P(v_j \mid h_i)\,P(h_i \mid D)$, a weighted vote of all hypotheses.
-7. Example: $h_1$ (0.4) predicts +; $h_2$ (0.3) and $h_3$ (0.3) predict âˆ’.
-8. Vote for +: $0.4$; vote for âˆ’: $0.3 + 0.3 = 0.6$, so the answer is âˆ’.
+7. Example: $h_1$ (0.4) predicts +; $h_2$ (0.3) and $h_3$ (0.3) predict −.
+8. Vote for +: $0.4$; vote for −: $0.3 + 0.3 = 0.6$, so the answer is −.
 9. Draw Fig 4.16 (three cards with posteriors and votes, then the two sums).
-10. Conclusion: the single best hypothesis says +, but the Bayes optimal answer is âˆ’; the weighted vote is what minimises expected error.
+10. Conclusion: the single best hypothesis says +, but the Bayes optimal answer is −; the weighted vote is what minimises expected error.
 11. If asked as 7.5 + 7.5: (a) = points 1-4 (MAP, ML, equal priors, brute force), (b) = points 5-10 (Bayes optimal and the example).
 
 #### Q8. Explain naive Bayes and classify the day Sunny, Cool, High, Strong using the 14-day PlayTennis table.
@@ -2329,7 +2329,7 @@ Draw it: axis from 0 to 1, a symmetric hump at 0.5 (dashed), a taller hump shift
 10. Conclusion: a BBN is more flexible than naive Bayes because it keeps only the dependencies that exist.
 11. If asked as 7.5 + 7.5: (a) = points 1-4 (structure and CPT), (b) = points 5-10 (joint, inference, learning).
 
-#### Q10. Explain the EM algorithm with a two-Normal example (Ïƒ = 2, start means 4 and 6, data 1, 2, 3, 8, 9, 10).
+#### Q10. Explain the EM algorithm with a two-Normal example (σ = 2, start means 4 and 6, data 1, 2, 3, 8, 9, 10).
 
 1. Definition: EM finds a maximum-likelihood hypothesis when some variables are hidden.
 2. Setup: mixture of k Normals with equal known variance; $z_{ij}$ hidden.
@@ -2357,4 +2357,4 @@ Draw it: axis from 0 to 1, a symmetric hump at 0.5 (dashed), a taller hump shift
 10. Conclusion: the prior pulls the estimate towards 0.5; more data lessens this pull.
 11. If asked as 7.5 + 7.5: (a) = points 1-5 (rule and numericals), (b) = points 6-10 (figure, comparison, applications).
 
-â†‘ top
+↑ top

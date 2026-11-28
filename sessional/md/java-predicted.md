@@ -54,13 +54,15 @@ Eight earlier papers of this subject were checked. Each predicted question is a 
 
 Pattern: 3 hours, 75 marks. Q1 is 10 short parts of 1.5 marks. Attempt 4 of the 6 Part B questions, 15 marks each. Each Part B line ends with the important question below that answers it.
 
+> **Why this shape:** the official BCA-DS scheme tells the examiner to set "one and half questions from each Unit" in Part B, so every unit gets a share. The one paper with your own code (Dec 2025, 311501) followed that loosely: of its 90 Part B marks, Unit I took 13 (JVM, features of Java), Unit II 37, Unit III 22 and Unit IV 18 (streams and serialization). The older-code papers are mostly Unit II, so they are a poor guide to the shape. This paper keeps Unit II heaviest, but gives Units I and IV a full question each.
+
 **Part A: 10 × 1.5 marks, answer in 3-5 lines each**
 
 1. (a) Object-oriented vs procedure-oriented; is Java purely object oriented?
 2. (b) Class vs object.
 3. (c) Uses of the this keyword.
 4. (d) Three uses of the final keyword.
-5. (e) Abstract class vs interface.
+5. (e) Method overloading vs method overriding.
 6. (f) Checked vs unchecked exceptions.
 7. (g) run() vs start(); extends Thread vs implements Runnable.
 8. (h) Thread synchronization; thread priority.
@@ -69,12 +71,14 @@ Pattern: 3 hours, 75 marks. Q1 is 10 short parts of 1.5 marks. Attempt 4 of the 
 
 **Part B: attempt 4 of Q2 to Q7**
 
-- Q2: Four pillars of OOP with an example (15) → Q8
-- Q3: (a) Types of inheritance (10); (b) constructor with a parameterized constructor program (5) → Q1, Q6
-- Q4: Polymorphism: compile-time vs run-time; program with overloading and overriding (Shape area) (15) → Q9
-- Q5: (a) Create a package and import it (5); (b) interface vs abstract class, multiple inheritance program (10) → Q3, Q4
-- Q6: (a) Exception handling keywords program (10); (b) custom exception InvalidAgeException (5) → Q2, Q10
-- Q7: (a) Thread life cycle and creation (8); (b) stream program: keyboard to file / read a file (7) → Q5, Q7
+- Q2 (Unit I): (a) Need of the JVM; explain the JVM architecture and how bytecode makes Java platform independent (8); (b) primitive data types and Java operators (7) → Q11, Q14
+- Q3 (Unit II): (a) Types of inheritance; program on multilevel inheritance with a parameterized constructor in each class (9); (b) types of constructors with an example (6) → Q1, Q6
+- Q4 (Unit II): (a) Interface vs abstract class; program for multiple inheritance using interfaces (8); (b) create package pack with class Addition and use it from another class (7) → Q4, Q3
+- Q5 (Unit III): (a) Exception handling with try, catch, finally, throw and throws, with a program (8); (b) checked vs unchecked exceptions; custom exception InvalidAgeException (7) → Q2, Q10
+- Q6 (Unit III): (a) Thread life cycle; extends Thread vs implements Runnable; odd and even threads program (8); (b) thread synchronization with a program (7) → Q5, Q12
+- Q7 (Unit IV): (a) Types of streams; program that reads from the keyboard and writes to myfile.txt (8); (b) object serialization with a program (7) → Q7, Q13
+
+Marks per unit in this Part B: Unit I 15, Unit II 30, Unit III 30, Unit IV 15. Two strong topics are not in it and could replace a Unit II half: the four pillars of OOP (Q8; 15 marks in both Dec 2025 old-code papers) and polymorphism with overloading and overriding (Q9).
 
 ### Cue sheet — every answer in one screen
 
@@ -1126,7 +1130,7 @@ Caught: Age 15 is below 18
 
 ### Q11. What is the Java Virtual Machine? Explain its architecture. How does bytecode make Java platform independent? Differentiate between JDK, JRE and JVM.
 
-Unit 1 · 15 marks · Likely · The JVM is asked in 5 of the 8 papers: Dec 2022 311501 Part B Q6(b), Dec 2023 311501 Part A (h) (what the JVM does on an exception) and Dec 2024 311501 Part A (j).
+Unit 1 · 15 marks · Very likely · The paper with your own code asked "need of the JVM, explain its architecture" for 8 marks (Dec 2025 311501 Q2(a)). The JVM is in 5 of the 8 papers in all: also Dec 2022 311501 Q6(b), Dec 2023 311501 Part A (h), Dec 2024 311501 Part A (b, j), May 2024 312402 Part A (f). Unit I has few long topics, and Part B must cover every unit, so this is the most likely Unit I question.
 
 > **Definition:** The **JVM** (Java Virtual Machine) is a runtime engine. It loads the intermediate **bytecode** (the `.class` file made by javac), verifies it, and converts it into machine code for the CPU.
 
@@ -1363,7 +1367,7 @@ All 5 items done
 
 ### Q13. What is object serialization? Explain how objects are written to and read from a file, with a program. Explain the role of transient and static fields.
 
-Unit 4 · 15 marks · Likely · Serialization appeared in 1 of the 8 papers. File streams, which this answer builds on, are asked in 7 of the 8 papers.
+Unit 4 · 15 marks · Very likely · Serialization appeared in only 1 of the 8 papers, but that one is the paper with your own code: "Why do we need object serialization? Write a program" (Dec 2025 311501 Q4(b), 6 marks). The older-code papers did not have it in their syllabus. Unit IV is short (streams, console, files, serialization) and Part B must cover it, so serialization is one of very few candidates. File streams, which this answer builds on, are in 7 of the 8 papers.
 
 > **Definition: Serialization** converts the state of an object into a stream of bytes. **Deserialization** is the reverse: the bytes are read back and rebuilt into an object of the same class.
 

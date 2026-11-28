@@ -293,6 +293,14 @@ def main():
             dst = OUT / f"{k}-{kind}.md"
             dst.write_text(md, encoding="utf-8", newline="\n")
             print(f"{dst.name}: {len(md):,} chars, {md.count(chr(10)):,} lines")
+            if kind == "full-notes":  # Units III-IV cut, for revising the second half quickly
+                i = md.find("\n## Unit III ")
+                if i == -1:
+                    print("  no '## Unit III' heading, u3u4 skipped")
+                    continue
+                part = md[i + 1:]
+                (OUT / f"{k}-u3u4.md").write_text(part, encoding="utf-8", newline="\n")
+                print(f"{k}-u3u4.md: {len(part):,} chars")
 
 
 if __name__ == "__main__":

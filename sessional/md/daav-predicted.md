@@ -10,46 +10,58 @@ Paper: Q1 = 10 × 1.5 marks over the whole syllabus, then any 4 of 6 questions �
 
 ### Why these questions
 
-Evidence ledger and question frequency across recent university examination papers and syllabus question banks.
+No past paper with your own code (BCD-301-V) exists yet. The prediction rests on the B.Tech paper on the same subject, four big-data papers that share Units I and IV, your teacher's list, and the official paper pattern.
 
-> **Evidence rule:** Examination papers with identical subject syllabus and slot code are classified as GOLD or MEDIUM-STRONG. Topics repeated across successive years form the core predicted pool. Topics outside the current syllabus are excluded.
+> **Where the papers came from:** the university's own question-paper archive (DSpace, J.C. Bose University), searched in full on 28 Nov 2026. The BCA 5th-semester collection runs 2021 to 2025 and has no DAAV paper in any year, because DAAV is a DS-only paper new in this scheme. PYQFort and a general web search found nothing for BCD-301-V either.
 
-| Examination Paper | Paper Code | Slot / Session | Evidence Tier | Relevance & Coverage |
+| Paper | Code | Session | Tier | What it can tell you |
 |---|---|---|---|---|
-| B.Tech CE(DS) VI Sem Data Acquisition Analysis and Visualization | PCC-DS-602 | May 2024 | MEDIUM-STRONG | Same subject syllabus; identical questions on DAS, MUX, NoSQL, MapReduce, clustering, scalability |
-| B.Tech CE(DS) VI Sem Data Acquisition Analysis and Visualization | PCC-DS-602 | May 2025 | MEDIUM-STRONG | Direct repeat of 2024 paper topics: Apriori, K-means, Naive Bayes, Decision Trees, signal conditioning |
-| Faculty Sessional Examination Paper Bank (BCA DS) | BCD-301-V | Units I & II (2025–2026) | STRONG | Same course code; covers foundational big data, Hadoop ecosystem, NoSQL, and 5 P's framework |
+| B.Tech CE(DS) 6th sem, Data Acquisition Analysis and Visualization | PCC-DS-602 | May 2025 | MEDIUM | Same subject, all four units |
+| B.Tech CE(DS) 6th sem, Data Acquisition Analysis and Visualization | PCC-DS-602 | May 2024 | MEDIUM | Same subject, all four units |
+| MCA 3rd sem, Big Data Analytics | MCA-201-V | Dec 2025 | RELATED | Units I and IV only (big data, Hadoop, NoSQL, MapReduce, YARN) |
+| MCA 3rd sem, Big Data | MCA-20-201 | Dec 2024 | RELATED | Units I and IV only |
+| B.Tech CE(DS) 6th sem, Big Data Fundamentals | PCC-DS-603 | May 2025 | RELATED | Units I and IV only |
+| B.Tech CE(DS) 6th sem, Big Data Fundamentals | PCC-DS-603 | May 2024 | RELATED | Units I and IV only |
+| Your teacher's important-question list | BCD-301-V | Sept 2026 sessional | TEACHER | Units I and II |
 
-Topics asked in engineering papers that fall outside the current syllabus (such as time-series charts, advanced visualization techniques, and visualization outliers) are strictly excluded from these predictions.
+**The rule that matters most:** the official BCA-DS scheme tells the examiner to set "one and half questions from each Unit" in Part B. So each unit is worth about 22.5 of the 90 Part B marks, and Unit III (data acquisition), which no related paper covers, is as certain to appear as the others.
 
-| Topic | Appearances | Examination Years / Papers | Tier |
-|---|---|---|---|
-| Role of the multiplexer in a DAS | 2 | May 2024 (Part A), May 2025 (Part A) | Very likely |
-| Data sampling rate & Nyquist criterion | 2 | May 2024 (Part A), May 2025 (Part A) | Very likely |
-| Agile Manifesto & DataOps | 2 | May 2024 (Part A), May 2025 (Part A) | Very likely |
-| Scale-up vs scale-out architecture | 2 | May 2024 (Part A), May 2025 (Part A) | Very likely |
-| Sharding and its partitioning methods | 2 | May 2024 (Part A), May 2025 (Part A) | Very likely |
-| NoSQL vs SQL / traditional databases | 2 | May 2024 (Part B), May 2025 (Part B) | Very likely |
-| Five P's of data science | 2 | May 2024 (Part B), May 2025 (Part B) | Very likely |
-| Components of a DAS with block diagram | 2 | May 2024 (Part B), May 2025 (Part B) | Very likely |
-| Signal conditioning (DA, IA, filtering) | 2 | May 2024 (Part B), May 2025 (Part B) | Very likely |
-| YARN architecture & daemons | 2 | May 2024 (Part B), May 2025 (Part B) | Very likely |
-| MapReduce execution phases & failure handling | 2 | May 2024 (failures), May 2025 (phases) | Very likely |
-| Classification performance metrics & algorithms | 2 | May 2024 (metrics), May 2025 (Bayes + trees) | Very likely |
-| Clustering vs classification & K-means numerical | 2 | May 2024 (comparison), May 2025 (numerical) | Very likely |
-| Apriori algorithm numerical on transactions | 1 | May 2025 (Part B, Q4(a)) | Very likely |
-| Regression types (linear vs logistic) | 1 | May 2025 (Part B, Q3(b)) | Likely |
-| HDFS architecture and block replication | 1 | May 2024 (Part B) | Very likely |
-| Data ingestion pipeline & policy | 1 | May 2024 (Part B) | Likely |
-| SLA & commodity hardware | 1 | May 2024 (Part A) | Likely |
+| Topic | B.Tech DAAV (of 2) | Related (of 4) | Where | Tier |
+|---|---|---|---|---|
+| Components of a DAS; DAS vs data logger | 2 | – | May 2025 Q5(b); May 2024 Q4(a) | Very likely |
+| Signal conditioning | 2 | – | May 2025 Q7(c); May 2024 Q7(a) | Very likely |
+| Role of the multiplexer in a DAS | 2 | – | May 2025 A(f); May 2024 A(c) | Very likely (Part A) |
+| Data sampling rate | 2 | – | May 2025 A(a); May 2024 A(e) | Very likely (Part A) |
+| NoSQL vs SQL; NoSQL data models; design a NoSQL database | 2 | 4 | May 2025 Q2(a); May 2024 Q2(a), Q6(b); MCA 2025 Q3(a), Q4(b); MCA 2024 Q3(a), Q6(b); PCC-DS-603 2025 Q5(a); 2024 Q6(b) | Very likely |
+| MapReduce: phases, anatomy of a job run, failures | 2 | 4 | May 2025 Q6(a); May 2024 Q5(a); MCA 2025 Q5(a), Q6(a, b); MCA 2024 Q5(a, b); PCC-DS-603 2025 Q4(a), Q6(a); 2024 Q4(a) | Very likely |
+| Hadoop architecture and ecosystem; HDFS | 1 | 4 | May 2025 Q7(b); MCA 2025 Q4(a); MCA 2024 Q4(a), Q7(a); PCC-DS-603 2025 Q2(a), Q3(a); 2024 Q2(a), Q3 | Very likely |
+| Big data: characteristics, types, sources, applications | 2 | 4 | May 2025 A(g); May 2024 Q2(b); MCA 2025 Q2(a, b); MCA 2024 Q7(b), A(c); PCC-DS-603 2025 Q2(b); 2024 A(a, c, d, f) | Very likely |
+| YARN | 2 | 2 | May 2025 Q7(a); May 2024 Q7(c); MCA 2025 Q5(b); MCA 2024 Q6(a) | Very likely |
+| Sharding and replication | 2 | 2 | May 2025 Q4(b); May 2024 A(b); MCA 2025 Q3(b), Q7(a); MCA 2024 Q3(b) | Very likely |
+| Five P's, components and steps of data science | 2 | – | May 2025 A(j); May 2024 Q3(a, b) | Very likely |
+| Classification: naive Bayes, decision trees, metrics | 2 | – | May 2025 Q3(a), Q5(a); May 2024 Q5(b) | Very likely |
+| Clustering vs classification; K-means numerical | 2 | – | May 2025 Q6(b); May 2024 Q6(a) | Very likely |
+| Agile Manifesto | 2 | – | May 2025 A(c); May 2024 A(d) | Very likely (Part A) |
+| Scale-up vs scale-out | 2 | – | May 2025 A(e); May 2024 A(h) | Very likely (Part A) |
+| Apriori numerical | 1 | – | May 2025 Q4(a) | Very likely |
+| CAP theorem | 0 | 2 | MCA 2024 Q4(b); PCC-DS-603 2025 Q4(b) | Likely (Part A or a 5-mark half) |
+| Data ingestion | 1 | 1 | May 2024 Q7(b); PCC-DS-603 2025 Q3(b) | Likely |
+| Regression, linear vs logistic | 1 | – | May 2025 Q3(b) | Likely |
+| Approaches and tools to acquire data | 1 | – | May 2024 Q4(b) | Likely |
+| SLA; commodity hardware; open source vs licensed | 1 each | – | May 2024 A(j); May 2025 A(h), A(i) | Likely (Part A) |
+| Pressure and temperature measurement with a DAS | 0 | – | Named in syllabus Unit III and in course outcome CO4, "Design data Acquisition System" | Likely |
 
-> **Evidence strength:** The evidence is MEDIUM-STRONG based on two real university B.Tech examination papers with identical curriculum topics and high question repetition rate, corroborated by the department faculty question bank.
+Asked in these papers but outside the BCD-301-V syllabus, so not predicted: charts for time-series data (May 2025 Q2(b)), multilabel vs multiclass (May 2024 A(a)), and from the related papers HBase, Hive, Pig, Avro, Hadoop serialization and compression, and HDFS command-line commands.
 
-> **Quick recall** High-frequency topics repeating across both years form the core 15-mark predicted set; out-of-syllabus visualization questions are omitted.
+> **Evidence strength: MEDIUM, the weakest of your four subjects.** No paper with your own code exists, so the wording of your paper is unknown. What is solid: thirteen topics came in both B.Tech DAAV papers, and the four related papers agree with them on NoSQL, MapReduce, Hadoop and big data basics. Unit III rests on the two B.Tech papers alone.
+
+> **Quick recall** DAS components, signal conditioning, NoSQL, MapReduce, Hadoop/HDFS/YARN and big data basics are the safest; each unit gets about 1.5 Part B questions, so do not skip Unit III.
 
 ### Predicted paper
 
 Predicted question paper layout for End-Semester Examination: Data Acquisition, Analysis & Visualization (BCD-301-V).
+
+> **Why this shape:** the official scheme asks for about 1.5 Part B questions from each unit. This paper gives Unit I (NoSQL, YARN) 20 marks, Unit II (five P's, ingestion) 20, Unit III (DAS, signal conditioning) 20 and Unit IV (MapReduce, Apriori, K-means, classification) 35. Unit IV gets more because both B.Tech papers put their numericals there.
 
 > **Paper structure:** Total time: 3 hours. Maximum marks: 75. Part A is compulsory (10 parts × 1.5 marks = 15 marks, covering all four units). Part B contains 6 comprehensive questions of 15 marks each (Q2 to Q7); students must attempt any 4 questions (4 × 15 marks = 60 marks).
 
@@ -115,7 +127,7 @@ Revise from this first: each line is the skeleton of that answer — the recall 
 
 ### Q1. Explain the components of a data acquisition system with a suitable diagram; role of the multiplexer; benefits of a DAS; how a DAS differs from a data logger.
 
-Unit 3 · 15 marks · Very likely · Repeated in May 2024 and May 2025 papers; core syllabus line of Unit III.
+Unit 3 · 15 marks · Very likely · A 10-mark Part B question in both B.Tech DAAV papers (May 2025 Q5(b), with DAS vs data logger; May 2024 Q4(a)), and the multiplexer is Part A in both. Unit III must get about 1.5 Part B questions, and this is its biggest topic.
 
 > **Definition:** A **data acquisition system (DAS)** is the integrated set of hardware and software that measures real-world physical phenomena with sensors, converts the resulting electrical signals into digital numeric codes, and performs conversion, storage, transmission, processing and presentation of the data.
 
@@ -171,7 +183,7 @@ Draw it: six boxes in a row with arrows, the last box shaded; write one short la
 
 ### Q2. Signal conditioning: differential amplifier and instrumentation amplifier (gain, CMRR), filtering, isolation.
 
-Unit 3 · 15 marks · Very likely · Asked in May 2024 and May 2025 (Q7(c)); central operational topic of Unit III.
+Unit 3 · 15 marks · Very likely · A short note in both B.Tech DAAV papers (May 2025 Q7(c), May 2024 Q7(a)). Differential and instrumentation amplifiers are named in the Unit III syllabus.
 
 > **Definition: Signal conditioning** is the electronic circuitry placed between the primary transducer and the ADC to amplify weak signals, filter electrical noise, linearise sensor curves, provide electrical isolation, and supply excitation, transforming raw sensor outputs into a standardized voltage range suitable for digitizing.
 
@@ -237,7 +249,7 @@ Draw it: two input triangles with Rg joining their minus inputs, a third triangl
 
 ### Q3. Differentiate NoSQL and traditional (SQL) databases; types of NoSQL storage with examples; features of NoSQL; design a NoSQL (document) database for a university student and compare it with the SQL design; sharding and its methods.
 
-Unit 1 · 15 marks · Very likely · Repeated in May 2024 and May 2025 papers; core syllabus line of Unit I.
+Unit 1 · 15 marks · Very likely · NoSQL vs SQL was 10 marks in both B.Tech DAAV papers (May 2025 Q2(a), May 2024 Q2(a)), and designing a NoSQL database for a university student was May 2024 Q6(b). All four related big-data papers ask NoSQL too; the MCA Dec 2025 paper asked for a NoSQL design for an online shop (Q4(b)). Sharding: May 2025 Q4(b), May 2024 A(b).
 
 > **Definition: NoSQL ("Not only SQL")** databases are distributed, non-relational, schema-flexible data management systems engineered to provide horizontal scale-out storage, high availability, and rapid read/write performance across large volumes of structured, semi-structured and unstructured big data.
 
@@ -326,7 +338,7 @@ Draw it: root box, four type boxes, one example box under each.
 
 ### Q4. YARN architecture; HDFS components; Hadoop architecture.
 
-Unit 1 · 15 marks · Very likely · Repeated across past papers; foundational architecture of Apache Hadoop and big data processing.
+Unit 1 · 15 marks · Very likely · YARN was a short note in both B.Tech DAAV papers (May 2025 Q7(a), May 2024 Q7(c)) and HDFS components in May 2025 Q7(b). Hadoop architecture or HDFS is a 10-mark question in all four related big-data papers, and YARN is asked in both MCA papers.
 
 > **Definition: Apache Hadoop** is an open-source distributed computing framework that provides scalable and fault-tolerant distributed storage (**HDFS**) and distributed processing (**MapReduce**, Spark) across large clusters of commodity hardware, orchestrated by a centralized resource negotiator (**YARN**).
 
@@ -401,7 +413,7 @@ Draw it: ResourceManager box on top with Client on its left; two big NodeManager
 
 ### Q5. Five P's of data science; components of data science; major steps of the data science process.
 
-Unit 2 · 15 marks · Very likely · Repeated in May 2024 and May 2025 papers; core framework of Unit II.
+Unit 2 · 15 marks · Very likely · The five P's were 10 marks in May 2024 (Q3(a), with the steps of the data science process in Q3(b)) and Part A in May 2025 (A(j)). They are named in the Unit II syllabus.
 
 > **Definition: Data science** is the process of using big data from diverse sources alongside statistics, mathematics, computer programming and domain knowledge to extract actionable insights that guide decisions and create measurable business or scientific value.
 
@@ -474,7 +486,7 @@ Draw it: 5 boxes in a row with arrows, a return arrow under them from Act back t
 
 ### Q6. MapReduce: map, shuffle and sort, reduce phases with an example; how failures are handled (task, node and master failures; classic MapReduce vs YARN).
 
-Unit 4 · 15 marks · Very likely · MapReduce failures asked in May 2024; MapReduce phases asked in May 2025; fundamental big data processing engine.
+Unit 4 · 15 marks · Very likely · MapReduce failures were 10 marks in May 2024 (Q5(a)) and the three phases 8 marks in May 2025 (Q6(a)). All four related big-data papers ask MapReduce anatomy or failures, and the anatomy of a MapReduce job run is named in the Unit IV syllabus.
 
 > **Definition: MapReduce** is a software framework and programming model for distributed batch processing of massive datasets across clusters, in which a **Map** function converts input records into intermediate key-value pairs, an internal **Shuffle and Sort** phase groups and sorts values by key, and a **Reduce** function aggregates all values associated with each unique key.
 
@@ -534,7 +546,7 @@ Draw it: three boxes in a row, each with a bold title and one line of effect; sh
 
 ### Q7. Dataset D: T100 {A,C,D}, T200 {B,C,E}, T300 {A,B,C,E}, T400 {B,E}; minimum support 50%, minimum confidence 50%; apply Apriori, find frequent itemsets and generate association rules (solve fully).
 
-Unit 4 · 15 marks · Very likely · Past paper May 2025 Q4(a); exact university question on association rule mining.
+Unit 4 · 15 marks · Very likely · This exact dataset was asked for 10 marks in May 2025 (Q4(a)). Association analysis is named in the Unit IV syllabus.
 
 > **Definition: Association rule mining** is an unsupervised data analysis technique that discovers interesting co-occurrence patterns in transaction databases, expressed as implication rules $X \Rightarrow Y$ where $X$ (antecedent) and $Y$ (consequent) are disjoint itemsets ($X \cap Y = \emptyset$).
 
@@ -559,7 +571,7 @@ Draw it: oval Start, then boxes for count, candidates, drop-and-count, a diamond
 
 **Step 2 — Generating frequent 2-itemsets ($L_2$)**:
 
-  - Join $L_1 \Join L_1$ creates candidate 2-itemsets: $\{A,B\}, \{A,C\}, \{A,E\}, \{B,C\}, \{B,E\}, \{C,E\}$.
+  - Join $L_1 \Join L_1$ creates candidate 2-itemsets: {A,B}, {A,C}, {A,E}, {B,C}, {B,E}, {C,E}.
   - Scan database for counts: $\{A,B\}: 1$ (pruned, $< 2$), $\{A,C\}: 2$, $\{A,E\}: 1$ (pruned, $< 2$), $\{B,C\}: 2$, $\{B,E\}: 3$, $\{C,E\}: 2$.
   - Frequent 2-itemsets $L_2 = \{ \{A,C\}, \{B,C\}, \{B,E\}, \{C,E\} \}$.
 
@@ -576,7 +588,7 @@ Apply Apriori pruning rule (drop candidates having any infrequent 2-itemset subs
   - Scan database for $\{B,C,E\}$: present in T200 and T300 $\implies$ count $= 2 \ge 2$.
   - Frequent 3-itemset $L_3 = \{ \{B,C,E\} \}$.
 - **Step 4 — Termination**: cannot form any 4-itemset candidate from a single 3-itemset; candidate generation terminates.
-- **Final frequent itemsets**: $\{A\}, \{B\}, \{C\}, \{E\}, \{A,C\}, \{B,C\}, \{B,E\}, \{C,E\}, \{B,C,E\}$.
+- **Final frequent itemsets**: {A}, {B}, {C}, {E}, {A,C}, {B,C}, {B,E}, {C,E}, {B,C,E}.
 - **Rule generation**: association rules are generated from all frequent multi-itemsets by evaluating $\text{Confidence} = \frac{\sigma(\text{Whole})}{\sigma(\text{Antecedent})}$.
 
 | Candidate Rule | Support Count | Support % | Confidence Calculation | Confidence % | Strong Rule (at $\ge 50\%$)? |
@@ -622,7 +634,7 @@ Apply Apriori pruning rule (drop candidates having any infrequent 2-itemset subs
 
 ### Q8. K-means for R1 (1,1), R2 (1.5,2), R3 (3,4), R4 (5,7), R5 (3.5,5), R6 (4.5,5), R7 (3.5,4.5), initial centres (1,1) and (5,7), two iterations (solve fully); how clustering differs from classification with an example.
 
-Unit 4 · 15 marks · Very likely · Past paper May 2025 Q6(b); exact university numerical and core unsupervised learning question.
+Unit 4 · 15 marks · Very likely · This exact numerical was asked in May 2025 (Q6(b), 7 marks); clustering vs classification was 10 marks in May 2024 (Q6(a)).
 
 > **Definition: K-means clustering** is an iterative, partitioning-based unsupervised learning algorithm that divides $N$ unlabelled data points into $K$ distinct clusters, assigning each point to the cluster with the nearest centroid to minimize the total within-cluster sum of squares (WCSS).
 
@@ -640,7 +652,7 @@ Draw it: two axes, seven dots at the coordinates in the table, two dots filled f
   2. Assign each record to the nearest centroid using Euclidean distance: $d(x, \mu) = \sqrt{(x_1 - \mu_1)^2 + (x_2 - \mu_2)^2}$.
   3. Recompute each cluster centroid as the arithmetic mean of its assigned records: $\mu_j = \frac{1}{|C_j|}\sum_{x \in C_j} x$.
   4. Repeat steps 2 and 3 until cluster assignments do not change.
-- **Problem parameters**: 7 2D data records: $R_1(1,1), R_2(1.5,2), R_3(3,4), R_4(5,7), R_5(3.5,5), R_6(4.5,5), R_7(3.5,4.5)$; $K = 2$; initial centers $C_1 = (1, 1)$ and $C_2 = (5, 7)$.
+- **Problem parameters**: 7 2D data records: R1(1,1), R2(1.5,2), R3(3,4), R4(5,7), R5(3.5,5), R6(4.5,5), R7(3.5,4.5); $K = 2$; initial centers $C_1 = (1, 1)$ and $C_2 = (5, 7)$.
 
 **Iteration 1 distance calculations**:
 
@@ -721,7 +733,7 @@ Draw it: two axes, seven dots at the coordinates in the table, two dots filled f
 
 ### Q9. What is classification? Explain how naive Bayes solves a classification problem and outline the major steps of decision tree classification. How is classifier performance measured (accuracy, precision, recall, F1 score) and what is the specific use of each metric?
 
-Unit 4 · 15 marks · Very likely · Asked in May 2024 (performance metrics) and May 2025 (naive Bayes + decision trees); central 15-mark predicted question of Unit IV.
+Unit 4 · 15 marks · Very likely · Classifier performance metrics in May 2024 (Q5(b)); naive Bayes (Q3(a)) and the steps of decision tree classification (Q5(a)) in May 2025.
 
 > **Definition: Classification** is a supervised learning task in which an algorithm learns a mapping function from a training set of labelled feature records to assign each unseen record to one of a fixed set of discrete categorical **classes** (target labels).
 
@@ -808,7 +820,7 @@ Draw it: root box at top, a Yes branch to the left and a No branch to the right.
 
 ### Q10. What is regression? Types; linear vs logistic regression; least-squares example.
 
-Unit 4 · 15 marks · Likely · Asked in May 2025 (Q3(b), 10 marks); core predictive modelling topic in Unit IV.
+Unit 4 · 15 marks · Likely · Asked once, for 10 marks (May 2025 Q3(b)). Regression is named in the Unit IV syllabus.
 
 > **Definition: Regression** is a supervised learning task in which a mathematical model estimates the functional relationship between one or more independent predictor variables and a continuous numeric target variable.
 
@@ -893,7 +905,7 @@ Draw it: two axes with arrows, five dots, one straight line that passes near all
 
 ### Q11. Big data management: data ingestion (short note), storage, quality, operations (Agile Manifesto, DataOps, SLA), scalability (scale-up vs scale-out) and security.
 
-Unit 2 · 15 marks · Likely · Repeated across May 2024 and May 2025 papers (short notes on SLA, DataOps, Agile, scale-up vs scale-out in Part A; Q7 in Part B); central management synthesis question of Unit II.
+Unit 2 · 15 marks · Likely · Comes in pieces rather than as one question: Agile Manifesto in Part A of both papers (May 2025 A(c), May 2024 A(d)), scale-up vs scale-out in both (May 2025 A(e), May 2024 A(h)), SLA (May 2024 A(j)) and data ingestion as a short note (May 2024 Q7(b)). Unit II needs about 1.5 Part B questions and has only this and the five P's to give.
 
 > **Definition: Big data management** is the integrated set of architectures, tools, practices and governance policies required to ingest, store, validate, operate upon, scale and protect large-scale enterprise data assets across their entire lifecycle so that reliable analytical value can be extracted.
 
@@ -987,7 +999,7 @@ Draw it: left, small box → big box; right, small box → 2×2 grid of small bo
 
 ### Q12. Big data: characteristics, types (structured, semi-structured, unstructured), sources, two applications; commodity hardware; open source vs licensed software; parallel vs distributed processing.
 
-Unit 1 · 15 marks · Likely · Foundational question of Unit I; combines high-frequency Part A and Part B topics from May 2024 and departmental question banks.
+Unit 1 · 15 marks · Very likely · Big data applications were 5 marks in May 2024 (Q2(b)) and structured vs unstructured data Part A in May 2025 (A(g)). All four related big-data papers ask characteristics, the Vs or applications, two of them in Part B (MCA Dec 2025 Q2, PCC-DS-603 May 2025 Q2(b)). It is the first line of the Unit I syllabus.
 
 > **Definition: Big data** refers to high-volume, high-velocity and highly varied information assets that demand cost-effective, innovative forms of distributed processing, advanced analytics and scalable storage architectures to enable enhanced decision-making, insight discovery and process automation.
 
@@ -1076,7 +1088,7 @@ Draw it: six stacked rectangles bottom-up (sources, ingestion, storage | NoSQL, 
 
 ### Q13. Data sampling rate; ADC types (flash, successive approximation, dual slope) with resolution example; sample and hold.
 
-Unit 3 · 15 marks · Likely · Repeated across May 2024 and May 2025 papers (sampling rate, ADC in Part A; conversion theory in Part B); foundational converter topic of Unit III.
+Unit 3 · 15 marks · Likely · Data sampling rate is Part A in both B.Tech DAAV papers (May 2025 A(a), May 2024 A(e)). ADCs and sample and hold are named in the Unit III syllabus but have not yet been asked as a long question.
 
 > **Definition: Data sampling rate** ($f_s$) is the frequency at which an analog signal is measured and converted into discrete digital numerical samples per second, measured in samples per second (S/s) or Hertz (Hz).
 
@@ -1186,7 +1198,7 @@ Draw it: Vin into a buffer triangle, then a switch box, a node with a capacitor 
 
 ### Q14. Approaches to acquire data (real-time vs offline acquisition; transducers and instrumentation systems; tools and techniques).
 
-Unit 3 · 15 marks · Likely · Repeated across May 2024 and May 2025 papers (Q4(b) and Part A); fundamental architecture and sensor acquisition topic of Unit III.
+Unit 3 · 15 marks · Likely · Asked once, for 5 marks (May 2024 Q4(b): approaches and tools to acquire data). Transducers and instrumentation systems open the Unit III syllabus.
 
 > **Definition: Data acquisition approaches** are the methodologies, hardware architectures, and instrumentation workflows employed to measure physical phenomena through transducers, condition the resulting analog signals, and digitize them for either deterministic real-time processing or offline analytical storage.
 
@@ -1275,7 +1287,7 @@ Draw it: five boxes in a row joined by arrows, each with its name and a small la
 
 ### Q15. Design a temperature and a pressure measurement system using a DAS; data logger.
 
-Unit 3 · 15 marks · Syllabus gap · Comprehensive engineering design synthesis covering full sensor-to-computer acquisition chains and stand-alone data logger instruments.
+Unit 3 · 15 marks · Likely · Not asked in any paper yet, but the Unit III syllabus names designing a pressure and temperature measurement system using a DAS, and course outcome CO4 is “Design data Acquisition System”. Unit III must carry about 1.5 Part B questions.
 
 > **Definition:** A **DAS measurement system design** is the complete end-to-end engineering specification of sensors, bridge circuits, signal conditioning amplifiers, anti-aliasing filters, sample-and-hold stages, analog-to-digital converters, and digital processing algorithms required to measure, calibrate, display, and record a specific physical measurand.
 
@@ -1369,7 +1381,7 @@ Draw it: five boxes in a row with arrows (sensors to memory); below it four card
 
 ### Q16. Data analysis techniques overview; association analysis concepts (support, confidence, lift); graph analysis (PageRank example).
 
-Unit 4 · 15 marks · Syllabus gap · Comprehensive advanced data analytics synthesis covering association rule mining and graph link-analysis algorithms in Unit IV.
+Unit 4 · 15 marks · Syllabus gap · Graph analysis is named in the Unit IV syllabus but has not been asked in any paper. Support, confidence and lift come up inside the Apriori question (Q7).
 
 > **Definition: Data analysis** is the structured process of inspecting, cleaning, transforming and modeling data using statistical, algorithmic, and machine learning techniques to uncover latent patterns, discover association rules, and provide actionable decision intelligence.
 

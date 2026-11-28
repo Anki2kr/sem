@@ -447,7 +447,7 @@
 <a class="top" href="#top">&uarr; top</a></section>
 
 <section class="topic" id="iq13"><h3>Q13. Basic linear prediction and the normal equations; long-term and short-term prediction; what moving average prediction does.</h3>
-<p class="hook">Unit II &middot; 15 marks &middot; Likely &middot; Dec 2025 Gold paper Part A and core syllabus on linear predictive formulation, Yule-Walker equations, and multi-stage prediction architectures.</p>
+<p class="hook">Unit II &middot; 15 marks &middot; Likely &middot; The paper with your own code asked "what does moving average prediction do" in Part A (Dec 2025 311505 A(f)). The derivation of the linear predictor is also asked in related signal-processing papers: "derive the equation for the forward linear prediction filter" (M.Tech Advanced DSP, May 2024 Q4(a), 15 marks), "explain forward linear prediction" (May 2025 Q5(b), 7.5 marks) and "what is the ARMA model" (May 2025 Part A (g)). The normal equations below are that derivation.</p>
 <div class="def"><b>Definition:</b> <mark>Linear prediction (LP)</mark> estimates the current speech sample $x[n]$ as a linear combination of $p$ past samples: $\hat{x}[n] = \sum_{k=1}^{p} a_k\,x[n-k]$. Minimizing the mean squared prediction error yields the <mark>normal equations (Yule-Walker equations)</mark>. A complete speech coding system combines <mark>short-term prediction</mark> (modeling vocal tract formants) and <mark>long-term prediction</mark> (modeling pitch periodicity). <mark>Moving average (MA) prediction</mark> models the sample as a weighted sum of past prediction error excitation samples $e[n-k]$ using an all-zero FIR filter without feedback.</div>
 
 <figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 580 180" width="580">
@@ -594,7 +594,7 @@ $$\begin{bmatrix} 5.0 &amp; 3.0 \\ 3.0 &amp; 5.0 \end{bmatrix} \begin{bmatrix} a
 <a class="top" href="#top">&uarr; top</a></section>
 
 <section class="topic" id="iq14"><h3>Q14. Adaptive and differential quantizers; vector quantization, LBG codebook design and codebook types.</h3>
-<p class="hook">Unit II &middot; 15 marks &middot; Syllabus gap &middot; Core syllabus topic on dynamic range adaptation, differential PCM, and vector codebook clustering algorithms.</p>
+<p class="hook">Unit II &middot; 15 marks &middot; Likely &middot; Not asked in the one Speech paper, but adaptive, differential and vector quantizers are all named in the Unit II syllabus, and Unit II needs about 1.5 Part B questions. Related communication papers ask the same ideas: DPCM at transmitter and receiver (B.Tech Analog and Digital Communication, May 2025 Q3(b), 10 marks), PCM vs DPCM vs DM (May 2023 Q4, 15 marks; Principles of Communication, May 2024 Q4), delta modulation and adaptive DM (Principles of Communication, May 2025 Q6(a), 8 marks), granular noise (May 2024 Part A (a)) and "why adaptive delta modulation" (Analog Communication, Dec 2025 Part A (j)).</p>
 <div class="def"><b>Definition:</b> <mark>Adaptive quantization</mark> adjusts the quantizer step size $\Delta[n]$ dynamically to match the local variance of the speech signal. <mark>Differential PCM (DPCM)</mark> quantizes the prediction difference $e[n] = x[n] - \hat{x}[n]$ rather than raw speech samples, reducing signal dynamic range. <mark>Vector Quantization (VQ)</mark> maps a $k$-dimensional block of samples $\mathbf{x} = [x_1, \dots, x_k]^T$ simultaneously to the closest codevector $\mathbf{y}_i$ in a codebook $C = \{\mathbf{y}_1, \dots, \mathbf{y}_N\}$, transmitting only index $i$. The <mark>LBG algorithm</mark> (Linde-Buzo-Gray / Generalized Lloyd Algorithm) is an iterative clustering procedure that designs an optimal codebook from training vectors.</div>
 
 <figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 680 160" width="680">
@@ -655,6 +655,17 @@ $$\begin{bmatrix} 5.0 &amp; 3.0 \\ 3.0 &amp; 5.0 \end{bmatrix} \begin{bmatrix} a
 <li><mark>Backward Adaptive Quantization (AQB)</mark>: Adjusts step size $\Delta[n] = \Delta[n-1] \cdot M(|I[n-1]|)$ recursively based on previous quantized output levels using multiplier tables. Requires zero side information, but channel bit errors cause step-size mistracking.</li>
 <li><mark>Differential PCM (DPCM) Concept</mark>: Highly correlated consecutive samples ($R(1)/R(0) \approx 0.85$) share significant mutual information. By predicting sample $\hat{x}[n] = \sum a_k \tilde{x}[n-k]$ and quantizing the prediction error $e[n] = x[n] - \hat{x}[n]$, the variance of the signal presented to the quantizer is reduced by 6&ndash;12 dB (saving 1&ndash;2 bits per sample).</li>
 <li><mark>Predictor in the Feedback Loop</mark>: The encoder predictor MUST be fed with reconstructed speech $\tilde{x}[n] = \hat{x}[n] + \hat{e}[n]$ (where $\hat{e}[n]$ is the quantized error), not raw unquantized speech $x[n]$. This ensures encoder and decoder predictors maintain identical internal states, preventing quantization error accumulation.</li>
+<li><mark>Delta Modulation (DM)</mark>: the simplest differential quantizer, a 1-bit DPCM.
+  <ul>
+  <li><b>How it works:</b> the predictor is just the previous reconstructed sample, and the quantizer has two levels, $+\Delta$ and $-\Delta$. Each sample sends one bit: 1 if the input is above the staircase (step up), 0 if below (step down).</li>
+  <li><b>Bit rate:</b> one bit per sample, so bit rate = $f_s$. DM must sample far above the Nyquist rate (heavy oversampling) for the staircase to keep up.</li>
+  <li><b>Slope overload noise:</b> when the input rises or falls faster than the staircase can climb, the staircase lags behind. It is avoided when $\Delta f_s \ge \max|dx/dt|$; for $x(t) = A\sin(2\pi f_m t)$ that means $\Delta f_s \ge 2\pi f_m A$.</li>
+  <li><b>Granular noise:</b> when the input is nearly flat, the staircase keeps hunting $+\Delta, -\Delta$ around it. A larger $\Delta$ makes this worse.</li>
+  <li><b>The conflict:</b> a large $\Delta$ cures slope overload but raises granular noise; a small $\Delta$ does the opposite. One fixed step cannot fix both.</li>
+  <li><b>Adaptive Delta Modulation (ADM):</b> changes $\Delta$ as it goes. When consecutive bits are the same (input is climbing steeply) the step grows, for example $\Delta_n = 1.5\,\Delta_{n-1}$; when bits alternate (input is flat) the step shrinks, $\Delta_n = \Delta_{n-1}/1.5$. This reduces both kinds of noise.</li>
+  <li><b>DM vs PCM:</b> DM is far simpler (one comparator, one bit per sample, no word framing) but needs a much higher sampling rate for the same quality.</li>
+  </ul>
+</li>
 <li><mark>Adaptive Differential PCM (ADPCM)</mark>: Blends backward adaptive step sizing with a backward adaptive linear predictor (e.g. ITU-T G.726 @ 32 kbps with 2 poles and 6 zeros), delivering toll quality at 32 kbps without transmitting side bits.</li>
 <li><mark>Shannon's Vector Quantization Foundation</mark>: Shannon's Rate-Distortion Theorem proves that coding vectors of samples always achieves lower average distortion than scalar quantization at the same bit rate, because VQ exploits: (1) Linear/nonlinear correlation among components; (2) Multi-dimensional sphere-packing efficiency; (3) Non-spherical vector probability density functions.</li>
 <li><mark>VQ Distortion Measures</mark>: Distance between input vector $\mathbf{x}$ and codevector $\mathbf{y}_i$ is evaluated via:
@@ -686,6 +697,7 @@ $$\begin{bmatrix} 5.0 &amp; 3.0 \\ 3.0 &amp; 5.0 \end{bmatrix} \begin{bmatrix} a
 <tr><td><b>Forward Adaptive (AQF)</b></td><td>Step size $\Delta$ computed from frame variance $\sigma^2$</td><td>Yes ($\Delta$ transmitted)</td><td>Frame delay (20&ndash;30 ms)</td><td>Low (variance sum)</td><td>Sub-band coders</td></tr>
 <tr><td><b>Backward Adaptive (AQB)</b></td><td>Step size $\Delta[n]$ updated from past output levels</td><td>None (zero side bits)</td><td>Zero (sample-by-sample)</td><td>Very low (table lookup)</td><td>ITU-T G.726 ADPCM</td></tr>
 <tr><td><b>Differential PCM (DPCM)</b></td><td>Quantizes error $e[n] = x[n] - \hat{x}[n]$ with feedback loop</td><td>Depends on adaptation</td><td>Zero to subframe</td><td>Moderate (linear predictor)</td><td>ADPCM cordless phones</td></tr>
+<tr><td><b>Delta Modulation (DM)</b></td><td>1-bit DPCM: step $+\Delta$ or $-\Delta$ after the previous sample</td><td>None</td><td>Zero (sample-by-sample)</td><td>Very low (one comparator)</td><td>Simple low-cost voice links</td></tr>
 <tr><td><b>Vector Quantization (VQ)</b></td><td>Maps $k$-dimensional vector to nearest codevector</td><td>Only codebook index $i$</td><td>Block buffering ($k$ samples)</td><td>High (codebook search)</td><td>CELP fixed/LPC codebooks</td></tr>
 </table></div>
 
@@ -715,6 +727,14 @@ $$\begin{bmatrix} 5.0 &amp; 3.0 \\ 3.0 &amp; 5.0 \end{bmatrix} \begin{bmatrix} a
 <div class="step">Logarithmic $\mu$-law compression ($\mu = 255$) on normalized sample $x = 0.5$:</div>
 <div class="step">$C(0.5) = \dfrac{\ln(1 + 255 \times 0.5)}{\ln(1 + 255)} = \dfrac{\ln(128.5)}{\ln(256)} = \dfrac{4.8559}{5.5452} = 0.8757$.</div>
 <span class="ans">Updated LBG centroids: $C_1^* = (1.5, 3.0)$ and $C_2^* = (8.0, 9.0)$; 3-bit uniform quantizer SQNR is 19.82 dB; $\mu$-law compressed value for $x=0.5$ is 0.8757.</span>
+</div>
+
+<div class="ex"><b>Worked Example: DM slope overload</b>
+<div class="step">A tone $x(t) = 1\sin(2\pi \times 1000\,t)$ V is delta-modulated at $f_s = 64$ kHz. Find the smallest step size that avoids slope overload.</div>
+<div class="step">Steepest slope of the input: $\max|dx/dt| = 2\pi f_m A = 2\pi \times 1000 \times 1 = 6283$ V/s.</div>
+<div class="step">The staircase can climb $\Delta f_s$ per second, so we need $\Delta \times 64000 \ge 6283$.</div>
+<div class="step">$\Delta_{min} = \dfrac{6283}{64000} = 0.0982$ V.</div>
+<span class="ans">Step size Δ ≥ 0.0982 V (about 98 mV). A bigger step avoids slope overload but adds granular noise.</span>
 </div>
 
 <div class="mn"><b>Mnemonic</b> LBG iterative design <b>PIC</b>: <b>P</b>artition (Voronoi nearest-neighbor), <b>I</b>terate (Centroid update), <b>C</b>heck convergence ($\epsilon$). DPCM principle: "Difference in, Reconstructed out".</div>
@@ -846,7 +866,7 @@ $$\begin{bmatrix} 5.0 &amp; 3.0 \\ 3.0 &amp; 5.0 \end{bmatrix} \begin{bmatrix} a
 <a class="top" href="#top">&uarr; top</a></section>
 
 <section class="topic" id="iq16"><h3>Q16. Adaptive codebook and its search; algebraic CELP; ITU-T G.726, G.728 and G.729 comparison; all-pole/all-zero filters and PSD.</h3>
-<p class="hook">Unit IV / Unit I &middot; 15 marks &middot; Syllabus gap &middot; Comprehensive syllabus synthesis bridging adaptive and algebraic codebooks, international speech coding standards, digital filtering theory, and power spectral density estimation.</p>
+<p class="hook">Unit IV / Unit I &middot; 15 marks &middot; Syllabus gap &middot; The codebook and standards half has not been asked anywhere; it is named in the Unit IV syllabus. The PSD half has related evidence: power spectral density and the periodogram (M.Tech Advanced DSP, May 2024 Q5(a, b)), parametric vs non-parametric spectrum estimation (May 2024 Part A (j); May 2025 Q6(b)). Power spectral density and the periodogram are named in the Unit I syllabus, so a short PSD question is possible.</p>
 <div class="def"><b>Definition:</b> The <mark>adaptive codebook (ACB)</mark> in CELP stores past excitation history $u[n]$, modeling pitch periodicity at lag $T$ via $v_T[n] = u[n-T]$. <mark>Algebraic CELP (ACELP)</mark> structures the fixed codebook as a sparse algebraic combination of signed unit pulses ($\pm 1$) placed on interleaved tracks, eliminating codebook storage. <mark>All-pole (IIR) filters</mark> $H(z) = G/A(z)$ model vocal tract formants via feedback, whereas <mark>all-zero (FIR) filters</mark> $H(z) = B(z)$ model feedforward anti-resonances. <mark>Power Spectral Density (PSD)</mark> represents signal power distribution across frequency, related to autocorrelation via the Wiener-Khinchin theorem.</div>
 
 <figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 720 200" width="720">

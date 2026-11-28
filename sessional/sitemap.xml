@@ -1,26 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://anki1kr.me/sem/</loc></url>
-  <url><loc>https://anki1kr.me/sem/llms.txt</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/pyq.md</loc></url>
-
-  <!-- Unit 3+4 only files (AI-focused) -->
-  <url><loc>https://anki1kr.me/sem/md/daav-u3u4.md</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/java-u3u4.md</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/ml-u3u4.md</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/speech-u3u4.md</loc></url>
-
-  <!-- Full notes -->
-  <url><loc>https://anki1kr.me/sem/md/daav-full-notes.md</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/daav-full-revision.md</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/daav-predicted.md</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/ml-full-notes.md</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/ml-full-revision.md</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/ml-predicted.md</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/java-full-notes.md</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/java-full-revision.md</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/java-predicted.md</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/speech-full-notes.md</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/speech-full-revision.md</loc></url>
-  <url><loc>https://anki1kr.me/sem/md/speech-predicted.md</loc></url>
+  <url><loc>https://anki2kr.github.io/sem/</loc><lastmod>2026-11-28</lastmod><priority>1.0</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/llms.txt</loc><lastmod>2026-11-28</lastmod><priority>1.0</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/md/pyq.md</loc><lastmod>2026-11-28</lastmod><priority>1.0</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/java-predicted.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/java-predicted.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/java-full-revision.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/java-full-revision.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/java-full-notes.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/java-full-notes.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/java-u3u4.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/daav-predicted.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/daav-predicted.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/daav-full-revision.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/daav-full-revision.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/daav-full-notes.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/daav-full-notes.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/daav-u3u4.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/speech-predicted.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/speech-predicted.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/speech-full-revision.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/speech-full-revision.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/speech-full-notes.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/speech-full-notes.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/speech-u3u4.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/ml-predicted.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/ml-predicted.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/ml-full-revision.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/ml-full-revision.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/ml-full-notes.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/ml-full-notes.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/md/ml-u3u4.md</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://anki2kr.github.io/sem/java-important.html</loc><priority>0.3</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/java-revision.html</loc><priority>0.3</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/java-sessional-u1-u2.html</loc><priority>0.3</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/daav-important.html</loc><priority>0.3</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/daav-revision.html</loc><priority>0.3</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/daav-sessional-u1-u2.html</loc><priority>0.3</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/speech-important.html</loc><priority>0.3</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/speech-revision.html</loc><priority>0.3</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/speech-sessional-u1-u2.html</loc><priority>0.3</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/ml-important.html</loc><priority>0.3</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/ml-revision.html</loc><priority>0.3</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/ml-sessional-u1-u2.html</loc><priority>0.3</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/se-important.html</loc><priority>0.3</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/se-revision.html</loc><priority>0.3</priority></url>
+  <url><loc>https://anki2kr.github.io/sem/se-sessional-u1-u2.html</loc><priority>0.3</priority></url>
 </urlset>

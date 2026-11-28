@@ -14,13 +14,13 @@
 <tr><td>Support Vector Machines (SVM) &amp; Kernels</td><td>Unit II</td><td>4</td><td>Very likely</td><td>Hyperplane, margin derivation $2/\lVert w \rVert$, soft margin, slack variables $\xi_i$, kernel trick.</td></tr>
 <tr><td>Decision Trees (ID3, Entropy &amp; IG)</td><td>Unit II</td><td>4</td><td>Very likely</td><td>Tree construction steps, entropy, information gain numerical, continuous attributes, pruning.</td></tr>
 <tr><td>Naive Bayes &amp; Bayes' Theorem</td><td>Unit II</td><td>4</td><td>Very likely</td><td>Probabilistic classification, conditional independence, email spam / medical numericals, Laplace smoothing.</td></tr>
-<tr><td>Principal Component Analysis (PCA)</td><td>Unit III</td><td>3</td><td>Very likely</td><td>Asked in both Dec 2025 gold papers (15 marks each); covariance matrix, eigenvalues, 2D to 1D numerical.</td></tr>
+<tr><td>Principal Component Analysis (PCA)</td><td>Unit III</td><td>4</td><td>Very likely</td><td>Asked in both Dec 2025 gold papers (15 marks each), and in the Dec 2024 B.Tech paper as “an unsupervised method for dimensionality reduction”; covariance matrix, eigenvalues, 2D to 1D numerical.</td></tr>
 <tr><td>Bayesian Learning &amp; Inference</td><td>Unit IV</td><td>3</td><td>Very likely</td><td>MAP vs ML hypotheses, Bayes optimal classifier, Bayesian belief networks (DAG and CPT).</td></tr>
 <tr><td>Linear vs Logistic Regression &amp; Cost Function</td><td>Unit II</td><td>4</td><td>Very likely</td><td>Least-squares derivation, MSE cost function, gradient descent, sigmoid activation, log-loss.</td></tr>
 <tr><td>Matrix Factorization, Completion &amp; SVD</td><td>Unit III</td><td>4</td><td>Likely</td><td>Singular Value Decomposition (SVD), low-rank approximation, recommender systems.</td></tr>
 <tr><td>Model Evaluation &amp; Overfitting</td><td>Unit I / II</td><td>4</td><td>Likely</td><td>Confusion matrix (accuracy, precision, recall, F1), bias-variance trade-off, training vs test error.</td></tr>
 <tr><td>Scalability in Machine Learning</td><td>Unit IV</td><td>2</td><td>Likely</td><td>Challenges of large datasets, SGD vs mini-batch, data parallelism, model parallelism, MapReduce.</td></tr>
-<tr><td>Recent Trends in Machine Learning</td><td>Unit IV</td><td>3</td><td>Likely</td><td>Deep learning (CNN, RNN, Transformer), reinforcement learning, federated learning, transfer learning.</td></tr>
+<tr><td>Recent Trends in Machine Learning</td><td>Unit IV</td><td>4</td><td>Very likely</td><td>Deep learning (CNN, RNN, Transformer), reinforcement learning, federated learning, transfer learning.</td></tr>
 <tr><td>Data Representation &amp; Preprocessing</td><td>Unit I</td><td>2</td><td>Likely</td><td>Numerical vectors, categorical encodings, graph adjacency, feature scaling, normalisation.</td></tr>
 <tr><td>K-Means &amp; Kernel K-Means</td><td>Unit III</td><td>2</td><td>Likely</td><td>Iterative assignment and re-centering algorithm, WCSS objective, non-linear cluster separation.</td></tr>
 <tr><td>K-Nearest Neighbours (KNN)</td><td>Unit II</td><td>2</td><td>Likely</td><td>Instance-based classification, Euclidean distance, odd k, voting, tie-breaking.</td></tr>
@@ -38,6 +38,7 @@
 
 <section class="topic" id="pred-paper"><h3>Predicted paper</h3>
 <p class="hook">End-semester theory paper structure: Part A (Question 1) contains 10 compulsory short-answer questions (1.5 marks each = 15 marks) spanning the entire syllabus; Part B (Questions 2&ndash;7) contains 6 full-length questions (15 marks each), from which the student must attempt any 4 (60 marks). Total = 75 marks, 3 hours.</p>
+<div class="note"><b>Why this shape:</b> the official scheme asks for "one and half questions from each Unit" in Part B. The two papers with your own code did not follow it closely: Dec 2025 311504 gave Unit II 30 of 90 Part B marks and Unit IV 30, while 326504 gave Unit II 50 and Unit I nothing. Both made PCA a full 15-mark question. This paper follows 311504: Unit II heaviest (SVM, kernels, decision trees, naive Bayes), a full PCA question for Unit III, and Unit IV split across scalability, recent trends and Bayesian learning. Unit I mostly comes through Question 1.</div>
 <h4>Part A &mdash; Compulsory short questions (10 &times; 1.5 = 15 marks)</h4>
 <ol type="a">
 <li>State the bias-variance trade-off and explain how model complexity affects both error components.</li>
@@ -63,7 +64,7 @@
 <a class="top" href="#top">↑ top</a></section>
 
 <section class="topic" id="iq1"><h3>Q1. Principal Component Analysis (PCA) &amp; Dimensionality Reduction</h3>
-<p class="hook">Unit III · 15 marks · Very likely · Asked in both Dec 2025 BCA gold papers (15 marks each) and B.Tech papers; core numerical of Unit III.</p>
+<p class="hook">Unit III · 15 marks · Very likely · A full 15-mark question in both papers with your own code: this exact table in Dec 2025 BCA paper 311504 Q4, and the covariance matrix and eigenvectors in Dec 2025 B.Sc paper 326504 Q3. Also in both B.Tech papers (Dec 2024 Q3, unnamed; Dec 2021 Q3(a)). 4 of 4 papers.</p>
 <div class="def"><b>Definition:</b> <mark>Principal Component Analysis (PCA)</mark> is an orthogonal linear transformation that converts possibly correlated variables into a set of linearly uncorrelated variables called <mark>principal components</mark> (PCs). The first principal component (<mark>PC1</mark>) accounts for the largest possible variance in the data; each succeeding component accounts for the highest variance possible under the condition that it is orthogonal (perpendicular) to all preceding components.</div>
 <figure class="fig"><div class="canvas">
 <svg class="sv" viewBox="0 0 380 370" width="380">
@@ -167,7 +168,7 @@ $$S = \begin{bmatrix} 14 & -11 \\ -11 & 23 \end{bmatrix}$$</div>
 <a class="top" href="#top">↑ top</a></section>
 
 <section class="topic" id="iq2"><h3>Q2. Support Vector Machines (SVM), Maximum-Margin Hyperplane &amp; Soft Margin</h3>
-<p class="hook">Unit II · 15 marks · Very likely · Asked in all 4 past papers; core linear classifier and margin derivation of Unit II.</p>
+<p class="hook">Unit II · 15 marks · Very likely · In all 4 papers: soft margin for 10 marks (Dec 2025 BCA paper 311504 Q2(a)), SVM and the MMH formula for 15 (Dec 2025 B.Sc paper 326504 Q4), the soft-margin formulation for 15 (Dec 2024 B.Tech Q6), and support vectors in Part A (Dec 2021).</p>
 <div class="def"><b>Definition:</b> A <mark>Support Vector Machine (SVM)</mark> is a supervised learning classifier that finds the optimal separating <mark>hyperplane</mark> $w^T x + b = 0$ between two linearly or non-linearly separable classes that maximizes the geometric distance (<mark>margin</mark>) to the closest training observations; these boundary-defining training instances are termed <mark>support vectors</mark>.</div>
 <figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 540 440" width="540">
 <path class="dash" d="M60 360 L380 40"/><path class="acc" d="M80 400 L440 40"/><path class="dash" d="M140 400 L500 40"/>
@@ -241,7 +242,7 @@ $$M = \frac{(1 - b) - (-1 - b)}{\lVert w \rVert} = \frac{1 - b + 1 + b}{\lVert w
 <a class="top" href="#top">↑ top</a></section>
 
 <section class="topic" id="iq3"><h3>Q3. Non-Linearity, The Kernel Trick &amp; Kernel K-Means</h3>
-<p class="hook">Unit II · 15 marks · Very likely · Asked in all 4 past papers; essential mechanism for non-linear classification and kernel K-means.</p>
+<p class="hook">Unit II · 15 marks · Very likely · The kernel trick was 10 marks in Dec 2025 BCA paper 311504 (Q3(a)); kernel functions are part of Dec 2025 B.Sc paper 326504 Q4 and Dec 2024 B.Tech Q6; kernel K-means is Dec 2025 B.Sc paper 326504 Part A (f).</p>
 <div class="def"><b>Definition:</b> The <mark>kernel trick</mark> is a mathematical technique that maps non-linearly separable input data from an input space $\mathbb{R}^d$ into a higher-dimensional feature space $\mathcal{H}$ via an implicit mapping function $\phi(x)$, such that non-linear patterns become linearly separable. A <mark>kernel function</mark> $K(x, z) = \phi(x) \cdot \phi(z)$ computes the inner product directly in feature space without ever explicitly evaluating or storing the coordinates of $\phi(x)$.</div>
 <figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 620 320" width="620">
 <text class="b" x="160" y="30">1D: no single cut works</text>
@@ -319,7 +320,7 @@ $$\lVert \phi(x) - \mu_j^\phi \rVert^2 = K(x, x) - \frac{2}{|C_j|}\sum_{x_i \in 
 <a class="top" href="#top">↑ top</a></section>
 
 <section class="topic" id="iq4"><h3>Q4. Decision Tree Induction (ID3), Entropy, Information Gain &amp; Key Issues</h3>
-<p class="hook">Unit II · 15 marks · Very likely · Asked in all 4 past papers; central tree-learning algorithm and numerical in Unit II.</p>
+<p class="hook">Unit II · 15 marks · Very likely · In all 4 papers: entropy and information gain in Dec 2025 BCA paper 311504 Q3(b), the algorithm and its issues in Dec 2025 B.Sc paper 326504 Q5(b), with the GINI index in Dec 2024 B.Tech Q4(a), and Dec 2021 Q2(b).</p>
 <div class="def"><b>Definition:</b> A <mark>decision tree</mark> is a hierarchical, non-parametric supervised model where each <mark>internal node</mark> represents a test on a feature attribute, each <mark>branch</mark> represents the outcome of that test, and each <mark>leaf node</mark> holds a class label (in classification) or numerical target (in regression). Unseen instances are classified by tracing a root-to-leaf decision path.</div>
 <figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 580 320" width="580">
 <rect class="hi" x="200" y="20" width="160" height="44" rx="4"/><text class="b" x="280" y="42">Outlook</text>
@@ -406,7 +407,7 @@ $$\text{GainRatio}(S, A) = \frac{IG(S, A)}{\text{SplitInfo}(S, A)}, \qquad \text
 <a class="top" href="#top">↑ top</a></section>
 
 <section class="topic" id="iq5"><h3>Q5. Bayes' Theorem, Naive Bayes Classification &amp; Email Spam Numerical</h3>
-<p class="hook">Unit II · 15 marks · Very likely · Asked in all 4 past papers; probabilistic classification and Bayes theorem numerical.</p>
+<p class="hook">Unit II · 15 marks · Very likely · This spam numerical is Dec 2025 B.Sc paper 326504 Q5(a), and naive Bayes is a short note in Q7(c) of the same paper. Also Dec 2025 BCA paper 311504 Q5(b), Dec 2021 Q2(a) (a naive Bayes numerical) and Dec 2024 Part A (b). 4 of 4 papers.</p>
 <div class="def"><b>Definition:</b> The <mark>Naive Bayes classifier</mark> is a supervised probabilistic classification algorithm grounded in <mark>Bayes' theorem</mark> that operates under the fundamental assumption of <mark>class-conditional independence</mark>, meaning that the presence or value of any given feature attribute is completely independent of all other attributes given the target class label.</div>
 <figure class="fig"><div class="canvas"><div class="chain">
 <div class="n">Prior<small>P(C)</small></div><div class="ar">×</div><div class="n">Likelihood<small>P(X | C)</small></div><div class="ar">÷ P(X)</div><div class="n hi">Posterior<small>P(C | X)</small></div>
@@ -468,14 +469,14 @@ $$P(x_i \mid C) = \frac{\text{count}(x_i, C) + 1}{\text{count}(C) + k}$$</li>
 $$P(\text{spam} \mid \text{offer}) = \frac{P(\text{offer} \mid \text{spam}) \cdot P(\text{spam})}{P(\text{offer})} = \frac{0.48}{0.52} = \frac{12}{13} \approx 0.9231 \quad (92.31\%)$$</div>
 <div class="step"><b>Posterior probability $P(\text{not spam} \mid \text{offer})$:</b>
 $$P(\text{not spam} \mid \text{offer}) = \frac{P(\text{offer} \mid \text{not spam}) \cdot P(\text{not spam})}{P(\text{offer})} = \frac{0.04}{0.52} = \frac{1}{13} \approx 0.0769 \quad (7.69\%)$$</div>
-<span class="ans">$$P(\text{spam} \mid \text{offer}) = \frac{0.48}{0.52} \approx 0.9231 \text{ (92.31\%)} \implies \text{Email is classified as SPAM.}$$</span></div>
+<span class="ans">P(spam | offer) = 0.48 / 0.52 ≈ 0.9231 (92.31%), so the email is classified as spam.</span></div>
 <div class="mn"><b>Mnemonic</b> <b>P-L-P</b>: <b>P</b>rior $\times$ <b>L</b>ikelihood $\to$ <b>P</b>osterior ("Past Learning Predicts").</div>
 <div class="note"><b>If asked for fewer marks:</b> 8/7 marks = write definition, Fig 2.9, Bayes theorem formula, fully solved spam numerical, and Laplace smoothing; 5 marks = write definition, Fig 2.10, email spam numerical, and the PLP mnemonic.</div>
 <div class="recall"><b>Quick recall</b> Bayes' theorem updates priors with feature likelihoods; Naive Bayes assumes class-conditional independence: $\hat{C}=\arg\max P(C)\prod P(x_i|C)$; email with word "offer" yields $0.48/0.52\approx 92.31\%$ spam posterior.</div>
 <a class="top" href="#top">↑ top</a></section>
 
 <section class="topic" id="iq6"><h3>Q6. Bayesian Learning, Inference, MAP/ML Hypotheses &amp; Belief Networks</h3>
-<p class="hook">Unit IV · 15 marks · Very likely · Asked in 3 of 4 papers; core theoretical framework for probabilistic machine learning in Unit IV.</p>
+<p class="hook">Unit IV · 15 marks · Very likely · In 3 of 4 papers, both gold papers among them: Dec 2025 BCA paper 311504 Q6(b), Dec 2025 B.Sc paper 326504 Q6(b), Dec 2021 Q6(b). Unit IV has only three syllabus topics, so each is likely.</p>
 <div class="def"><b>Definition:</b> <mark>Bayesian learning</mark> is a rigorous statistical machine learning framework that calculates explicit conditional probabilities for candidate hypotheses given prior beliefs and observed empirical training data. <mark>Bayesian inference</mark> utilizes Bayes' theorem to systematically deduce posterior distributions, update beliefs in the presence of uncertainty, and make optimal expected-loss decisions.</div>
 <figure class="fig"><div class="canvas"><div class="flow">
 <div class="n t">Start</div>
@@ -551,7 +552,7 @@ This sparse factorisation shrinks parameter requirements from exponential ($2^n$
 <a class="top" href="#top">↑ top</a></section>
 
 <section class="topic" id="iq7"><h3>Q7. Scalable Machine Learning: Challenges, SGD &amp; Distributed Systems</h3>
-<p class="hook">Unit IV · 15 marks · Likely · Asked in 2 papers; key practical challenge and architectural solutions for big data ML.</p>
+<p class="hook">Unit IV · 15 marks · Likely · 10 marks in Dec 2025 BCA paper 311504 (Q5(a)); batch vs stochastic gradient descent in Dec 2024 Part A (j). One of only three Unit IV topics.</p>
 <div class="def"><b>Definition:</b> <mark>Scalable machine learning</mark> encompasses the mathematical algorithms and distributed systems architectures that allow machine learning workflows to maintain acceptable training latency, numerical stability, and memory utilisation as dataset size grows by orders of magnitude across sample volume ($N$), feature dimensionality ($D$), and class label cardinality ($K$).</div>
 <figure class="fig"><div class="canvas"><div class="tree"><ul><li><span class="hi">Scalability challenges</span><ul>
 <li><span>Big data<br>(size)</span><ul><li><span>Many samples</span></li><li><span>Many features</span></li><li><span>Does not fit in memory</span></li></ul></li>
@@ -636,7 +637,7 @@ Combines the gradient stability of batch methods with the matrix vectorisation e
 <a class="top" href="#top">↑ top</a></section>
 
 <section class="topic" id="iq8"><h3>Q8. Recent Trends in Machine Learning &amp; AI vs ML vs Deep Learning</h3>
-<p class="hook">Unit IV · 15 marks · Likely · Asked in 3 papers; syllabus modern trends covering deep learning, reinforcement learning, and federated learning.</p>
+<p class="hook">Unit IV · 15 marks · Very likely · In all 4 papers: 10 marks in Dec 2025 BCA paper 311504 (Q6(a)) plus federated learning in Q7(b); AI vs ML vs deep learning and reinforcement learning in Dec 2025 B.Sc paper 326504 Part A (g, i); neural networks and backpropagation in Dec 2024 Q5(b); CNN and LSTM in Dec 2021 Q5.</p>
 <div class="def"><b>Definition:</b> <mark>Recent trends in machine learning</mark> encompass modern structural paradigms that expand learning capability beyond isolated tabular classification: deep multi-layered representation learning, cross-domain knowledge reuse (transfer learning), autonomous sequential reward optimization (reinforcement learning), and privacy-preserving edge collaboration (federated learning).</div>
 <figure class="fig"><div class="canvas"><svg class="sv" viewBox="0 0 520 300" width="520">
 <ellipse cx="260" cy="150" rx="240" ry="130"/>

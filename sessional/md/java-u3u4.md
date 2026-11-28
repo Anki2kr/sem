@@ -1,4 +1,4 @@
-﻿## Unit III Exceptions and Multithreading
+## Unit III Exceptions and Multithreading
 
 Exception handling (try, catch, finally, throw, throws, multiple catch, exception classes, user-defined exceptions) and multithreading (processes and threads, thread life cycle, creating threads, priority, synchronization and the producer-consumer problem).
 
@@ -8,7 +8,7 @@ An ATM that shows "Card not valid" and returns to the menu is better than one th
 
 > **Definition:** An **exception** is an abnormal condition that arises during program execution and breaks the normal flow of instructions. **Exception handling** is the mechanism that detects such a condition, transfers control to code written for it, and lets the program recover or stop cleanly.
 
-**Fig 3.1 Â· Throwable splits into Error and Exception; RuntimeException is one kind of Exception**
+**Fig 3.1 · Throwable splits into Error and Exception; RuntimeException is one kind of Exception**
 
 Diagram labels: Throwable | root of all errors and exceptions | Error | serious JVM or system problems | OutOfMemoryError | StackOverflowError | Exception | problems the program can handle | RuntimeException | unchecked | IOException | checked | InterruptedException
 
@@ -21,7 +21,7 @@ Draw it: one box on top (Throwable), two boxes under it (Error, Exception), then
 - Without a handler, the JVM's **default exception handler** prints the exception name, the message and the stack trace, then ends the program. The stack trace lists the method calls active at the moment of the error.
 - With a handler, the program can show a clear message, close a file, retry, or continue with the next statement.
 
-**Fig 3.2 Â· What happens to an exception when the program has no handler**
+**Fig 3.2 · What happens to an exception when the program has no handler**
 
 Diagram labels: Program running | Statement throws an exception | No matching catch block found | JVM default handler prints the exception and stack trace | Program stops
 
@@ -58,7 +58,7 @@ Exception in thread "main" java.lang.ArithmeticException: / by zero
 
 The five keywords of exception handling, shown in Fig 3.3.
 
-**Fig 3.3 Â· The five exception keywords and what each one does**
+**Fig 3.3 · The five exception keywords and what each one does**
 
 Diagram labels: try | Block of code that may throw an exception. | catch | finally | throw | Raises one exception object, in the body of a method. | throws
 
@@ -115,7 +115,7 @@ A trapeze artist works inside a safety net: the act is the try block, the net is
 
 > **Definition:** A **try** block holds the statements that may throw an exception. A **catch** block names one exception type and holds the code that runs when that type is thrown inside the try block. A **finally** block holds code that runs after the try and catch blocks, whether or not an exception occurred.
 
-**Fig 3.4 Â· Control flow of try, catch and finally: the finally block runs on both paths**
+**Fig 3.4 · Control flow of try, catch and finally: the finally block runs on both paths**
 
 Diagram labels: try block | Exception? | yes | catch block | no | finally block | next statement
 
@@ -198,7 +198,7 @@ A college office has separate counters for fees, ID cards and hostel. Each compl
 
 > **Definition:** A try block can be followed by **several catch blocks**, one for each exception type; the first catch whose type matches the thrown exception runs. A **nested try** is a try statement placed inside another try block.
 
-**Fig 3.5 Â· How Java picks one catch block; if the type does not match, the next catch is checked, and an exception with no match moves up to the caller**
+**Fig 3.5 · How Java picks one catch block; if the type does not match, the next catch is checked, and an exception with no match moves up to the caller**
 
 Diagram labels: Exception thrown inside the try block | Type matches? | That catch block runs | Remaining catch blocks are skipped | Program continues after the try statement
 
@@ -212,7 +212,7 @@ Draw it: vertical flowchart, oval at the top, a diamond for the type test, highl
 - **Nested try**: the inner try is checked first. If no inner catch matches, the exception moves to the catch blocks of the outer try (Fig 3.6).
 - An exception thrown inside a catch block is not handled by the catch blocks of the same try. It goes to the outer try, if there is one.
 
-**Fig 3.6 Â· Nested try: the innermost matching catch gets the exception first**
+**Fig 3.6 · Nested try: the innermost matching catch gets the exception first**
 
 Diagram labels: Outer try block | catch (ArrayIndexOutOfBoundsException e) | Inner try block | catch (ArithmeticException e) | Statement that fails
 
@@ -319,7 +319,7 @@ A smoke detector does not put out the fire. It raises a signal, and the people w
 
 > **Definition: throw** is a statement that creates an exception object and hands it to the JVM, so that normal flow stops and the nearest matching catch takes over. **throws** is a clause in a method header that declares the checked exceptions the method may pass on to its caller.
 
-**Fig 3.7 Â· An exception travels up the chain of method calls until a matching catch is found**
+**Fig 3.7 · An exception travels up the chain of method calls until a matching catch is found**
 
 Diagram labels: Method B | throw new IOException(...) | not caught | Method A | no catch, so it passes up | main | catch block runs
 
@@ -420,7 +420,7 @@ level2 logs: / by zero
 main handles: / by zero
 ```
 
-**Fig 3.8 Â· Rethrow: the object is caught, logged and sent up to the next handler**
+**Fig 3.8 · Rethrow: the object is caught, logged and sent up to the next handler**
 
 Diagram labels: level2(0) raises ArithmeticException | catch block in level2 logs the message | throw e; rethrows the same object | level2 ends; the call in main is abandoned | catch block in main handles it
 
@@ -446,7 +446,7 @@ Each kind of trouble has its own class name, so the name in an error message alr
 
 > **Definition:** An **exception class** is a class that describes one kind of exceptional condition. Every exception class extends Throwable, directly or through Exception or Error, so it inherits the methods `getMessage()`, `toString()` and `printStackTrace()`.
 
-**Fig 3.9 Â· Common exception classes grouped by checked and unchecked**
+**Fig 3.9 · Common exception classes grouped by checked and unchecked**
 
 Diagram labels: Exception | Unchecked | RuntimeException and subclasses | ArithmeticException | ArrayIndexOutOf | BoundsException | NullPointerException | NumberFormatException | Checked | compiler forces a handler | IOException | ClassNotFoundException | InterruptedException
 
@@ -524,7 +524,7 @@ A bank has its own rules, such as "a withdrawal may not exceed the balance". The
 
 > **Definition:** A **user-defined exception** is a class written by the programmer to describe an error that is specific to the program's rules. It extends `Exception` (a checked exception) or `RuntimeException` (an unchecked exception).
 
-**Fig 3.10 Â· The four steps of a user-defined exception, from the class to the handler**
+**Fig 3.10 · The four steps of a user-defined exception, from the class to the handler**
 
 Diagram labels: Write class InvalidAgeException extends Exception | Constructor takes a message and calls super(message) | Rule check does throw new InvalidAgeException(...) | Caller uses try and catch, or throws in its header | Handler prints e.getMessage()
 
@@ -535,7 +535,7 @@ Draw it: vertical flowchart of five boxes, ovals at the start and end, shade the
 3. In the method that checks the rule, raise it with `throw new InvalidAgeException("...")`.
 4. Catch it by its type in the caller, or declare it with `throws` in the method header.
 
-**Fig 3.11 Â· A custom exception travels from the rule check to the catch block exactly like a built-in one**
+**Fig 3.11 · A custom exception travels from the rule check to the catch block exactly like a built-in one**
 
 Diagram labels: checkAge(15) | throw new InvalidAgeException | throws in header | main | call inside try | matched by type | catch block | prints getMessage()
 
@@ -636,7 +636,7 @@ A process is a whole program that is running. A thread is one path of work insid
 
 > **Definition:** A **process** is a program in execution, with its own memory and resources. A **thread** is a light-weight unit of execution inside a process. **Multithreading** is running two or more threads of one program so that they make progress at the same time, sharing the memory of that process.
 
-**Fig 3.12 Â· A process holds several threads; each thread has its own stack, all threads share the process memory**
+**Fig 3.12 · A process holds several threads; each thread has its own stack, all threads share the process memory**
 
 Diagram labels: Process (one running program) | Thread 1 | own stack | own program counter | Thread 2 | Thread 3 | Shared by all threads | code, data, heap, open files
 
@@ -648,7 +648,7 @@ Draw it: one large box for the process, three small boxes inside it for the thre
 - **Multitasking** means the operating system runs several tasks by switching the CPU between them.
 - Java programs use **thread-based** multitasking inside one program, through the `Thread` class and the `Runnable` interface in `java.lang`.
 
-**Fig 3.13 Â· The two kinds of multitasking: the unit being switched is a whole program or a thread**
+**Fig 3.13 · The two kinds of multitasking: the unit being switched is a whole program or a thread**
 
 Diagram labels: Multitasking | Process-based | Thread-based
 
@@ -704,7 +704,7 @@ A thread is created, waits for its turn on the CPU, runs, may go to sleep or wai
 
 > **Definition:** The **life cycle of a thread** is the sequence of states a thread passes through from its creation to its termination. The textbook states are **newborn, runnable, running, blocked and dead**.
 
-**Fig 3.14 Â· Life cycle of a thread: start, CPU, blocked and dead states with the events that move a thread between them**
+**Fig 3.14 · Life cycle of a thread: start, CPU, blocked and dead states with the events that move a thread between them**
 
 Diagram labels: NEWBORN | new Thread() | RUNNABLE | ready queue | RUNNING | on the CPU | DEAD | terminated | BLOCKED | waiting for event | start() | CPU given | time slice over, yield() | sleep(), wait(), I/O | run() ends | sleep time over / | notify, I/O done
 
@@ -800,7 +800,7 @@ A thread needs two things: the code it runs, which is `run()`, and a thread obje
 
 > **Definition:** A thread is created in one of two ways. Either the class **extends the Thread class** and overrides `run()`, or the class **implements the Runnable interface** and its object is passed to a `Thread` constructor. In both cases the thread starts only when `start()` is called.
 
-**Fig 3.15 Â· The two ways to create a thread; both end with start()**
+**Fig 3.15 · The two ways to create a thread; both end with start()**
 
 Diagram labels: Create a thread | Way 1: extend Thread | Way 2: implement Runnable
 
@@ -818,13 +818,13 @@ Draw it: one root box Create a thread, two child boxes Way 1 and Way 2, one code
 - The work is handed to a thread with `new Thread(task)`, or `new Thread(task, "name")` to give a name.
 - The same task object can be given to several Thread objects.
 
-**Fig 3.16 Â· Way 2 in order: the task, the thread that carries it, and the call that starts the new thread**
+**Fig 3.16 · Way 2 in order: the task, the thread that carries it, and the call that starts the new thread**
 
 Diagram labels: Runnable object (has run) | passed to | Thread object | start() | new thread runs run()
 
 Draw it: three boxes left to right with labelled arrows: passed to, start().
 
-**Fig 3.17 Â· start() creates a new thread; run() is only a normal method call**
+**Fig 3.17 · start() creates a new thread; run() is only a normal method call**
 
 Diagram labels: start() | Creates a new thread. The JVM then calls | run() | on that new thread. | An ordinary method call. It runs
 
@@ -965,7 +965,7 @@ Priority is a number that tells the scheduler which runnable thread to prefer. I
 
 > **Definition: Thread priority** is an integer from 1 to 10 given to a thread. The thread scheduler uses it as a hint when it chooses which runnable thread gets the CPU next. Higher numbers mean higher priority.
 
-**Fig 3.18 Â· Priority scale: 1 is the lowest, 10 the highest, 5 is the default for a new thread**
+**Fig 3.18 · Priority scale: 1 is the lowest, 10 the highest, 5 is the default for a new thread**
 
 Diagram labels: MIN | NORM | MAX | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | default
 
@@ -1029,7 +1029,7 @@ When two threads change the same data at the same time, one update can be lost. 
 
 **Race condition.** A race condition happens when the result depends on the timing of the threads. The statement `count++` is three steps: read the value, add 1, write the value back. If two threads interleave these steps, both can read the same old value, and one increment is lost.
 
-**Fig 3.19 Â· Lost update: both threads read 5, so two increments leave the counter at 6**
+**Fig 3.19 · Lost update: both threads read 5, so two increments leave the counter at 6**
 
 Diagram labels: Thread A | Thread B | time | A reads counter = 5 | B reads counter = 5 | A writes counter = 6 | B writes counter = 6 | counter = 6, should be 7
 
@@ -1054,7 +1054,7 @@ Draw it: two columns headed Thread A and Thread B, four boxes in time order (rea
 - The lock is released when the method or block ends, including when an exception leaves it.
 - Every access to the shared data must be inside synchronized code that uses the same lock. Code that reads the data outside the lock can still see a wrong value.
 
-**Fig 3.20 Â· Lock life cycle for one synchronized section, from entry to release**
+**Fig 3.20 · Lock life cycle for one synchronized section, from entry to release**
 
 Diagram labels: Thread reaches synchronized code | Gets the lock (monitor) of the object | Runs the code alone; other threads wait at the door | Lock released when the block or method ends | Next waiting thread gets the lock
 
@@ -1142,7 +1142,7 @@ One thread makes items, another thread uses them, and both share one slot. They 
 
 > **Definition:** The **producer-consumer problem** is the problem of coordinating a producer thread, which puts items into a shared buffer, and a consumer thread, which takes items out. The producer must wait when the buffer is full, the consumer must wait when it is empty, and each must wake the other when it changes the buffer.
 
-**Fig 3.21 Â· Single-slot buffer between a producer and a consumer**
+**Fig 3.21 · Single-slot buffer between a producer and a consumer**
 
 Diagram labels: Producer thread | put() waits while full | One shared slot | take() waits while empty | Consumer thread
 
@@ -1155,7 +1155,7 @@ Draw it: three boxes left to right, Producer, the shared slot in the middle, Con
 - `wait()`, `notify()` and `notifyAll()` belong to the `Object` class. They must be called inside synchronized code, otherwise Java throws `IllegalMonitorStateException`.
 - Put the `wait()` inside a `while` loop that tests the condition again after waking. A thread can wake up and still find the condition false.
 
-**Fig 3.22 Â· The producer and consumer steps, with wait() and notify() as the hand-over**
+**Fig 3.22 · The producer and consumer steps, with wait() and notify() as the hand-over**
 
 Diagram labels: Producer loop | 1. If the slot is full, call | wait() |. | 2. Store the item and set full to true. | 3. Call | notify() | to wake the consumer. | Consumer loop | 1. If the slot is empty, call | 2. Take the item and set full to false. | to wake the producer.
 
@@ -1439,7 +1439,7 @@ A Java program gets data from outside (keyboard, file, network) and sends data o
 
 > **Definition: I/O** (input and output) is the transfer of data between a program and an external source or destination. A **stream** is a sequence of data that flows from a source to a destination in one direction. Java provides the classes for it in the **java.io** package.
 
-**Fig 4.1 Â· Input stream carries data into the program; output stream carries data out of it**
+**Fig 4.1 · Input stream carries data into the program; output stream carries data out of it**
 
 Diagram labels: Source | keyboard, file, network | input stream | Java program | reads, processes, writes | output stream | Destination | screen, file, network
 
@@ -1453,7 +1453,7 @@ Draw it: three boxes in a row (Source, Java program, Destination) joined by two 
 
 The working of a stream, step by step:
 
-**Fig 4.2 Â· Life of one stream, from the source to close()**
+**Fig 4.2 · Life of one stream, from the source to close()**
 
 Diagram labels: Start | Source provides data | Java creates or uses a suitable stream | Data travels through the stream | Program reads or writes the data | close() releases the stream | End
 
@@ -1470,7 +1470,7 @@ Draw it: an oval Start, five boxes in a column, an oval End at the bottom. Arrow
 
 **Buffer** is the key speed idea. A program that writes one character at a time to a disk is slow, so the stream collects the data in a buffer and sends it in larger blocks.
 
-**Fig 4.3 Â· A buffer collects small writes and sends them in one block**
+**Fig 4.3 · A buffer collects small writes and sends them in one block**
 
 Diagram labels: Program | write() calls | fills | Buffer | temporary memory | flush() or close() | Destination | file or screen
 
@@ -1496,7 +1496,7 @@ Java has two families of streams: one for raw bytes and one for text characters.
 
 > **Definition:** A **byte stream** handles data as 8-bit bytes and is used for binary data. A **character stream** handles data as 16-bit Unicode characters and is used for text. Byte streams are based on **InputStream** and **OutputStream**. Character streams are based on **Reader** and **Writer**.
 
-**Fig 4.4 Â· Two families of streams, each with an input base class and an output base class**
+**Fig 4.4 · Two families of streams, each with an input base class and an output base class**
 
 Diagram labels: Java I/O streams | Byte streams | 8-bit, binary data | InputStream | OutputStream | Character streams | 16-bit, text data | Reader | Writer
 
@@ -1528,13 +1528,13 @@ The four abstract base classes and their main methods. Each concrete class you u
 
 Class hierarchy, byte side. Fig 4.5 is the input side and Fig 4.6 the output side.
 
-**Fig 4.5 Â· InputStream hierarchy**
+**Fig 4.5 · InputStream hierarchy**
 
 Diagram labels: InputStream | FileInputStream | FilterInputStream | base of the filter classes | BufferedInputStream | DataInputStream | ByteArrayInputStream | ObjectInputStream | PipedInputStream | SequenceInputStream
 
 Draw it: InputStream on top. Six children in one row. Under FilterInputStream (the second child) draw two boxes.
 
-**Fig 4.6 Â· OutputStream hierarchy**
+**Fig 4.6 · OutputStream hierarchy**
 
 Diagram labels: OutputStream | FileOutputStream | FilterOutputStream | base of the filter classes | BufferedOutputStream | DataOutputStream | PrintStream | ByteArrayOutputStream | ObjectOutputStream | PipedOutputStream
 
@@ -1542,13 +1542,13 @@ Draw it: OutputStream on top, five children, and three boxes under FilterOutputS
 
 Class hierarchy, character side:
 
-**Fig 4.7 Â· Reader hierarchy**
+**Fig 4.7 · Reader hierarchy**
 
 Diagram labels: Reader | BufferedReader | readLine() | InputStreamReader | bytes to characters | FileReader | CharArrayReader | StringReader | PipedReader
 
 Draw it: Reader on top, five children in a row, FileReader under InputStreamReader.
 
-**Fig 4.8 Â· Writer hierarchy**
+**Fig 4.8 · Writer hierarchy**
 
 Diagram labels: Writer | BufferedWriter | OutputStreamWriter | characters to bytes | FileWriter | CharArrayWriter | StringWriter | PrintWriter | PipedWriter
 
@@ -1622,7 +1622,7 @@ Every Java program starts with three streams already open. You never create them
 
 > **Definition:** The **predefined streams** are the three standard streams that the **System** class provides when a program starts: **System.in** (standard input), **System.out** (standard output) and **System.err** (standard error output).
 
-**Fig 4.9 Â· The three predefined streams, all fields of the System class**
+**Fig 4.9 · The three predefined streams, all fields of the System class**
 
 Diagram labels: System class | System.in | InputStream, keyboard | System.out | PrintStream, normal output | System.err | PrintStream, error output
 
@@ -1679,7 +1679,7 @@ Keyboard input in Java comes in four sizes: one byte, one line, one token, or on
 
 > **Definition: Console input** is reading data typed at the keyboard. The ways are **System.in.read()** (one byte), a **BufferedReader** around System.in (whole lines), a **Scanner** (typed tokens and lines, from java.util) and a **Console** (java.io, mainly for passwords). **Console output** uses System.out with print, println and printf.
 
-**Fig 4.10 Â· Four ways to read keyboard input, each returns a different amount of data**
+**Fig 4.10 · Four ways to read keyboard input, each returns a different amount of data**
 
 Diagram labels: Reading from the keyboard | System.in.read() | one byte | BufferedReader | readLine(), one line | Scanner | next, nextInt, nextLine | Console | readLine, readPassword
 
@@ -1749,7 +1749,7 @@ Welcome Amit, next year you will be 21
 - **nextInt()**, nextFloat(), nextDouble(), nextBoolean() and nextLong() read one typed value.
 - After nextInt() the Enter key (newline) is still in the input. A nextLine() call then reads that empty newline. Fix: call nextLine() once more to eat it (Fig 4.11).
 
-**Fig 4.11 Â· Why the first nextLine() after nextInt() returns an empty string**
+**Fig 4.11 · Why the first nextLine() after nextInt() returns an empty string**
 
 Diagram labels: User types 20, then Enter | nextInt() reads 20 and stops before the newline | The newline stays in the input | Extra nextLine() reads the empty rest of that line | Next nextLine() reads New Delhi | Done
 
@@ -1857,7 +1857,7 @@ The output above is the fallback that runs when System.console() is null. In a r
 | %x | hexadecimal integer | %x with 255 gives ff |
 | %n | line separator for the platform | ends the line |
 
-**Fig 4.12 Â· Anatomy of the format specifier %.2f**
+**Fig 4.12 · Anatomy of the format specifier %.2f**
 
 Diagram labels: % | starts every specifier |.2 | precision: 2 digits after point | f | conversion: floating point
 
@@ -1907,7 +1907,7 @@ A File object is only a path name. Making the object does not make a file on dis
 
 > **Definition:** The **File** class (package `java.io`) represents a file or a directory path. It gives information about that path and can create or delete the entry. It does not read or write the data inside the file; the stream classes do that.
 
-**Fig 4.13 Â· A File object is a path; the file appears on disk only when createNewFile() or an output stream creates it**
+**Fig 4.13 · A File object is a path; the file appears on disk only when createNewFile() or an output stream creates it**
 
 Diagram labels: new File("notes.txt") | object in memory only | createNewFile() | notes.txt | file on disk
 
@@ -1921,7 +1921,7 @@ Draw it: three boxes in a row, the first labelled "object in memory only", an ar
 - `list()` returns a `String[]` with the names inside a directory. For a plain file it returns `null`.
 - `createNewFile()` throws the checked `IOException`, so the method using it must declare `throws IOException` or catch it.
 
-**Fig 4.14 Â· The File methods grouped by what they do**
+**Fig 4.14 · The File methods grouped by what they do**
 
 Diagram labels: Checks (true or false) | exists(), canRead(), canWrite(), isFile(), isDirectory() | Information | getName(), getPath(), getAbsolutePath(), length(), list() | Change the disk | createNewFile(), mkdir(), delete()
 
@@ -2046,7 +2046,7 @@ A byte stream moves the file one byte at a time, so the same code works for text
 
 > **Definition:** A **byte stream** reads or writes data as 8-bit bytes. For files the classes are `FileInputStream` (input) and `FileOutputStream` (output). The data streams `DataInputStream` and `DataOutputStream` add typed reading and writing of `int`, `double`, `boolean` and `String`.
 
-**Fig 4.15 Â· Writing with a byte stream: open, write the bytes, close**
+**Fig 4.15 · Writing with a byte stream: open, write the bytes, close**
 
 Diagram labels: Start | Open FileOutputStream("name") | creates the file, or overwrites it | write(byte) or write(byte[]) | close() | Stop
 
@@ -2061,13 +2061,13 @@ Draw it: vertical flowchart, oval Start at the top, three boxes (Open, write, cl
 - `read(byte[] b)` fills the array and returns how many bytes it read, or -1 at the end.
 - `close()` releases the file. FileOutputStream does not buffer, so `flush()` does nothing useful on it; flush() matters for buffered streams such as BufferedOutputStream.
 
-**Fig 4.16 Â· Reading loop: read() gives one byte per call; if the value is not -1, print it and read again; at -1 close the stream**
+**Fig 4.16 · Reading loop: read() gives one byte per call; if the value is not -1, print it and read again; at -1 close the stream**
 
 Diagram labels: Start | Open FileInputStream | ch = read() | ch == -1? | print (char) ch | close() | Stop | no | yes
 
 Draw it: a column of Start, Open, read, a diamond for the -1 test, close and Stop; a box print (char) ch to the right of the diamond with a no arrow, and a loop arrow from it back up to the read box.
 
-**Fig 4.17 Â· File copy: bytes flow from the source through a buffer array into the copy**
+**Fig 4.17 · File copy: bytes flow from the source through a buffer array into the copy**
 
 Diagram labels: source.txt | existing file | FileInputStream | read(buffer) | byte[1024] buffer | FileOutputStream | write(buffer, 0, n) | copy.txt | new file
 
@@ -2103,7 +2103,7 @@ i = 105
 A = 65
 ```
 
-**Fig 4.18 Â· A data stream wraps a byte stream and turns typed values into bytes**
+**Fig 4.18 · A data stream wraps a byte stream and turns typed values into bytes**
 
 Diagram labels: Program data | int, double, boolean, String | DataOutputStream / DataInputStream | writeInt(), writeDouble(), writeBoolean(), writeUTF() | FileOutputStream / FileInputStream | raw bytes, one at a time or as an array | File on disk | binary bytes, not readable as plain text
 
@@ -2213,7 +2213,7 @@ A character stream takes text as characters, so a String goes straight into the 
 
 > **Definition:** A **character stream** reads or writes 16-bit Unicode characters. The abstract classes are `Reader` (input) and `Writer` (output), and they work in characters. The bytes of a file are turned into characters, and back, by the bridge classes `InputStreamReader` and `OutputStreamWriter`. `FileReader` and `FileWriter` use these bridge classes inside, with the platform's default encoding. The file classes are `FileReader` and `FileWriter`; `BufferedReader`, `BufferedWriter` and `PrintWriter` add buffering and extra methods.
 
-**Fig 4.19 Â· Wrapping: the program talks to BufferedWriter, which passes text to FileWriter, which writes bytes to the disk**
+**Fig 4.19 · Wrapping: the program talks to BufferedWriter, which passes text to FileWriter, which writes bytes to the disk**
 
 Diagram labels: Program | write(String) | BufferedWriter | keeps text in a buffer | FileWriter | chars to bytes | student.txt | file on disk
 
@@ -2250,7 +2250,7 @@ Draw it: four boxes in a row, left to right, arrows between them; write the smal
 
 Important: use byte streams for binary data and character streams for text. Choosing the correct stream keeps the data intact.
 
-**Fig 4.20 Â· Overwrite and append modes of FileWriter**
+**Fig 4.20 · Overwrite and append modes of FileWriter**
 
 Diagram labels: Overwrite (default) | Append
 
@@ -2290,7 +2290,7 @@ Course: Java
 Result: Pass
 ```
 
-**Fig 4.21 Â· try-with-resources: the resource named in the brackets is closed when the block ends**
+**Fig 4.21 · try-with-resources: the resource named in the brackets is closed when the block ends**
 
 Diagram labels: Start | Use the resource: write, newLine | Stop
 
@@ -2435,7 +2435,7 @@ Words: 10
 Characters: 60
 ```
 
-**Fig 4.22 Â· Counting program: write the file, read it line by line, add up three totals**
+**Fig 4.22 · Counting program: write the file, read it line by line, add up three totals**
 
 Diagram labels: Start | Write sample.txt (3 lines), close it | readLine() until null | lines++; words += pieces; chars += length + 1 | Print the three totals | Stop
 
@@ -2443,7 +2443,7 @@ Draw it: vertical flowchart with ovals at both ends and four boxes between; shad
 
 General steps of every file program (class notes, section 10.6):
 
-**Fig 4.23 Â· General steps of file handling: name the file, open it with a stream, read or write, close**
+**Fig 4.23 · General steps of file handling: name the file, open it with a stream, read or write, close**
 
 Diagram labels: Start | Specify the file path | Open the file with a File object and a stream | Select the I/O stream (byte or character) | Read data, or write data | Close the stream | Stop
 
@@ -2477,7 +2477,7 @@ Serialization turns an object's current state into a stream of bytes, so the obj
 
 > **Definition: Serialization** is the process of converting the state of a Java object into a byte stream. **Deserialization** is the reverse: the byte stream is converted back into an object. A class takes part when it implements the marker interface `Serializable` (package `java.io`).
 
-**Fig 4.24 Â· Serialization: the object passes through ObjectOutputStream and leaves as a byte stream**
+**Fig 4.24 · Serialization: the object passes through ObjectOutputStream and leaves as a byte stream**
 
 Diagram labels: Java object | state in memory | Serializable | class allowed | ObjectOutputStream | writeObject() | byte stream | bytes | File or network
 
@@ -2511,13 +2511,13 @@ Steps to serialize and deserialize:
 5. Open an `ObjectInputStream` on a `FileInputStream`.
 6. Call `readObject()` in the same order, cast each result, then `close()`.
 
-**Fig 4.25 Â· Deserialization: the bytes are read back and rebuilt into an object of the same class**
+**Fig 4.25 · Deserialization: the bytes are read back and rebuilt into an object of the same class**
 
 Diagram labels: File or network | byte stream | ObjectInputStream | readObject() | cast to the class | object with fields restored
 
 Draw it: five boxes in a row, the reverse of Fig 4.24, with arrows pointing right.
 
-**Fig 4.26 Â· Which parts of an object reach the file**
+**Fig 4.26 · Which parts of an object reach the file**
 
 Diagram labels: Saved | Instance fields such as rollNo, name, marks | Not saved: transient | Not saved: static
 
@@ -2759,7 +2759,7 @@ Bank: New Bank
 4. Close the streams with close(). close() also flushes a buffered writer, so the data reaches the file.
 5. Use try and catch for IOException, or declare throws IOException.
 6. Explain the flow in order: keyboard, input stream, BufferedReader, program, BufferedWriter, output stream, file.
-7. Program: read lines from the keyboard (BufferedReader / Scanner) and write them to myfile.txt with FileWriter + BufferedWriter (see Â§4.7).
+7. Program: read lines from the keyboard (BufferedReader / Scanner) and write them to myfile.txt with FileWriter + BufferedWriter (see §4.7).
 8. Conclusion: a program that copies keyboard input to a file uses one input stream chain and one output stream chain.
 9. If asked as 4 + 3: (a) = points 1-3 (streams and the read side), (b) = points 4-8 (write side, close, flow, program, conclusion).
 
@@ -2847,4 +2847,4 @@ Bank: New Bank
 10. Common mistake: expecting the saved pin or the old static value to come back.
 11. If asked as 7.5 + 7.5: (a) = points 1-5 (transient, static, Fig 4.26, serialVersionUID), (b) = points 6-10 (program, output, working, memory aid, common mistake).
 
-â†‘ top
+↑ top
